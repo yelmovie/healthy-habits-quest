@@ -104,6 +104,6 @@
 
 ## 2026-11-30 추가 (지도 고도화)
 
-| 32 | `assets/map-monument-20261130.webp`(성취 카드 다섯 장을 모으면 지도에 서는 탐정단 기념탑, 37×74) | Codex 내장 GPT 이미지(`gpt-imagegen` 스킬, 사용자 ChatGPT 유료 요금제), 지도 그림을 참고 그림으로 붙임, sharp로 다듬어 webp | 2026-11-30 생성. 외장 원본 `.tmp/map-upgrade-20261130/gen/badge-monument.png`(저장소 밖), 배포본 SHA-256 앞 16자리 `bd9d5ef58a6fc355` | 그림 1~16줄과 같은 생성 그림 조건 | `docs/MAP-UPGRADE-20261130.md` |
+| 32 | `assets/map-ui/*.webp` 39장: 장소 메달 5·이름판·돋보기·반짝이·구름(medals), 능력 버튼 3·수첩 아이콘·자물쇠·체크·도장·화살표·보석(buttons), 빛줄기·빛다발·형광 손자국·발자국·반짝이·빛 고리·별·빛 방울·비눗방울(fx), 안개 4(fog), 수사 수첩(notebook), 복구 소품 5·축하 장식(props), 탐정단 기념탑(monument) | Codex 내장 GPT 이미지(`gpt-imagegen` 스킬, 사용자 ChatGPT 유료 요금제). 지도 그림과 사용자가 승인한 시안(`_scratch/map-ideas-20261129/p12-sample.png`)을 참고 그림으로 붙임. 시트 7장을 `scripts/build-map-ui-assets.cjs`로 낱장 webp로 자름(검은 배경 시트는 밝기를 알파로) | 2026-11-30 생성. 외장 원본 시트 `.tmp/map-upgrade-20261130/gen/{medals,buttons,fx,fog,notebook,props,badge-monument}.png`(저장소 밖), 내장 임시 원본은 적용 확인 뒤 삭제 | 그림 1~16줄과 같은 생성 그림 조건 | `docs/MAP-UPGRADE-20261130.md` |
 
-- 형광 손자국·발자국, 안개, 손전등 빛줄기, 수첩 무늬는 그림 파일 없이 코드(캔버스·CSS)로 그린다.
+- 그림에 글자는 없다. 장소 이름·수첩 제목은 코드가 올린다. 병원체를 그린 그림은 없다(형광 손자국·발자국은 모형 흔적).

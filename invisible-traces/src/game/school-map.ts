@@ -25,7 +25,7 @@ export const EDGES: [string,string][] = [
 export const PLACES: Place[] = [
  {name:'신호 광장',to:'신호 광장으로',node:'signal',label:{x:560,y:238},hit:[505,250,110,60]},
  {name:'체육관',to:'체육관으로',node:'gym',label:{x:292,y:236},hit:[105,130,250,190]},
- {name:'본관 교실',to:'본관 교실로',node:'main',label:{x:640,y:176},hit:[440,20,330,200]},
+ {name:'본관 교실',to:'본관 교실로',node:'main',label:{x:700,y:160},hit:[440,20,330,200]},
  {name:'급식실',to:'급식실로',node:'cafeteria',label:{x:838,y:190},hit:[770,90,190,140]},
  {name:'운동장',to:'운동장으로',node:'track',label:{x:742,y:372},hit:[570,320,380,170]},
 ];

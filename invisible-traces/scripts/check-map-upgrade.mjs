@@ -35,11 +35,32 @@ const base = process.env.URL || 'http://127.0.0.1:5182/';
 const save = () => page.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), KEY);
 const shot = name => page.screenshot({ path: path.join(out, `${width}x${height}-${name}.png`) });
 const ok = (cond, note) => { checks.push(`${cond ? 'ok' : 'FAIL'} ${note}`); if (!cond) throw new Error(note); };
-const press = async sel => { const t = page.locator(sel).first(); const force = sel.includes('rc-take'); if (touch) await t.tap({ force }); else await t.click({ force }); };
+const press = async sel => { const t = page.locator(sel).first(); const force = /rc-take|map-l/.test(sel); if (touch) await t.tap({ force }); else await t.click({ force }); };
 async function open(state) {
   await page.goto(base);
   await page.evaluate(({ k, s }) => { localStorage.clear(); if (s) localStorage.setItem(k, JSON.stringify(s)); }, { k: KEY, s: state });
   await page.reload();
+}
+// 12-3 겹침 검사: 지도 위에 보이는 표시·버튼·말풍선의 사각형이 서로 겹치면 오류로 남긴다.
+async function overlaps(tag) {
+  const found = await page.evaluate(() => {
+    const groups = { brand: '.topbar .brand', tool: '.topbar .tools > *', place: '.map-place', ability: '.map-ability, .map-abilities summary', view: '.map-view-tools > button', go: '.map-next > .btn', status: '.map-status', say: '.map-encounter-say', clear: '.map-encounter-clear', panel: '.window-restoration[open] .window-work' };
+    const boxes = [];
+    for (const [kind, selector] of Object.entries(groups)) for (const el of document.querySelectorAll(selector)) {
+      const style = getComputedStyle(el), r = el.getBoundingClientRect();
+      if (el.hidden || style.display === 'none' || style.visibility === 'hidden' || r.width < 2 || r.height < 2 || !el.textContent.trim() && !el.querySelector('img,svg')) continue;
+      boxes.push({ kind, name: (el.getAttribute('aria-label') || el.textContent || kind).trim().slice(0, 18), l: r.left, t: r.top, r: r.right, b: r.bottom });
+    }
+    const hits = [];
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], b = boxes[j], w = Math.min(a.r, b.r) - Math.max(a.l, b.l), h = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+      if (w > 3 && h > 3) hits.push(`${a.kind}「${a.name}」 × ${b.kind}「${b.name}」 ${Math.round(w)}x${Math.round(h)}`);
+    }
+    const off = boxes.filter(b => b.l < -1 || b.t < -1 || b.r > innerWidth + 1 || b.b > innerHeight + 1).map(b => `off-screen ${b.kind}「${b.name}」`);
+    return [...hits, ...off];
+  });
+  for (const hit of found) errors.push(`overlap(${tag}): ${hit}`);
+  checks.push(`${found.length ? 'FAIL' : 'ok'} overlap ${tag}`);
 }
 async function fight(index) {
   const attack = page.locator('.map-encounter-attack:not([hidden])');
@@ -62,9 +83,9 @@ try {
   await page.locator('.story-film-skip').click();
   await page.locator('.map-page.ready').waitFor();
   ok(await page.locator('.map-dir,.map-pad,[data-map-direction]').count() === 0, 'new: no on-screen direction pad');
-  ok(await page.locator('[data-action="map-light"]').count() === 0, 'new: flashlight locked before the first mission');
+  ok(await page.locator('.map-ability[aria-disabled="true"]').count() === 2, 'new: flashlight and magnifier locked before the first mission');
   await page.waitForTimeout(1600);
-  await shot('new-map');
+  await shot('new-map'); await overlaps('new');
   await page.locator('#pixel-map canvas').click({ position: { x: 5, y: 5 } }).catch(() => {});
   await page.keyboard.down('ArrowRight'); await page.waitForTimeout(4500); await page.keyboard.up('ArrowRight');
   await page.locator('.activity-layout[data-page="P01"]').waitFor({ timeout: 8000 });
@@ -82,18 +103,20 @@ try {
   await open(mid);
   await page.locator('.map-page.ready').waitFor();
   const light = page.locator('[data-action="map-light"]');
-  ok(await light.count() === 1 && await light.getAttribute('data-fresh') !== null, 'mid: flashlight unlocked with unlit spots');
+  ok(await light.getAttribute('aria-disabled') === 'false' && await light.getAttribute('data-fresh') !== null, 'mid: flashlight unlocked with unlit spots');
+  ok(await page.locator('[data-action="map-lens"]').getAttribute('aria-disabled') === 'true', 'mid: magnifier still locked before mission 3');
   await page.waitForTimeout(1200);
-  await shot('mid-map');
+  await shot('mid-map'); await overlaps('mid with villain');
   await fight(1);
   await page.waitForFunction(() => document.querySelectorAll('.rc-slot.is-filled').length === 1);
   ok(true, 'mid: gym villain beaten in three hits and its card filed');
+  await page.waitForFunction(() => !document.querySelector('.rc-layer') && !document.querySelector('#app').inert);
   await press('[data-action="map-light"]');
   await page.waitForFunction(() => /형광/.test(document.querySelector('.map-status')?.textContent || ''), null, { timeout: 8000 });
   await page.waitForTimeout(700); await shot('mid-light-1');
   await press('[data-action="map-light"]');
   await page.waitForFunction(() => !document.querySelector('[data-action="map-light"]')?.hasAttribute('data-fresh'), null, { timeout: 12000 });
-  await page.waitForTimeout(600); await shot('mid-light-2');
+  await page.waitForTimeout(600); await shot('mid-light-2'); await overlaps('mid after flashlight');
   ok(true, 'mid: flashlight walks to both spots and reveals the prints');
   await press('[data-reward-album]');
   ok(await page.locator('.rc-album .rc-album-head strong').innerText() === '수사 수첩', 'mid: card slots open the investigation notebook');
@@ -103,6 +126,34 @@ try {
   await press('.rc-album-close');
   const midSave = await save();
   ok(JSON.stringify(Object.keys(midSave).sort()) === JSON.stringify(Object.keys(mid).sort()), 'mid: save keeps the same fields');
+
+  // 2-1) 복구 작업대: 도구 줄의 단추로 접혀 있고, 누르면 위로 펼쳐진다.
+  await press('.map-abilities .window-restoration > summary');
+  await page.locator('.window-restoration[open] .window-work').waitFor();
+  await page.waitForTimeout(300); await shot('mid-restore'); await overlaps('mid restore panel open');
+  await press('.window-restoration [data-fold]');
+
+  // 2-2) 미션 3을 방금 마치고 지도로 돌아오는 순간: 본관 안개가 걷히고, 소품이 솟고, 돋보기가 열리고, 악당이 나타난다.
+  await open({ ...mid, route: 'P05', lastRoute: 'P05' });
+  await page.locator('.activity-layout[data-page="P05"]').waitFor();
+  await press('[data-action="source"][data-id="book"]');
+  await press('[data-action="intervene"][data-id="1.5"]');
+  await press('[data-action="intervene"][data-id="4.5"]');
+  await page.locator('.actionbar [data-action="next"]:not([disabled])').click();
+  await page.locator('.activity-layout[data-page="P06"]').waitFor();
+  for (const lab of ['droplet', 'air', 'saliva']) { await press(`.lab-tabs [data-action="lab"][data-id="${lab}"]`); await press(`.tracing-device [data-action="lab-set"][data-id="${lab}"][data-value="1"]`); }
+  await press('.lab-tabs [data-action="lab"][data-id="water"]'); await press('[data-action="water"][data-id="1"]');
+  await press('.lab-tabs [data-action="lab"][data-id="synthesis"]');
+  for (const id of ['coughEtiquette', 'ventilation']) await press(`[data-action="synthesis"][data-id="${id}"]`);
+  await page.waitForFunction(k => JSON.parse(localStorage.getItem(k)).evidence.includes('E3'), KEY);
+  await press('[data-action="map"]');
+  await page.locator('.map-page.ready').waitFor();
+  await page.waitForTimeout(700); await shot('fresh-1');
+  await page.waitForTimeout(1500); await shot('fresh-2');
+  ok(await page.locator('[data-action="map-lens"]').getAttribute('aria-disabled') === 'false', 'fresh: magnifier unlocks after mission 3');
+  await page.locator('.map-encounter-foe[data-encounter="2"]').waitFor({ state: 'attached', timeout: 8000 });
+  ok(true, 'fresh: the mission 3 villain appears on return to the map');
+  await page.waitForTimeout(1500); await overlaps('fresh return');
 
   // 3) 완료 기록: 마지막 악당 → 다섯 번째 카드 → 완성 축하 → 기념탑, 수첩에 「해결」 도장. 다시 열어도 기념탑.
   await open(done);
@@ -114,9 +165,19 @@ try {
   await shot('done-complete');
   await press('.rc-take.is-ready');
   await page.waitForFunction(() => !document.querySelector('.rc-layer'));
+  await page.waitForTimeout(900);
+  await shot('done-monument'); await overlaps('done');
+  // 돋보기: 발자국 길 네 개를 차례로 따라간다.
+  for (let i = 0; i < 4; i++) {
+    await press('[data-action="map-lens"]');
+    await page.waitForFunction(n => (document.querySelector('.map-status')?.textContent || '').includes('발자국') && window.__lensRuns !== n, i, { timeout: 12000 }).catch(() => {});
+    await page.waitForTimeout(i ? 4200 : 2600); if (!i) await shot('done-lens');
+    await page.evaluate(n => { window.__lensRuns = n; }, i);
+  }
+  ok(!await page.locator('[data-action="map-lens"]').evaluate(el => el.hasAttribute('data-fresh')), 'done: magnifier follows every footprint trail');
   await press('[data-action="map-view"]');
   await page.waitForTimeout(1200);
-  await shot('done-monument');
+  await shot('done-overview'); await overlaps('done overview');
   await press('[data-reward-album]');
   ok(await page.locator('.rc-album.is-full').count() === 1, 'done: notebook stamped as solved');
   await page.waitForTimeout(900);

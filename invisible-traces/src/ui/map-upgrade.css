@@ -1,0 +1,74 @@
+/* 2026-11-30 지도 고도화: 장소 메달과 탐정 도구 줄. 그림은 public/assets/map-ui, 여기서는 배치·빛·움직임만 맡는다. */
+
+/* ---------- 장소 메달 + 이름판 ---------- */
+#app .map-page .map-place {
+  --medal: clamp(56px, 10.5vh, 92px);
+  flex-direction: column; gap: 0; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  color: #3a2c12; cursor: pointer; backdrop-filter: none; -webkit-backdrop-filter: none; /* 메달 뒤에 흐린 사각형이 생기지 않게 */
+}
+#app .map-page .map-place::after { content: none; }
+#app .map-page .map-place:disabled { cursor: default; }
+.map-medal {
+  position: relative; display: block; width: var(--medal); height: var(--medal);
+  filter: drop-shadow(0 4px 0 #0b3a3f70) drop-shadow(0 8px 10px #0b2a3050); transition: transform .14s ease;
+}
+.map-medal-art { display: block; width: 100%; height: 100%; object-fit: contain; }
+.map-medal-badge { position: absolute; right: -8%; bottom: -2%; width: 42%; height: auto; filter: drop-shadow(0 2px 2px #0006); }
+#app .map-page .map-place-name {
+  position: relative; margin-top: calc(var(--medal) * -.13); min-width: calc(var(--medal) * .95); padding: .22em 1em .3em;
+  font-size: clamp(.94rem, 2.1vh, 1.12rem); font-weight: 800; line-height: 1.2; text-align: center; white-space: nowrap;
+  background: center / 100% 100% no-repeat; filter: drop-shadow(0 2px 2px #0b2a3055); /* 이름판 그림은 render.ts가 인라인으로 넣는다 */
+}
+.map-place.locked .map-medal-art { filter: grayscale(.9) brightness(.84); }
+.map-place.locked .map-place-name { filter: grayscale(.7) drop-shadow(0 2px 2px #0b2a3055); opacity: .92; }
+.map-place.next .map-medal { filter: drop-shadow(0 0 9px #ffd45c) drop-shadow(0 4px 0 #0b3a3f70) drop-shadow(0 8px 10px #0b2a3050); }
+@media (hover: hover) and (pointer: fine) { .map-place:not(:disabled):hover .map-medal { transform: translateY(-3px) scale(1.06); } }
+.map-place:not(:disabled):active .map-medal { transform: scale(.93); }
+.map-place:focus-visible { outline: none; }
+.map-place:focus-visible .map-place-name { outline: 3px solid #165fba; outline-offset: 2px; border-radius: 12px; }
+@media (prefers-reduced-motion: no-preference) {
+  .map-place.next .map-medal { animation: map-medal-bob 1.5s ease-in-out infinite; }
+}
+@keyframes map-medal-bob { 50% { transform: translateY(-5px) scale(1.04); } }
+body.reduced .map-place.next .map-medal { animation: none; }
+
+/* ---------- 탐정 도구 줄(왼쪽 아래): 손전등, 돋보기, 건강한 학교 복구 ---------- */
+#app .map-page .map-abilities {
+  --ability: clamp(54px, 10vh, 84px);
+  position: absolute; left: var(--map-left); bottom: var(--map-bottom); z-index: 6; display: flex; align-items: flex-end; gap: clamp(6px, 1.2vw, 12px);
+}
+.map-ability, .map-abilities .window-restoration > summary {
+  position: relative; display: block; width: var(--ability); height: var(--ability); min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
+  filter: drop-shadow(0 4px 0 #1c123099) drop-shadow(0 8px 12px #0b2a3060); transition: transform .12s ease; touch-action: manipulation; list-style: none;
+}
+.map-abilities .window-restoration > summary::-webkit-details-marker { display: none; }
+.map-ability-art, .map-abilities .window-restoration > summary > img:first-child { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.map-ability-lock { position: absolute; right: -4%; bottom: -4%; width: 40%; height: auto; pointer-events: none; filter: drop-shadow(0 2px 2px #0006); }
+.map-ability[aria-disabled="true"] .map-ability-art { filter: grayscale(.92) brightness(.8); }
+.map-ability:active, .map-abilities .window-restoration > summary:active { transform: scale(.92); }
+.map-ability:focus-visible, .map-abilities .window-restoration > summary:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.map-ability[data-fresh] { filter: drop-shadow(0 0 10px #c9a6ff) drop-shadow(0 4px 0 #1c123099); }
+@media (prefers-reduced-motion: no-preference) {
+  .map-ability[data-fresh] { animation: map-ability-glow 1.6s ease-in-out infinite; }
+  .map-ability.is-denied { animation: map-ability-deny .36s ease; }
+  .map-ability.is-new { animation: map-ability-new .9s cubic-bezier(.3,1.5,.5,1); }
+}
+@keyframes map-ability-glow { 50% { transform: translateY(-4px); filter: drop-shadow(0 0 16px #dcc4ff) drop-shadow(0 4px 0 #1c123099); } }
+@keyframes map-ability-deny { 25% { transform: translateX(-5px) rotate(-5deg); } 75% { transform: translateX(5px) rotate(5deg); } }
+@keyframes map-ability-new { 0% { transform: scale(0) rotate(-40deg); } 60% { transform: scale(1.28); } }
+body.reduced .map-ability { animation: none !important; }
+
+/* 복구 작업대는 도구 줄의 단추 하나로 접고, 누르면 그 위로 펼친다. */
+#app .map-page .map-abilities .window-restoration { position: relative; top: auto; left: auto; z-index: auto; width: auto; max-width: none; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+#app .map-page .map-abilities .window-restoration[open] { max-height: none; overflow: visible; }
+.map-abilities .window-work {
+  position: absolute; left: 0; bottom: calc(100% + 12px); width: min(330px, calc(100vw - 32px)); max-height: calc(var(--app-height, 100dvh) - var(--ability) - 96px); overflow: auto;
+  padding: 12px; color: #21483f; background: #f7fff0; border: 3px solid #6e9f77; border-radius: 16px; box-shadow: 0 5px 0 #294d3422, 0 14px 28px #0005;
+}
+@media (max-width: 700px) { .map-abilities .window-work { position: fixed; left: 16px; right: auto; bottom: calc(var(--ability) + 34px); } }
+
+/* 카드·수첩·안내 창이 지도를 덮는 동안에는 지도 위 표시를 치워 겹쳐 보이지 않게 한다. */
+#app .map-page :is(.map-places, .map-status, .map-abilities, .map-next) { transition: opacity .2s ease; }
+#app[inert] .map-page :is(.map-places, .map-status, .map-abilities, .map-next) { opacity: 0; }
+/* 낮은 화면에서는 악당 등장 안내가 오른쪽 아래 지도 도구까지 닿는다. 폭을 줄여 겹치지 않게 한다. */
+@media (max-height: 480px) { #pixel-map .map-encounter-clear { max-width: min(400px, calc(100% - 420px)); } }

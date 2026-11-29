@@ -23,6 +23,10 @@ function rewards(){
  return instance??=createRewardCards({
   setName:'보이지 않는 흔적 성취 카드',
   albumTitle:'수사 수첩',
+  albumIcon:asset('map-ui/notebook-icon'),
+  // CSS 변수 속 상대 주소는 스타일 파일 기준으로 풀리므로 문서 기준 절대 주소로 넘긴다.
+  art:Object.fromEntries(['burst:fx-burst','notebook:notebook','stamp:stamp'].map(pair=>{const [key,name]=pair.split(':');return [key,new URL(asset('map-ui/'+name),document.baseURI).href];})),
+  sprites:['fx-sparkle','fx-star','fx-bubbles','sparkles','fx-orb'].map(name=>asset('map-ui/'+name)),
   cards:PLACES.map((place,i)=>({id:String(i),title:TITLES[i],stage:place.name,art:asset(`reward-cards/card-${i+1}-${i}`),thumb:asset(`reward-cards/thumb-${i+1}-${i}`)})),
   theme:{accent:'#12a097',accent2:'#0a7069',glow:'#d8f2ef',ink:'#103e43'},
   particles:['bubble','drop','spark','star'],

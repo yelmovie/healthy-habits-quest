@@ -34,7 +34,9 @@ export function createRewardCards(config) {
   const sound = name => { try { config.sound?.(name); } catch { /* Sound must never break the reward. */ } };
   const themeStyle = () => {
     const t = config.theme;
-    return `--rc-accent:${t.accent};--rc-accent2:${t.accent2};--rc-glow:${t.glow};--rc-ink:${t.ink ?? '#1d2b33'};--rc-back:${t.back ?? t.accent2}`;
+    // Optional pictures (`config.art`): each becomes `--rc-art-<name>` for the host stylesheet.
+    const art = Object.entries(config.art ?? {}).map(([name, src]) => `;--rc-art-${name}:url('${src}')`).join('');
+    return `--rc-accent:${t.accent};--rc-accent2:${t.accent2};--rc-glow:${t.glow};--rc-ink:${t.ink ?? '#1d2b33'};--rc-back:${t.back ?? t.accent2}${art}`;
   };
   const rarityOf = index => RARITY[Math.max(0, Math.min(RARITY.length - 1, cards[index]?.rarity ?? index))];
   const starsOf = index => RARITY.indexOf(rarityOf(index)) + 1;
@@ -47,7 +49,7 @@ export function createRewardCards(config) {
     owned = cards.map((_, i) => !!ownedList[i]);
     const count = owned.filter(Boolean).length;
     const slots = cards.map((card, i) => `<span class="rc-slot${owned[i] ? ' is-filled' : ''}${card.bonus ? ' is-bonus' : ''}" data-rarity="${rarityOf(i).key}" data-reward-slot="${i}">${owned[i] ? `<img src="${esc(card.thumb ?? card.art)}" alt="" draggable="false">` : `<i aria-hidden="true">${card.bonus ? '★' : '?'}</i>`}</span>`).join('');
-    return `<button type="button" class="rc-slots${count === total ? ' is-complete' : ''}" data-reward-album style="${themeStyle()}" aria-label="${esc(config.setName)} ${count}/${total}장, 카드 보관함 열기" title="성취 카드 ${count}/${total}">${slots}</button>`;
+    return `<button type="button" class="rc-slots${count === total ? ' is-complete' : ''}" data-reward-album style="${themeStyle()}" aria-label="${esc(config.setName)} ${count}/${total}장, 카드 보관함 열기" title="성취 카드 ${count}/${total}">${slots}${config.albumIcon ? `<img class="rc-album-icon" src="${esc(config.albumIcon)}" alt="" draggable="false">` : ''}</button>`;
   }
   function syncSlots(ownedList, popIndex) {
     owned = cards.map((_, i) => !!ownedList[i]);
@@ -99,15 +101,20 @@ export function createRewardCards(config) {
     let last = performance.now();
     const shapes = config.particles?.length ? config.particles : ['star', 'spark', 'circle'];
     const colors = config.colors?.length ? config.colors : ['#ffd75e', '#ffffff'];
+    // Picture particles (`config.sprites`): a short, tidy burst near its origin instead of drawn shapes all over the screen.
+    const sprites = (config.sprites ?? []).map(src => { const image = new Image(); image.src = src; return image; });
+    const tidy = sprites.length > 0;
     function burst(x, y, count, power = 1) {
+      if (tidy) { count = Math.ceil(count * .3); power *= .62; }
       for (let i = 0; i < count; i++) {
         const a = Math.random() * Math.PI * 2;
         const v = (260 + Math.random() * 520) * power;
-        bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 180 * power, r: 6 + Math.random() * 10, rot: Math.random() * 6, vr: (Math.random() - .5) * 10, life: 1.4 + Math.random() * 1.2, age: 0, shape: shapes[i % shapes.length], color: colors[(i * 7 + 3) % colors.length] });
+        bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 180 * power, r: 6 + Math.random() * 10, rot: Math.random() * 6, vr: (Math.random() - .5) * 10, life: tidy ? .7 + Math.random() * .5 : 1.4 + Math.random() * 1.2, age: 0, shape: shapes[i % shapes.length], color: colors[(i * 7 + 3) % colors.length], sprite: sprites[i % (sprites.length || 1)] });
       }
       if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
     }
     function rain(count) {
+      if (tidy) return;
       for (let i = 0; i < count; i++) bits.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .6, vx: (Math.random() - .5) * 60, vy: 120 + Math.random() * 160, r: 6 + Math.random() * 9, rot: Math.random() * 6, vr: (Math.random() - .5) * 6, life: 3.4 + Math.random(), age: 0, shape: shapes[i % shapes.length], color: colors[i % colors.length], fall: true });
       if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
     }
@@ -122,7 +129,8 @@ export function createRewardCards(config) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, Math.min(1, (b.life - b.age) * 1.8));
         ctx.translate(b.x, b.y); ctx.rotate(b.rot);
-        drawShape(ctx, b.shape, b.r, b.color);
+        if (b.sprite?.naturalWidth) { const w = b.r * 2.4, h = w * b.sprite.naturalHeight / b.sprite.naturalWidth; ctx.drawImage(b.sprite, -w / 2, -h / 2, w, h); }
+        else drawShape(ctx, b.shape, b.r, b.color);
         ctx.restore();
       }
       raf = bits.length ? requestAnimationFrame(tick) : 0;

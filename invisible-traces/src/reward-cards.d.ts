@@ -4,6 +4,12 @@ export interface RewardCardsConfig {
   setName: string;
   /** Album heading; defaults to setName. */
   albumTitle?: string;
+  /** Picture shown at the end of the slot row (opens the album). */
+  albumIcon?: string;
+  /** Pictures exposed to CSS as --rc-art-<name>. */
+  art?: Record<string, string>;
+  /** Particle pictures; when set, bursts are fewer, shorter and stay near their origin. */
+  sprites?: string[];
   cards: RewardCard[];
   theme: { accent: string; accent2: string; glow: string; ink?: string; back?: string };
   particles: string[];

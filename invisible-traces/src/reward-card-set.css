@@ -8,38 +8,32 @@
   body.on-map .brand > span:last-child { display: none; }
 }
 
-/* 2026-11-30 지도 고도화: 카드 보관함을 수사 수첩처럼. 왼쪽 스프링, 줄 친 종이, 다 모으면 「해결」 도장. */
+/* 2026-11-30 지도 고도화: 그림은 public/assets/map-ui(reward-card-set.ts가 --rc-art-* 로 넘긴다). 여기서는 배치와 움직임만. */
+/* 카드 창이 뜨면 뒤 지도를 충분히 가려 이름표가 비치지 않게 한다. */
+.rc-layer .rc-scrim { background: rgb(8 18 28 / .68); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+/* 화면을 가로지르던 줄무늬 대신 카드 뒤에만 빛다발 그림 하나. */
+.rc-layer .rc-rays, .rc-layer[data-rarity] .rc-rays, .rc-layer.is-complete .rc-rays {
+  width: min(118vmin, 940px); height: min(118vmin, 940px);
+  background: var(--rc-art-burst) center / contain no-repeat; mask: none; -webkit-mask: none;
+}
+.rc-album-icon { flex: none; width: 34px; height: 34px; margin-left: 4px; object-fit: contain; }
+@media (max-width: 640px) { .topbar .rc-album-icon { width: 26px; height: 26px; margin-left: 2px; } }
+/* 수사 수첩: 위쪽 스프링 수첩 그림 한 장 위에 카드가 놓인다. 다 모으면 빨간 도장. */
 .rc-album .rc-album-panel {
-  padding-left: 54px; border-radius: 10px 22px 22px 10px;
-  background:
-    repeating-linear-gradient(180deg, transparent 0 33px, #b8d8d533 33px 35px),
-    linear-gradient(90deg, #f3c6c6 0 2px, transparent 2px) 40px 0 / 2px 100% no-repeat,
-    linear-gradient(180deg, #fffdf4, #fbf3dc);
-  box-shadow: 0 18px 40px #0006, inset 0 0 0 3px var(--rc-accent), -6px 0 0 #0a7069;
+  padding: clamp(40px, 7vh, 62px) clamp(26px, 4vw, 52px) clamp(22px, 4vh, 34px);
+  border-radius: 0; background: var(--rc-art-notebook) center / 100% 100% no-repeat; box-shadow: none;
+  filter: drop-shadow(0 18px 26px #0008);
 }
-.rc-album .rc-album-panel::before {
-  content: ""; position: absolute; left: 10px; top: 18px; bottom: 18px; width: 20px; pointer-events: none;
-  background: radial-gradient(circle at 10px 12px, #103e43 0 5px, #e8eceb 5.5px 8px, transparent 8.5px) 0 0 / 20px 34px repeat-y;
-}
+.rc-album .rc-album-head { padding-left: clamp(30px, 4vw, 48px); } /* 왼쪽 위 클립 그림을 비켜 선다 */
+.rc-album .rc-album-head span { background: #0a706922; }
 .rc-album.is-full .rc-album-panel::after {
-  content: "해결"; position: absolute; right: 74px; top: 10px; padding: 2px 12px; pointer-events: none;
-  border: 3px solid #c0392b; border-radius: 10px; color: #c0392b; font-size: 22px; font-weight: 900; letter-spacing: .1em;
-  transform: rotate(-10deg); opacity: .85;
+  content: ""; position: absolute; right: clamp(88px, 11vw, 130px); top: clamp(8px, 2vh, 22px); width: clamp(64px, 12vh, 104px); aspect-ratio: 1; pointer-events: none;
+  background: var(--rc-art-stamp) center / contain no-repeat; transform: rotate(-12deg);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .rc-album .rc-album-panel { animation: rc-notebook-open .38s cubic-bezier(.2,.8,.2,1) both; transform-origin: left center; }
-  .rc-album.is-full .rc-album-panel::after { animation: rc-stamp .45s .3s cubic-bezier(.3,1.6,.5,1) both; }
+  .rc-album .rc-album-panel { animation: rc-notebook-open .4s cubic-bezier(.2,.8,.2,1) both; transform-origin: center top; }
+  .rc-album.is-full .rc-album-panel::after { animation: rc-stamp .45s .32s cubic-bezier(.3,1.6,.5,1) both; }
 }
-@keyframes rc-notebook-open { from { transform: perspective(1200px) rotateY(-28deg) scale(.96); opacity: 0; } }
-@keyframes rc-stamp { from { transform: rotate(-10deg) scale(2.2); opacity: 0; } }
+@keyframes rc-notebook-open { from { transform: perspective(1200px) rotateX(-34deg) translateY(30px) scale(.94); opacity: 0; } }
+@keyframes rc-stamp { from { transform: rotate(-12deg) scale(2.4); opacity: 0; } }
 body.reduced .rc-album .rc-album-panel, body.reduced .rc-album.is-full .rc-album-panel::after { animation: none; }
-
-/* 형광 손전등 능력 버튼: 아직 비추지 않은 자리가 있으면 보라빛이 숨 쉰다. */
-#app .map-page .map-light { background: #3f2c58; color: #f1e6ff; border-color: #fff2cc; }
-#app .map-page .map-light:hover { background: #583c78; }
-#app .map-page .map-light[data-fresh] { box-shadow: 0 0 0 3px #b48cff88, 0 3px 10px #2a183f66; }
-@media (prefers-reduced-motion: no-preference) {
-  #app .map-page .map-light[data-fresh] > svg { animation: map-light-glow 1.6s ease-in-out infinite; }
-}
-@keyframes map-light-glow { 50% { transform: rotate(-12deg) scale(1.12); filter: drop-shadow(0 0 4px #d7c2ff); } }
-body.reduced #app .map-page .map-light[data-fresh] > svg { animation: none; }
