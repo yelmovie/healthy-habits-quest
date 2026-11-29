@@ -22,6 +22,7 @@ let instance:RewardCards|undefined;
 function rewards(){
  return instance??=createRewardCards({
   setName:'보이지 않는 흔적 성취 카드',
+  albumTitle:'수사 수첩',
   cards:PLACES.map((place,i)=>({id:String(i),title:TITLES[i],stage:place.name,art:asset(`reward-cards/card-${i+1}-${i}`),thumb:asset(`reward-cards/thumb-${i+1}-${i}`)})),
   theme:{accent:'#12a097',accent2:'#0a7069',glow:'#d8f2ef',ink:'#103e43'},
   particles:['bubble','drop','spark','star'],

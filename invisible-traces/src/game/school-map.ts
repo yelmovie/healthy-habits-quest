@@ -30,6 +30,11 @@ export const PLACES: Place[] = [
  {name:'운동장',to:'운동장으로',node:'track',label:{x:742,y:372},hit:[570,320,380,170]},
 ];
 
+/** 장소마다 형광 손전등으로 비춰 볼 길 위 자리(미션 순서). 그 미션을 마치면 열린다. */
+export const TRACE_SPOTS: Point[] = [{x:522,y:298},{x:362,y:345},{x:625,y:262},{x:735,y:264},{x:676,y:310}];
+/** 성취 카드 다섯 장을 다 모으면 생기는 탐정단 기념탑 자리(발밑 좌표). */
+export const MONUMENT: Point = {x:600,y:302};
+
 export const START_NODE = 'gate';
 export const STOP_RADIUS = 10;
 

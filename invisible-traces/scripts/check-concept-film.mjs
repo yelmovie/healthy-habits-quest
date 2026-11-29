@@ -13,6 +13,10 @@ for (const [w, h, reduced] of [[1280, 800, false], [1024, 768, false], [915, 412
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(url);
   await page.locator('[data-action="start"]').click();
+  // 새 기록은 인트로 영상 뒤 지도로 간다. 연구 기록 버튼은 활동 화면 머리글에 있으므로 첫 미션에 들어간다.
+  await page.locator('.story-film-skip').click();
+  await page.locator('.map-next-cue').click();
+  await page.locator('.activity-layout').waitFor();
   await page.locator('[data-action="records"]:visible').first().click();
   await page.locator('.science-recall summary').click();
   const video = page.locator('.science-recall-film video');

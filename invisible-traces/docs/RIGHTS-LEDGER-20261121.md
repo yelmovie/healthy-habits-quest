@@ -101,3 +101,9 @@
 - 두 줄이 남는 이유: 17은 생성 그림이 아니라 손으로 쓴 SVG이고, 20은 글자를 구운 macOS 시스템 글꼴의 배포 조건 기록이 없다. 둘 다 사용자 확인의 범위 밖이라 고치지 않았다.
 - 이야기 영상 줄(20b)은 2026-11-22 파이널 장면 F-1의 Gemini 영상 교체(`6ee0b6d`)까지 반영되어 「임시 판」으로 남은 줄이 없다(`docs/story-films-20261121/README.md`와 일치).
 - 사용자 자료 대기: OpenAI·ElevenLabs Creator·Suno Premier·구글 AI Pro(Flow·Gemini 앱) 요금제 화면 사본, 지도 파이널 영상 글꼴 결정.
+
+## 2026-11-30 추가 (지도 고도화)
+
+| 32 | `assets/map-monument-20261130.webp`(성취 카드 다섯 장을 모으면 지도에 서는 탐정단 기념탑, 37×74) | Codex 내장 GPT 이미지(`gpt-imagegen` 스킬, 사용자 ChatGPT 유료 요금제), 지도 그림을 참고 그림으로 붙임, sharp로 다듬어 webp | 2026-11-30 생성. 외장 원본 `.tmp/map-upgrade-20261130/gen/badge-monument.png`(저장소 밖), 배포본 SHA-256 앞 16자리 `bd9d5ef58a6fc355` | 그림 1~16줄과 같은 생성 그림 조건 | `docs/MAP-UPGRADE-20261130.md` |
+
+- 형광 손자국·발자국, 안개, 손전등 빛줄기, 수첩 무늬는 그림 파일 없이 코드(캔버스·CSS)로 그린다.

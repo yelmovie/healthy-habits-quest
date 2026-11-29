@@ -2,6 +2,8 @@ export type RewardSound = 'whoosh' | 'reveal' | 'epic' | 'slot' | 'complete';
 export interface RewardCard { id: string; title: string; stage: string; art: string; thumb?: string; rarity?: number; bonus?: boolean }
 export interface RewardCardsConfig {
   setName: string;
+  /** Album heading; defaults to setName. */
+  albumTitle?: string;
   cards: RewardCard[];
   theme: { accent: string; accent2: string; glow: string; ink?: string; back?: string };
   particles: string[];

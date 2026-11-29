@@ -300,7 +300,7 @@ export function createRewardCards(config) {
     const wasInert = !!root?.hasAttribute('inert');
     const focusBefore = document.activeElement;
     const layer = document.createElement('div');
-    layer.className = 'rc-layer rc-album is-open is-revealed';
+    layer.className = `rc-layer rc-album is-open is-revealed${owned.every(Boolean) ? ' is-full' : ''}`;
     layer.style.cssText = themeStyle();
     layer.setAttribute('role', 'dialog');
     layer.setAttribute('aria-modal', 'true');
@@ -308,7 +308,7 @@ export function createRewardCards(config) {
     const count = owned.filter(Boolean).length;
     layer.innerHTML = `<div class="rc-scrim" data-album-close></div>
       <div class="rc-album-panel">
-        <div class="rc-album-head"><strong>${esc(config.setName)}</strong><span>${count}/${total}</span><button type="button" class="rc-album-close" data-album-close aria-label="보관함 닫기">✕</button></div>
+        <div class="rc-album-head"><strong>${esc(config.albumTitle ?? config.setName)}</strong><span>${count}/${total}</span><button type="button" class="rc-album-close" data-album-close aria-label="보관함 닫기">✕</button></div>
         <div class="rc-album-row" style="--n:${total}">${cards.map((card, i) => owned[i]
           ? `<button type="button" class="rc-album-item" data-album-card="${i}" aria-label="${esc(card.title)} 크게 보기">${cardHtml(i, 'is-mini')}</button>`
           : `<div class="rc-album-item is-locked" aria-label="아직 못 얻은 카드 ${i + 1}"><div class="rc-locked"><i>?</i><span>${esc(card.stage)}</span><small>악당을 물리치면 열려요</small></div></div>`).join('')}</div>

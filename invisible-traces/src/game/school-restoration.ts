@@ -42,6 +42,19 @@ export function schoolBuildingPatch(source:HTMLImageElement,index:number,complet
  }
  return {canvas,x,y};
 }
+/** 아직 조사하지 않은 구역을 덮는 옅은 안개. 건물 윤곽을 흐리게 넓혀 그려서 밑의 실루엣이 비친다. */
+export function schoolFogPatch(index:number,thick:boolean){
+ const {outline}=campus[index],xs=outline.map(p=>p[0]*scale),ys=outline.map(p=>p[1]*scale),pad=34;
+ const x=Math.floor(Math.min(...xs))-pad,y=Math.floor(Math.min(...ys))-pad;
+ const canvas=document.createElement('canvas');canvas.width=Math.ceil(Math.max(...xs)-x)+pad;canvas.height=Math.ceil(Math.max(...ys)-y)+pad;
+ const c=canvas.getContext('2d')!;c.translate(-x,-y);c.filter='blur(12px)';
+ c.fillStyle=thick?'rgba(226,236,246,.72)':'rgba(236,244,250,.5)';
+ c.beginPath();outline.forEach(([a,b],i)=>i?c.lineTo(a*scale,b*scale):c.moveTo(a*scale,b*scale));c.closePath();c.fill();
+ // 가장자리에 구름 덩어리를 몇 개 얹어 안개처럼 보이게 한다(같은 장소는 늘 같은 모양).
+ c.fillStyle=thick?'rgba(244,248,252,.55)':'rgba(248,251,253,.4)';
+ outline.forEach(([a,b],i)=>{if(i%2)return;c.beginPath();c.arc(a*scale,b*scale,16+(i*7)%14,0,Math.PI*2);c.fill();});
+ return {canvas,x,y};
+}
 export function schoolCelebration(scene:Phaser.Scene,at:Point){
  const g=scene.add.graphics({x:at.x,y:at.y}).setDepth(5);
  g.fillStyle(0x165c62,.8).fillEllipse(0,0,69,22);

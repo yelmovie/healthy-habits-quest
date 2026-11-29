@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EDGES, MAP_SIZE, NODES, PLACES, START_NODE, nearestOnRoad, placeAt, placeHit, pointAlong, routeBetween, routeLength, step } from '../src/game/school-map';
+import { EDGES, MAP_SIZE, MONUMENT, NODES, PLACES, START_NODE, TRACE_SPOTS, nearestOnRoad, placeAt, placeHit, pointAlong, routeBetween, routeLength, step } from '../src/game/school-map';
 
 const near = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y) < .01;
 
@@ -79,4 +79,11 @@ test('건물 누르기: 그림의 건물 영역이 해당 장소로 이어진다
   assert.equal(placeHit({ x: 620, y: 120 }), 2);
   assert.equal(placeHit({ x: 760, y: 420 }), 4);
   assert.equal(placeHit({ x: 20, y: 520 }), -1);
+});
+
+test('형광 손전등 자리: 장소마다 하나씩 길 위에 있고 서로 떨어져 있다, 기념탑은 그림 안', () => {
+  assert.equal(TRACE_SPOTS.length, PLACES.length);
+  for (const p of TRACE_SPOTS) assert.ok(nearestOnRoad(p).gap < 1, '손전등 자리는 걸어서 닿는 길 위');
+  for (const [i, a] of TRACE_SPOTS.entries()) for (const b of TRACE_SPOTS.slice(i + 1)) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 40);
+  assert.ok(MONUMENT.x > 0 && MONUMENT.x < MAP_SIZE.width && MONUMENT.y > 74 && MONUMENT.y < MAP_SIZE.height);
 });
