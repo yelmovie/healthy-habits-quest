@@ -14,7 +14,9 @@ const nodeIcons = ['book', 'hand', 'ball', 'hand', 'door', 'hand'];
 // 사물 그림: 책·손·공·손·문손잡이·손. 같은 손이라도 이름표로 누구의 손인지 구분한다.
 const nodeArt = [labAssets.book, labAssets.handPalm, labAssets.ball, labAssets.handPalm, labAssets.door, labAssets.handPalm];
 const nodeImage = (i: number) => `<img src="${nodeArt[i].src}" alt="" width="${nodeArt[i].width}" height="${nodeArt[i].height}" decoding="async" draggable="false">`;
-const interventionNames = ['공을 만지기 전', '공을 만진 뒤', '다른 친구가 쓴 뒤', '문손잡이에 옮겨진 뒤'];
+/** 손 씻기 전후 비교 숫자. 숫자 옆에 모형 속 흔적이라는 뜻을 함께 쓴다(실제 감염자 수가 아님). */
+export const traceResult = (before: number, after: number) => `모형 속 흔적 ${before}곳 → ${after}곳 (실제 감염자 수가 아니에요)`;
+const interventionNames =['공을 만지기 전', '공을 만진 뒤', '다른 친구가 쓴 뒤', '문손잡이에 옮겨진 뒤'];
 function traceStop(s: State, node: string, i: number, trace: Set<string>, avoided: string[]): string {
   const tick = DATA.p05.intervention.allowedTicks[i - 1];
   const source = s.timeline.source === node;
@@ -24,7 +26,7 @@ function traceStop(s: State, node: string, i: number, trace: Set<string>, avoide
   const tried = canWash && s.timeline.tried.includes(tick);
   const tag = choosingSource || canWash ? 'button' : 'div';
   const timing = interventionNames[i - 1];
-  const count = tried ? `흔적 ${contactAt(5, tick).size}곳` : '';
+  const count = tried ? `모형 흔적 ${contactAt(5, tick).size}곳` : '';
   const action = choosingSource
     ? `data-action="source" data-id="${node}" aria-pressed="${source}"`
     : canWash ? `data-action="intervene" data-id="${tick}" aria-label="${timing} 손 씻기${tried?`, ${count}`:''}" aria-pressed="${isActive}"` : '';
@@ -51,7 +53,7 @@ export function tracingPages(s: State, v: View): string {
           </div>
         </section>
       </div>
-      <div class="tracing-play-row">${playbackControls(v, 'timeline')}<div class="tracing-time-controls"><input id="tracing-time" aria-label="사건 시간 되감기" data-range="timeline" type="range" min="0" max="5" step="0.1" value="${s.timeline.tick}"><span class="trace-model-note" id="prevention-result"><span>${s.timeline.intervention===null?'':`흔적 ${before.size}곳 → ${trace.size}곳`}</span></span><span id="time-label">사건 ${s.timeline.tick.toFixed(1)} / 5</span></div></div></section>`;
+      <div class="tracing-play-row">${playbackControls(v, 'timeline')}<div class="tracing-time-controls"><input id="tracing-time" aria-label="사건 시간 되감기" data-range="timeline" type="range" min="0" max="5" step="0.1" value="${s.timeline.tick}"><span class="trace-model-note" id="prevention-result"><span>${s.timeline.intervention===null?'':traceResult(before.size,trace.size)}</span></span><span id="time-label">사건 ${s.timeline.tick.toFixed(1)} / 5</span></div></div></section>`;
   }
   if (s.route === 'P06') {
     // 접촉 실험은 P05 기록과 같은 장면이라 탭을 따로 두지 않는다(자동으로 기록됨).

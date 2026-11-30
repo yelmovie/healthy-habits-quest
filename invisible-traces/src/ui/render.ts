@@ -1,5 +1,5 @@
 import {conceptRecall} from './concept-recall';
-import {nextInstruction} from './learning-guidance';
+import {nextInstruction,progressLabel,CLUE_RECHECK} from './learning-guidance';
 import {DATA,STAGES,PAGES,LABS,SITES,CLUE_NAMES,asset} from '../data/game';
 import {branches,type State} from '../simulation/model';
 import {icon} from './icons';
@@ -49,8 +49,8 @@ export function map(s:State,v:View){const {open,done,next}=mapStatus(s,v);const 
 export function gateHint(s:State):string {
  switch(s.route){
  case 'P01':return `신호를 ${DATA.p01.requiredSites.filter(x=>!s.found.includes(x)).length}곳 더 찾아보세요.`;
- case 'P02':return s.clues.length<5?`단서를 ${5-s.clues.length}개 더 담아보세요.`:'사건과 관계가 먼 단서가 섞여 있어요. 다시 비교해 바꿔보세요.';
- case 'P03':return `설명한 관계 ${branches(s)} / 2 · 단서를 알맞은 생활 상황에 이어보세요.`;
+ case 'P02':return s.clues.length<5?`단서를 ${5-s.clues.length}개 더 담아보세요.`:CLUE_RECHECK;
+ case 'P03':return `연결한 관계 ${branches(s)}가지 · 목표 ${DATA.p03.minExplainedBranches}가지 이상 · 단서를 알맞은 생활 상황에 이어보세요.`;
  case 'P04':return `영향 카드를 ${DATA.p04.links.filter(x=>s.impacts[x.domain]!==x.id).length}개 더 연결해 보세요.`;
  case 'P05':return s.timeline.source!=='book'?'시간을 처음으로 되감고, 흔적이 처음 시작된 물체를 눌러보세요.':s.timeline.tried.length<2?'손 씻을 때를 두 번 이상 넣어 흔적 수를 비교해 보세요.':'흔적이 가장 적게 남는 이른 때를 찾아보세요.';
  case 'P06':{const n=LABS.filter(x=>!s.labs.done.includes(x.id)).length;return n?`실험을 ${n}개 더 해보세요.`:'닫힌 교실에서 기침할 때 바꿀 행동 두 가지를 골라보세요.';}
@@ -58,15 +58,6 @@ export function gateHint(s:State):string {
  case 'P08':{const a=DATA.p07.actionPool.find(x=>x.id===s.experiment.action);if(!a)return '조건 실험실에서 행동을 먼저 골라주세요.';return s.experiment.pinned!==a.differenceEvent?'두 장면이 달라지는 순간에 차이 지점을 표시해 보세요.':'바꾼 행동과 이어지는 결과를 골라 연결해 보세요.';}
  case 'P09':return !s.strategy.placements.length?'행동 카드를 고른 뒤 장소를 눌러 배치해 보세요.':!s.strategy.simulated?'작전 실행을 눌러 계획을 확인해 보세요.':'남은 연결을 살펴보고 계획을 고쳐 다시 실행해 보세요.';
  case 'P10':return s.final.phase==='report'?'직접 실천하기를 눌러 계획을 적용해 보세요.':`계획 ${s.strategy.placements.length-s.final.applied.length}개를 더 실천해 보세요.`;
- default:return '';
- }
-}
-function progressLabel(s:State):string {
- switch(s.route){
- case 'P01':return `신호 ${s.found.length} / ${DATA.p01.requiredSites.length}`;
- case 'P03':return `관계 ${branches(s)} / 2`;
- case 'P04':return `연결 ${Object.keys(s.impacts).length} / 3`;
- case 'P10':return `실천 ${s.final.applied.length} / ${s.strategy.placements.length}`;
  default:return '';
  }
 }
@@ -89,4 +80,4 @@ export function pageContent(s:State,v:View):string {
  if(page<=6)return tracingPages(s,v);
  return strategyPages(s,v);
 }
-export function records(s:State){return `<h2>연구 기록</h2>${conceptRecall()}<div class="record-list">${DATA.evidence.map(e=>`<div class="record-entry ${s.evidence.includes(e.id)?'ready':''}"><span class="record-icon">${icon(s.evidence.includes(e.id)?'check':'lock',22)}</span><div><b>${e.name}</b><p>${s.evidence.includes(e.id)?e.id==='E1'?s.clues.map(id=>CLUE_NAMES[id]).join(' · '):e.id==='E2'?`설명한 관계 ${branches(s)}가지 · 생활 영향 3영역`:e.id==='E3'?'흔적의 이동과 다섯 생활 상황을 조사했어요.':e.id==='E4'?`${actionName(s.experiment.action)} 전후의 차이를 설명했어요.`:s.strategy.placements.map(p=>`${SITES.find(x=>x.id===p.site)?.name}: ${actionName(p.actionId)}`).join(' · '):'앞으로 탐구하며 채워갈 기록이에요.'}</p></div></div>`).join('')}</div>`;}
+export function records(s:State){return `<h2>연구 기록</h2>${conceptRecall()}<div class="record-list">${DATA.evidence.map(e=>`<div class="record-entry ${s.evidence.includes(e.id)?'ready':''}"><span class="record-icon">${icon(s.evidence.includes(e.id)?'check':'lock',22)}</span><div><b>${e.name}</b><p>${s.evidence.includes(e.id)?e.id==='E1'?s.clues.map(id=>CLUE_NAMES[id]).join(' · '):e.id==='E2'?`설명한 관계 ${branches(s)}가지 · 생활 영향 3영역`:e.id==='E3'?'흔적의 이동과 다섯 생활 상황을 조사했어요.':e.id==='E4'?`${actionName(s.experiment.action)} 전후의 차이를 설명했어요.`:s.strategy.placements.map(p=>`${SITES.find(x=>x.id===p.site)?.name}: ${actionName(p.actionId)}`).join(' · '):'앞으로 탐구하며 채워갈 기록이에요.'}</p></div></div>`).join('')}</div>${s.evidence.includes('E3')?'<div class="modal-actions"><button class="btn primary" data-modal="transfer-open">새 장면에 써 보기</button></div>':''}`;}

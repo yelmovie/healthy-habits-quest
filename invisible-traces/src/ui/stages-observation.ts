@@ -4,6 +4,7 @@ import type {State} from '../simulation/model';
 import type {View} from './render';
 import {btn,image} from './render-parts';
 import {icon} from './icons';
+import {clueCheckLabel} from './learning-guidance';
 
 // 생활 영역 그림: 집에서 쉬는 아이·빈자리가 생긴 모둠·바뀐 학급 일정
 const IMPACT_ART=['impact-self-20261116','impact-others-20261116','impact-school-20261116'];
@@ -49,7 +50,7 @@ export function observationPages(s:State,v:View):string {
           <div class="clue-visual"><div class="clue-scene" aria-label="${siteNames[v.site]} 조사 그림">${image(SITES.find(x=>x.id===v.site)!.image,'clue-backdrop')}${clues.map(c=>clueHotspot(c,s,v)).join('')}</div></div>
           ${inspected?`<div class="clue-field-note" role="status">${icon(CLUE_ICONS[inspected.id],23)}<div><b>${CLUE_NAMES[inspected.id]}</b><span>${inspected.text}</span></div></div>`:''}
         </div>
-        <aside class="evidence-tray"><div class="panel-heading ${v.replacement?'obs-replacement':''}">${icon('bag',22)}<b>단서함 ${s.clues.length}/5</b></div><div class="obs-evidence-slots ${review||v.replacement?'reviewing':''}">${Array.from({length:5},(_,i)=>{const id=s.clues[i];return id?`<button class="evidence-slot filled" data-action="remove-clue" data-id="${id}" aria-label="${CLUE_NAMES[id]} ${v.replacement?'교체':'빼기'}">${icon(CLUE_ICONS[id],20)}<b>${CLUE_NAMES[id]}</b>${icon(v.replacement?'undo':'close',17)}</button>`:`<div class="evidence-slot" aria-hidden="true">${icon('bag',20)}</div>`;}).join('')}</div></aside></div>
+        <aside class="evidence-tray"><div class="panel-heading ${v.replacement?'obs-replacement':''}">${icon('bag',22)}<b>단서함 ${s.clues.length}/5</b></div><p class="obs-clue-check" role="status">${clueCheckLabel(s)}</p><div class="obs-evidence-slots ${review||v.replacement?'reviewing':''}">${Array.from({length:5},(_,i)=>{const id=s.clues[i];return id?`<button class="evidence-slot filled" data-action="remove-clue" data-id="${id}" aria-label="${CLUE_NAMES[id]} ${v.replacement?'교체':'빼기'}">${icon(CLUE_ICONS[id],20)}<b>${CLUE_NAMES[id]}</b>${icon(v.replacement?'undo':'close',17)}</button>`:`<div class="evidence-slot" aria-hidden="true">${icon('bag',20)}</div>`;}).join('')}</div></aside></div>
       </section>`;
     }
     case 'P03':{

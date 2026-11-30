@@ -47,3 +47,12 @@
   .large-text .activity-layout .page-content > .tracing-p06 { min-height: 600px; flex-shrink: 0; }
 }
 @media print { .ending-share { display: none; } }
+/* 새 장면에 써 보기(연구 기록 창) */
+.transfer-flow { display: flex; flex-wrap: wrap; gap: .5rem; margin: .7rem 0; padding: 0; list-style: none; }
+.transfer-flow li { flex: 1 1 10rem; display: flex; align-items: center; gap: .5rem; padding: .55rem .7rem; border-radius: var(--radius-sm); background: var(--surface-2); line-height: 1.4; }
+.transfer-flow svg { flex: none; color: var(--teal-strong); }
+.transfer-pick { display: flex; flex-wrap: wrap; gap: .45rem; margin: .7rem 0 0; padding: 0; border: 0; min-width: 0; }
+.transfer-pick legend { padding: 0; margin-bottom: .35rem; font-weight: 800; }
+.transfer-pick .btn { min-height: 48px; }
+.transfer-feedback { min-height: 1.5em; margin: .8rem 0 .3rem; font-weight: 750; color: var(--ink); }
+.transfer-feedback.ok { color: var(--teal-strong); }

@@ -1,7 +1,24 @@
 import { icon } from './icons';
 import { DATA, PAGES } from '../data/game';
-import { nextPlacement, type State } from '../simulation/model';
+import { branches, nextPlacement, type State } from '../simulation/model';
 import type { View } from './render';
+
+// 단서 5개가 찬 뒤의 오답 안내. 어느 단서가 틀렸는지는 알려 주지 않고, 그 흔적이 앞뒤 장소에서도 이어지는지 찾게 한다.
+// 앞 두 문장은 기존 음성(p02-retry)과 같은 글이라 그대로 읽힌다.
+export const CLUE_RECHECK = '사건과 관계가 먼 단서가 섞여 있어요. 다시 비교해 바꿔보세요. 같은 흔적이 앞 장소와 다음 장소에서도 이어지는지 찾아봐요.';
+/** 「단서 5개」와 따로 보여 주는 확인 상태: 다섯 개를 다 모아야 사건과 이어지는지 확인한다. */
+export const clueCheckLabel = (s: State) => `사건과 이어지는지 ${s.completed.includes('P02') ? '확인 완료' : s.clues.length === 5 ? '다시 비교' : '확인 전'}`;
+/** 아래 막대의 진행 표시. 최소 목표와 지금까지 한 개수를 한 분수로 섞지 않는다(「관계 3/2」 방지). */
+export function progressLabel(s: State): string {
+  switch (s.route) {
+    case 'P01': return `신호 ${s.found.length} / ${DATA.p01.requiredSites.length}`;
+    case 'P02': return `단서 ${s.clues.length} / 5 · ${clueCheckLabel(s)}`;
+    case 'P03': return `연결한 관계 ${branches(s)}가지 · 목표 ${DATA.p03.minExplainedBranches}가지 이상`;
+    case 'P04': return `연결 ${Object.keys(s.impacts).length} / 3`;
+    case 'P10': return `실천 ${s.final.applied.length} / ${s.strategy.placements.length}`;
+    default: return '';
+  }
+}
 
 // Keep the instruction tied to the learner's state without identifying an answer.
 export function nextInstruction(s: State, v: View): string {
@@ -9,7 +26,7 @@ export function nextInstruction(s: State, v: View): string {
   switch (s.route) {
     case 'P01': return '돋보기를 움직이거나 보랏빛을 눌러요.';
     case 'P02': return v.replacement ? '단서함에서 바꿀 단서를 눌러요.'
-      : s.clues.length === 5 ? '사건과 연결되는 단서인지 비교해요.' : '그림을 눌러 사건의 단서 5개를 모아요.';
+      : s.clues.length === 5 ? '사건과 이어지는 단서인지 앞뒤 장소에서 비교해요.' : '그림을 눌러 사건의 단서 5개를 모아요.';
     case 'P03': return v.clue ? '이 단서와 이어지는 생활 상황을 눌러요.' : '연결할 단서를 골라요.';
     case 'P04': return '카드 속 일이 누구에게 생길지 그림을 골라요.';
     case 'P05':
@@ -51,7 +68,7 @@ export function nextInstruction(s: State, v: View): string {
 
 export function recheckInstruction(s: State, v: View): string {
   switch(s.route) {
-    case 'P02': return '그림 속 단서를 다시 눌러 그 장소와 행동을 살펴봐요. 지금 조사하는 상황과 연결되는 근거가 있는지 비교해요.';
+    case 'P02': return '그림 속 단서를 다시 눌러 그 장소와 행동을 살펴봐요. 같은 흔적이 앞 장소와 다음 장소에서도 이어지는지 찾아 비교해요.';
     case 'P03': case 'P04': return '카드를 눌러 관찰 문장을 다시 읽어요. 고른 생활 장면에서 같은 변화가 있는지 살펴봐요.';
     case 'P05': case 'P08': return '시간 막대를 움직여 앞뒤 장면의 같은 곳을 봐요. 흔적이 나타난 곳과 사라진 곳을 비교해요.';
     case 'P06': return '살펴본 실험의 처음과 결과를 비교해요. 어떤 조건을 바꿨고 흔적이 어디까지 남았는지 확인해요.';

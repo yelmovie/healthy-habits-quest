@@ -18,7 +18,7 @@ export interface MapOptions {
  /** 성취 카드를 다 모았으면 참: 지도에 탐정단 기념탑을 세운다. */
  decorated:boolean;
  /** 형광 손전등(light)으로 손자국을 비추거나 돋보기(lens)로 발자국 길을 따라갔을 때. first는 이번에 처음 드러난 것인지. */
- onTrace?:(tool:'light'|'lens',first:boolean)=>void;
+ onTrace?:(tool:'light'|'lens',first:boolean,place:number)=>void;
  onSelect:(stage:number)=>void;onMove:(p:Point)=>void;onView:(mode:'follow'|'free'|'overview')=>void;onStop:(place:number)=>void;
 }
 export interface MapHandle { travel:(stage:number)=>Promise<boolean>;cancel:()=>void;destroy:()=>void;decorate:()=>void }
@@ -219,7 +219,7 @@ export async function createMap(parent:HTMLElement,options:MapOptions):Promise<M
    shownTraces.add(i);this.paintAbilities();
    this.tweens.killTweensOf([t.ring,t.prints]);
    if(Math.abs(spot.x-this.pos.x)>2)this.facing=spot.x>this.pos.x?1:-1;
-   options.onTrace?.('light',first);
+   options.onTrace?.('light',first,i);
    if(options.reduced){t.ring.setVisible(false);t.prints.setAlpha(.9);return;}
    const hx=this.pos.x+this.facing*12,hy=this.pos.y-24,angle=Math.atan2(spot.y-8-hy,spot.x-hx),reach=Math.hypot(spot.x-hx,spot.y-hy)+36;
    const beam=this.add.image(hx,hy,'ui-fx-beam').setOrigin(.03,.5).setDepth(this.hero.depth+1).setRotation(angle-.32).setAlpha(0);
@@ -243,7 +243,7 @@ export async function createMap(parent:HTMLElement,options:MapOptions):Promise<M
   follow(k:number){
    const steps=this.trails[k],route=routeBetween(TRACE_SPOTS[k],TRACE_SPOTS[k+1]),length=routeLength(route),first=!shownTrails.has(k);
    shownTrails.add(k);this.paintAbilities();
-   options.onTrace?.('lens',first);
+   options.onTrace?.('lens',first,k);
    this.tweens.killTweensOf(steps.map(s=>s.sprite));
    if(options.reduced){for(const s of steps)s.sprite.setAlpha(.9);return;}
    for(const s of steps)s.sprite.setAlpha(0);
