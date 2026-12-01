@@ -1,0 +1,40 @@
+// 나의 성취 기록(학생) · 성취 기록 요약(교사). 저장 값은 model의 achievement, 단계는 그때그때 계산한다.
+import { DATA, PAGES } from '../data/game';
+import { standardLevel, type Level, type State } from '../simulation/model';
+import { icon } from './icons';
+
+/** 성취기준을 아이 말로(코드 standards 요약문을 옮김). */
+const KID: Record<string, string> = {
+  '4과08-01': '생활 속 감염병 이야기를 찾고, 우리 생활이 어떻게 달라지는지 말해요.',
+  '4과08-02': '흔적이 손·물건·침방울·공기·물로 옮겨 가는 과정을 설명해요.',
+  '4과08-03': '예방 수칙을 계획하고 직접 실천해요.',
+};
+const LEVEL: Record<Level, { text: string; icon: string }> = {
+  solo: { text: '혼자 해냈어요', icon: 'spark' },
+  helped: { text: '도움받아 해냈어요', icon: 'people' },
+  done: { text: '해냈어요', icon: 'check' },
+  going: { text: '아직 도전 중', icon: 'clock' },
+};
+const pagesOf = (code: string) => PAGES.filter(p => (p.standards as string[]).includes(code));
+const badge = (l: Level) => `<span class="ach-badge ach-${l}">${icon(LEVEL[l].icon, 20)}${LEVEL[l].text}</span>`;
+
+export function achievementPanel(s: State): string {
+  return `<section class="ach-panel" aria-label="나의 성취 기록"><h3>나의 성취 기록</h3><ul>${DATA.standards.map(st => {
+    const level = standardLevel(s, st.id), again = pagesOf(st.id).some(p => s.achievement.again.includes(p.id));
+    return `<li><p>${KID[st.id] ?? st.focus}</p>${badge(level)}${again ? '<small>다시 도전해서 해냈어요</small>' : ''}</li>`;
+  }).join('')}</ul></section>`;
+}
+
+/** 교사용 한 장: 이름·개인정보 없음, 이 기기 안의 기록만. */
+export function achievementSheet(s: State): string {
+  const cell = (id: string) => {
+    if (!s.completed.includes(id)) return ['아직', '-', '-'];
+    const e = s.achievement.log[id], again = s.achievement.again.includes(id) ? ' · 다시 하기로 해냄' : '';
+    return e ? ['완료' + again, `${e.tries}번`, e.hints ? `${e.hints}단계` : '쓰지 않음'] : ['완료(기록 전)' + again, '-', '-'];
+  };
+  return `<section class="ach-sheet" aria-label="학생 성취 기록 요약"><h3>학생 성취 기록 요약</h3><p class="ach-note">이 기기의 기록만 보여 줘요. 이름은 저장하지 않고 밖으로 보내지 않아요. 도움 단계: 1 다시 볼 곳 · 2 비교할 단서 · 3 절반 함께 풀기.</p>
+<table><thead><tr><th>성취기준</th><th>단계</th><th>활동</th><th>결과</th><th>틀린 횟수</th><th>가장 높은 도움</th></tr></thead><tbody>${DATA.standards.map(st => {
+    const pages = pagesOf(st.id);
+    return pages.map((p, i) => { const [r, t, h] = cell(p.id); return `<tr>${i ? '' : `<td rowspan="${pages.length}"><b>${st.id}</b><br>${st.focus}</td><td rowspan="${pages.length}">${LEVEL[standardLevel(s, st.id)].text}</td>`}<td>${p.id} ${p.name}</td><td>${r}</td><td>${t}</td><td>${h}</td></tr>`; }).join('');
+  }).join('')}</tbody></table><div class="modal-actions"><button class="btn secondary" data-modal="print-achievement">${icon('file', 20)} 성취 기록 인쇄</button></div></section>`;
+}

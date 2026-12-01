@@ -12,12 +12,14 @@ export interface State {
  strategy:{asked:string[];placements:Placement[];simulated:boolean};
  final:{phase:'report'|'apply'|'restored'|'ending'|'certificate';applied:string[];hands:string[];coreClaimed:boolean};
  restoration:Record<string,number>; mapHits:Record<string,number>; completed:string[]; evidence:string[];
+ /** 성취 기록(2026-12-01 추가 키). log: 이 기록에서 시작한 활동의 틀린 횟수·가장 높은 도움 단계(1~3). again: 다시 하기에서 도움 2단계 안으로 해낸 활동. */
+ achievement:{log:Record<string,{tries:number;hints:number}>;again:string[]};
 }
 /** 배경 음악 크기 기본값(%). 30%가 스위치를 나누기 전의 고정 크기(0.3)와 같다. */
 export const MUSIC_VOLUME=30;
 /** 효과음 크기 기본값(%). 100%가 3차 전에 나던 효과음 크기 그대로다(각 소리의 gain에 곱한다). */
 export const SFX_VOLUME=100;
-export const fresh = ():State => ({version:1,contentVersion:DATA.contentVersion,route:'C00',lastRoute:'C01',settings:{music:true,sfx:true,musicVolume:MUSIC_VOLUME,sfxVolume:SFX_VOLUME,voice:true,reduced:false,large:false},found:[],clues:[],relations:{},impacts:{},timeline:{tick:5,source:'',intervention:null,tried:[]},labs:{active:'contact',done:[],values:{},synthesis:[]},experiment:{action:'',prediction:'',tick:0,pinned:'',explanation:'',baselineSeen:false,reflection:''},strategy:{asked:[],placements:[],simulated:false},final:{phase:'report',applied:[],hands:[],coreClaimed:false},restoration:{},mapHits:{},completed:[],evidence:[]});
+export const fresh = ():State => ({version:1,contentVersion:DATA.contentVersion,route:'C00',lastRoute:'C01',settings:{music:true,sfx:true,musicVolume:MUSIC_VOLUME,sfxVolume:SFX_VOLUME,voice:true,reduced:false,large:false},found:[],clues:[],relations:{},impacts:{},timeline:{tick:5,source:'',intervention:null,tried:[]},labs:{active:'contact',done:[],values:{},synthesis:[]},experiment:{action:'',prediction:'',tick:0,pinned:'',explanation:'',baselineSeen:false,reflection:''},strategy:{asked:[],placements:[],simulated:false},final:{phase:'report',applied:[],hands:[],coreClaimed:false},restoration:{},mapHits:{},completed:[],evidence:[],achievement:{log:{},again:[]}});
 export function contactAt(tick:number,intervention:number|null=null): Set<string> {
  const trace = new Set(DATA.p05.initialTrace);
  const events:({tick:number;id:string;from?:string;to?:string;wash?:boolean})[] = DATA.p05.events.map(e=>({...e}));
@@ -102,6 +104,9 @@ export function sanitize(input:unknown):State {
  if(s.final.phase==='apply'&&pending?.actionId==='washHands'&&s.final.hands.length===3)applyPlacement(s,placementKey(pending));
  derive(s);
  s.restoration=Object.fromEntries(Object.entries(record(r.restoration)).filter(([k,v])=>s.evidence.includes(k)&&Number.isInteger(v)&&Number(v)>=0&&Number(v)<=2).map(([k,v])=>[k,Number(v)]));
+ const ach=record(r.achievement),pageIds=DATA.pages.map(p=>p.id);
+ for(const [id,v]of Object.entries(record(ach.log)))if(pageIds.includes(id)){const e=record(v);s.achievement.log[id]={tries:Math.round(num(e.tries,0,999,0)),hints:Math.round(num(e.hints,0,3,0))};}
+ s.achievement.again=uniq(ach.again,pageIds);
  s.mapHits=normalizeMapHits(r.mapHits,DATA.stages.flatMap((stage,i)=>s.completed.includes(stage.pages[1])?[String(i)]:[]));
  if(!s.completed.includes('P10')&&['restored','ending','certificate'].includes(s.final.phase))s.final.phase='apply';
  const route=str(r.route,['C00','C01',...DATA.pages.map(p=>p.id)],'C00') as Route;
@@ -115,4 +120,20 @@ export function fixtureFor(stage:number,settings:SettingsInput):State {
  if(stage>3){s.timeline.source='book';s.timeline.intervention=1.5;s.timeline.tried=[4.5,1.5];s.labs.done=LABS.map(x=>x.id);s.labs.values={droplet:1,air:1,water:1,saliva:1};s.labs.synthesis=['coughEtiquette','ventilation'];}
  if(stage>4){s.experiment={action:'washHands',prediction:'fewer',tick:5,pinned:'before-meal',explanation:'hand-object-contact',baselineSeen:true,reflection:'matched'};}
  s.route=DATA.stages[stage-1].pages[0] as Route;s.lastRoute=s.route;return derive(s);
+}
+
+// ---------- 성취 기록 ----------
+export type Level='solo'|'helped'|'done'|'going';
+/** 활동에 처음 들어올 때 기록 칸을 만든다. 이미 끝낸 활동이나 이 기능 전에 시작한 활동은 만들지 않는다(없는 사실을 지어내지 않음). */
+export function noteStart(s:State,page:string){if(/^P\d\d$/.test(page)&&!s.completed.includes(page)&&!s.achievement.log[page])s.achievement.log[page]={tries:0,hints:0};}
+/** 틀릴 때마다: 횟수 +1, 그때 받은 도움 단계 가운데 가장 높은 것. 기록 칸이 있고 아직 못 끝낸 활동만. */
+export function noteMiss(s:State,page:string,step:number){const e=s.achievement.log[page];if(!e||s.completed.includes(page))return;e.tries=Math.min(e.tries+1,999);e.hints=Math.max(e.hints,Math.min(3,step));}
+/** 성취기준 하나에 묶인 활동을 모아 단계를 계산한다(저장하지 않는다).
+ * 미완료 있음 → going / 기록 없는 완료가 섞임 → done / 모두 도움 2단계 안(또는 다시 하기로 해냄) → solo / 그 밖 → helped. */
+export function standardLevel(s:State,code:string):Level{
+ const pages=DATA.pages.filter(p=>(p.standards as string[]).includes(code)).map(p=>p.id);
+ if(pages.some(p=>!s.completed.includes(p)))return 'going';
+ const solo=(p:string)=>s.achievement.again.includes(p)||(s.achievement.log[p]?.hints??9)<=2;
+ if(pages.some(p=>!s.achievement.log[p]&&!s.achievement.again.includes(p)))return 'done';
+ return pages.every(solo)?'solo':'helped';
 }

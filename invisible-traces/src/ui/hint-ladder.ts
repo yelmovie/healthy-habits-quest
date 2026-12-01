@@ -2,10 +2,13 @@ import { DATA, SITES, TARGETS, CLUE_NAMES } from '../data/game';
 import { CLUE_RECHECK } from './learning-guidance';
 
 // 틀린 횟수에 따라 안내를 좁힌다: 1번째 다시 볼 곳 → 2번째 비교할 단서 → 3번째 절반을 함께 푼다. 정답은 말하지 않는다.
-// shortcut: 횟수는 저장하지 않는다(활동을 나갔다 오면 1번째부터). 교사가 오답 횟수를 봐야 하면 저장 항목을 추가한다.
+// 단계는 저장하지 않는다(활동을 나갔다 오면 1번째부터). 교사용 횟수·최고 단계는 성취 기록(model noteMiss)에 따로 남긴다.
 const misses = new Map<string, number>();
 /** 그 문제에서 틀린 횟수를 하나 올리고 지금 단계(1~3)를 돌려준다. */
-export function miss(key: string): number { const n = Math.min((misses.get(key) ?? 0) + 1, 3); misses.set(key, n); return n; }
+let onMiss: ((page: string, step: number) => void) | null = null;
+/** 성취 기록이 틀린 횟수·도움 단계를 받는다(키 앞 세 글자가 활동 번호). */
+export const setMissListener = (fn: (page: string, step: number) => void) => { onMiss = fn; };
+export function miss(key: string): number { const n = Math.min((misses.get(key) ?? 0) + 1, 3); misses.set(key, n); onMiss?.(key.slice(0, 3), n); return n; }
 /** 지금 단계(0 = 아직 틀린 적 없음). 화면이 3단계에서 보기를 줄일 때 쓴다. */
 export const missStep = (key: string) => misses.get(key) ?? 0;
 /** 맞혔거나 활동을 옮기면 지운다. */

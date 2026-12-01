@@ -1,0 +1,29 @@
+/* 나의 성취 기록(연구 기록 창) · 학생 성취 기록 요약(교사용 창·인쇄). 단계는 색과 함께 아이콘·글로 구분한다. */
+.ach-panel { margin-top: .8rem; padding: .8rem 1rem; border-radius: var(--radius-sm); background: var(--surface-2); }
+.ach-panel h3 { margin: 0 0 .5rem; font-size: 1.1rem; color: var(--ink); }
+.ach-panel ul { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+.ach-panel li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .2rem .7rem; }
+.ach-panel li p { margin: 0; font-size: 1rem; color: var(--ink); }
+.ach-panel li small { grid-column: 1 / -1; font-size: 1rem; color: var(--ink-2); }
+.ach-badge { display: inline-flex; align-items: center; gap: .3rem; min-height: 36px; padding: .2rem .7rem; border-radius: 999px; border: 2px solid currentColor; background: #fff; font-size: 1rem; font-weight: 700; white-space: nowrap; }
+.ach-solo { color: #0a7069; }
+.ach-helped { color: #5b3fb0; }
+.ach-done { color: #2f5a62; }
+.ach-going { color: #6a5a1e; border-style: dashed; }
+.ach-sheet { margin-top: 1rem; }
+.ach-sheet h3 { margin: 0 0 .3rem; font-size: 1.1rem; }
+.ach-note { font-size: 1rem; color: var(--ink-2); }
+.ach-sheet table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.ach-sheet :is(th, td) { padding: .3rem .4rem; border: 1px solid #c9dcdb; text-align: left; vertical-align: top; }
+.ach-sheet th { background: var(--surface-2); }
+@media (max-width: 760px) { .ach-panel li { grid-template-columns: minmax(0, 1fr); } .ach-sheet table { font-size: .95rem; } }
+@media print {
+  body.print-achievement #app, body.print-achievement .rotate-hint, body.print-achievement #toast { display: none !important; }
+  body.print-achievement #modal-root { display: block !important; }
+  body.print-achievement .modal-backdrop { position: static; display: block; padding: 0; background: none; backdrop-filter: none; }
+  body.print-achievement .modal { position: static; width: auto; max-width: none; max-height: none; overflow: visible; padding: 12mm 14mm; box-shadow: none; background: #fff; }
+  body.print-achievement .modal > :not(.ach-sheet) { display: none !important; }
+  body.print-achievement .ach-sheet { margin: 0; color: #000; }
+  body.print-achievement .ach-sheet .modal-actions { display: none; }
+  body.print-achievement .ach-sheet table { font-size: 11pt; }
+}

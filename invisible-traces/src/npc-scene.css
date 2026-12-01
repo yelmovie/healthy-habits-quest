@@ -9,7 +9,7 @@ dialog.npc-stage-dialog{inset:0;width:100vw;height:100dvh;max-width:none;max-hei
 .npc-stage-panel h2{position:absolute;top:0;left:clamp(16px,3vw,32px);transform:translateY(-69%);margin:0;padding:7px 16px;border:1px solid #ba995d;border-radius:9px;background:#1a4b60;color:#fff0c7;font-size:clamp(18px,2vw,20px);line-height:1.3}
 .npc-stage-panel .npc-stage-caption{margin:0;color:#183849;font-size:clamp(18px,2.2vw,23px);line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;max-height:35dvh;overflow:auto}
 .npc-stage-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px}
-.npc-stage-button{min-height:44px;min-width:44px;padding:7px 13px;border:1px solid #b2a887;border-radius:9px;background:#fffbec;color:#234a5b;font:inherit;font-size:18px;cursor:pointer}
+.npc-stage-button{min-height:48px;min-width:48px;padding:7px 13px;border:1px solid #b2a887;border-radius:9px;background:#fffbec;color:#234a5b;font:inherit;font-size:18px;cursor:pointer}
 .npc-stage-button:focus-visible{outline:3px solid #08778a;outline-offset:2px}
 .npc-stage-primary{margin-left:auto;background:#f2d493;border-color:#ab8950;font-weight:750}
 .npc-stage-status{font-size:18px;color:#765d38}.npc-stage-status:empty{display:none}
@@ -17,6 +17,6 @@ dialog.npc-stage-dialog{inset:0;width:100vw;height:100dvh;max-width:none;max-hei
 @media(max-width:620px) and (min-height:551px){.npc-stage-portrait{width:min(73vw,39dvh,350px)}.npc-stage-art{margin-right:6px}.npc-stage{bottom:max(15px,env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.npc-stage[data-speaking=true] .npc-stage-portrait,.modal-npc[data-speaking=true] .npc-stage-portrait{animation:none}}
 .npc-stage[data-reduced=true] .npc-stage-portrait,.reduced .modal-npc .npc-stage-portrait{animation:none}
-.npc-stage-actions [data-narration-control]{order:-1;min-height:44px;padding:7px 13px;border:1px solid #b2a887;border-radius:9px;background:#fffbec;color:#234a5b}
+.npc-stage-actions [data-narration-control]{order:-1;min-height:48px;padding:7px 13px;border:1px solid #b2a887;border-radius:9px;background:#fffbec;color:#234a5b}
 .npc-stage-actions [data-npc-switch]:disabled{opacity:.55;cursor:default}
 body:has(dialog.npc-stage-dialog[open]) .title-person{visibility:hidden}

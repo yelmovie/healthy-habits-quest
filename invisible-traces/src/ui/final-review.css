@@ -137,7 +137,7 @@
   line-height: 1.4;
  }
  .activity-status .activity-progress { color: var(--ink-2); font-weight: 700; white-space: nowrap; }
- .activity-layout .actionbar > .btn { min-width: 0; min-height: 44px; padding: 6px 14px; }
+ .activity-layout .actionbar > .btn { min-width: 0; min-height: 48px; padding: 6px 14px; }
  .activity-layout .actionbar > .btn svg { width: 20px; }
  .activity-guide { align-items: end; justify-items: start; }
  .activity-guide .modal { max-width: min(570px, 100%); max-height: 65dvh; }

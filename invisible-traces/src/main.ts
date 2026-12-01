@@ -21,10 +21,12 @@ import './reward-cards.css';
 import './reward-card-set.css';
 import './ui/map-upgrade.css';
 import './ui/activity-polish.css';
+import './ui/achievement.css';
 import {learningGuide,curriculumGuide,nextInstruction} from './ui/learning-guidance';
 import {DATA,PAGES,STAGES,LABS,SITES,EFFECTS,asset} from './data/game';
 const STAGE_BACKDROPS:Record<string,string>={S1:'bg-plaza-20261116',S2:'bg-gym-20261116',S3:'bg-classroom-20261116',S4:'bg-cafeteria-20261116',S5:'bg-field-20261116'};
-import {fresh,derive,canEnter,tryIntervention,fixtureFor,nextPlacement,addPlacement,placementKey,contactAt,applyPlacement,planResult,EARLY_WASH,type State,type Route} from './simulation/model';
+import {fresh,derive,canEnter,tryIntervention,fixtureFor,nextPlacement,addPlacement,placementKey,contactAt,applyPlacement,planResult,EARLY_WASH,noteStart,noteMiss,type State,type Route} from './simulation/model';
+import {achievementSheet} from './ui/achievement';
 import {demonstrationSteps,playbackDelay,playbackSpeed,type PlaybackKind,type DemoStep} from './simulation/playback';
 import {readSave,writeSave,resetSave,saveError} from './state/storage';
 import {icon,esc} from './ui/icons';
@@ -35,7 +37,7 @@ import {signalInBox} from './ui/stages-observation';
 import {differenceZone,strategySceneHint} from './ui/stages-strategy';
 import {traceResult,preventedLabel} from './ui/stages-tracing';
 import {transferScene,transferCheck,TRANSFER_EMPTY,type TransferPick} from './ui/transfer-scene';
-import {miss,missStep,clearMisses,HINT_KEYS,scanHint,cluesHint as cluesLadder,relationHint,impactHint,sourceHint,washHint,zoneHint,explainHint,siteHint,planHint} from './ui/hint-ladder';
+import {setMissListener,miss,missStep,clearMisses,HINT_KEYS,scanHint,cluesHint as cluesLadder,relationHint,impactHint,sourceHint,washHint,zoneHint,explainHint,siteHint,planHint} from './ui/hint-ladder';
 import {rewardSlotsHtml,wonRewardCards,ownedRewardCards,winRewardCard,rewardCardDue,bindRewardSound} from './reward-card-set';
 const root=document.querySelector<HTMLDivElement>('#app')!,modalRoot=document.querySelector<HTMLDivElement>('#modal-root')!,toastRoot=document.querySelector<HTMLDivElement>('#toast')!;
 const loaded=readSave();let state=loaded.state,protectedSave=!!loaded.error;let archive:State|null=null;let view:View={...viewFresh(),lab:state.labs.active};let epoch=0,mapHandle:MapHandle|null=null;let travelRequest=0,travellingStage=0;let timer:ReturnType<typeof setInterval>|null=null,toastTimer:ReturnType<typeof setTimeout>|null=null;let focusBefore:HTMLElement|null=null;let saveWarning=false;
@@ -58,6 +60,8 @@ function wrong(text:string){sound('miss');notify(text);}
 bindRewardSound(cue=>void researchAudio.play(cue,true));
 document.addEventListener('map-finale-music',e=>{if((e as CustomEvent<boolean>).detail)researchAudio.stop();});
 function persist(){if(archive||protectedSave)return;if(!writeSave(state)&&!saveWarning){saveWarning=true;notify(saveError()??'이 기기에 저장하지 못했어요. 창을 닫으면 기록이 사라질 수 있어요.');}}
+// 성취 기록: 틀릴 때마다 횟수와 도움 단계를 남긴다. 다시 하기(archive) 중에는 다시 하기 기록에만 남는다.
+setMissListener((page,step)=>{if(page!==state.route)return;noteMiss(state,page,step);persist();});
 let pendingOutro:ReturnType<typeof setTimeout>|null=null;
 function cancelPendingOutro(){if(pendingOutro)clearTimeout(pendingOutro);pendingOutro=null;}
 function showCertificate(){cancelPendingOutro();update(s=>s.final.phase='certificate');sound('success');}
@@ -69,8 +73,11 @@ let playbackSession:{kind:PlaybackKind;route:Route;steps:DemoStep[];index:number
 function stop(){if(timer)clearTimeout(timer);timer=null;view.playing=false;view.autoMode='';playbackToken++;}
 function update(fn:(s:State)=>void,redraw=true){const before=new Set(state.evidence),pages=new Set(state.completed);fn(state);derive(state);persist();const newEvidence=state.evidence.filter(e=>!before.has(e)),evidence=newEvidence.length>0;
  if(!archive){pendingMapRestore.push(...newEvidence.map(e=>Number(e.slice(1))-1));if(state.completed.includes('P10')&&!pages.has('P10')){pendingMapRestore.push(5);cancelPendingOutro();pendingOutro=setTimeout(()=>{pendingOutro=null;if(!archive&&state.route==='P10'&&['restored','ending'].includes(state.final.phase))playFilm('outro');},1600);}}
+ if(archive&&!view.teacher){const solo=state.completed.filter(p=>!pages.has(p)&&(state.achievement.log[p]?.hints??9)<=2&&!archive!.achievement.again.includes(p));if(solo.length){archive.achievement.again.push(...solo);writeSave(archive);}}
  queueMapEncounter(pages);// 활동을 마친 순간에도 기록 완성과 같은 성공 소리를 한 번만 낸다.
- if(evidence||state.completed.some(p=>!pages.has(p))){hideToast();sound('success');}if(redraw)render();}
+ if(evidence||state.completed.some(p=>!pages.has(p))){hideToast();sound('success');}if(redraw)render();
+ // P02를 마친 순간: 고른 단서가 무엇과 이어지는지 되짚는다.
+ if(!pages.has('P02')&&state.completed.includes('P02'))notify('고른 다섯 단서는 모두 손, 입, 함께 쓰는 물건, 방 안 공기와 이어져요. 흔적이 옮겨 갈 수 있는 순간들이에요.','success');}
 // 브라우저 뒤로 가기: 화면 단계(시작 0·지도 1·활동 2)를 history 칸으로 둬서 앱 안의 앞 화면으로 간다.
 // 시작 화면에서 한 번 더 누르면 평소처럼 앱을 나간다. 앱 안 버튼으로 위 단계로 갈 때는 그만큼 history 를 되감는다.
 const depthOf=(r:Route)=>r==='C00'?0:r==='C01'?1:2;let historyDepth=0,historyQuiet=0;
@@ -85,7 +92,7 @@ function playFilm(kind:'intro'|'outro',after?:()=>void){if(kind==='outro')cancel
   onClose:()=>{if(voiced)music.quiet(false);after?.();}});
  if(opened){narration.stop();researchAudio.stop();if(voiced)music.quiet(true);}
  return opened;}
-function navigate(route:Route,fromHistory=false){if(!canEnter(state,route)){notify('앞선 조사 기록을 먼저 완성해 주세요.');return;}if(!fromHistory)syncHistory(route);if(route!==state.route){cancelPendingOutro();cancelPendingApply();clearMisses();}narration.stop();stop();if(route!==state.route)hideToast();state.route=route;if(route!=='C00'&&route!=='C01')state.lastRoute=route;view.clue='';view.effect='';view.replacement='';view.action='';view.focus='';view.lab=state.labs.active;view.labPreview=null;view.demoStep=0;playbackSession=null;derive(state);persist();render();}
+function navigate(route:Route,fromHistory=false){if(!canEnter(state,route)){notify('앞선 조사 기록을 먼저 완성해 주세요.');return;}if(!fromHistory)syncHistory(route);if(route!==state.route){cancelPendingOutro();cancelPendingApply();clearMisses();}narration.stop();stop();if(route!==state.route)hideToast();state.route=route;if(route!=='C00'&&route!=='C01'){state.lastRoute=route;noteStart(state,route);}view.clue='';view.effect='';view.replacement='';view.action='';view.focus='';view.lab=state.labs.active;view.labPreview=null;view.demoStep=0;playbackSession=null;derive(state);persist();render();}
 // Re-rendering an activity must leave keyboard users on the same object or the next part of the task.
 function activityFocus(): string[] {
  const focused=document.activeElement;
@@ -192,7 +199,7 @@ function closeModal(){narration.stop();modalRoot.innerHTML='';root.inert=false;f
 function modal(content:string,closeX=true,layout=''){if(state.route==='C01')cancelMapTravel();narration.stop();stop();persist();paintPlaybackControls();if(!root.inert)focusBefore=document.activeElement as HTMLElement;root.inert=true;modalRoot.innerHTML=`<div class="modal-backdrop ${layout}"><section class="modal" role="dialog" aria-modal="true" aria-label="조사 안내">${closeX?`<button class="icon-btn modal-close" data-modal="close" aria-label="닫기">${icon('close')}</button>`:''}${content}</section></div>`;modalRoot.querySelector<HTMLButtonElement>('button')?.focus();}
 // 첫 화면 「새로 시작」도 같은 확인창을 쓰고, 지운 뒤에는 처음 시작과 같이 인트로 영상부터 탄다.
 function confirmReset(fromTitle=false){modal(`<h2>새 연구를 시작할까요?</h2><p>현재 기기의 본편 기록은 복구용 사본으로 보관한 뒤 새로 시작해요. 백업 공간이 부족하면 초기화하지 않아요.</p><div class="modal-actions"><button class="btn secondary" data-modal="close">취소</button><button class="btn danger" data-modal="${fromTitle?'confirm-new':'confirm-reset'}">기록 지우기</button></div>`);modalRoot.querySelector<HTMLButtonElement>('.modal-actions [data-modal="close"]')?.focus();}
-function teacher(fromSettings=false){modal(`<div class="eyebrow">TEACHER'S GUIDE</div><h2>관찰에서 실천으로 이어지는 과학</h2><p>5개 미션의 연구 기록을 모아 학교 대응안을 완성해요. 모형의 흔적은 실제 감염 여부나 감염 확률이 아니에요.</p><div class="guide-stages">${STAGES.map((s,i)=>`<div><b>0${i+1} ${s.name}</b><span>${['관찰하고 중요한 단서 고르기','관계를 설명하고 생활 영향 살피기','시간을 되감고 개입 시점 비교하기','다른 조건은 같게, 한 행동만 바꾸기','장소별 예방을 계획하고 생활에서 실천하기'][i]}</span></div>`).join('')}</div><div class="guide-stages"><div><b>사례 토의</b><span>감염병으로 달라지는 생활과 아픈 친구를 돕는 방법을 이야기해요.</span></div><div><b>모형 비교</b><span>보라색은 실제 병원체나 감염된 친구의 표시가 아니에요. 병마다 전파 방식이 다르고, 비말과 공기 중 작은 입자는 함께 퍼질 수 있어요.</span></div><div><b>생활 속 실천</b><span>게임의 세 부위 문지르기는 연습이에요. 실제로는 흐르는 물과 비누로 30초 이상 손 전체를 꼼꼼히 씻어요.</span></div></div>${curriculumGuide()}<p>카드는 드래그하거나 선택 후 대상을 눌러 연결할 수 있어요. 입력과 기록은 자동 저장돼요. 같은 기기·같은 주소에서 이어 갈 수 있어요.</p><div class="modal-actions"><button class="btn primary" data-modal="unlock">전 미션 시연 열기</button><button class="btn secondary" data-modal="reset">새 연구 시작</button>${fromSettings?'<button class="btn secondary" data-modal="settings">설정으로 돌아가기</button>':''}</div><small>시연 기록은 학생 본편에 덮어쓰지 않아요. 실제 학교망·기기 동시 접속 검증은 별도로 필요해요.</small>`);}
+function teacher(fromSettings=false){modal(`<div class="eyebrow">TEACHER'S GUIDE</div><h2>관찰에서 실천으로 이어지는 과학</h2><p>5개 미션의 연구 기록을 모아 학교 대응안을 완성해요. 모형의 흔적은 실제 감염 여부나 감염 확률이 아니에요.</p><div class="guide-stages">${STAGES.map((s,i)=>`<div><b>0${i+1} ${s.name}</b><span>${['관찰하고 중요한 단서 고르기','관계를 설명하고 생활 영향 살피기','시간을 되감고 개입 시점 비교하기','다른 조건은 같게, 한 행동만 바꾸기','장소별 예방을 계획하고 생활에서 실천하기'][i]}</span></div>`).join('')}</div><div class="guide-stages"><div><b>사례 토의</b><span>감염병으로 달라지는 생활과 아픈 친구를 돕는 방법을 이야기해요.</span></div><div><b>모형 비교</b><span>보라색은 실제 병원체나 감염된 친구의 표시가 아니에요. 병마다 전파 방식이 다르고, 비말과 공기 중 작은 입자는 함께 퍼질 수 있어요.</span></div><div><b>생활 속 실천</b><span>게임의 세 부위 문지르기는 연습이에요. 실제로는 흐르는 물과 비누로 30초 이상 손 전체를 꼼꼼히 씻어요.</span></div></div>${curriculumGuide()}${achievementSheet(archive??state)}<p>카드는 드래그하거나 선택 후 대상을 눌러 연결할 수 있어요. 입력과 기록은 자동 저장돼요. 같은 기기·같은 주소에서 이어 갈 수 있어요.</p><div class="modal-actions"><button class="btn primary" data-modal="unlock">전 미션 시연 열기</button><button class="btn secondary" data-modal="reset">새 연구 시작</button>${fromSettings?'<button class="btn secondary" data-modal="settings">설정으로 돌아가기</button>':''}</div><small>시연 기록은 학생 본편에 덮어쓰지 않아요. 실제 학교망·기기 동시 접속 검증은 별도로 필요해요.</small>`);}
 // 「새 장면에 써 보기」에서 고른 답. 저장하지 않는 연습이라 창을 열 때마다 비운다.
 let transferPick:TransferPick={...TRANSFER_EMPTY};
 function btnForReplay(){return `<button class="btn secondary" data-modal="exit-replay">${icon('undo',20)} 본편 복귀</button>`;}
@@ -212,7 +219,7 @@ function settings(){modal(`<div data-science-settings><h2>설정</h2><div class=
 function sealed():boolean{const route=state.route;if(route==='P10')return false;const i=PAGES.findIndex(p=>p.id===route);return i>=0&&state.evidence.includes(`E${Math.floor(i/2)+1}`);}
 root.addEventListener('click',e=>{if(Date.now()<suppressClick)return;const target=(e.target as HTMLElement).closest<HTMLElement>('[data-action]');if(!target||target.hasAttribute('disabled'))return;const a=target.dataset.action!,id=target.dataset.id??'';sound(['simulate','observe','scan'].includes(a)?'scan':['select-clue','select-effect','strategy-action','clue','questions'].includes(a)?'pick':'tap');
  if(['home','map','records','settings','sound','teacher','start','new-start','continue','new-game','next','exit-replay','stage','print','certificate','film','cert-png'].includes(a)){
- switch(a){case 'home':navigate('C00');return;case 'map':navigate('C01');return;case 'records':modal(records(state));return;case 'settings':settings();return;case 'teacher':teacher();return;case 'new-game':confirmReset();return;case 'new-start':confirmReset(true);return;
+ switch(a){case 'home':navigate('C00');return;case 'map':navigate('C01');return;case 'records':modal(records(state,archive??state));return;case 'settings':settings();return;case 'teacher':teacher();return;case 'new-game':confirmReset();return;case 'new-start':confirmReset(true);return;
  case 'continue':navigate(state.found.length?state.lastRoute:'C01');return;
  case 'sound':{const on=!soundOn(state);state.settings.music=on;state.settings.sfx=on;state.settings.voice=on;syncSound();persist();render();return;}
  case 'start':{const target=state.found.length?state.lastRoute:'C01';if(!state.found.length&&!state.completed.length&&playFilm('intro',()=>navigate(target)))return;navigate(target);return;}
@@ -287,7 +294,9 @@ root.addEventListener('click',e=>{if(Date.now()<suppressClick)return;const targe
  }
 });
 // 단서와 생활 상황은 근거가 맞을 때만 잇는다. 틀린 연결에 완료 표시가 붙어 오개념이 남지 않게 한다.
-function linkRelation(clue:string,target:string){if(!DATA.p03.acceptedBranches.some(b=>b.requiresAll.some(([from,to])=>from===clue&&to===target))){view.clue=clue;wrong(relationHint(miss(HINT_KEYS.relation(clue)),clue));render();return;}clearMisses(HINT_KEYS.relation(clue));sound('place');update(s=>{s.relations[clue]=target;view.clue='';view.focus='';});}
+function linkRelation(clue:string,target:string){if(!DATA.p03.acceptedBranches.some(b=>b.requiresAll.some(([from,to])=>from===clue&&to===target))){view.clue=clue;wrong(relationHint(miss(HINT_KEYS.relation(clue)),clue));render();return;}clearMisses(HINT_KEYS.relation(clue));sound('place');update(s=>{s.relations[clue]=target;view.clue='';view.focus='';});if(RELATION_SEEN[clue])notify(RELATION_SEEN[clue],'success');}
+// P03 맞게 이었을 때 방금 본 장면을 한 문장으로 되짚는다(정답!으로 끝내지 않음).
+const RELATION_SEEN:Record<string,string>={CL01:'창문이 닫혀 있으면 방 안 공기가 그대로 머물러요.',CL02:'여러 손이 공을 차례로 만져서 손에서 공으로, 공에서 다른 손으로 이어져요.',CL03:'공을 만진 손으로 간식을 집으면 손에 묻은 것이 입 가까이 가요.',CL04:'입에 넣었던 숟가락이 함께 먹는 음식에 닿았어요.',CL05:'가리지 않은 기침에서 침방울이 주변으로 튀어요.'};
 // 손 씻는 때를 넣을 때마다 방금 본 것을 한 문장으로 되짚는다. 늦은 때만 거듭 고르면 단계에 따라 이른 때를 가리킨다.
 function washFeedback(tick:number){
  if(tick===EARLY_WASH){clearMisses(HINT_KEYS.wash);notify(state.completed.includes('P05')?'공을 만지기 전에 씻으니 흔적이 책에만 남았어요. 씻는 때에 따라 남는 흔적이 달라져요.':'공을 만지기 전에 씻으니 흔적이 책에만 남았어요. 다른 때와도 비교해요.','success');return;}
@@ -439,7 +448,7 @@ function questions(){
 }
 root.addEventListener('input',e=>{const el=e.target as HTMLInputElement;if(el.dataset.range==='timeline'){if(timer){stop();showPlay('timeline-play','재생');paintPlaybackControls();}state.timeline.tick=Number(el.value);paintTimeline();}if(el.dataset.range==='comparison'){if(timer){stop();showPlay('comparison-play','비교 재생');paintPlaybackControls();}state.experiment.tick=Number(el.value);paintComparison();}if(el.dataset.range==='window'&&!sealed()){root.querySelector('.window-demo')?.classList.toggle('open',el.value==='1');}});
 root.addEventListener('change',e=>{const el=e.target as HTMLInputElement|HTMLSelectElement;if(el.dataset.select==='observation-site'){hideToast();inspectSite(el.value);return;}if(el.dataset.select==='playback-speed'){view.speed=playbackSpeed(Number(el.value));if(timer){clearTimeout(timer);timer=null;schedulePlayback();}return;}if(el.dataset.range==='timeline'){persist();render();}if(el.dataset.range==='comparison'){persist();render();}if((el.dataset.range==='window'||el.dataset.select==='explanation')&&sealed()){notify('이 미션의 기록이 완성됐어요. 지도에서 다시 실험할 수 있어요.');render();return;}if(el.dataset.range==='window'){sound();setLab('air',Number(el.value));}if(el.dataset.select==='explanation'){const a=DATA.p07.actionPool.find(x=>x.id===state.experiment.action);if(a&&el.value!==a.metric){notify('이 행동과 직접 관련된 변화인지 두 장면을 다시 살펴봐요.');}update(s=>s.experiment.explanation=el.value);}});
-modalRoot.addEventListener('click',e=>{const b=(e.target as HTMLElement).closest<HTMLElement>('[data-modal]');if(!b||b.hasAttribute('disabled'))return;sound();switch(b.dataset.modal){case 'exit-replay':closeModal();exitReplay();return;case 'teacher':teacher(true);return;case 'settings':settings();modalRoot.querySelector<HTMLButtonElement>('[data-modal="teacher"]')?.focus();return;case 'records':modal(records(state));return;
+modalRoot.addEventListener('click',e=>{const b=(e.target as HTMLElement).closest<HTMLElement>('[data-modal]');if(!b||b.hasAttribute('disabled'))return;sound();switch(b.dataset.modal){case 'print-achievement':document.body.classList.add('print-achievement');addEventListener('afterprint',()=>document.body.classList.remove('print-achievement'),{once:true});window.print();return;case 'exit-replay':closeModal();exitReplay();return;case 'teacher':teacher(true);return;case 'settings':settings();modalRoot.querySelector<HTMLButtonElement>('[data-modal="teacher"]')?.focus();return;case 'records':modal(records(state,archive??state));return;
 case 'transfer-open':transferPick={...TRANSFER_EMPTY};modal(transferScene(transferPick,false));return;
 case 'transfer':{const kind=b.dataset.kind as keyof TransferPick,id=b.dataset.id!;transferPick[kind]=id;modal(transferScene(transferPick,false));modalRoot.querySelector<HTMLElement>(`[data-kind="${kind}"][data-id="${id}"]`)?.focus();return;}
 case 'transfer-check':{modal(transferScene(transferPick,true));if(transferCheck(transferPick).ok)sound('success');modalRoot.querySelector<HTMLElement>('[data-modal="transfer-check"]')?.focus();return;}

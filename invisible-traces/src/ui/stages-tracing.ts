@@ -99,7 +99,7 @@ function foodIllustration(personal = false): string {
 
 function labDevice(s: State, v: View): string {
   const value = v.labPreview ?? s.labs.values[v.lab] ?? 0;
-  // 한자어 실험 이름(비말·타액)은 제목 아래에 짧은 풀이를 붙인다. 낮은 가로 화면에서는 CSS로 숨긴다.
+  // 실험 이름은 쉬운 말(침방울·침)로 두고, 교육과정 낱말(비말·타액)은 실험을 해 본 뒤 결과 문장에서 이름 붙인다(한 화면 새 용어 하나).
   const heading = (title: string) => `<h2 class="tracing-device-heading">${title}</h2>`;
   const result = (text: string, changed: boolean, compact = text, show = true) => !show ? '' : `<p class="device-result tracing-device-result ${changed ? 'is-observed' : ''}">${icon(changed ? 'check' : 'search', 20)}<span class="tracing-result-full">${text}</span><span class="tracing-result-compact">${compact}</span></p>`;
   switch (v.lab) {
@@ -109,7 +109,7 @@ function labDevice(s: State, v: View): string {
         ${result('늦게 손을 씻어도 이미 다른 물체에 옮겨진 흔적은 남아요.', s.labs.done.includes('contact'), '옮겨진 흔적은 남아요.')}`;
     case 'droplet':
       return `${heading('기침 뒤 흔적은 어떻게 퍼질까요?')}<div class="tracing-device-art">${coughFigure(!!value)}</div>
-        ${result('흔적이 퍼지는 범위가 줄었어요.', !!value, '흔적 범위가 줄었어요.', !!value)}`;
+        ${result('흔적이 퍼지는 범위가 줄었어요. 기침할 때 튀는 침방울을 「비말」이라고 해요.', !!value, '흔적 범위가 줄었어요.', !!value)}`;
     case 'air':
       return `${heading('창문을 열면 무엇이 달라질까요?')}
         <div class="tracing-device-art tracing-room ${value?'aired':''}"><span class="tracing-air-haze" aria-hidden="true">${[0,1,2,3].map(i=>`<img class="haze-${i}" src="${labAssets.haze.src}" alt="" draggable="false">`).join('')}</span><button type="button" class="window-demo illustrated-window tracing-window lab-picture-control ${value?'open':''}" ${value?'':'data-gesture="window"'} data-action="lab-set" data-id="air" data-value="${value?0:1}" aria-pressed="${!!value}" aria-label="${value?'창문 닫기':'창문 열기'}">${windowIllustration(!!value)}<span class="lab-touch-mark" aria-hidden="true">${icon(value?'undo':'hand',19)}</span></button></div>
@@ -129,6 +129,6 @@ function labDevice(s: State, v: View): string {
     default:
       return `${heading('함께 먹는 음식에 무엇이 닿을까요?')}
         <div class="tracing-device-art serving-demo tracing-serving ${value ? 'separated' : ''}"><div class="shared-bowl">${value ? foodIllustration() : image('shared-before-20261201', 'tracing-food-drawing tracing-food-before', '함께 먹는 음식에 저마다 자기 숟가락을 넣은 모습')}<b>${value ? '함께 먹는 음식' : '자기 숟가락으로 떠먹어요'}</b></div><div class="serving-tool" draggable="true" data-drag="serving" data-id="serve">${prop('tongs', 'serving-tool-art')}<span>덜기 도구</span></div><button class="personal-plate ${value ? '' : 'next-target'}" data-action="lab-set" data-id="saliva" data-value="1" data-drop="serving" aria-label="내 접시에 덜기">${value ? foodIllustration(true) : prop('plate', 'tracing-empty-plate-art')}<b>내 접시</b></button></div>
-        ${result('덜기 도구로 덜어서 내 숟가락이 함께 먹는 음식에 닿지 않아요.', !!value, '닿지 않아요.', !!value)}`;
+        ${result('덜기 도구로 덜어서 내 숟가락이 함께 먹는 음식에 닿지 않아요. 입에서 나온 침을 「타액」이라고 해요.', !!value, '닿지 않아요.', !!value)}`;
   }
 }

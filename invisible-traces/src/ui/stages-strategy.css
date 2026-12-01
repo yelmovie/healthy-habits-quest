@@ -174,7 +174,7 @@
 .strategy-time #comparison-time { flex: none; min-width: 3.2rem; font-size: 1rem; text-align: center; }
 .comparison-activity .strategy-tasks { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: stretch; gap: .55rem; }
 .comparison-activity .strategy-tasks > .prediction-reflection { grid-area: 1 / 1; }
-.strategy-tasks > .btn, .strategy-tasks > select { min-height: 44px; padding-block: .4rem; }
+.strategy-tasks > .btn, .strategy-tasks > select { min-height: 48px; padding-block: .4rem; }
 .strategy-tasks > select { width: 100%; font-size: 1rem; }
 .strategy-planning { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: min-content minmax(min-content, 1fr) min-content; gap: .65rem; }
 @media screen { .activity-layout .page-content:has(> .strategy-planning) { overflow-y: auto; } }

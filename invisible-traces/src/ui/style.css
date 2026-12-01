@@ -97,7 +97,7 @@ button:disabled, button[disabled] { cursor: not-allowed; }
 .btn.text { background: transparent; color: var(--teal-strong); text-decoration: underline; text-underline-offset: 4px; }
 .btn.small { min-height: 46px; padding: .45rem 1rem; font-size: 1rem; background: var(--surface); border-color: var(--line); }
 .btn.small.primary { background: var(--teal-action); border-color: var(--teal-action); color: #fff; }
-.btn.tiny { min-height: 44px; padding: .35rem .8rem; font-size: 1rem; background: var(--teal-soft); color: var(--teal-strong); }
+.btn.tiny { min-height: 48px; padding: .35rem .8rem; font-size: 1rem; background: var(--teal-soft); color: var(--teal-strong); }
 .btn.selected, .btn.small.selected { background: var(--teal-soft); border-color: var(--teal); color: var(--teal-strong); }
 .btn.tab, .btn.lab-tab { min-height: 48px; background: var(--surface); border-color: var(--line); font-size: 1rem; }
 .btn.tab.selected, .btn.lab-tab.selected { background: var(--ink); border-color: var(--ink); color: #fff; }
