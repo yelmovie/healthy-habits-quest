@@ -20,20 +20,22 @@ import './ui/final-review.css';
 import './reward-cards.css';
 import './reward-card-set.css';
 import './ui/map-upgrade.css';
+import './ui/activity-polish.css';
 import {learningGuide,curriculumGuide,nextInstruction} from './ui/learning-guidance';
 import {DATA,PAGES,STAGES,LABS,SITES,EFFECTS,asset} from './data/game';
 const STAGE_BACKDROPS:Record<string,string>={S1:'bg-plaza-20261116',S2:'bg-gym-20261116',S3:'bg-classroom-20261116',S4:'bg-cafeteria-20261116',S5:'bg-field-20261116'};
-import {fresh,derive,canEnter,tryIntervention,fixtureFor,nextPlacement,addPlacement,placementKey,contactAt,applyPlacement,type State,type Route} from './simulation/model';
+import {fresh,derive,canEnter,tryIntervention,fixtureFor,nextPlacement,addPlacement,placementKey,contactAt,applyPlacement,planResult,EARLY_WASH,type State,type Route} from './simulation/model';
 import {demonstrationSteps,playbackDelay,playbackSpeed,type PlaybackKind,type DemoStep} from './simulation/playback';
 import {readSave,writeSave,resetSave,saveError} from './state/storage';
 import {icon,esc} from './ui/icons';
-import {header,home,map,mapStatus,mapViewLabel,shell,pageContent,records,viewFresh,comparisonBoard,comparisonTasks,gateHint,soundOn,type View,btn,CREDIT} from './ui/render';
+import {header,home,map,mapStatus,mapViewLabel,shell,pageContent,records,viewFresh,comparisonBoard,comparisonTasks,soundOn,type View,btn,CREDIT} from './ui/render';
 import type {MapHandle} from './game/pixel-map';
 import {NODES,PLACES,traceReason} from './game/school-map';
-import {SIGNAL_SPOTS} from './ui/stages-observation';
+import {signalInBox} from './ui/stages-observation';
 import {differenceZone,strategySceneHint} from './ui/stages-strategy';
-import {traceResult} from './ui/stages-tracing';
+import {traceResult,preventedLabel} from './ui/stages-tracing';
 import {transferScene,transferCheck,TRANSFER_EMPTY,type TransferPick} from './ui/transfer-scene';
+import {miss,missStep,clearMisses,HINT_KEYS,scanHint,cluesHint as cluesLadder,relationHint,impactHint,sourceHint,washHint,zoneHint,explainHint,siteHint,planHint} from './ui/hint-ladder';
 import {rewardSlotsHtml,wonRewardCards,ownedRewardCards,winRewardCard,rewardCardDue,bindRewardSound} from './reward-card-set';
 const root=document.querySelector<HTMLDivElement>('#app')!,modalRoot=document.querySelector<HTMLDivElement>('#modal-root')!,toastRoot=document.querySelector<HTMLDivElement>('#toast')!;
 const loaded=readSave();let state=loaded.state,protectedSave=!!loaded.error;let archive:State|null=null;let view:View={...viewFresh(),lab:state.labs.active};let epoch=0,mapHandle:MapHandle|null=null;let travelRequest=0,travellingStage=0;let timer:ReturnType<typeof setInterval>|null=null,toastTimer:ReturnType<typeof setTimeout>|null=null;let focusBefore:HTMLElement|null=null;let saveWarning=false;
@@ -49,6 +51,8 @@ const music=createMusic(()=>state.settings.music,import.meta.env.BASE_URL,()=>st
 const narration=mountNarration({enabled:()=>state.settings.voice,quiet:v=>{researchAudio.quiet(v);music.quiet(v);},context:()=>state.route,delay:()=>researchAudio.voiceWait()});
 function syncSound(){researchAudio.sync();music.sync();narration.sync();const on=soundOn(state),button=root.querySelector('[data-action="sound"]');if(button&&button.getAttribute('aria-pressed')!==String(on)){button.setAttribute('aria-label',on?'소리 끄기':'소리 켜기');button.setAttribute('aria-pressed',String(on));button.innerHTML=icon(on?'sound':'mute');}}
 function sound(kind:Cue='tap'){void researchAudio.play(kind);}
+// 틀렸을 때: 부드러운 아쉬움 소리와 단계에 맞는 안내. 벌점이나 실패 화면은 없다.
+function wrong(text:string){sound('miss');notify(text);}
 // 성취 카드 소리는 앞 소리(악당 퇴장, 카드 등장)를 끊지 않고 겹쳐 낸다. 지도 파이널은 완성 징글이 끝난 뒤에 열리고(encounterHold),
 // 열릴 때 남은 효과음을 정리해 파이널 음악과 겹치지 않게 한다.
 bindRewardSound(cue=>void researchAudio.play(cue,true));
@@ -81,7 +85,7 @@ function playFilm(kind:'intro'|'outro',after?:()=>void){if(kind==='outro')cancel
   onClose:()=>{if(voiced)music.quiet(false);after?.();}});
  if(opened){narration.stop();researchAudio.stop();if(voiced)music.quiet(true);}
  return opened;}
-function navigate(route:Route,fromHistory=false){if(!canEnter(state,route)){notify('앞선 조사 기록을 먼저 완성해 주세요.');return;}if(!fromHistory)syncHistory(route);if(route!==state.route){cancelPendingOutro();cancelPendingApply();}narration.stop();stop();if(route!==state.route)hideToast();state.route=route;if(route!=='C00'&&route!=='C01')state.lastRoute=route;view.clue='';view.effect='';view.replacement='';view.action='';view.focus='';view.lab=state.labs.active;view.labPreview=null;view.demoStep=0;playbackSession=null;derive(state);persist();render();}
+function navigate(route:Route,fromHistory=false){if(!canEnter(state,route)){notify('앞선 조사 기록을 먼저 완성해 주세요.');return;}if(!fromHistory)syncHistory(route);if(route!==state.route){cancelPendingOutro();cancelPendingApply();clearMisses();}narration.stop();stop();if(route!==state.route)hideToast();state.route=route;if(route!=='C00'&&route!=='C01')state.lastRoute=route;view.clue='';view.effect='';view.replacement='';view.action='';view.focus='';view.lab=state.labs.active;view.labPreview=null;view.demoStep=0;playbackSession=null;derive(state);persist();render();}
 // Re-rendering an activity must leave keyboard users on the same object or the next part of the task.
 function activityFocus(): string[] {
  const focused=document.activeElement;
@@ -123,6 +127,7 @@ function render(keepTimer=false){
  const restored=focus.flatMap(selector=>[...root.querySelectorAll<HTMLElement>(selector)]).find(el=>!el.hasAttribute('disabled')&&el.getClientRects().length>0);
  const content=root.querySelector<HTMLElement>('.page-content');
  if(content&&scrollTop)content.scrollTop=scrollTop;
+ if(state.route==='P01')placeSignals();
  restored?.focus();
  const certificate=root.querySelector<HTMLElement>('[data-cert-paper]');if(certificate)mountCertificateWax(certificate,{label:'학교 조사\n탐구 인증',art:import.meta.env.BASE_URL+'assets/ui/certificate-wax-seal-20261123.webp',reduced:state.settings.reduced,onImpact:()=>void researchAudio.play('hit2',true)});
  if(protectedSave||saveWarning){const warning=document.createElement('div');warning.className='storage-warning';warning.setAttribute('role','status');warning.textContent=saveError()??'현재 탐구는 임시 상태예요. 창을 닫기 전에 연구 기록을 확인해 주세요.';root.prepend(warning);}
@@ -205,7 +210,7 @@ function settings(){modal(`<div data-science-settings><h2>설정</h2><div class=
  modalRoot.querySelector('.science-settings-body')?.scrollTo(0,0);}
 
 function sealed():boolean{const route=state.route;if(route==='P10')return false;const i=PAGES.findIndex(p=>p.id===route);return i>=0&&state.evidence.includes(`E${Math.floor(i/2)+1}`);}
-root.addEventListener('click',e=>{if(Date.now()<suppressClick)return;const target=(e.target as HTMLElement).closest<HTMLElement>('[data-action]');if(!target||target.hasAttribute('disabled'))return;const a=target.dataset.action!,id=target.dataset.id??'';sound(['simulate','observe','scan'].includes(a)?'scan':'tap');
+root.addEventListener('click',e=>{if(Date.now()<suppressClick)return;const target=(e.target as HTMLElement).closest<HTMLElement>('[data-action]');if(!target||target.hasAttribute('disabled'))return;const a=target.dataset.action!,id=target.dataset.id??'';sound(['simulate','observe','scan'].includes(a)?'scan':['select-clue','select-effect','strategy-action','clue','questions'].includes(a)?'pick':'tap');
  if(['home','map','records','settings','sound','teacher','start','new-start','continue','new-game','next','exit-replay','stage','print','certificate','film','cert-png'].includes(a)){
  switch(a){case 'home':navigate('C00');return;case 'map':navigate('C01');return;case 'records':modal(records(state));return;case 'settings':settings();return;case 'teacher':teacher();return;case 'new-game':confirmReset();return;case 'new-start':confirmReset(true);return;
  case 'continue':navigate(state.found.length?state.lastRoute:'C01');return;
@@ -229,7 +234,7 @@ root.addEventListener('click',e=>{if(Date.now()<suppressClick)return;const targe
  if(sealed()&&!['site','lab','timeline-play','comparison-play','re-experiment','select-clue','select-effect','reflect'].includes(a)){notify('이 미션의 기록이 완성됐어요. 지도에서 다시 실험할 수 있어요.');return;}
  switch(a){
  case 'discover':{// 돋보기로 찾은 그 손짓의 클릭이 바로 현장 이동으로 이어지지 않게 한다(그 그림만, 잠깐).
- if(scanGrace.id===id&&Date.now()<scanGrace.until)return;if(state.found.includes(id)&&state.completed.includes('P01')){view.site=id;navigate('P02');return;}if(state.found.includes(id))return;const me=e as MouseEvent,vis=target.querySelector<HTMLElement>('.obs-site-visual');if(me.detail!==0&&vis&&!scanAt(vis,id,me.clientX,me.clientY)){notify('이 자리에서는 신호가 없어요.');return;}discover(id);return;}
+ if(scanGrace.id===id&&Date.now()<scanGrace.until)return;if(state.found.includes(id)&&state.completed.includes('P01')){view.site=id;navigate('P02');return;}if(state.found.includes(id))return;const me=e as MouseEvent,vis=target.querySelector<HTMLElement>('.obs-site-visual');if(me.detail!==0&&vis&&!scanAt(vis,id,me.clientX,me.clientY)){const step=miss(HINT_KEYS.scan(id));wrong(scanHint(step));if(step===3)render();return;}discover(id);return;}
  case 'site':inspectSite(id);return;
  case 'clue':{
   view.clue=id;
@@ -249,15 +254,15 @@ root.addEventListener('click',e=>{if(Date.now()<suppressClick)return;const targe
  case 'link-target':if(!view.clue){notify('먼저 연결할 단서를 골라주세요.');return;}linkRelation(view.clue,id);return;
  case 'select-effect':view.effect=id;view.focus='domains';render();return;
  case 'impact-domain':linkImpact(id);return;
- case 'source':update(s=>s.timeline.source=id);if(id!=='book')notify('시간을 처음으로 되감아 가장 먼저 빛난 물체를 살펴보세요.');return;
- case 'intervene':{const was=state.completed.includes('P05');update(s=>tryIntervention(s,Number(id)));washFeedback(was);}return;
+ case 'source':if(id==='book'){clearMisses(HINT_KEYS.source);sound('place');update(s=>s.timeline.source=id);return;}{const step=miss(HINT_KEYS.source);update(s=>{s.timeline.source=id;if(step===3)s.timeline.tick=0;});wrong(sourceHint(step));}return;
+ case 'intervene':{sound('water');update(s=>tryIntervention(s,Number(id)));washFeedback(Number(id));}return;
  case 'timeline-play':play('timeline');return;
  case 'comparison-play':play('comparison');return;
  case 'lab':view.lab=id;view.labPreview=null;view.demoStep=0;state.labs.active=id;persist();render();return;
  case 'contact-record':update(s=>{if(!s.labs.done.includes('contact'))s.labs.done.push('contact');});return;
  case 'lab-set':setLab(id,Number(target.dataset.value));return;
  case 'water':setLab('water',Number(id));return;
- case 'synthesis':if(id==='washHands'){notify('손 씻기도 중요해요. 지금은 기침과 닫힌 공간을 각각 바꾸는 행동을 생각해 보세요.');return;}update(s=>{if(s.labs.synthesis.includes(id))s.labs.synthesis=s.labs.synthesis.filter(x=>x!==id);else s.labs.synthesis.push(id);});return;
+ case 'synthesis':if(id==='washHands'){wrong('손 씻기도 중요해요. 지금은 기침과 닫힌 공간을 각각 바꾸는 행동을 생각해 보세요.');return;}sound(id==='ventilation'&&!state.labs.synthesis.includes(id)?'slide':'reveal');update(s=>{if(s.labs.synthesis.includes(id))s.labs.synthesis=s.labs.synthesis.filter(x=>x!==id);else s.labs.synthesis.push(id);});return;
  case 'experiment-action':update(s=>{s.experiment.action=id;s.experiment.prediction='';s.experiment.tick=0;s.experiment.pinned='';s.experiment.explanation='';s.experiment.reflection='';});root.querySelector('.prediction-panel')?.scrollIntoView({block:'nearest'});return;
  case 'predict':if(!state.experiment.action)return;update(s=>{s.experiment.prediction=id;s.experiment.tick=0;},false);navigate('P08');play('comparison');return;
  case 'reflect':if(state.experiment.pinned&&['matched','different','unsure'].includes(id))update(s=>s.experiment.reflection=id);return;
@@ -265,39 +270,57 @@ root.addEventListener('click',e=>{if(Date.now()<suppressClick)return;const targe
   const action=DATA.p07.actionPool.find(x=>x.id===state.experiment.action);
   const event=DATA.p07.events.find(x=>x.id===action?.differenceEvent);
   if(!action||!event||state.experiment.tick<event.time||state.experiment.pinned)return;
-  if(id!==differenceZone(action.id)){notify('A와 B의 같은 부분을 다시 비교해 보세요.');return;}
-  update(s=>s.experiment.pinned=event.id);
+  if(id!==differenceZone(action.id)){const step=miss(HINT_KEYS.zone);wrong(zoneHint(step,action.name));if(step===3)render(true);return;}
+  sound('place');update(s=>s.experiment.pinned=event.id);
   return;
  }
  case 're-experiment':if(state.evidence.includes('E4')){if(!archive)archive=structuredClone(state);state=fixtureFor(4,state.settings);}navigate('P07');return;
- case 'explain':{const a=DATA.p07.actionPool.find(x=>x.id===state.experiment.action);if(!state.experiment.pinned)return;if(a&&id!==a.metric){notify('이 행동과 직접 관련된 변화인지 두 장면을 다시 살펴봐요.');return;}update(s=>s.experiment.explanation=id);return;}
+ case 'explain':{const a=DATA.p07.actionPool.find(x=>x.id===state.experiment.action);if(!state.experiment.pinned)return;if(a&&id!==a.metric){const step=miss(HINT_KEYS.explain);wrong(explainHint(step));if(step===3)render(true);return;}sound('reveal');update(s=>s.experiment.explanation=id);return;}
  case 'question':if(state.strategy.asked.includes(id))return;if(state.strategy.asked.length>=3){notify('질문권을 모두 썼어요. 연구 노트와 이미 들은 답을 살펴봐요.');return;}update(s=>s.strategy.asked.push(id));return;
  case 'strategy-action':view.action=view.action===id?'':id;render();return;
  case 'place':if(!view.action){notify('배치할 행동을 먼저 골라주세요.');return;}place(view.action,id);return;
  case 'remove-placement':update(s=>{s.strategy.placements=s.strategy.placements.filter(p=>placementKey(p)!==id);s.strategy.simulated=false;});return;
- case 'simulate':update(s=>s.strategy.simulated=true);return;
+ case 'simulate':update(s=>s.strategy.simulated=true);planFeedback();return;
  case 'begin-apply':update(s=>s.final.phase='apply');return;
  case 'apply':applyWithReveal(id);return;
  case 'hand-zone':if(Date.now()<applyLock||state.final.hands.includes(id))return;if((e as MouseEvent).detail===0||addRub(target,id,34))finishZone(id,target.dataset.key??'');return;
  }
 });
 // 단서와 생활 상황은 근거가 맞을 때만 잇는다. 틀린 연결에 완료 표시가 붙어 오개념이 남지 않게 한다.
-function linkRelation(clue:string,target:string){if(!DATA.p03.acceptedBranches.some(b=>b.requiresAll.some(([from,to])=>from===clue&&to===target))){view.clue=clue;notify('이 단서와 더 직접 이어지는 생활 상황을 다시 골라 봐요.');render();return;}update(s=>{s.relations[clue]=target;view.clue='';view.focus='';});}
-function washFeedback(wasDone:boolean){if(!wasDone&&state.completed.includes('P05'))notify('씻는 때에 따라 남은 흔적이 달라졌어요.','success');}
+function linkRelation(clue:string,target:string){if(!DATA.p03.acceptedBranches.some(b=>b.requiresAll.some(([from,to])=>from===clue&&to===target))){view.clue=clue;wrong(relationHint(miss(HINT_KEYS.relation(clue)),clue));render();return;}clearMisses(HINT_KEYS.relation(clue));sound('place');update(s=>{s.relations[clue]=target;view.clue='';view.focus='';});}
+// 손 씻는 때를 넣을 때마다 방금 본 것을 한 문장으로 되짚는다. 늦은 때만 거듭 고르면 단계에 따라 이른 때를 가리킨다.
+function washFeedback(tick:number){
+ if(tick===EARLY_WASH){clearMisses(HINT_KEYS.wash);notify(state.completed.includes('P05')?'공을 만지기 전에 씻으니 흔적이 책에만 남았어요. 씻는 때에 따라 남는 흔적이 달라져요.':'공을 만지기 전에 씻으니 흔적이 책에만 남았어요. 다른 때와도 비교해요.','success');return;}
+ const step=state.timeline.tried.includes(EARLY_WASH)?1:miss(HINT_KEYS.wash);notify(washHint(step));if(step===3)render();
+}
 // P01 돋보기: 그림 위에서 움직이면 따라오고, 흔적 자리에 닿으면 신호를 찾는다. 키보드는 바로 찾는다.
-function scanAt(vis:HTMLElement,id:string,x:number,y:number){const r=vis.getBoundingClientRect(),px=(x-r.left)/r.width*100,py=(y-r.top)/r.height*100;const lens=vis.querySelector<HTMLElement>('.scan-lens');if(lens){lens.style.left=`${Math.max(8,Math.min(92,px))}%`;lens.style.top=`${Math.max(10,Math.min(90,py))}%`;}const [hx,hy]=SIGNAL_SPOTS[id]??[50,50];return Math.hypot(px-hx,(py-hy)*r.height/r.width)<16;}
-function discover(id:string){if(state.found.includes(id))return;hideToast();sound('scan');update(s=>{if(!s.found.includes(id))s.found.push(id);});}
+function scanAt(vis:HTMLElement,id:string,x:number,y:number){const r=vis.getBoundingClientRect(),px=(x-r.left)/r.width*100,py=(y-r.top)/r.height*100;const lens=vis.querySelector<HTMLElement>('.scan-lens');if(lens){lens.style.left=`${Math.max(8,Math.min(92,px))}%`;lens.style.top=`${Math.max(10,Math.min(90,py))}%`;}const [hx,hy]=signalInBox(id,r.width,r.height);return Math.hypot(px-hx,(py-hy)*r.height/r.width)<16;}
+// P01: 신호 자리는 그림 기준이다. 칸 비율에 맞춰 화면 자리로 옮겨 둔다(그릴 때마다, 화면 크기가 바뀔 때마다).
+function placeSignals(){root.querySelectorAll<HTMLElement>('.obs-site-visual[data-scan]').forEach(vis=>{const r=vis.getBoundingClientRect();if(!r.width||!r.height)return;const [x,y]=signalInBox(vis.dataset.scan!,r.width,r.height);vis.style.setProperty('--hx',`${x}%`);vis.style.setProperty('--hy',`${y}%`);});}
+function discover(id:string){if(state.found.includes(id))return;hideToast();clearMisses(HINT_KEYS.scan(id));sound('reveal');update(s=>{if(!s.found.includes(id))s.found.push(id);});}
 let scanPressed=false,scanGrace={id:'',until:0};
 root.addEventListener('pointerdown',e=>{if((e.target as HTMLElement).closest('.obs-site-visual'))scanPressed=true;});
 window.addEventListener('pointerup',()=>{scanPressed=false;});
 window.addEventListener('pointercancel',()=>{scanPressed=false;});
 root.addEventListener('pointermove',e=>{if(state.route!=='P01'||sealed())return;const vis=(e.target as HTMLElement).closest<HTMLElement>('.obs-site-visual[data-scan]');if(!vis||(e.pointerType!=='mouse'&&!scanPressed))return;const id=vis.dataset.scan!;if(state.found.includes(id))return;if(scanAt(vis,id,e.clientX,e.clientY)){scanPressed=false;scanGrace={id,until:Date.now()+700};discover(id);}});
 function inspectSite(id:string){view.site=id;view.clue='';view.replacement='';view.focus='clues';render();}
-function cluesHint(){if(state.route==='P02'&&state.clues.length===5&&!state.completed.includes('P02'))notify(gateHint(state));}
-function linkImpact(id:string){if(!view.effect)view.effect=DATA.p04.links.find(x=>!Object.values(state.impacts).includes(x.id))?.id??'';if(!view.effect){notify('먼저 영향 카드를 골라주세요.');return;}if(DATA.p04.links.find(x=>x.id===view.effect)?.domain!==id){notify('이 영향은 누구의 생활과 더 직접 이어질까요?');return;}update(s=>{s.impacts[id]=view.effect;view.effect='';view.focus='';});}
-function setLab(id:string,value:number){view.labPreview=null;update(s=>{s.labs.values[id]=value;if(value===1&&!s.labs.done.includes(id))s.labs.done.push(id);});}
-function place(actionId:string,site:string){let result='';update(s=>{result=addPlacement(s,{actionId,site});if(result==='ok')view.action='';});if(result==='budget')notify('에너지가 부족해요. 기존 행동을 빼거나 바꿔보세요.');if(result==='wrong-site')notify(strategySceneHint(site));if(result==='duplicate')notify('이미 이 장소에 배치한 행동이에요.');}
+function cluesHint(){if(state.route==='P02'&&state.clues.length===5&&!state.completed.includes('P02'))wrong(cluesLadder(miss(HINT_KEYS.clues),state.clues));}
+function linkImpact(id:string){if(!view.effect)view.effect=DATA.p04.links.find(x=>!Object.values(state.impacts).includes(x.id))?.id??'';if(!view.effect){notify('먼저 영향 카드를 골라주세요.');return;}if(DATA.p04.links.find(x=>x.id===view.effect)?.domain!==id){const step=miss(HINT_KEYS.impact(view.effect));wrong(impactHint(step,view.effect));if(step===3)render();return;}clearMisses(HINT_KEYS.impact(view.effect));sound('place');update(s=>{s.impacts[id]=view.effect;view.effect='';view.focus='';});}
+function setLab(id:string,value:number){view.labPreview=null;sound(id==='air'&&value===1?'slide':value===1?'reveal':id==='water'?'miss':'tap');update(s=>{s.labs.values[id]=value;if(value===1&&!s.labs.done.includes(id))s.labs.done.push(id);});}
+function place(actionId:string,site:string){let result='';update(s=>{result=addPlacement(s,{actionId,site});if(result==='ok')view.action='';});if(result==='ok'){clearMisses(HINT_KEYS.site(actionId));sound('place');}if(result==='budget')wrong('에너지가 부족해요. 기존 행동을 빼거나 바꿔보세요.');if(result==='wrong-site'){const step=miss(HINT_KEYS.site(actionId));wrong(siteHint(step,strategySceneHint(site)));if(step===3)render();}if(result==='duplicate')notify('이미 이 장소에 배치한 행동이에요.');}
+// 작전 실행 뒤: 흔적이 남은 장소가 있으면 단계에 따라 이유를 좁혀 주고, 완성하면 계획에서 고른 것을 되짚는다.
+function planFeedback(){
+ const result=planResult(state.strategy.placements);
+ if(!result.success){wrong(planHint(miss(HINT_KEYS.plan),SITES.map(x=>x.id).filter(id=>!result.resolved.includes(id))));return;}
+ clearMisses('P09');
+ // 계획에 없는 행동을 생활에서 함께 지키자고 말한다. 환기 계획일 때는 음성(p09-done)과 글자 그대로 같은 문장이 된다.
+ const rest=([['ventilation','환기'],['coughEtiquette','기침 예절'],['personalItems','개인 물품 사용']] as const).filter(([id])=>!state.strategy.placements.some(p=>p.actionId===id)).map(([,name])=>name);
+ const josa=(word:string)=>(word.charCodeAt(word.length-1)-0xac00)%28>0?'과':'와';
+ notify(`대응안 완성! 에너지는 계획 놀이의 규칙이에요. 생활에서는 ${rest.length>1?`${rest[0]}${josa(rest[0])} ${rest[1]}`:rest[0]??'오늘 고른 행동'}도 함께 지켜요.`,'success');
+}
 // 적용 직후 같은 자리에 다음 계획 버튼이 그려지므로, 연속 탭이 그 버튼까지 누르지 않게 잠깐 막는다.
+// 실천한 뒤 화면에서 달라진 것을 한 문장으로 되짚는다.
+const APPLY_SEEN:Record<string,string>={ventilation:'창문을 여니 바깥 공기가 들어와 방 안에 머물던 흔적이 줄었어요.',portionFood:'덜기 도구로 덜어서 내 숟가락이 함께 먹는 음식에 닿지 않았어요.',coughEtiquette:'옷소매로 가리니 침방울이 멀리 퍼지지 않았어요.',personalItems:'내 물병을 쓰니 같은 컵으로 입이 이어지지 않아요.',washHands:'손을 씻어서 손에 묻은 흔적이 간식으로 옮겨 가지 않아요.'};
 let applyLock=0;
 let applyTimer:ReturnType<typeof setTimeout>|null=null;
 function cancelPendingApply(){
@@ -312,16 +335,16 @@ function applyWithReveal(key:string){
  const p=nextPlacement(state);
  if(!p||placementKey(p)!==key)return;
  const keyboard=document.activeElement?.matches('.apply-device [data-action="apply"]:focus-visible');
- const current=state;
+ const current=state,seen=APPLY_SEEN[p.actionId]??'계획을 직접 실천했어요.';
  applyLock=Date.now()+1400;
- view.demoStep=1;render();sound('success');
+ view.demoStep=1;render();sound(p.actionId==='ventilation'?'slide':'reveal');
  applyTimer=setTimeout(()=>{
   applyTimer=null;applyLock=0;
   if(state!==current||state.route!=='P10')return;
   view.demoStep=0;
   update(s=>{applyPlacement(s,key);});
   if(keyboard)focusPractice();
-  notify('계획을 직접 실천했어요.','success');
+  notify(seen,'success');
   applyLock=Date.now()+250;
  },1200);
 }
@@ -329,7 +352,7 @@ function applyWithReveal(key:string){
 const rub:Record<string,number>={};let rubbing:{id:string;key:string;el:HTMLElement;x:number;y:number;pointer:number}|null=null;
 function addRub(el:HTMLElement,id:string,amount:number){rub[id]=Math.min(100,(rub[id]??0)+amount);el.style.setProperty('--rub',`${rub[id]}%`);el.classList.add('rubbing');return rub[id]>=100;}
 function finishZone(id:string,key:string){
- delete rub[id];sound('scan');
+ delete rub[id];sound('water');
  const keyboard=document.activeElement?.matches('.hand-zone:focus-visible');
  const last=state.final.hands.length===2;
  update(s=>{
@@ -337,14 +360,14 @@ function finishZone(id:string,key:string){
   if(last)applyPlacement(s,key);
  });
  if(keyboard)focusPractice();
- if(last){applyLock=Date.now()+250;notify('손 씻기 연습을 마쳤어요.','success');}
+ if(last){applyLock=Date.now()+250;notify(APPLY_SEEN.washHands,'success');}
 }
 root.addEventListener('pointerdown',e=>{const el=(e.target as HTMLElement).closest<HTMLElement>('.hand-zone');if(!el||state.route!=='P10'||state.final.hands.includes(el.dataset.id!))return;rubbing={id:el.dataset.id!,key:el.dataset.key??'',el,x:e.clientX,y:e.clientY,pointer:e.pointerId};});
 window.addEventListener('pointermove',e=>{const r=rubbing;if(!r||e.pointerId!==r.pointer||!r.el.isConnected)return;const d=Math.hypot(e.clientX-r.x,e.clientY-r.y);r.x=e.clientX;r.y=e.clientY;if(d<2)return;if(addRub(r.el,r.id,d/3.2)){rubbing=null;suppressClick=Date.now()+450;finishZone(r.id,r.key);}});
 window.addEventListener('pointerup',()=>{rubbing=null;});
 window.addEventListener('pointercancel',()=>{rubbing=null;});
 function paintInstruction(){const el=root.querySelector('.next-instruction');const text=nextInstruction(state,view);if(el&&el.textContent!==text)el.textContent=text;}
-function paintTimeline(){paintInstruction();const trace=contactAt(state.timeline.tick,state.timeline.intervention);const baseline=contactAt(state.timeline.tick);const result=root.querySelector('#prevention-result span');if(result&&state.timeline.intervention!==null)result.textContent=traceResult(baseline.size,trace.size);root.querySelectorAll<HTMLElement>('[data-node]').forEach(el=>{el.classList.toggle('has-trace',trace.has(el.dataset.node!));const protectedNode=baseline.has(el.dataset.node!)&&!trace.has(el.dataset.node!);el.classList.toggle('trace-protected',protectedNode);const label=el.querySelector('.prevented-trace');if(label)label.textContent=protectedNode?'연결 차단':'';});const text=root.querySelector('#time-label');if(text)text.textContent=`사건 ${state.timeline.tick.toFixed(1)} / 5`;const range=root.querySelector<HTMLInputElement>('[data-range="timeline"]');if(range)range.value=String(state.timeline.tick);}
+function paintTimeline(){paintInstruction();const trace=contactAt(state.timeline.tick,state.timeline.intervention);const baseline=contactAt(state.timeline.tick);const result=root.querySelector('#prevention-result span');if(result&&state.timeline.intervention!==null)result.textContent=traceResult(baseline.size,trace.size);root.querySelectorAll<HTMLElement>('[data-node]').forEach(el=>{el.classList.toggle('has-trace',trace.has(el.dataset.node!));const protectedNode=baseline.has(el.dataset.node!)&&!trace.has(el.dataset.node!);el.classList.toggle('trace-protected',protectedNode);const label=el.querySelector('.prevented-trace');if(label)label.textContent=protectedNode?preventedLabel(el.dataset.node!):'';});const text=root.querySelector('#time-label');if(text)text.textContent=`사건 ${state.timeline.tick.toFixed(1)} / 5`;const range=root.querySelector<HTMLInputElement>('[data-range="timeline"]');if(range)range.value=String(state.timeline.tick);}
 function paintComparison(){
  paintInstruction();
  const live=root.querySelector<HTMLElement>('.comparison-live'),tasks=root.querySelector<HTMLElement>('.comparison-tasks');
@@ -446,7 +469,7 @@ let gesture:{x:number;id:number;kind:string;key:string;epoch:number}|null=null;
 root.addEventListener('pointerdown',e=>{const el=(e.target as HTMLElement).closest<HTMLElement>('[data-gesture]');if(el&&!el.hasAttribute('disabled')&&!sealed()&&e.button===0){gesture={x:e.clientX,id:e.pointerId,kind:el.dataset.gesture!,key:el.dataset.id??'',epoch};el.setPointerCapture(e.pointerId);}});
 root.addEventListener('pointerup',e=>{if(gesture&&gesture.id===e.pointerId&&gesture.epoch===epoch){const g=gesture;gesture=null;if(e.clientX-g.x>40){suppressClick=Date.now()+300;if(g.kind==='final-window')applyWithReveal(g.key);else{sound();setLab('air',1);}}}});
 root.addEventListener('pointercancel',()=>gesture=null);
-function viewport(){document.documentElement.style.setProperty('--app-height',`${visualViewport?.height??innerHeight}px`);gesture=null;}
+function viewport(){document.documentElement.style.setProperty('--app-height',`${visualViewport?.height??innerHeight}px`);gesture=null;if(state.route==='P01')placeSignals();}
 window.addEventListener('resize',viewport);visualViewport?.addEventListener('resize',viewport);document.addEventListener('visibilitychange',()=>{if(document.hidden){const was=!!timer;stop();persist();if(was)render();}});
 if(import.meta.env.PROD&&'serviceWorker' in navigator)addEventListener('load',()=>void navigator.serviceWorker.register('./sw.js').catch(()=>{/* 오프라인 캐시 없이도 앱은 동작한다. */}));
 addEventListener('popstate',e=>{if(historyQuiet){historyQuiet--;return;}document.querySelector<HTMLDialogElement>('.story-film-dialog')?.close();const it=Math.max(0,Math.min(2,Number((e.state as {it?:number}|null)?.it??0)));historyDepth=it;

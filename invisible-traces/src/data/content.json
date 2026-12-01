@@ -848,6 +848,11 @@
         "washHands"
       ]
     },
+    "alternativeActions": {
+      "classroom": [
+        "coughEtiquette"
+      ]
+    },
     "actions": [
       {
         "id": "ventilation",

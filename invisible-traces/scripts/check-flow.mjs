@@ -53,7 +53,7 @@ try {
   await click('.map-next-cue', 'map next mission');
   await page.locator('.activity-layout[data-page="P01"]').waitFor({ timeout: 20000 });
 
-  for (const site of ['classroom', 'cafeteria', 'gym']) { await reveal(`[data-action="discover"][data-id="${site}"]`, `[data-action="site-preview"][data-id="${site}"]`); const spot = { classroom: [30, 52], cafeteria: [50, 80], gym: [46, 72] }[site];
+  for (const site of ['classroom', 'cafeteria', 'gym']) { await reveal(`[data-action="discover"][data-id="${site}"]`, `[data-action="site-preview"][data-id="${site}"]`); const spot = await page.locator(`.obs-site-visual[data-scan="${site}"]`).evaluate(el => [parseFloat(el.style.getPropertyValue('--hx')), parseFloat(el.style.getPropertyValue('--hy'))]);
     const box = await page.locator(`.obs-site-visual[data-scan="${site}"]`).boundingBox();
     // 돋보기 탐색: 흔적 자리 밖을 누르면 찾지 못하고, 흔적 자리를 누르면 찾는다.
     await point(box.x + box.width * .9, box.y + box.height * .12); steps.push(`P01 miss ${site}`); await page.waitForTimeout(120);

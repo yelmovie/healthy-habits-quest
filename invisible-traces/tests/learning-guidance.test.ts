@@ -43,7 +43,7 @@ test('손 씻기 결과는 접촉 횟수 감소로 설명하지 않는다', () =
   assert.doesNotMatch(comparisonTasks(s), /data-action="explain"/);
   s.experiment.pinned = DATA.p07.actionPool.find(a => a.id === s.experiment.action)!.differenceEvent;
   assert.doesNotMatch(comparisonTasks(s), /손 → 물건의 접촉 감소/);
-  assert.match(comparisonTasks(s), /손에서 옮겨 가는 흔적 감소/);
+  assert.match(comparisonTasks(s), /손에서 물건으로 가는 흔적이 줄었어요/);
 });
 
 test('시간 추적의 질문 문구가 기존 음성과 일치한다', () => {

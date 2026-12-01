@@ -15,4 +15,12 @@ export const labAssets = Object.freeze({
   book: { src: base + 'assets/node-book-20261116.webp', width: 423, height: 480 },
   ball: { src: base + 'assets/node-ball-20261116.webp', width: 460, height: 480 },
   door: { src: base + 'assets/node-door-20261116.webp', width: 480, height: 382 },
+  // 2026-12-01 활동 고도화: 모형 흔적·침방울·방 안 공기·바람(검은 바탕 시트에서 잘라 냄)과 빈 접시·덜기 도구·내 물병.
+  trace: { src: base + 'assets/fx-trace-20261201.webp' },
+  spray: { src: base + 'assets/fx-spray-20261201.webp' },
+  haze: { src: base + 'assets/fx-haze-20261201.webp' },
+  wind: { src: base + 'assets/fx-wind-20261201.webp' },
+  plate: { src: base + 'assets/prop-plate-20261201.webp' },
+  tongs: { src: base + 'assets/prop-tongs-20261201.webp' },
+  bottle: { src: base + 'assets/prop-bottle-20261201.webp' },
 });

@@ -8,6 +8,19 @@ import type { View } from './render';
 export const CLUE_RECHECK = '사건과 관계가 먼 단서가 섞여 있어요. 다시 비교해 바꿔보세요. 같은 흔적이 앞 장소와 다음 장소에서도 이어지는지 찾아봐요.';
 /** 「단서 5개」와 따로 보여 주는 확인 상태: 다섯 개를 다 모아야 사건과 이어지는지 확인한다. */
 export const clueCheckLabel = (s: State) => `사건과 이어지는지 ${s.completed.includes('P02') ? '확인 완료' : s.clues.length === 5 ? '다시 비교' : '확인 전'}`;
+/** 활동마다 머리글에 보이는 상황 한 줄: 무슨 일이 있었고 왜 이 활동을 하는지. 답이나 결과는 넣지 않는다. */
+export const BRIEFS: Record<string, string> = {
+  P01: '어느 아침, 학교 세 곳에 보랏빛 흔적이 생겼어요. 어디에 숨었는지 찾아요.',
+  P02: '흔적은 왜 생겼을까요? 그 자리에서 있었던 일 가운데 흔적과 이어지는 단서를 모아요.',
+  P03: '모은 단서는 어떤 생활 모습일까요? 닮은 장면끼리 이어요.',
+  P04: '흔적을 따라 감염병이 퍼지면 생활이 어떻게 달라질까요?',
+  P05: '흔적이 손과 물건을 따라 옮겨 갔어요. 시작한 곳을 찾고, 학생 A가 손 씻는 때를 바꿔 봐요.',
+  P06: '병원체가 옮겨 가는 길은 손 말고도 있어요. 네 가지 길을 하나씩 실험해요.',
+  P07: '점심시간에 행동 하나만 바꾸면 흔적이 달라질까요? 먼저 예상해요.',
+  P08: '행동 하나만 다른 두 하루예요. 어디가 어떻게 달라졌는지 찾아요.',
+  P09: '세 장소에서 흔적이 이어지지 않게 에너지 5로 계획을 세워요.',
+  P10: '내가 세운 계획을 손으로 직접 해 봐요.',
+};
 /** 아래 막대의 진행 표시. 최소 목표와 지금까지 한 개수를 한 분수로 섞지 않는다(「관계 3/2」 방지). */
 export function progressLabel(s: State): string {
   switch (s.route) {
@@ -24,22 +37,22 @@ export function progressLabel(s: State): string {
 export function nextInstruction(s: State, v: View): string {
   if (s.completed.includes(s.route) && s.route !== 'P10') return '조사를 마쳤어요.';
   switch (s.route) {
-    case 'P01': return '돋보기를 움직이거나 보랏빛을 눌러요.';
+    case 'P01': return '그림 위에서 돋보기를 움직여 숨은 신호를 찾아요.';
     case 'P02': return v.replacement ? '단서함에서 바꿀 단서를 눌러요.'
-      : s.clues.length === 5 ? '사건과 이어지는 단서인지 앞뒤 장소에서 비교해요.' : '그림을 눌러 사건의 단서 5개를 모아요.';
+      : s.clues.length === 5 ? '사건과 이어지는 단서인지 앞뒤 장소에서 비교해요.' : '그림 속 돋보기를 눌러 읽고, 사건의 단서 5개를 모아요.';
     case 'P03': return v.clue ? '이 단서와 이어지는 생활 상황을 눌러요.' : '연결할 단서를 골라요.';
     case 'P04': return '카드 속 일이 누구에게 생길지 그림을 골라요.';
     case 'P05':
       if (s.timeline.source !== 'book') return s.timeline.tick > 0 ? '시간 막대를 0으로 옮겨요.' : '처음 흔적이 보이는 물체를 눌러요.';
-      return s.timeline.tried.length === 0 ? '물방울을 눌러 손 씻을 때를 골라요.' : '다른 때도 눌러 남은 흔적 수를 비교해요.';
+      return s.timeline.tried.length === 0 ? '물방울을 눌러 학생 A가 손 씻을 때를 골라요.' : '다른 때도 눌러 남은 흔적 수를 비교해요.';
     case 'P06': {
-      if (v.lab === 'synthesis') return '닫힌 교실에서 기침이 나면? 바꿀 그림 두 곳을 골라요.';
+      if (v.lab === 'synthesis') return '닫힌 교실에서 기침이 나요. 바꿀 그림 두 곳을 눌러요.';
       if (s.labs.done.includes(v.lab) || v.lab === 'contact') return '그림을 다시 보거나 다음 실험으로 가요.';
       const instructions: Record<string, string> = {
         droplet: '기침하는 친구를 눌러 전후 모습을 비교해요.',
         air: '창문을 눌러 열기 전과 후를 비교해요.',
-        water: '관리 정보를 보고 마실 물을 골라요.',
-        saliva: '도구를 끌거나 개인 접시를 눌러요.',
+        water: '두 물을 비교하고 마실 물을 골라요.',
+        saliva: '덜기 도구를 끌거나 내 접시를 눌러요.',
       };
       return instructions[v.lab] ?? '살펴볼 실험을 골라요.';
     }
@@ -60,7 +73,9 @@ export function nextInstruction(s: State, v: View): string {
       const placement = nextPlacement(s);
       if (placement?.actionId === 'washHands') return '손 그림을 문지르거나 눌러요.';
       if (placement?.actionId === 'ventilation') return '창문을 누르거나 오른쪽으로 밀어요.';
-      return '도구를 끌거나 접시를 눌러요.';
+      if (placement?.actionId === 'coughEtiquette') return '기침하는 친구를 눌러 옷소매로 가려요.';
+      if (placement?.actionId === 'personalItems') return '내 물병을 눌러 따로 써요.';
+      return '덜기 도구를 끌거나 내 접시를 눌러요.';
     }
     default: return '';
   }
@@ -86,6 +101,7 @@ export function learningGuide(s: State, v?: View): string {
   const concept = s.route === 'P03' ? '창문 닫힘은 경로가 아니라 공기 흐름에 영향을 주는 조건이에요.' : page.concept.description;
   const reviewed = s.completed.includes(s.route);
   return `<header class="guide-head"><h2>관찰 힌트</h2></header>
+  <p class="guide-brief">${BRIEFS[s.route] ?? ''}</p>
   ${v ? `<p class="guide-goal">${recheckInstruction(s, v)}</p>` : ''}
   <details class="learning-standards"><summary>그림을 읽는 약속</summary><p>보라색은 옮겨 갈 수 있는 흔적을 나타내는 모형이에요. 실제 병원체나 감염 여부·확률을 나타내지 않아요.</p>${modelNote}</details>
   <details class="learning-standards"><summary>${reviewed?'활동에서 알아본 것':'활동 목표'}</summary><p>${page.learningObjectives.join(' ')}</p>${reviewed?`<p><b>${page.concept.term}</b> · ${concept}</p><p>${page.reflection}</p><p>${page.evidence}</p>`:''}</details>

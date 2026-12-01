@@ -1,35 +1,38 @@
 import {DATA,SITES,CLUE_ICONS,CLUE_NAMES,TARGETS} from '../data/game';
-import {labAssets} from '../data/lab-assets';
 import type {State} from '../simulation/model';
 import type {View} from './render';
 import {btn,image} from './render-parts';
 import {icon} from './icons';
 import {clueCheckLabel} from './learning-guidance';
+import {missStep,HINT_KEYS,relationPair} from './hint-ladder';
 
 // 생활 영역 그림: 집에서 쉬는 아이·빈자리가 생긴 모둠·바뀐 학급 일정
 const IMPACT_ART=['impact-self-20261116','impact-others-20261116','impact-school-20261116'];
 const siteNames:Record<string,string>={classroom:'교실',cafeteria:'급식실',gym:'체육관'};
-// 그림 속 흔적이 숨은 자리(%). 돋보기를 이 근처로 옮기면 신호를 찾는다.
-export const SIGNAL_SPOTS:Record<string,[number,number]>={classroom:[30,52],cafeteria:[50,80],gym:[46,72]};
+// 그림 속 흔적이 숨은 자리(그림 기준 %): 기침하는 친구 곁, 함께 먹는 그릇, 함께 잡은 공. 돋보기를 이 근처로 옮기면 신호를 찾는다.
+export const SIGNAL_SPOTS:Record<string,[number,number]>={classroom:[49,55],cafeteria:[44.5,79],gym:[23.5,46]};
+// 칸이 세로로 길거나 가로로 납작할 때 그림의 어느 쪽을 보여 줄지(object-position %). 흔적이 있는 장면이 잘려 나가지 않게 한다.
+export const SITE_VIEW:Record<string,[number,number]>={classroom:[50,55],cafeteria:[45,79],gym:[16,46]};
+/** 그림 기준 자리를 칸 기준 자리(%)로 바꾼다. 그림(16:9)은 칸을 가득 채우게 잘려 보이므로 칸 비율에 따라 달라진다. */
+export function signalInBox(site:string,boxWidth:number,boxHeight:number):[number,number]{
+  const [fx,fy]=SIGNAL_SPOTS[site]??[50,50],[px,py]=SITE_VIEW[site]??[50,50],scale=Math.max(boxWidth/16,boxHeight/9),w=16*scale,h=9*scale;
+  const inside=(v:number)=>Math.max(8,Math.min(92,v));
+  return [inside(((boxWidth-w)*px/100+fx/100*w)/boxWidth*100),inside(((boxHeight-h)*py/100+fy/100*h)/boxHeight*100)];
+}
 // 신호를 찾으면 무엇이 보였는지 한 줄로 알려 준다. 다음 장(P02)의 단서를 고르는 실마리가 된다.
-const signalCaptions:Record<string,string>={classroom:'창문이 닫힌 교실, 친구들 사이에 흔적이 떠 있어요',cafeteria:'함께 먹는 그릇 주변에 흔적이 보여요',gym:'함께 쓴 공과 손에 흔적이 남았어요'};
+const signalCaptions:Record<string,string>={classroom:'가리지 않고 기침하는 친구 곁에 흔적이 떠 있어요',cafeteria:'함께 먹는 그릇과 숟가락에 흔적이 보여요',gym:'함께 쓴 공과 손에 흔적이 남았어요'};
 // 원본 그림의 위치(%). 사진에 없는 사건·소품은 같은 자리 위에 삽화로 얹는다.
 const clueSpots:Record<string,[number,number]> = {
-  CL01:[13,24], CL05:[47,49], CL06:[73,26],
-  CL04:[54,83], CL08:[78,30],
-  CL02:[18,54], CL03:[73,64], CL07:[43,79],
+  CL01:[11,28], CL05:[49,50], CL06:[80.5,19],
+  CL04:[44.5,74], CL08:[88.5,14],
+  CL02:[23.5,46], CL03:[86,57], CL07:[57,86],
 };
-const clueArt:Record<string,string> = {CL05:labAssets.coughUncovered.src,CL03:labAssets.handPalm.src};
-const illustratedClues = new Set(['CL06','CL07','CL08']);
 const focusTabs=(active:string,items:[string,string][])=>`<nav class="obs-focus-tabs" aria-label="활동 보기">${items.map(([id,label])=>btn(label,'focus',active===id?'small selected':'small',`data-id="${id}" aria-pressed="${active===id}"`)).join('')}</nav>`;
 
 function clueHotspot(clue: typeof DATA.clues[number], s: State, v: View) {
   const {id,text}=clue, [x,y]=clueSpots[id];
   const selected=s.clues.includes(id);
-  const art=clueArt[id]
-    ? `<img class="clue-prop" src="${clueArt[id]}" alt="" draggable="false">`
-    : illustratedClues.has(id) ? `<span class="clue-prop clue-prop-icon" aria-hidden="true">${icon(CLUE_ICONS[id],30)}</span>` : '';
-  return `<button type="button" class="clue-hotspot ${v.clue===id?'inspected':''}" style="--clue-x:${x}%;--clue-y:${y}%" data-action="clue" data-id="${id}" aria-label="${CLUE_NAMES[id]}" aria-describedby="detail-${id}" aria-pressed="${selected}">${art}<span class="clue-hotspot-mark" aria-hidden="true">${icon(selected?'check':art?'search':CLUE_ICONS[id],22)}</span></button><span id="detail-${id}" hidden>${text}</span>`;
+  return `<button type="button" class="clue-hotspot ${v.clue===id?'inspected':''}" style="--clue-x:${x}%;--clue-y:${y}%" data-action="clue" data-id="${id}" aria-label="${CLUE_NAMES[id]}" aria-describedby="detail-${id}" aria-pressed="${selected}"><span class="clue-hotspot-mark" aria-hidden="true">${icon(selected?'check':'search',22)}</span></button><span id="detail-${id}" hidden>${text}</span>`;
 }
 
 // 작은 화면은 활동의 초점만 전환한다. 단서 선택·정답 연결은 학습자가 직접 한다.
@@ -38,7 +41,7 @@ export function observationPages(s:State,v:View):string {
     case 'P01':return `<section class="observation-page observation-p01">
       <p class="mission-question">어디에 <b>신호</b>가 있을까요?</p>
       <div class="obs-scan-toolbar"><nav class="obs-site-tabs" aria-label="살펴볼 장소">${SITES.map(x=>btn(`${icon(s.found.includes(x.id)?'check':x.icon,20)}<span>${siteNames[x.id]}</span>`,'site-preview',v.site===x.id?'small selected':'small',`data-id="${x.id}" aria-pressed="${v.site===x.id}"`)).join('')}</nav></div>
-      <p class="trace-model-notice">보랏빛은 모형에서 옮겨 가는 흔적이에요.</p><div class="site-scenes">${SITES.map(x=>{const found=s.found.includes(x.id);return `<button class="site-scene ${found?'discovered':''} ${v.site===x.id?'obs-current':''} ${!found?'obs-next':''}" data-action="discover" data-id="${x.id}" aria-label="${x.name} ${found?'현장 조사하기':'신호 찾기'}"><span class="obs-site-visual" data-scan="${x.id}" style="--hx:${SIGNAL_SPOTS[x.id][0]}%;--hy:${SIGNAL_SPOTS[x.id][1]}%">${image(x.image,'site-image')}<span class="signal-spot ${found?'found':''}" aria-hidden="true"></span><span class="scanner-orb scan-lens" style="${found?`left:${SIGNAL_SPOTS[x.id][0]}%;top:${SIGNAL_SPOTS[x.id][1]}%`:''}">${icon(found?'check':'search',38)}</span><span class="obs-viewfinder" aria-hidden="true"></span>${found?`<span class="signal-caption">${signalCaptions[x.id]}</span>`:''}</span><span class="site-bottom"><strong>${siteNames[x.id]}</strong></span></button>`;}).join('')}</div>
+      <p class="trace-model-notice">보랏빛은 모형에서 옮겨 가는 흔적이에요.</p><div class="site-scenes">${SITES.map(x=>{const found=s.found.includes(x.id);return `<button class="site-scene ${found?'discovered':''} ${v.site===x.id?'obs-current':''} ${!found?'obs-next':''} ${!found&&missStep(HINT_KEYS.scan(x.id))>=3?'obs-hinted':''}" data-action="discover" data-id="${x.id}" aria-label="${x.name} ${found?'현장 조사하기':'신호 찾기'}"><span class="obs-site-visual" data-scan="${x.id}" style="--hx:${SIGNAL_SPOTS[x.id][0]}%;--hy:${SIGNAL_SPOTS[x.id][1]}%;--view:${SITE_VIEW[x.id][0]}% ${SITE_VIEW[x.id][1]}%">${image(x.image,'site-image')}<span class="signal-spot ${found?'found':''}" aria-hidden="true"></span><span class="scanner-orb scan-lens" style="${found?'left:var(--hx);top:var(--hy)':''}">${icon(found?'check':'search',38)}</span><span class="obs-viewfinder" aria-hidden="true"></span>${found?`<span class="signal-caption">${signalCaptions[x.id]}</span>`:''}</span><span class="site-bottom"><strong>${siteNames[x.id]}</strong></span></button>`;}).join('')}</div>
     </section>`;
     case 'P02':{
       const clues=DATA.clues.filter(c=>c.site===v.site), tray=v.focus==='tray', review=s.clues.length===5&&!s.completed.includes('P02');
@@ -57,16 +60,18 @@ export function observationPages(s:State,v:View):string {
       const targets=v.focus==='targets';
       return `<section class="observation-page observation-p03 ${targets?'obs-mode-targets':'obs-mode-sources'}"><p class="mission-question">단서를 <b>어떤 생활 상황</b>에 연결할까요?</p>${focusTabs(targets?'targets':'sources',[['sources','단서'],['targets','생활 상황']])}
       <div class="relationship-board"><div class="source-cards">${s.clues.map(id=>`<button class="source-card ${v.clue===id?'selected':''} ${s.relations[id]?'linked':''} ${!v.clue&&!s.completed.includes('P03')?'obs-next':''}" draggable="true" data-drag="relation" data-id="${id}" data-action="select-clue" aria-pressed="${v.clue===id}"><span class="clue-icon">${icon(CLUE_ICONS[id],30)}</span><span><strong>${CLUE_NAMES[id]}</strong>${s.relations[id]?`<small>${TARGETS.find(t=>t.id===s.relations[id])?.name}</small>`:''}</span>${icon(s.relations[id]?'check':v.clue===id?'arrow':'link',20)}</button>`).join('')}</div>
-      <div class="obs-target-section">${v.clue?`<div class="obs-active-selection ready"><b>${CLUE_NAMES[v.clue]}</b>${icon('arrow',22)}</div>`:''}<div class="target-cards">${TARGETS.map(t=>{const attached=Object.entries(s.relations).filter(([,target])=>target===t.id);return `<button class="target-card ${attached.length?'obs-linked-target':''} ${v.clue?'obs-next':''}" data-action="link-target" data-id="${t.id}" data-drop="relation" aria-label="${t.name}, 연결한 단서 ${attached.length}개"><span class="obs-target-title"><span class="target-icon">${icon(t.icon,30)}</span><strong>${t.name}</strong></span>${relationshipScene(t.id)}<span class="obs-link-count">${attached.length?`${icon('check',17)} ${attached.length}개 연결`:icon('arrow',19)}</span></button>`;}).join('')}</div></div></div>
+      <div class="obs-target-section">${v.clue?`<div class="obs-active-selection ready"><b>${CLUE_NAMES[v.clue]}</b>${icon('arrow',22)}</div>`:''}<div class="target-cards">${TARGETS.map(t=>{const attached=Object.entries(s.relations).filter(([,target])=>target===t.id),out=!!v.clue&&missStep(HINT_KEYS.relation(v.clue))>=3&&!relationPair(v.clue).includes(t.id);return `<button class="target-card ${attached.length?'obs-linked-target':''} ${v.clue&&!out?'obs-next':''} ${out?'obs-ruled-out':''}" ${out?'disabled':''} data-action="link-target" data-id="${t.id}" data-drop="relation" aria-label="${t.name}, 연결한 단서 ${attached.length}개"><span class="obs-target-title"><span class="target-icon">${icon(t.icon,30)}</span><strong>${t.name}</strong></span>${relationshipScene(t.id)}<span class="obs-link-count">${attached.length?`${icon('check',17)} ${attached.length}개 연결`:icon('arrow',19)}</span></button>`;}).join('')}</div></div></div>
       </section>`;
     }
     case 'P04':{
       // 빠른 분류: 아직 놓지 않은 카드가 차례로 위에 올라오고, 그림 하나만 누르면 된다.
       const placed=Object.values(s.impacts),current=v.effect||DATA.p04.links.find(x=>!placed.includes(x.id))?.id||'';
       const domains=v.focus!=='effects',selected=DATA.p04.links.find(x=>x.id===current);
+      // 세 번 틀리면 아직 비어 있는 틀린 그림 하나를 빼서 두 개 가운데 고르게 한다.
+      const ruledOut=selected&&missStep(HINT_KEYS.impact(selected.id))>=3?['school','others','self'].find(d=>d!==selected.domain&&!s.impacts[d])??'':'';
       return `<section class="observation-page observation-p04 ${domains?'obs-mode-domains':'obs-mode-effects'}"><p class="mission-question"><b>누구의 생활</b>에 영향을 줄까요?</p>${focusTabs(domains?'domains':'effects',[['effects','영향 카드'],['domains','생활 영역']])}
       <div class="impact-layout"><div class="impact-effects">${DATA.p04.links.map(x=>`<button class="impact-effect ${current===x.id?'selected current-card':''} ${Object.values(s.impacts).includes(x.id)?'linked':''} ${current===x.id?'obs-next':''}" data-action="select-effect" data-id="${x.id}" draggable="true" data-drag="impact" aria-pressed="${current===x.id}">${icon('file',30)}<span>${x.effect}</span>${icon(Object.values(s.impacts).includes(x.id)?'check':current===x.id?'arrow':'link',20)}</button>`).join('')}</div>
-      <div class="obs-impact-targets">${selected?`<div class="obs-active-selection ready"><b>${selected.effect}</b></div>`:''}<div class="impact-domains">${['self','others','school'].map((d,i)=>{const x=DATA.p04.links.find(x=>x.id===s.impacts[d]);return `<button class="impact-domain domain-${i} ${x?'obs-impact-linked':''} ${selected?'obs-next':''}" data-action="impact-domain" data-id="${d}" data-drop="impact"><span class="obs-impact-scene obs-impact-art" aria-hidden="true">${image(IMPACT_ART[i],'obs-impact-image')}</span><strong>${['나','친구·주변 사람','학급·학교생활'][i]}</strong>${x?`<small class="obs-domain-reason">${icon('check',18)}<span>${x.reason}</span></small>`:''}</button>`;}).join('')}</div></div></div>
+      <div class="obs-impact-targets">${selected?`<div class="obs-active-selection ready"><b>${selected.effect}</b></div>`:''}<div class="impact-domains">${['self','others','school'].map((d,i)=>{const x=DATA.p04.links.find(x=>x.id===s.impacts[d]),out=d===ruledOut;return `<button class="impact-domain domain-${i} ${x?'obs-impact-linked':''} ${selected&&!out?'obs-next':''} ${out?'obs-ruled-out':''}" ${out?'disabled':''} data-action="impact-domain" data-id="${d}" data-drop="impact"><span class="obs-impact-scene obs-impact-art" aria-hidden="true">${image(IMPACT_ART[i],'obs-impact-image')}</span><strong>${['나','친구·주변 사람','학급·학교생활'][i]}</strong>${x?`<small class="obs-domain-reason">${icon('check',18)}<span>${x.reason}</span></small>`:''}</button>`;}).join('')}</div></div></div>
       </section>`;
     }
     default:return '';

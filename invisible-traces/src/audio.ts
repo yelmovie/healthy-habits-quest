@@ -1,7 +1,9 @@
 // Original procedural research cues plus a few CC0 sample cues for map encounters and record completion
 // (docs/AUDIO-PROVENANCE-20261109.md). No microphone or third-party requests.
 export type Cue = 'tap' | 'success' | 'scan' | 'swing' | 'hit1' | 'hit2' | 'finish' | 'exit' | 'appear' | 'bump'
- | 'cardWhoosh' | 'cardReveal' | 'cardEpic' | 'cardSlot' | 'cardComplete' | 'unlock';
+ | 'cardWhoosh' | 'cardReveal' | 'cardEpic' | 'cardSlot' | 'cardComplete' | 'unlock'
+ // 활동 화면의 손맛: 아쉬움, 집기, 놓기, 결과가 드러남, 창문 밀기, 물.
+ | 'miss' | 'pick' | 'place' | 'reveal' | 'slide' | 'water';
 // Gentle hygiene sounds (spray, soap bubbles, clean chimes) instead of alarms or illness noises.
 // `then` layers a second sample `at` seconds after the first (the unlock click, then its small bells).
 const CUE_FILES:Partial<Record<Cue,{file:string;gain:number;rate?:number;then?:{file:string;gain:number;at:number}}>>={
@@ -14,6 +16,10 @@ const CUE_FILES:Partial<Record<Cue,{file:string;gain:number;rate?:number;then?:{
  cardSlot:{file:'pickup-01.mp3',gain:.55},cardComplete:{file:'victory-jingle-01.mp3',gain:.4},
  // A map place that has just opened: a soft latch, then clean small bells (2026-11-19).
  unlock:{file:'open-01.mp3',gain:.5,then:{file:'twinkle-03.mp3',gain:.4,at:.12}},
+ // Activity cues (CC0 library, 2026-12-01): a soft question tone instead of a buzzer, pick up, put down, a result appearing,
+ // a window sliding open with a breath of air, a splash of water.
+ miss:{file:'retry-01.mp3',gain:.5},pick:{file:'pickup-02.mp3',gain:.5},place:{file:'drop-01.mp3',gain:.6},
+ reveal:{file:'twinkle-02.mp3',gain:.4},slide:{file:'open-03.mp3',gain:.5,then:{file:'wind-whoosh-01.mp3',gain:.4,at:.1}},water:{file:'water-splash-02.mp3',gain:.7},
 };
 // Map villain fight cues keep playing under a character voice; a voice never mutes or drops them.
 const COMBAT=new Set<Cue>(['swing','hit1','hit2','finish','exit','appear','bump']);
@@ -29,6 +35,7 @@ const VOICE_HOLD=300;
 const STEP_FILES=['step-01.mp3','step-02.mp3'],STEP_GAIN=.18;
 // Synth fallback when a sample cannot load or decode.
 const NOTES:Record<Cue,number[]>={tap:[440],scan:[392,523.25],success:[523.25,659.25,783.99],swing:[659.25],hit1:[440],hit2:[523.25],finish:[523.25,783.99],exit:[783.99,659.25,523.25],appear:[392,523.25],bump:[329.63],
+ miss:[329.63,293.66],pick:[523.25],place:[392],reveal:[659.25,880],slide:[392,523.25],water:[587.33],
  cardWhoosh:[392,587.33],cardReveal:[659.25,987.77],cardEpic:[523.25,783.99,1046.5],cardSlot:[880],cardComplete:[523.25,659.25,783.99,1046.5],unlock:[659.25,987.77,1318.51]};
 type Playing={src:AudioScheduledSourceNode;gain:GainNode;keep:boolean;fx:boolean;cue:Cue;id:number};
 /** `level` is the effects size from the settings (0..1, default 1 = the sizes below unchanged); it multiplies every cue and footstep. */

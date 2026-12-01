@@ -18,6 +18,11 @@ const SHEETS = {
   notebook: { rows: 1, cols: 1, items: [['notebook', 1500]] },
   props: { rows: 2, cols: 3, items: [['prop-0', 136], ['prop-1', 136], ['prop-2', 136], ['prop-3', 136], ['prop-4', 136], ['prop-party', 200]] },
   'badge-monument': { rows: 1, cols: 1, items: [['monument', 150]] },
+  // 세부 활동 고도화(2026-12-01): 활동 화면의 흔적·침방울·방 안 공기·바람과 소품. 원본은 .tmp/activity-polish-20261201/gen, 결과는 public/assets 바로 아래.
+  'activity-fx': { rows: 2, cols: 2, black: true, dir: '..', items: [['fx-spray-20261201', 900], ['fx-haze-20261201', 420], ['fx-wind-20261201', 520], ['fx-trace-20261201', 120]] },
+  'activity-props': { rows: 1, cols: 3, dir: '..', items: [['prop-plate-20261201', 640], ['prop-tongs-20261201', 360], ['prop-bottle-20261201', 360]] },
+  // 장소 그림 세 장은 자르지 않고 1440×810으로 줄이기만 한다.
+  'site-classroom': { whole: 'site-classroom-20261201' }, 'site-gym': { whole: 'site-gym-20261201' }, 'site-cafeteria': { whole: 'site-cafeteria-20261201' },
 };
 
 // 값이 threshold를 넘는 줄(또는 칸)의 띠를 찾아 want개로 맞춘다. 못 맞추면 똑같이 나눈다.
@@ -40,6 +45,7 @@ function bands(counts, want, minFill) {
 async function build(name) {
   const sheet = SHEETS[name], file = join(src, `${name}.png`);
   if (!sheet || !fs.existsSync(file)) { console.log(`skip ${name}`); return; }
+  if (sheet.whole) { const r = await sharp(file).resize(1440, 810, { fit: 'cover' }).webp({ quality: 84, effort: 6 }).toFile(join(out, '..', `${sheet.whole}.webp`)); console.log(`${sheet.whole}.webp ${r.width}x${r.height} ${r.size}B`); return; }
   const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const { width, height } = info;
   if (sheet.black) for (let i = 0; i < data.length; i += 4) { // 밝기를 알파로, 색은 다시 밝혀 둔다.
@@ -62,7 +68,7 @@ async function build(name) {
       const box = { left: x0, top: y0, width: x1 - x0 + 1, height: y1 - y0 + 1 };
       const result = await sharp(data, { raw: { width, height, channels: 4 } }).extract(box)
         .resize({ width: box.width >= box.height ? size : undefined, height: box.height > box.width ? size : undefined, kernel: 'lanczos3', withoutEnlargement: true })
-        .webp({ quality: 88, alphaQuality: 100, effort: 6 }).toFile(join(out, `${id}.webp`));
+        .webp({ quality: 88, alphaQuality: 100, effort: 6 }).toFile(join(out, sheet.dir ?? '', `${id}.webp`));
       console.log(`${id}.webp ${result.width}x${result.height} ${result.size}B`);
     }
   }

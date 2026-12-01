@@ -18,7 +18,7 @@ test('물 출처 비교는 물의 겉모습이 아니라 공급 정보로만 달
   assert.match(html, /출처를 모르는 물/);
 });
 
-test('기침 두 상태는 독립 그림을 바꾸고 비말은 DOM 모형으로 유지한다', () => {
+test('기침 두 상태는 독립 그림을 바꾸고 침방울은 그림 한 장으로 보여 준다', () => {
   const s = fresh(); s.route = 'P06';
   const before = tracingPages(s, { lab: 'droplet', labPreview: 0 } as View);
   const after = tracingPages(s, { lab: 'droplet', labPreview: 1 } as View);
@@ -29,7 +29,7 @@ test('기침 두 상태는 독립 그림을 바꾸고 비말은 DOM 모형으로
   assert.match(after, /cough-covered-20261108.webp/);
   for (const html of [before, after]) {
     assert.match(html, /tracing-cough-path/);
-    assert.equal((html.match(/<i><\/i>/g) || []).length, 5);
+    assert.equal((html.match(/fx-spray-20261201.webp/g) || []).length, 1, '침방울은 CSS 점이 아니라 그림');
     assert.match(html, /data-action="lab-set"/);
     assert.match(html, /함께 있는 친구/);
   }

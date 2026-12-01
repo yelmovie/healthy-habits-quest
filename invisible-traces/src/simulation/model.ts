@@ -34,7 +34,9 @@ export const placementKey=(p:Placement)=>`${p.site}:${p.actionId}`;
 export function validPlacement(p:Placement){return DATA.p09.actions.some(a=>a.id===p.actionId&&(a.sites as string[]).includes(p.site));}
 export function planResult(p:Placement[]) {
  const keys=p.map(placementKey);const valid=keys.length===new Set(keys).size&&p.every(validPlacement)&&planCost(p)<=DATA.p09.energyBudget;
- const resolved=Object.entries(DATA.p09.requiredActions).filter(([site,actions])=>actions.every(actionId=>p.some(p=>p.site===site&&p.actionId===actionId))).map(([site])=>site);
+ // 교실은 환기나 기침 예절 가운데 하나만 놓아도 인정한다(둘 다 교실 단서와 이어지고, 에너지 5로는 둘을 함께 놓을 수 없다).
+ const has=(site:string,actionId:string)=>p.some(p=>p.site===site&&p.actionId===actionId),alt:Record<string,string[]>=DATA.p09.alternativeActions;
+ const resolved=Object.entries(DATA.p09.requiredActions).filter(([site,actions])=>actions.every(a=>has(site,a))||(alt[site]??[]).some(a=>has(site,a))).map(([site])=>site);
  return {valid,resolved,success:valid&&resolved.length===3};
 }
 export function addPlacement(s:State,p:Placement):'ok'|'duplicate'|'wrong-site'|'budget' {

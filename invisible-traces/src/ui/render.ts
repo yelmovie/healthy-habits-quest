@@ -1,5 +1,5 @@
 import {conceptRecall} from './concept-recall';
-import {nextInstruction,progressLabel,CLUE_RECHECK} from './learning-guidance';
+import {nextInstruction,progressLabel,BRIEFS} from './learning-guidance';
 import {DATA,STAGES,PAGES,LABS,SITES,CLUE_NAMES,asset} from '../data/game';
 import {branches,type State} from '../simulation/model';
 import {icon} from './icons';
@@ -20,7 +20,7 @@ export function header(s:State,sandbox:boolean,cards=''){
  const page=PAGES.find(p=>p.id===s.route);
  const onMap=s.route==='C01';
  const tools=`${sandbox&&!onMap?btn(`${icon('undo',20)}<span>본편 복귀</span>`,'exit-replay','small','aria-label="본편 복귀"'):''}${s.route!=='C00'&&!onMap?`<button class="icon-btn" data-action="records" aria-label="연구 기록">${icon('file')}</button>`:''}${cards}<button class="icon-btn" data-action="sound" aria-label="${soundOn(s)?'소리 끄기':'소리 켜기'}" aria-pressed="${soundOn(s)}">${icon(soundOn(s)?'sound':'mute')}</button><button class="icon-btn" data-action="settings" aria-label="설정">${icon('settings')}</button>`;
- if(page)return `<header class="topbar activity-topbar"><button class="icon-btn" data-action="map" aria-label="조사 지도로 돌아가기">${icon('map',22)}</button><div class="activity-heading"><span class="activity-mission">미션 ${Number(page.stage.slice(1))} / 5</span><h1>${page.name}</h1></div><nav class="tools" aria-label="공통 도구">${tools}</nav></header>`;
+ if(page)return `<header class="topbar activity-topbar"><button class="icon-btn" data-action="map" aria-label="조사 지도로 돌아가기">${icon('map',22)}</button><div class="activity-heading"><span class="activity-mission">미션 ${Number(page.stage.slice(1))} / 5</span><h1>${page.name}</h1><p class="activity-brief">${BRIEFS[page.id]??''}</p></div><nav class="tools" aria-label="공통 도구">${tools}</nav></header>`;
  if(s.route==='C00')return `<header class="topbar title-topbar"><nav class="tools" aria-label="공통 도구">${tools}</nav></header>`;
  return `<header class="topbar map-topbar"><button class="brand" data-action="home" aria-label="메인으로"><span class="brand-mark">${icon('home',24)}</span><span>처음 화면</span></button><div class="header-center">${sandbox?chip('flask','다시 실험','purple'):''}</div><nav class="tools" aria-label="공통 도구">${tools}</nav></header>`;
 }
@@ -45,29 +45,13 @@ export function map(s:State,v:View){const {open,done,next}=mapStatus(s,v);const 
  const ability=(action:string,image:string,name:string,unlocked:boolean,when:string)=>`<button class="map-ability" data-action="${action}" aria-disabled="${!unlocked}" aria-label="${name}${unlocked?'':`, ${when} 열려요`}" title="${name}">${art(image,'map-ability-art')}${unlocked?'':art('badge-lock','map-ability-lock')}</button>`;
  const abilities=`<section class="map-abilities" aria-label="탐정 도구">${ability('map-light','btn-light','형광 손전등으로 손자국 비추기',done[0],'첫 미션을 마치면')}${ability('map-lens','btn-lens','돋보기로 발자국 따라가기',done[2],'미션 3을 마치면')}</section>`;
  return `<main class="map-page"><div id="pixel-map" role="application" aria-label="학교를 비스듬히 내려다보는 픽셀 지도. 장소 이름표나 길을 누르면 걸어가요. 방향키로도 걷고 Enter로 들어가요." style="background-image:url(${asset('school')})"></div><div class="map-places">${PLACES.map(label).join('')}</div><p class="map-status" role="status"></p>${abilities}<aside class="map-next" aria-label="지도 보기와 다음 조사"><div class="map-view-tools">${btn(icon('hand',24),'map-hand','small map-icon-tool','aria-label="손으로 지도 움직이기" title="손으로 지도 움직이기" aria-pressed="false"')}${btn(icon('map',24),'map-view','small map-icon-tool',`aria-label="${v.mapOverview?'이전 지도 보기로 돌아가기':'지도 한눈에 보기'}" title="${v.mapOverview?'이전 지도 보기로 돌아가기':'지도 한눈에 보기'}" aria-pressed="${v.mapOverview}"`)}</div>${next>=0?`${btn(`${nextPlace.to} 가기 ${icon('arrow',20)}`,'stage','primary map-next-cue',`data-id="${next+1}"`)}`:`${btn(`연구 기록 보기 ${icon('arrow',20)}`,'records','primary')}`}</aside></main>`;}
-// 다음 버튼이 잠긴 이유를 "무엇을 몇 개 더"로 알려준다. 판정은 derive()와 같은 조건을 따른다.
-export function gateHint(s:State):string {
- switch(s.route){
- case 'P01':return `신호를 ${DATA.p01.requiredSites.filter(x=>!s.found.includes(x)).length}곳 더 찾아보세요.`;
- case 'P02':return s.clues.length<5?`단서를 ${5-s.clues.length}개 더 담아보세요.`:CLUE_RECHECK;
- case 'P03':return `연결한 관계 ${branches(s)}가지 · 목표 ${DATA.p03.minExplainedBranches}가지 이상 · 단서를 알맞은 생활 상황에 이어보세요.`;
- case 'P04':return `영향 카드를 ${DATA.p04.links.filter(x=>s.impacts[x.domain]!==x.id).length}개 더 연결해 보세요.`;
- case 'P05':return s.timeline.source!=='book'?'시간을 처음으로 되감고, 흔적이 처음 시작된 물체를 눌러보세요.':s.timeline.tried.length<2?'손 씻을 때를 두 번 이상 넣어 흔적 수를 비교해 보세요.':'흔적이 가장 적게 남는 이른 때를 찾아보세요.';
- case 'P06':{const n=LABS.filter(x=>!s.labs.done.includes(x.id)).length;return n?`실험을 ${n}개 더 해보세요.`:'닫힌 교실에서 기침할 때 바꿀 행동 두 가지를 골라보세요.';}
- case 'P07':return s.experiment.action?'흔적이 어떻게 달라질지 예측을 골라보세요.':'바꿀 행동 하나를 골라보세요.';
- case 'P08':{const a=DATA.p07.actionPool.find(x=>x.id===s.experiment.action);if(!a)return '조건 실험실에서 행동을 먼저 골라주세요.';return s.experiment.pinned!==a.differenceEvent?'두 장면이 달라지는 순간에 차이 지점을 표시해 보세요.':'바꾼 행동과 이어지는 결과를 골라 연결해 보세요.';}
- case 'P09':return !s.strategy.placements.length?'행동 카드를 고른 뒤 장소를 눌러 배치해 보세요.':!s.strategy.simulated?'작전 실행을 눌러 계획을 확인해 보세요.':'남은 연결을 살펴보고 계획을 고쳐 다시 실행해 보세요.';
- case 'P10':return s.final.phase==='report'?'직접 실천하기를 눌러 계획을 적용해 보세요.':`계획 ${s.strategy.placements.length-s.final.applied.length}개를 더 실천해 보세요.`;
- default:return '';
- }
-}
 export function shell(s:State,v:View,content:string){
  const done=s.completed.includes(s.route);
  const following=PAGES.find(p=>p.id===s.route)?.next;
  const lab=s.route==='P06'&&s.labs.done.includes(v.lab)?nextLab(s):undefined;
  let advance='';
  if(s.route!=='P10'&&done)advance=btn(`${following==='C01'?'조사 지도':'다음 조사'} ${icon('arrow',20)}`,'next','primary next-target');
- else if(lab&&lab!==v.lab)advance=btn(`${lab==='synthesis'?'종합 문제':'다음 실험'} ${icon('arrow',20)}`,'lab','primary next-target',`data-id="${lab}"`);
+ else if(lab&&lab!==v.lab)advance=btn(`${lab==='synthesis'?'함께 생각하기':'다음 실험'} ${icon('arrow',20)}`,'lab','primary next-target',`data-id="${lab}"`);
  else if(s.route==='P09'&&s.strategy.placements.length&&!v.action&&!s.strategy.simulated)advance=btn(`${icon('play',20)}작전 실행`,'simulate','primary');
  const progress=progressLabel(s);
  const instruction=nextInstruction(s,v);

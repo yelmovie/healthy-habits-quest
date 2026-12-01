@@ -55,7 +55,8 @@ export function mountNarration(options:{enabled:()=>boolean;quiet:(value:boolean
   const added=[...found].filter(id=>!seen.has(id));if(pending&&found.has(pending)){const i=added.indexOf(pending);if(i>=0)added.splice(i,1);added.unshift(pending);}pending=null;if(current&&!found.has(current)&&current!==forced&&!(byId.get(current) as {keep?:boolean}|undefined)?.keep){stop();current=null;}
   queue=queue.filter(id=>found.has(id));seen=found;
   const host=overlay?.querySelector('[data-narration-host]')??overlay??scope.querySelector('.tools');
-  if(host&&found.size){if(!button?.isConnected||!host.contains(button)){button?.remove();button=document.createElement('button');button.type='button';button.dataset.narrationControl='';button.className=overlay?'btn small':'icon-btn';button.style.minWidth='48px';button.style.minHeight='48px';
+  // 목소리가 꺼져 있으면 「다시 듣기」 단추를 두지 않는다(누를 것이 없는 빈 단추가 창 아래에 남지 않게).
+  if(host&&found.size&&options.enabled()){if(!button?.isConnected||!host.contains(button)){button?.remove();button=document.createElement('button');button.type='button';button.dataset.narrationControl='';button.className=overlay?'btn small':'icon-btn';button.style.minWidth='48px';button.style.minHeight='48px';
     button.onclick=e=>{e.preventDefault();e.stopPropagation();if(player.active)stop();else if(current){stop();speak(current);}};
     host.append(button);
    }}else{button?.remove();button=null;}

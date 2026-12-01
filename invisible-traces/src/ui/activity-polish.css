@@ -1,0 +1,118 @@
+/* 세부 활동 고도화(2026-12-01). 앞선 스타일 파일들 뒤에 읽혀 활동 화면만 덮어쓴다. 지도 화면 규칙은 없다. */
+
+/* 머리글 상황 한 줄: 무슨 일이 있었고 왜 이 활동을 하는지. 좁거나 낮은 화면에서는 ⓘ 창에서 본다. */
+.activity-brief { display: none; }
+.guide-brief { margin: 0 0 .6rem; padding: .6rem .8rem; border-radius: 12px; background: var(--teal-soft); color: var(--teal-strong); font-weight: 700; line-height: 1.5; }
+@media (min-width: 900px) and (min-height: 560px) {
+  .activity-heading { flex-wrap: nowrap; }
+  .activity-heading h1 { flex: none; }
+  .activity-brief { flex: 0 1 auto; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-width: 0; margin: 0; padding: 5px 12px; border-radius: 12px; background: rgba(255,255,255,.86); color: var(--ink-2); font-size: 1rem; font-weight: 600; line-height: 1.25; }
+}
+
+/* 알림은 아래 안내 줄 자리에 뜬다(조작 대상과 결과 글을 가리지 않게). 그동안 안내 글 대신 알림을 읽는다. */
+body.on-activity #toast { left: 80px; right: auto; bottom: calc(4px + env(safe-area-inset-bottom)); max-width: min(860px, calc(100% - 290px)); min-height: 48px; padding: .3rem 1rem; line-height: 1.3; display: flex; align-items: center; text-align: left; z-index: 40; }
+@media (max-width: 760px) { body.on-activity #toast { left: 64px; max-width: calc(100% - 76px); } }
+
+/* 세 번 틀리면 보기를 줄인다: 빠진 보기는 흐리게, 누를 수 없게. */
+.obs-ruled-out { opacity: .32; filter: grayscale(.7); pointer-events: none; }
+.experiment-zone.ruled-out { background: rgba(120,130,140,.28); border-radius: 14px; }
+.strategy-zone.placement-fit { outline: 4px solid var(--teal-action, #0a7069); outline-offset: 2px; animation: polish-pulse 1.2s ease-in-out infinite; }
+.site-scene.obs-hinted .signal-spot { opacity: .8; animation: polish-pulse 1.2s ease-in-out infinite; }
+@keyframes polish-pulse { 50% { filter: brightness(1.25); } }
+.reduced .strategy-zone.placement-fit, .reduced .site-scene.obs-hinted .signal-spot { animation: none; }
+
+/* P02: 단서는 그림 안에 그려져 있고, 표시는 그 자리의 돋보기 하나다. */
+.clue-hotspot { width: 56px; height: 56px; }
+
+/* P01: 세로로 긴 칸에서도 흔적이 있는 장면이 보이게 그림 자리를 맞춘다. 신호 자리(--hx, --hy)는 main.ts가 칸 비율에 맞춰 넣는다. */
+.observation-p01 .site-image { object-position: var(--view, 50% 50%); }
+.tracing-sequence .trace-node.next-target { animation: polish-pulse 1.2s ease-in-out infinite; }
+.reduced .tracing-sequence .trace-node.next-target { animation: none; }
+
+/* P04: 가로 그림(4:3)을 자르지 않는다. 넓은 화면에서는 영향 카드를 위에, 생활 영역 그림 세 장을 아래에 크게 놓는다. */
+@media (min-width: 900px) and (min-height: 600px) {
+  .observation-p04 .impact-layout { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); }
+  .observation-p04 .impact-effects { grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: auto; }
+  .observation-p04 .obs-impact-targets { display: flex; flex-direction: column; justify-content: center; }
+  .observation-p04 .impact-domains { align-items: start; flex: 0 1 auto; }
+  .observation-p04 .impact-domain { justify-content: flex-start; height: auto; max-height: 100%; }
+  .observation-p04 .impact-domain .obs-impact-art { flex: 0 1 auto; aspect-ratio: 4 / 3; height: auto; }
+  .observation-p04 .impact-domain .obs-impact-art .obs-impact-image { object-position: center; }
+}
+
+/* P05: 흔적 상태 글이 길어져도 한 줄에. */
+.tracing-sequence .trace-node .trace-state { white-space: nowrap; }
+
+/* P06 침방울: 기침에서 나가는 흔적을 그림으로. 가리면 짧아진다. */
+.tracing-cough-path { overflow: visible; }
+.tracing-spray { position: absolute; left: -6%; top: 44%; width: 112%; height: auto; max-height: 150%; transform: translateY(-50%); transform-origin: left center; object-fit: contain; transition: transform .5s ease, opacity .5s ease; pointer-events: none; }
+.is-covered .tracing-spray { transform: translateY(-50%) scale(.3); opacity: .7; }
+.tracing-synthesis-scene:has(.tracing-synthesis-window.open) .tracing-spray { opacity: .55; }
+.reduced .tracing-spray { transition: none; }
+
+/* P06 공기: 닫힌 방에는 흔적이 떠 있고, 창을 열면 바람이 들어오며 줄어든다. */
+.tracing-room { position: relative; }
+.tracing-air-haze { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.tracing-air-haze img { position: absolute; width: 38%; height: auto; opacity: 1; filter: brightness(.72) saturate(1.8) drop-shadow(0 0 5px rgba(117,86,212,.95)) drop-shadow(0 0 2px rgba(117,86,212,.9)); transition: opacity .9s ease, transform 1.2s ease; animation: polish-drift 5s ease-in-out infinite alternate; }
+.tracing-air-haze .haze-0 { left: -2%; top: 4%; }
+.tracing-air-haze .haze-1 { right: -2%; top: 8%; animation-delay: -1.5s; }
+.tracing-air-haze .haze-2 { left: 4%; bottom: 2%; animation-delay: -3s; }
+.tracing-air-haze .haze-3 { right: 2%; bottom: 4%; animation-delay: -2s; }
+.tracing-room.aired .tracing-air-haze img { opacity: 0; transform: translateX(40%); }
+.tracing-room.aired .tracing-air-haze .haze-2 { opacity: .4; transform: none; }
+@keyframes polish-drift { to { translate: 0 -10px; } }
+.reduced .tracing-air-haze img { animation: none; transition: none; }
+.air-streams img { width: 78%; height: auto; }
+.illustrated-window .air-streams { inset: 22% 44% 22% 10%; display: grid; place-items: center; }
+.illustrated-window .air-streams img { width: 100%; }
+
+/* P06 침(타액): 실험 전 장면, 덜기 도구와 빈 접시를 그림으로. */
+.tracing-serving .tracing-food-before { border-radius: 18px; width: min(94%, 440px); height: auto; max-height: 82%; object-fit: contain; }
+.serving-tool-art { width: min(84%, 150px); height: auto; pointer-events: none; }
+.tracing-empty-plate-art { width: min(84%, 300px); height: auto; max-height: 68%; object-fit: contain; }
+.tracing-serving .serving-tool { justify-content: center; gap: .4rem; }
+
+/* P08: 흔적 그림이 은은하게 깜빡인다. */
+.experiment-trace { animation: polish-pulse 1.6s ease-in-out infinite; }
+.reduced .experiment-trace { animation: none; }
+
+/* P09: 행동 카드 그림을 크게. */
+@media (min-width: 900px) and (min-height: 600px) {
+  .strategy-planning .action-card { min-height: 76px; gap: .5rem; }
+  .strategy-action-art { width: 64px; height: 60px; }
+}
+
+/* P10: 실천할 장소의 장면을 왼쪽에, 직접 해 보는 그림을 오른쪽에. 뒤 운동장이 비치지 않게 판을 깐다. */
+.apply-heading { flex-wrap: wrap; }
+.apply-heading > h2 { flex: none; }
+.apply-why { margin: 0; padding: 4px 12px; border-radius: 12px; background: rgba(255,255,255,.9); color: var(--ink-2); font-weight: 600; line-height: 1.35; }
+.apply-stage { display: grid; grid-template-columns: minmax(0,1fr); min-height: 0; height: 100%; gap: .8rem; }
+.strategy-apply.has-scene .apply-stage { grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); }
+.apply-scene { margin: 0; align-self: center; width: 100%; max-height: 100%; aspect-ratio: 4 / 3; min-height: 0; border-radius: 22px; overflow: hidden; box-shadow: 0 8px 22px rgba(16,62,67,.16); }
+.apply-scene img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.strategy-apply.has-scene .apply-device { background: rgba(255,255,255,.94); border-radius: 22px; }
+.final-serving .shared-bowl, .final-serving .personal-plate { background: #fffdf8; }
+.final-serving .final-food-illustration { width: min(88%, 300px); height: auto; max-height: 70%; object-fit: contain; }
+.apply-cough { position: relative; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-template-rows: minmax(0,1fr) auto; align-items: center; justify-items: center; gap: .4rem; width: min(100%, 560px); height: 100%; min-height: 0; padding: .8rem; border: 2px dashed var(--teal); border-radius: 22px; background: #fffdf8; font: inherit; color: inherit; cursor: pointer; }
+.apply-cough.is-covered { border-style: solid; background: var(--teal-soft); cursor: default; }
+.apply-cough .tracing-learner { grid-row: 1; height: 100%; width: auto; max-width: 100%; min-height: 0; object-fit: contain; }
+.apply-cough .apply-spray { grid-row: 1; grid-column: 2; width: 100%; height: auto; transform-origin: left center; transition: transform .5s ease, opacity .5s ease; }
+.apply-cough.is-covered .apply-spray { transform: translateX(-16%) scale(.28); opacity: .75; }
+.apply-cough > b { grid-column: 1 / -1; font-size: 1.05rem; }
+@media (max-width: 760px), (max-height: 520px) {
+  .strategy-apply.has-scene .apply-stage { grid-template-columns: minmax(0,1fr); }
+  .apply-scene, .apply-why { display: none; }
+}
+
+/* 엔딩 카드가 떠 있을 때는 알림을 위로 올려 「조사 인증서」 버튼을 가리지 않는다. */
+body.on-activity:has(.ending) #toast { top: 76px; bottom: auto; left: 20px; }
+/* 낮은 화면: 아래 줄이 48px라 두 줄 알림도 그 안에 들어가게 줄인다. */
+@media (max-height: 500px) { body.on-activity #toast { bottom: 2px; min-height: 44px; padding: .15rem .8rem; line-height: 1.2; } }
+/* P06 함께 생각하기: 닫힌 방에는 흔적이 떠 있고, 창문을 열면 옅어진다. 창문 그림은 칸 너비에 맞춰 키운다. */
+.tracing-device .tracing-synthesis-scene { position: relative; }
+.tracing-synthesis-scene > .tracing-air-haze { grid-column: 1 / -1; grid-row: 1 / -1; }
+.tracing-synthesis-scene .tracing-air-haze img { width: 22%; }
+.tracing-synthesis-scene .tracing-air-haze .haze-0 { left: 36%; top: 4%; }
+.tracing-synthesis-scene .tracing-air-haze .haze-1 { left: auto; right: 22%; top: auto; bottom: 6%; }
+.tracing-synthesis-scene:has(.tracing-synthesis-window.open) .tracing-air-haze img { opacity: .12; transform: translateX(-30%); }
+.tracing-synthesis-scene .tracing-synthesis-window > img { max-width: none; width: 96%; }
