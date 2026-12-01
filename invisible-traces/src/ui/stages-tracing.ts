@@ -128,7 +128,7 @@ function labDevice(s: State, v: View): string {
     }
     default:
       return `${heading('함께 먹는 음식에 무엇이 닿을까요?')}
-        <div class="tracing-device-art serving-demo tracing-serving ${value ? 'separated' : ''}"><div class="shared-bowl">${value ? foodIllustration() : image('rel-meal-20261116', 'tracing-food-drawing tracing-food-before', '함께 먹는 음식에 저마다 자기 숟가락을 넣은 모습')}<b>${value ? '함께 먹는 음식' : '자기 숟가락으로 떠먹어요'}</b></div><div class="serving-tool" draggable="true" data-drag="serving" data-id="serve">${prop('tongs', 'serving-tool-art')}<span>덜기 도구</span></div><button class="personal-plate ${value ? '' : 'next-target'}" data-action="lab-set" data-id="saliva" data-value="1" data-drop="serving" aria-label="내 접시에 덜기">${value ? foodIllustration(true) : prop('plate', 'tracing-empty-plate-art')}<b>내 접시</b></button></div>
+        <div class="tracing-device-art serving-demo tracing-serving ${value ? 'separated' : ''}"><div class="shared-bowl">${value ? foodIllustration() : image('shared-before-20261201', 'tracing-food-drawing tracing-food-before', '함께 먹는 음식에 저마다 자기 숟가락을 넣은 모습')}<b>${value ? '함께 먹는 음식' : '자기 숟가락으로 떠먹어요'}</b></div><div class="serving-tool" draggable="true" data-drag="serving" data-id="serve">${prop('tongs', 'serving-tool-art')}<span>덜기 도구</span></div><button class="personal-plate ${value ? '' : 'next-target'}" data-action="lab-set" data-id="saliva" data-value="1" data-drop="serving" aria-label="내 접시에 덜기">${value ? foodIllustration(true) : prop('plate', 'tracing-empty-plate-art')}<b>내 접시</b></button></div>
         ${result('덜기 도구로 덜어서 내 숟가락이 함께 먹는 음식에 닿지 않아요.', !!value, '닿지 않아요.', !!value)}`;
   }
 }

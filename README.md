@@ -7,6 +7,7 @@
 **공개 배포·최종 기술 검증 완료(2026-11-11).** 타입 검사·빌드·회귀 테스트 51개가 통과했다. 13해상도·기본/큰 글자의 활동 754상태와 공통 화면·팝업 56상태에서 최종 문제 0건을 확인했다. 공개 URL에서도 메인→지도→P01~P10→엔딩·인증서·새로고침·재실험을 끝까지 검증했다. 점수는 9.1/10이며, 교사 콘텐츠 검수와 학교 실기기 확인을 조건으로 남겼다.
 
 - [공개 게임](https://healthy-habits-quest.yelsam.workers.dev/)
+- 세부 활동 고도화(2026-12-01): 활동마다 상황 한 줄과 3단계 힌트, 단서가 그려진 새 장소 그림, 실험 결과가 그림으로 보이는 P06, 장소 장면과 함께 실천하는 P10, P09 교실은 환기나 기침 예절 가운데 하나 인정 — [점검표와 결과](invisible-traces/docs/ACTIVITY-POLISH-20261201.md)
 - 최신 납품 점검(2026-11-20 운영 빌드 재점검, 조건부 배포 가능 92/100): [검토](invisible-traces/docs/reviews/RELEASE-REVIEW-20261120.md) · [점수](invisible-traces/docs/reviews/SCORE-20261120.md) · 이전 [2026-11-19 검토](invisible-traces/docs/reviews/RELEASE-REVIEW-20261119.md) · [2026-11-18 검토](invisible-traces/docs/reviews/RELEASE-REVIEW-20261118.md) · [놀이 화면 비율·중복 버튼 정리](invisible-traces/docs/LAYOUT-BALANCE-20261118.md)
 - [최종 검토와 배포 증거](invisible-traces/docs/reviews/RELEASE-REVIEW-20261111.md) · [점수와 감점 근거](invisible-traces/docs/reviews/SCORE-20261111.md)
 - 공개 URL과 로컬·미리보기 URL은 origin이 달라 탐구 기록이 각각 저장된다.

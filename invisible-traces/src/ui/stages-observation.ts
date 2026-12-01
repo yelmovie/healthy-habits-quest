@@ -9,10 +9,10 @@ import {missStep,HINT_KEYS,relationPair} from './hint-ladder';
 // 생활 영역 그림: 집에서 쉬는 아이·빈자리가 생긴 모둠·바뀐 학급 일정
 const IMPACT_ART=['impact-self-20261116','impact-others-20261116','impact-school-20261116'];
 const siteNames:Record<string,string>={classroom:'교실',cafeteria:'급식실',gym:'체육관'};
-// 그림 속 흔적이 숨은 자리(그림 기준 %): 기침하는 친구 곁, 함께 먹는 그릇, 함께 잡은 공. 돋보기를 이 근처로 옮기면 신호를 찾는다.
-export const SIGNAL_SPOTS:Record<string,[number,number]>={classroom:[49,55],cafeteria:[44.5,79],gym:[23.5,46]};
+// 그림 속 흔적이 숨은 자리(그림 기준 %): 기침한 자리 앞 책상, 함께 먹는 그릇, 함께 잡은 공. 사람 몸 위에는 두지 않는다(누가 감염됐다는 표시로 읽히지 않게). 돋보기를 이 근처로 옮기면 신호를 찾는다.
+export const SIGNAL_SPOTS:Record<string,[number,number]>={classroom:[50,67],cafeteria:[44.5,79],gym:[23.5,46]};
 // 칸이 세로로 길거나 가로로 납작할 때 그림의 어느 쪽을 보여 줄지(object-position %). 흔적이 있는 장면이 잘려 나가지 않게 한다.
-export const SITE_VIEW:Record<string,[number,number]>={classroom:[50,55],cafeteria:[45,79],gym:[16,46]};
+export const SITE_VIEW:Record<string,[number,number]>={classroom:[50,60],cafeteria:[45,79],gym:[16,46]};
 /** 그림 기준 자리를 칸 기준 자리(%)로 바꾼다. 그림(16:9)은 칸을 가득 채우게 잘려 보이므로 칸 비율에 따라 달라진다. */
 export function signalInBox(site:string,boxWidth:number,boxHeight:number):[number,number]{
   const [fx,fy]=SIGNAL_SPOTS[site]??[50,50],[px,py]=SITE_VIEW[site]??[50,50],scale=Math.max(boxWidth/16,boxHeight/9),w=16*scale,h=9*scale;
@@ -20,7 +20,7 @@ export function signalInBox(site:string,boxWidth:number,boxHeight:number):[numbe
   return [inside(((boxWidth-w)*px/100+fx/100*w)/boxWidth*100),inside(((boxHeight-h)*py/100+fy/100*h)/boxHeight*100)];
 }
 // 신호를 찾으면 무엇이 보였는지 한 줄로 알려 준다. 다음 장(P02)의 단서를 고르는 실마리가 된다.
-const signalCaptions:Record<string,string>={classroom:'가리지 않고 기침하는 친구 곁에 흔적이 떠 있어요',cafeteria:'함께 먹는 그릇과 숟가락에 흔적이 보여요',gym:'함께 쓴 공과 손에 흔적이 남았어요'};
+const signalCaptions:Record<string,string>={classroom:'가리지 않고 기침한 자리 앞 책상에 흔적이 보여요',cafeteria:'함께 먹는 그릇과 숟가락에 흔적이 보여요',gym:'함께 쓴 공과 손에 흔적이 남았어요'};
 // 원본 그림의 위치(%). 사진에 없는 사건·소품은 같은 자리 위에 삽화로 얹는다.
 const clueSpots:Record<string,[number,number]> = {
   CL01:[11,28], CL05:[49,50], CL06:[80.5,19],

@@ -115,3 +115,18 @@
 검증·배포(2026-11-20 3차): `npm run check`, `npm test` 71/71, `scripts/check-flow.mjs` 실제 클릭 완주(1280×800·844×390) 통과. 헤드리스 크롬 상태 기록(귀로 듣지는 못함): 목소리만 끄면 대사 0번·배경음 0.3 그대로·발자국 0.18, 효과음만 끄면 효과음 0번·대사 재생(배경음 0.075로 줄임), 효과음 크기 50%면 발자국 0.18 → 0.09, 새로고침 뒤 유지, 헤더 버튼은 셋 다. 3차 전 저장(효과음 꺼짐/켜짐/값 없음) → 목소리 꺼짐/켜짐/켜짐, 효과음 크기 100%. 목소리 끈 채 마지막 악당 3타 → 카드 0.8초 뒤 → 완성 징글 끝 → 파이널 곡. 설정 창 1280×800·1024×768·844×390 화면 안, 가로 넘침 없음, 글자 18px 이상, 열 때 목록 맨 위. 앱 코드 커밋 `c387761`, Worker 버전 `fbfd1c2d-b6dc-4fe9-9f0d-8b20566e5611`, 운영 `assets/index-DIPH-zYH.js`·`index.html` 해시가 빌드와 일치.
 
 첫 입력 전 재생 거부(2026-11-20 3차 남은 항목): 새로고침 직후 화면에 보이는 대사(제목 화면 `title-1` 등)는 첫 입력 전에는 재생을 시도하지 않고 미뤄 두며 「읽은 줄」로 소모하지 않는다. 첫 입력 0.4초 뒤 같은 화면에 그 줄이 남아 있고 대화창·다른 대사가 없으면 한 번 읽고, 입력이 화면을 바꿨으면 건너뛴다(`src/ui/narration.ts`). 헤드리스 크롬(`--autoplay-policy=document-user-activation-required`, 귀로 듣지는 못함) 운영 확인: 새 학생 제목 3초 재생 시도 0·거부 0, 제목 빈 곳 탭 → 배경음 뒤 `el-title-1` 1회 재생, 「조사 시작하기」 바로 → 배경음만, 지도 저장 상태 새로고침 3초 시도 0, 콘솔 오류·404 0, `check-flow.mjs` 1280×800 완주(77클릭). 앱 코드 커밋 `691de67`, Worker 버전 `8fb54adf-0061-40c5-8e4d-ccf856c085fb`, 운영 `assets/index-Cul1oe36.js`·`index.html` 해시가 빌드와 일치.
+
+## 활동 효과음(2026-12-01)
+
+활동 화면의 조작마다 다른 소리가 나게 했다(전에는 누르는 소리가 모두 같은 합성음 하나였다). 모두 `_shared/sfx-library-20261117/sfx/`의 CC0 파일을 그대로 복사했고(길이·크기 가공 없음, 라이브러리가 이미 -18 LUFS 안팎·참피크 -2 dBTP 이하로 맞춰 둠), 앱에서는 아래 크기(gain)로 낸다. 목소리가 나오는 동안에는 기존 규칙대로 다른 인터페이스 소리처럼 멈춘다.
+
+| 쓰임(`Cue`) | 파일 | 길이 | 앱 크기 | 원작(모두 CC0) |
+|---|---|---|---|---|
+| 틀렸을 때 `miss` | `retry-01.mp3` | 0.37초 | 0.5 | Kenney Interface Sounds `question_002` — 버저가 아니라 물음표 같은 부드러운 음 |
+| 카드·단서 집기 `pick` | `pickup-02.mp3` | 0.10초 | 0.5 | freesound.org el_boss 「Item or Material Pickup Pop 1 of 3」 |
+| 놓기·잇기 `place` | `drop-01.mp3` | 0.24초 | 0.6 | Kenney Interface Sounds `drop_003` |
+| 결과가 드러남 `reveal` | `twinkle-02.mp3` | 0.31초 | 0.4 | freesound.org 1urker 「anime.wav」 |
+| 창문 열기 `slide` | `open-03.mp3` 뒤 0.1초에 `wind-whoosh-01.mp3` | 0.24초 + 0.44초 | 0.5 / 0.4 | Kenney `maximize_003`, freesound.org qubodup 「Swoosh 15 Windy」 |
+| 손 씻기·물 `water` | `water-splash-02.mp3` | 0.24초 | 0.7 | freesound.org VacekH 「water splash 2.wav」 |
+
+원본 주소와 가공 내용은 `_shared/sfx-library-20261117/manifest.json`에 파일마다 있다. 파일을 못 읽으면 기존처럼 짧은 합성음으로 대신한다(`src/audio.ts`의 `NOTES`).
