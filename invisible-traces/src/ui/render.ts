@@ -51,7 +51,7 @@ export function shell(s:State,v:View,content:string){
  const lab=s.route==='P06'&&s.labs.done.includes(v.lab)?nextLab(s):undefined;
  let advance='';
  if(s.route!=='P10'&&done)advance=btn(`${following==='C01'?'조사 지도':'다음 조사'} ${icon('arrow',20)}`,'next','primary next-target');
- else if(lab&&lab!==v.lab)advance=btn(`${lab==='synthesis'?'함께 생각하기':'다음 실험'} ${icon('arrow',20)}`,'lab','primary next-target',`data-id="${lab}"`);
+ else if(lab&&lab!==v.lab)advance=btn(`${lab==='synthesis'?'모아 보기':'다음 실험'} ${icon('arrow',20)}`,'lab','primary next-target',`data-id="${lab}"`);
  else if(s.route==='P09'&&s.strategy.placements.length&&!v.action&&!s.strategy.simulated)advance=btn(`${icon('play',20)}작전 실행`,'simulate','primary');
  const progress=progressLabel(s);
  const instruction=nextInstruction(s,v);

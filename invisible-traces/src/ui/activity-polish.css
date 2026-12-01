@@ -69,7 +69,8 @@ body.on-activity #toast { left: 80px; right: auto; bottom: calc(4px + env(safe-a
 
 /* P06 침(타액): 실험 전 장면, 덜기 도구와 빈 접시를 그림으로. */
 .tracing-serving .tracing-food-before { border-radius: 18px; width: min(94%, 440px); height: auto; max-height: 82%; object-fit: contain; }
-.serving-tool-art { width: min(84%, 150px); height: auto; pointer-events: none; }
+.serving-tool-art { width: auto; max-width: 90%; height: clamp(24px, 15vh, 130px); object-fit: contain; pointer-events: none; }
+@media (max-height: 420px) { .serving-tool-art { display: none; } }
 .tracing-empty-plate-art { width: min(84%, 300px); height: auto; max-height: 68%; object-fit: contain; }
 .tracing-serving .serving-tool { justify-content: center; gap: .4rem; }
 
@@ -109,7 +110,7 @@ body.on-activity #toast { left: 80px; right: auto; bottom: calc(4px + env(safe-a
 body.on-activity:has(.ending) #toast { top: 76px; bottom: auto; left: 20px; }
 /* 낮은 화면: 아래 줄이 48px라 두 줄 알림도 그 안에 들어가게 줄인다. */
 @media (max-height: 500px) { body.on-activity #toast { bottom: 2px; min-height: 44px; padding: .15rem .8rem; line-height: 1.2; } }
-/* P06 함께 생각하기: 닫힌 방에는 흔적이 떠 있고, 창문을 열면 옅어진다. 창문 그림은 칸 너비에 맞춰 키운다. */
+/* P06 모아 보기: 닫힌 방에는 흔적이 떠 있고, 창문을 열면 옅어진다. 창문 그림은 칸 너비에 맞춰 키운다. */
 .tracing-device .tracing-synthesis-scene { position: relative; }
 .tracing-synthesis-scene > .tracing-air-haze { grid-column: 1 / -1; grid-row: 1 / -1; }
 /* 떠 있는 흔적은 두 친구 사이 빈 공간에만 둔다(사람 몸 위에 점이 찍혀 보이지 않게). */
@@ -118,3 +119,7 @@ body.on-activity:has(.ending) #toast { top: 76px; bottom: auto; left: 20px; }
 .tracing-synthesis-scene .tracing-air-haze .haze-1 { left: 46%; right: auto; top: auto; bottom: 5%; }
 .tracing-synthesis-scene:has(.tracing-synthesis-window.open) .tracing-air-haze img { opacity: .12; transform: translateX(-30%); }
 .tracing-synthesis-scene .tracing-synthesis-window > img { max-width: none; width: 96%; }
+
+/* P06 탭: 교육과정 낱말(비말·타액)은 괄호로 붙이되, 낮거나 좁은 화면에서는 쉬운 말만 남겨 탭이 두 줄이 되지 않게 한다. */
+.lab-term { white-space: nowrap; }
+@media (max-height: 420px), (max-width: 760px) { .lab-term { display: none; } }

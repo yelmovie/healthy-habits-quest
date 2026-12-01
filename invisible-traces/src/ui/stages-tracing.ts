@@ -62,8 +62,8 @@ export function tracingPages(s: State, v: View): string {
   }
   if (s.route === 'P06') {
     // 접촉 실험은 P05 기록과 같은 장면이라 탭을 따로 두지 않는다(자동으로 기록됨).
-    const tabs = [...VISIBLE_LABS, { id: 'synthesis', name: '함께 생각하기', icon: 'link' }];
-    return `<section class="tracing-page tracing-p06"><div class="lab-tabs tracing-lab-tabs" aria-label="실험 선택">${tabs.map(l => btn(`${icon(l.icon, 21)}<span>${l.name}</span>${s.labs.done.includes(l.id) || l.id === 'synthesis' && synthesisReady(s.labs.synthesis) ? icon('check', 16) : ''}`, 'lab', v.lab === l.id ? 'lab-tab selected' : 'lab-tab', `data-id="${l.id}" aria-pressed="${v.lab === l.id}"`)).join('')}</div>
+    const tabs = [...VISIBLE_LABS, { id: 'synthesis', name: '모아 보기', icon: 'link' }];
+    return `<section class="tracing-page tracing-p06"><div class="lab-tabs tracing-lab-tabs" aria-label="실험 선택">${tabs.map(l => btn(`${icon(l.icon, 21)}<span>${l.name.replace(/\((.+)\)/, '<span class="lab-term">($1)</span>')}</span>${s.labs.done.includes(l.id) || l.id === 'synthesis' && synthesisReady(s.labs.synthesis) ? icon('check', 16) : ''}`, 'lab', v.lab === l.id ? 'lab-tab selected' : 'lab-tab', `data-id="${l.id}" aria-pressed="${v.lab === l.id}"`)).join('')}</div>
       <section class="lab-device tracing-device tracing-device-${v.lab}">${labDevice(s, v)}</section>
       </section>`;
   }

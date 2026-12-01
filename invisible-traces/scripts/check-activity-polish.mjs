@@ -146,7 +146,7 @@ try {
   saves.mid = await save();
   await next('P06');
 
-  // P06: 네 실험과 함께 생각하기.
+  // P06: 네 실험과 모아 보기.
   await note('P06-droplet-before', true);
   await click('.tracing-device [data-action="lab-set"][data-id="droplet"][data-value="1"]'); await page.waitForTimeout(600); await note('P06-droplet-after', true);
   await click('.lab-tabs [data-action="lab"][data-id="air"]'); await note('P06-air-before', true);
