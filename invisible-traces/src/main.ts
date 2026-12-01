@@ -269,7 +269,7 @@ root.addEventListener('click',e=>{if(Date.now()<suppressClick)return;const targe
  case 'contact-record':update(s=>{if(!s.labs.done.includes('contact'))s.labs.done.push('contact');});return;
  case 'lab-set':setLab(id,Number(target.dataset.value));return;
  case 'water':setLab('water',Number(id));return;
- case 'synthesis':if(id==='washHands'){wrong('손 씻기도 중요해요. 지금은 기침과 닫힌 공간을 각각 바꾸는 행동을 생각해 보세요.');return;}sound(id==='ventilation'&&!state.labs.synthesis.includes(id)?'slide':'reveal');update(s=>{if(s.labs.synthesis.includes(id))s.labs.synthesis=s.labs.synthesis.filter(x=>x!==id);else s.labs.synthesis.push(id);});return;
+ case 'synthesis':if(id==='washHands'){noteMiss(state,'P06',1);persist();wrong('손 씻기도 중요해요. 지금은 기침과 닫힌 공간을 각각 바꾸는 행동을 생각해 보세요.');return;}sound(id==='ventilation'&&!state.labs.synthesis.includes(id)?'slide':'reveal');update(s=>{if(s.labs.synthesis.includes(id))s.labs.synthesis=s.labs.synthesis.filter(x=>x!==id);else s.labs.synthesis.push(id);});return;
  case 'experiment-action':update(s=>{s.experiment.action=id;s.experiment.prediction='';s.experiment.tick=0;s.experiment.pinned='';s.experiment.explanation='';s.experiment.reflection='';});root.querySelector('.prediction-panel')?.scrollIntoView({block:'nearest'});return;
  case 'predict':if(!state.experiment.action)return;update(s=>{s.experiment.prediction=id;s.experiment.tick=0;},false);navigate('P08');play('comparison');return;
  case 'reflect':if(state.experiment.pinned&&['matched','different','unsure'].includes(id))update(s=>s.experiment.reflection=id);return;
@@ -315,7 +315,7 @@ root.addEventListener('pointermove',e=>{if(state.route!=='P01'||sealed())return;
 function inspectSite(id:string){view.site=id;view.clue='';view.replacement='';view.focus='clues';render();}
 function cluesHint(){if(state.route==='P02'&&state.clues.length===5&&!state.completed.includes('P02'))wrong(cluesLadder(miss(HINT_KEYS.clues),state.clues));}
 function linkImpact(id:string){if(!view.effect)view.effect=DATA.p04.links.find(x=>!Object.values(state.impacts).includes(x.id))?.id??'';if(!view.effect){notify('먼저 영향 카드를 골라주세요.');return;}if(DATA.p04.links.find(x=>x.id===view.effect)?.domain!==id){const step=miss(HINT_KEYS.impact(view.effect));wrong(impactHint(step,view.effect));if(step===3)render();return;}clearMisses(HINT_KEYS.impact(view.effect));sound('place');update(s=>{s.impacts[id]=view.effect;view.effect='';view.focus='';});}
-function setLab(id:string,value:number){view.labPreview=null;sound(id==='air'&&value===1?'slide':value===1?'reveal':id==='water'?'miss':'tap');update(s=>{s.labs.values[id]=value;if(value===1&&!s.labs.done.includes(id))s.labs.done.push(id);});}
+function setLab(id:string,value:number){view.labPreview=null;sound(id==='air'&&value===1?'slide':value===1?'reveal':id==='water'?'miss':'tap');update(s=>{s.labs.values[id]=value;if(id==='water'&&value!==1)noteMiss(s,'P06',1);if(value===1&&!s.labs.done.includes(id))s.labs.done.push(id);});}
 function place(actionId:string,site:string){let result='';update(s=>{result=addPlacement(s,{actionId,site});if(result==='ok')view.action='';});if(result==='ok'){clearMisses(HINT_KEYS.site(actionId));sound('place');}if(result==='budget')wrong('에너지가 부족해요. 기존 행동을 빼거나 바꿔보세요.');if(result==='wrong-site'){const step=miss(HINT_KEYS.site(actionId));wrong(siteHint(step,strategySceneHint(site)));if(step===3)render();}if(result==='duplicate')notify('이미 이 장소에 배치한 행동이에요.');}
 // 작전 실행 뒤: 흔적이 남은 장소가 있으면 단계에 따라 이유를 좁혀 주고, 완성하면 계획에서 고른 것을 되짚는다.
 function planFeedback(){
