@@ -32,9 +32,13 @@ const toast = () => page.evaluate(() => { const t = document.querySelector('#toa
 const inspect = () => page.evaluate(() => {
   const found = [], box = el => el.getBoundingClientRect(), shown = el => { const r = box(el), s = getComputedStyle(el); return r.width > 4 && r.height > 4 && s.visibility !== 'hidden' && Number(s.opacity) > .05; };
   const hit = (a, b) => a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2;
+  // 활동 칸 밖으로 잘려 안 보이는 부분은 겹침으로 세지 않고, 스크롤해서 닿는 버튼은 화면 밖으로 세지 않는다.
+  const frame = document.querySelector('#page-content')?.getBoundingClientRect();
+  const seen = el => { const r = box(el); return frame && el.closest('#page-content') ? { left: Math.max(r.left, frame.left), right: Math.min(r.right, frame.right), top: Math.max(r.top, frame.top), bottom: Math.min(r.bottom, frame.bottom) } : r; };
+  const scrolls = el => { for (let p = el.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p); if (/auto|scroll/.test(s.overflowY + s.overflowX) && (p.scrollHeight > p.clientHeight + 2 || p.scrollWidth > p.clientWidth + 2)) return true; } return false; };
   const toast = document.querySelector('#toast.visible');
-  if (toast && shown(toast)) for (const el of document.querySelectorAll('#page-content button, #page-content .device-result, .actionbar .btn')) if (shown(el) && hit(box(toast), box(el))) found.push(`알림이 가림: ${el.className.toString().slice(0, 40)} "${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 16)}"`);
-  for (const el of document.querySelectorAll('#page-content button, .actionbar button')) { if (!shown(el)) continue; const r = box(el); if (r.right > innerWidth + 2 || r.left < -2 || r.bottom > innerHeight + 2 || r.top < -2) found.push(`화면 밖: ${el.className.toString().slice(0, 40)}`); }
+  if (toast && shown(toast)) for (const el of document.querySelectorAll('#page-content button, #page-content .device-result, .actionbar .btn')) if (shown(el) && hit(box(toast), seen(el))) found.push(`알림이 가림: ${el.className.toString().slice(0, 40)} "${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 16)}"`);
+  for (const el of document.querySelectorAll('#page-content button, .actionbar button')) { if (!shown(el) || scrolls(el)) continue; const r = box(el); if (r.right > innerWidth + 2 || r.left < -2 || r.bottom > innerHeight + 2 || r.top < -2) found.push(`화면 밖: ${el.className.toString().slice(0, 40)}`); }
   for (const img of document.querySelectorAll('#page-content img')) {
     if (!shown(img)) continue;
     if (!img.naturalWidth) { if (img.complete) found.push(`그림 없음: ${img.src.split('/').pop()}`); continue; }
@@ -91,7 +95,10 @@ try {
   // P02: 관계없는 단서를 섞어 세 번 틀린다.
   const pickSite = async site => { if (await visible(`.obs-site-tabs [data-action="site"][data-id="${site}"]`)) await click(`.obs-site-tabs [data-action="site"][data-id="${site}"]`); else { await reveal('.obs-site-picker select', '[data-action="focus"][data-id="clues"]'); await page.locator('.obs-site-picker select').selectOption(site); await page.waitForTimeout(150); } };
   const clue = id => click(`.clue-scene [data-action="clue"][data-id="${id}"]`);
-  await pickSite('classroom'); await note('P02-classroom', true); for (const id of ['CL01', 'CL05', 'CL06']) await clue(id);
+  await pickSite('classroom'); await note('P02-classroom', true);
+  await page.locator('.clue-scene [data-action="clue"][data-id="CL01"]').dblclick(); await page.waitForTimeout(200);
+  { const picked = (await save()).clues; if (picked.length > 1 || picked.some(id => id !== 'CL01')) problems.push(`P02: 같은 단서를 연달아 두 번 누르면 단서함이 어긋남 → ${picked}`);
+    for (const id of ['CL01', 'CL05', 'CL06']) if (!picked.includes(id)) await clue(id); }
   await pickSite('cafeteria'); await note('P02-cafeteria', true); await clue('CL04');
   await pickSite('gym'); await note('P02-gym', true); await clue('CL07');
   const p02 = [await note('P02-wrong-1', true)];
@@ -148,7 +155,10 @@ try {
   await click('[data-action="water"][data-id="2"]'); await note('P06-water-wrong', true);
   await click('[data-action="water"][data-id="1"]'); await note('P06-water-right');
   await click('.lab-tabs [data-action="lab"][data-id="saliva"]'); await note('P06-saliva-before', true);
-  await click('.tracing-device [data-action="lab-set"][data-id="saliva"][data-value="1"]'); await note('P06-saliva-after', true);
+  { const tool = await page.locator('.serving-tool').boundingBox(); await page.mouse.move(tool.x + tool.width / 2, tool.y + tool.height / 2); await page.mouse.down(); await page.mouse.move(tool.x + tool.width / 2, 30, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(200);
+    if ((await save()).labs.values.saliva) problems.push('P06: 덜기 도구를 끌다 밖에서 놓았는데 덜어짐'); }
+  await page.locator('.tracing-device [data-action="lab-set"][data-id="saliva"][data-value="1"]').focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+  if (!(await save()).labs.values.saliva) problems.push('P06: 키보드로 내 접시를 누를 수 없음'); await note('P06-saliva-after', true);
   await click('.lab-tabs [data-action="lab"][data-id="synthesis"]');
   await click('[data-action="synthesis"][data-id="washHands"]'); await note('P06-synthesis-wrong', true);
   await click('[data-action="synthesis"][data-id="coughEtiquette"]'); await click('[data-action="synthesis"][data-id="ventilation"]');
@@ -203,10 +213,12 @@ try {
     await note(`P10-${p.actionId}`, true);
     if (i === 1) await reloadOn('P10');
     if (p.actionId === 'washHands') { for (const z of ['palm', 'back', 'fingers']) for (let k = 0; k < 3; k++) await click(`[data-action="hand-zone"][data-id="${z}"]`); await note('P10-washHands-done'); }
-    else { await click('.apply-device [data-action="apply"]'); await note(`P10-${p.actionId}-applied`, true); await page.waitForTimeout(1500); if (!await toast()) problems.push(`P10 ${p.actionId}: 실천 뒤 본 것을 되짚지 않음`); await note(`P10-${p.actionId}-seen`); }
+    else { const before = s.final.applied.length; await page.locator('.apply-device [data-action="apply"]').first().click({ clickCount: 3, delay: 30 }).catch(() => {}); await page.waitForTimeout(140); await note(`P10-${p.actionId}-applied`, true); await page.waitForTimeout(1500); if (!await toast()) problems.push(`P10 ${p.actionId}: 실천 뒤 본 것을 되짚지 않음`); if ((await save()).final.applied.length !== before + 1) problems.push(`P10 ${p.actionId}: 연타하면 한 번에 여러 계획이 적용됨`); await note(`P10-${p.actionId}-seen`); }
   }
   await page.locator('.ending-card').waitFor({ timeout: 6000 }); await note('P10-ending', true);
-  await click('[data-action="certificate"]'); await page.locator('.strategy-ending.certificate').waitFor(); await note('certificate', true);
+  // 완료 1.6초 뒤 파이널 영상이 열린다. 영상이 떠 있으면 그 안의 「조사 인증서」로, 아니면 엔딩 카드의 버튼으로 간다.
+  await page.waitForTimeout(2600);
+  await click(await visible('.story-film-certificate') ? '.story-film-certificate' : '[data-action="certificate"]'); await page.locator('.strategy-ending.certificate').waitFor(); await note('certificate', true);
   const done = await save(); saves.done = done;
   if (!done.completed?.includes('P10') || done.evidence?.length !== 5) throw new Error(`incomplete record: ${JSON.stringify(done.completed)}`);
 

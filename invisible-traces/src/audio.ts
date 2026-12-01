@@ -29,7 +29,8 @@ const FX=new Set<Cue>([...COMBAT,'cardWhoosh','cardReveal','cardEpic','cardSlot'
 const FX_MAX=4;
 // The correct/record chime, the scan blip and the unlock chime answer the student's own progress: a voice that follows
 // right away (the toast line, the next page's line) neither cuts nor drops them, and it starts VOICE_HOLD ms after them.
-const FEEDBACK=new Set<Cue>(['success','scan','unlock']);
+// The soft miss tone and the hand-washing splash are followed by a spoken hint (P02–P05, P08), so they belong here too.
+const FEEDBACK=new Set<Cue>(['success','scan','unlock','miss','water']);
 const VOICE_HOLD=300;
 // Map footsteps: their own single channel, alternating two CC0 steps with a slightly different speed each time.
 const STEP_FILES=['step-01.mp3','step-02.mp3'],STEP_GAIN=.18;

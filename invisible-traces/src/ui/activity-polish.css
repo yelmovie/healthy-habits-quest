@@ -111,8 +111,9 @@ body.on-activity:has(.ending) #toast { top: 76px; bottom: auto; left: 20px; }
 /* P06 함께 생각하기: 닫힌 방에는 흔적이 떠 있고, 창문을 열면 옅어진다. 창문 그림은 칸 너비에 맞춰 키운다. */
 .tracing-device .tracing-synthesis-scene { position: relative; }
 .tracing-synthesis-scene > .tracing-air-haze { grid-column: 1 / -1; grid-row: 1 / -1; }
-.tracing-synthesis-scene .tracing-air-haze img { width: 22%; }
-.tracing-synthesis-scene .tracing-air-haze .haze-0 { left: 36%; top: 4%; }
-.tracing-synthesis-scene .tracing-air-haze .haze-1 { left: auto; right: 22%; top: auto; bottom: 6%; }
+/* 떠 있는 흔적은 두 친구 사이 빈 공간에만 둔다(사람 몸 위에 점이 찍혀 보이지 않게). */
+.tracing-synthesis-scene .tracing-air-haze img { width: 15%; }
+.tracing-synthesis-scene .tracing-air-haze .haze-0 { left: 47%; top: 3%; }
+.tracing-synthesis-scene .tracing-air-haze .haze-1 { left: 46%; right: auto; top: auto; bottom: 5%; }
 .tracing-synthesis-scene:has(.tracing-synthesis-window.open) .tracing-air-haze img { opacity: .12; transform: translateX(-30%); }
 .tracing-synthesis-scene .tracing-synthesis-window > img { max-width: none; width: 96%; }
