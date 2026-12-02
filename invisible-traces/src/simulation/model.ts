@@ -14,12 +14,16 @@ export interface State {
  restoration:Record<string,number>; mapHits:Record<string,number>; completed:string[]; evidence:string[];
  /** 성취 기록(2026-12-01 추가 키). log: 이 기록에서 시작한 활동의 틀린 횟수·가장 높은 도움 단계(1~3). again: 다시 하기에서 도움 2단계 안으로 해낸 활동. */
  achievement:{log:Record<string,{tries:number;hints:number}>;again:string[]};
+ /** 구역마다 해 보기 전에 고른 예상(2026-12-02 추가 키, 채점하지 않음). 활동 번호 → 보기 id. */
+ predictions:Record<string,string>;
 }
 /** 배경 음악 크기 기본값(%). 30%가 스위치를 나누기 전의 고정 크기(0.3)와 같다. */
 export const MUSIC_VOLUME=30;
 /** 효과음 크기 기본값(%). 100%가 3차 전에 나던 효과음 크기 그대로다(각 소리의 gain에 곱한다). */
 export const SFX_VOLUME=100;
-export const fresh = ():State => ({version:1,contentVersion:DATA.contentVersion,route:'C00',lastRoute:'C01',settings:{music:true,sfx:true,musicVolume:MUSIC_VOLUME,sfxVolume:SFX_VOLUME,voice:true,reduced:false,large:false},found:[],clues:[],relations:{},impacts:{},timeline:{tick:5,source:'',intervention:null,tried:[]},labs:{active:'contact',done:[],values:{},synthesis:[]},experiment:{action:'',prediction:'',tick:0,pinned:'',explanation:'',baselineSeen:false,reflection:''},strategy:{asked:[],placements:[],simulated:false},final:{phase:'report',applied:[],hands:[],coreClaimed:false},restoration:{},mapHits:{},completed:[],evidence:[],achievement:{log:{},again:[]}});
+// 예상 보기 id(ui/predict.ts와 같은 값). 저장을 읽을 때 모르는 값은 버린다.
+const PREDICT_OPTIONS:Record<string,string[]>={P01:['crowd','empty','unsure'],P04:['me','all','unsure'],P05:['early','late','same'],P09:['one','each','unsure']};
+export const fresh = ():State => ({version:1,contentVersion:DATA.contentVersion,route:'C00',lastRoute:'C01',settings:{music:true,sfx:true,musicVolume:MUSIC_VOLUME,sfxVolume:SFX_VOLUME,voice:true,reduced:false,large:false},found:[],clues:[],relations:{},impacts:{},timeline:{tick:5,source:'',intervention:null,tried:[]},labs:{active:'contact',done:[],values:{},synthesis:[]},experiment:{action:'',prediction:'',tick:0,pinned:'',explanation:'',baselineSeen:false,reflection:''},strategy:{asked:[],placements:[],simulated:false},final:{phase:'report',applied:[],hands:[],coreClaimed:false},restoration:{},mapHits:{},completed:[],evidence:[],achievement:{log:{},again:[]},predictions:{}});
 export function contactAt(tick:number,intervention:number|null=null): Set<string> {
  const trace = new Set(DATA.p05.initialTrace);
  const events:({tick:number;id:string;from?:string;to?:string;wash?:boolean})[] = DATA.p05.events.map(e=>({...e}));
@@ -107,6 +111,7 @@ export function sanitize(input:unknown):State {
  const ach=record(r.achievement),pageIds=DATA.pages.map(p=>p.id);
  for(const [id,v]of Object.entries(record(ach.log)))if(pageIds.includes(id)){const e=record(v);s.achievement.log[id]={tries:Math.round(num(e.tries,0,999,0)),hints:Math.round(num(e.hints,0,3,0))};}
  s.achievement.again=uniq(ach.again,pageIds);
+ for(const [id,v]of Object.entries(record(r.predictions)))if(PREDICT_OPTIONS[id]?.includes(String(v)))s.predictions[id]=String(v);
  s.mapHits=normalizeMapHits(r.mapHits,DATA.stages.flatMap((stage,i)=>s.completed.includes(stage.pages[1])?[String(i)]:[]));
  if(!s.completed.includes('P10')&&['restored','ending','certificate'].includes(s.final.phase))s.final.phase='apply';
  const route=str(r.route,['C00','C01',...DATA.pages.map(p=>p.id)],'C00') as Route;

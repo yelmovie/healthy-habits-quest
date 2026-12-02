@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DATA } from '../src/data/game';
 import { derive, fixtureFor, planResult, sanitize } from '../src/simulation/model';
 import { BRIEFS } from '../src/ui/learning-guidance';
-import { miss, missStep, clearMisses, cluesHint, relationHint, relationPair, relationTarget, impactHint, sourceHint, washHint, zoneHint, explainHint, planHint, scanHint } from '../src/ui/hint-ladder';
+import { RELATION_PICKED, IMPACT_PICKED, SOURCE_PICKED, ZONE_PICKED, EXPLAIN_PICKED, miss, missStep, clearMisses, cluesHint, relationHint, relationPair, relationTarget, impactHint, sourceHint, washHint, zoneHint, explainHint, planHint, scanHint } from '../src/ui/hint-ladder';
 
 const plan = (classroom: string) => [{ actionId: classroom, site: 'classroom' }, { actionId: 'portionFood', site: 'cafeteria' }, { actionId: 'washHands', site: 'gym' }];
 
@@ -36,10 +36,10 @@ test('오답 안내는 단계마다 달라지고 어느 단계도 정답을 말�
     assert.equal(relationPair(clue).length, 2); assert.ok(relationPair(clue).includes(relationTarget(clue)));
   }
   for (const link of DATA.p04.links) assert.doesNotMatch(texts([1, 2, 3].map(step => impactHint(step, link.id))), /친구·주변 사람|학급·학교생활/);
-  assert.doesNotMatch(texts([1, 2, 3].map(sourceHint)), /책/);
+  assert.doesNotMatch(texts([1, 2, 3].map(step => sourceHint(step))), /책/);
   assert.doesNotMatch(texts([1, 2, 3].map(washHint)), /공을 만지기 전/);
   assert.doesNotMatch(texts([1, 2, 3].map(step => zoneHint(step, '손 씻기'))), /왼쪽|가운데|오른쪽/);
-  texts([1, 2, 3].map(explainHint)); texts([1, 2, 3].map(scanHint));
+  texts([1, 2, 3].map(step => explainHint(step))); texts([1, 2, 3].map(scanHint));
   // P09: 1·2단계는 행동 이름을 말하지 않고, 3단계에서만 절반을 함께 푼다.
   for (const site of ['classroom', 'cafeteria', 'gym']) {
     const [first, second] = [1, 2].map(step => planHint(step, [site]));
@@ -60,4 +60,49 @@ test('P01 신호 자리는 칸이 세로로 길어도 가로로 납작해도 칸
     const [x, y] = signalInBox(site, w, h);
     assert.ok(x >= 8 && x <= 92 && y >= 8 && y <= 92, `${site} ${w}x${h}: ${x},${y}`);
   }
+});
+
+test('1번째 오답 안내는 고른 보기마다 다르고, 맞는 보기의 이름은 말하지 않는다', async () => {
+  const { differenceZone } = await import('../src/ui/stages-strategy');
+  const names: Record<string, string> = { contact: '손·물건의 접촉', 'shared-environment': '함께 있는 환경', respiratory: '기침과 주변 공간', meal: '음식·식기의 사용' };
+  for (const clue of DATA.p03.sourceNodes) {
+    const right = relationTarget(clue), wrongs = Object.keys(RELATION_PICKED).filter(t => t !== right);
+    const lines = wrongs.map(t => relationHint(1, clue, t));
+    assert.equal(new Set(lines).size, wrongs.length, clue);
+    for (const line of lines) assert.ok(!line.includes(names[right]), `${clue}: ${line}`);
+  }
+  const domainNames: Record<string, string> = { self: '「나」', others: '친구·주변 사람', school: '학급·학교생활' };
+  for (const link of DATA.p04.links) for (const d of Object.keys(IMPACT_PICKED).filter(d => d !== link.domain)) assert.ok(!impactHint(1, link.id, d).includes(domainNames[link.domain]));
+  for (const node of Object.keys(SOURCE_PICKED)) assert.doesNotMatch(sourceHint(1, node), /책/);
+  for (const a of DATA.p07.actionPool) for (const z of Object.keys(ZONE_PICKED).filter(z => z !== differenceZone(a.id))) assert.ok(!zoneHint(1, a.name, z).includes({ left: '왼쪽', center: '가운데', right: '오른쪽' }[differenceZone(a.id)]!));
+  for (const a of DATA.p07.actionPool) for (const m of Object.keys(EXPLAIN_PICKED).filter(m => m !== a.metric)) assert.ok(explainHint(1, m).length > explainHint(1).length);
+});
+
+test('새 장면 문제는 구역마다 하나씩, 답은 보기 안에 있고 틀렸을 때 안내는 답을 말하지 않는다', async () => {
+  const { SCENARIOS, openScenarios, transferCheck, transferScene, TRANSFER_EMPTY } = await import('../src/ui/transfer-scene');
+  assert.deepEqual(SCENARIOS.map(x => x.evidence), ['E1', 'E2', 'E3', 'E4', 'E5']);
+  for (const sc of SCENARIOS) {
+    for (const kind of ['where', 'action', 'reason'] as const) {
+      const g = sc.groups[kind], answer = g.options.find(([id]) => id === sc.answer[kind]);
+      assert.ok(answer, `${sc.id} ${kind}`); assert.equal(g.options.length, 3);
+      assert.ok(!g.wrong.includes(answer![1]), `${sc.id} ${kind} 안내가 답을 말함`);
+      const wrongPick = { ...sc.answer, [kind]: g.options.find(([id]) => id !== sc.answer[kind])![0] };
+      assert.equal(transferCheck(wrongPick, sc.id).ok, false);
+    }
+    assert.equal(transferCheck(sc.answer, sc.id).ok, true);
+    assert.ok(!transferScene(TRANSFER_EMPTY, false, sc.id).includes(sc.ok), '확인 전에는 풀이가 없다');
+  }
+  assert.deepEqual(openScenarios(['E1', 'E2']).map(x => x.id), ['library', 'group']);
+});
+
+test('예상 보기는 저장 검사와 화면이 같은 값을 쓰고, 시작한 뒤에는 고를 수 없다', async () => {
+  const { PREDICTS, canPredict } = await import('../src/ui/predict');
+  const s = fixtureFor(3, {}); s.route = 'P05';
+  assert.ok(canPredict(s));
+  for (const [route, p] of Object.entries(PREDICTS)) {
+    const saved = sanitize({ ...JSON.parse(JSON.stringify(s)), predictions: Object.fromEntries(p.options.map(([id]) => [route, id]).slice(-1)) });
+    assert.equal(saved.predictions[route], p.options.at(-1)![0], route);
+  }
+  assert.deepEqual(sanitize({ ...JSON.parse(JSON.stringify(s)), predictions: { P05: 'nonsense', P99: 'x' } }).predictions, {});
+  s.timeline.source = 'book'; s.timeline.tried = [4.5]; assert.ok(!canPredict(s), '손 씻는 때를 넣어 본 뒤에는 예상을 받지 않는다');
 });

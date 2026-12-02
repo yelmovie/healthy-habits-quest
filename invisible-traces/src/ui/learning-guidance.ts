@@ -109,5 +109,6 @@ export function learningGuide(s: State, v?: View): string {
 }
 
 export function curriculumGuide(): string {
-  return `<details class="learning-standards"><summary>페이지별 성취기준·확인할 배움</summary><div class="curriculum-pages">${PAGES.map(page => `<section><b>${page.id} · ${page.name}</b><small>${page.standards.join(' · ')}</small><p>${page.learningObjectives.join(' ')}</p><p>함께 이야기하기 · ${page.reflection}</p></section>`).join('')}</div></details>`;
+  return `<details class="learning-standards"><summary>성취기준 원문</summary>${DATA.standards.map(x => `<p><b>[${x.id}]</b> ${x.text}</p>`).join('')}<p><small>교육부 고시 제2022-33호 [별책 9] 과학과 교육과정 17~18쪽</small></p></details>
+  <details class="learning-standards"><summary>페이지별 성취기준·확인할 배움</summary><div class="curriculum-pages">${PAGES.map(page => `<section><b>${page.id} · ${page.name}</b><small>${page.standards.join(' · ')}</small><p>${page.learningObjectives.join(' ')}</p><p>함께 이야기하기 · ${page.reflection}</p></section>`).join('')}</div></details>`;
 }

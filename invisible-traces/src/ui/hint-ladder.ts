@@ -16,6 +16,29 @@ export function clearMisses(prefix = '') { for (const key of [...misses.keys()])
 
 const siteName = (id: string) => SITES.find(x => x.id === id)?.name ?? id;
 const pick = (step: number, lines: string[]) => lines[Math.min(step, lines.length) - 1];
+// 1번째 안내: 음성이 붙은 공통 문장 뒤에 학생이 고른 보기에 맞는 한 문장을 붙인다(보기마다 다른 안내, 정답 이름은 말하지 않음).
+const withPicked = (step: number, base: string[], picked?: string) => step <= 1 && picked ? `${base[0]} ${picked}` : pick(step, base);
+export const RELATION_PICKED: Record<string, string> = {
+  contact: '「손·물건의 접촉」은 손으로 물건을 만지고 건네는 장면이에요.',
+  'shared-environment': '「함께 있는 환경」은 여럿이 닫힌 방에 오래 함께 있는 장면이에요.',
+  respiratory: '「기침과 주변 공간」은 기침할 때 입에서 나온 것이 둘레로 가는 장면이에요.',
+  meal: '「음식·식기의 사용」은 숟가락과 함께 먹는 음식 장면이에요.',
+};
+export const IMPACT_PICKED: Record<string, string> = {
+  self: '「나」 그림은 아픈 사람이 집에서 쉬는 장면이에요.',
+  others: '「친구·주변 사람」 그림은 함께하던 친구가 빠진 모둠이에요.',
+  school: '「학급·학교생활」 그림은 반 전체의 일정이 바뀌는 장면이에요.',
+};
+export const SOURCE_PICKED: Record<string, string> = {
+  studentA: '「학생 A의 손」은 사건 1에 흔적이 생겼어요.', ball: '「공」은 사건 2에 흔적이 생겼어요.',
+  studentB: '「학생 B의 손」은 사건 3에 흔적이 생겼어요.', door: '「문손잡이」는 사건 4에 흔적이 생겼어요.', studentC: '「학생 C의 손」은 사건 5에 흔적이 생겼어요.',
+};
+export const ZONE_PICKED: Record<string, string> = { left: '「왼쪽」 칸에는 B에서 바꾼 행동이 없어요.', center: '「가운데」 칸에는 B에서 바꾼 행동이 없어요.', right: '「오른쪽」 칸에는 B에서 바꾼 행동이 없어요.' };
+export const EXPLAIN_PICKED: Record<string, string> = {
+  'hand-object-contact': '손에서 물건으로 가는 흔적은 손을 씻을 때 달라져요.', 'uncovered-cough-range': '기침할 때 퍼지는 흔적은 옷소매로 가릴 때 달라져요.',
+  'air-flow-warning': '방 안 공기에 떠 있는 흔적은 창문을 열 때 달라져요.', 'shared-cup-contact': '같은 컵으로 이어지는 흔적은 컵을 따로 쓸 때 달라져요.',
+  'shared-food-utensil-contact': '숟가락에서 음식으로 가는 흔적은 음식을 덜어 먹을 때 달라져요.',
+};
 
 export const HINT_KEYS = {
   scan: (site: string) => `P01:${site}`, clues: 'P02', relation: (clue: string) => `P03:${clue}`, impact: (effect: string) => `P04:${effect}`,
@@ -41,21 +64,21 @@ const RELATION_ASK: Record<string, string> = {
 export const relationTarget = (clue: string) => DATA.p03.acceptedBranches.flatMap(b => b.requiresAll).find(([from]) => from === clue)?.[1] ?? '';
 /** P03 3번째에 남기는 보기 두 개(맞는 것 하나와 다른 것 하나). */
 export function relationPair(clue: string): string[] { const right = relationTarget(clue); return [right, TARGETS.find(t => t.id !== right)!.id]; }
-export const relationHint = (step: number, clue: string) => pick(step, ['이 단서와 더 직접 이어지는 생활 상황을 다시 골라 봐요.', RELATION_ASK[clue] ?? `「${CLUE_NAMES[clue]}」에서 무엇이 무엇에 닿았는지 떠올려요.`, '밝게 남은 두 그림 가운데 하나예요. 단서와 같은 일이 그려진 쪽을 골라요.']);
+export const relationHint = (step: number, clue: string, target?: string) => withPicked(step, ['이 단서와 더 직접 이어지는 생활 상황을 다시 골라 봐요.', RELATION_ASK[clue] ?? `「${CLUE_NAMES[clue]}」에서 무엇이 무엇에 닿았는지 떠올려요.`, '밝게 남은 두 그림 가운데 하나예요. 단서와 같은 일이 그려진 쪽을 골라요.'], target && RELATION_PICKED[target]);
 
 const IMPACT_ASK: Record<string, string> = { IM01: '몸이 아픈 사람은 누구인가요?', IM02: '함께할 친구가 빠지면 누가 아쉬울까요?', IM03: '일정은 한 사람의 일일까요, 여럿이 함께하는 일일까요?' };
-export const impactHint = (step: number, effect: string) => pick(step, ['이 영향은 누구의 생활과 더 직접 이어질까요?', IMPACT_ASK[effect] ?? '카드의 일이 누구에게 일어나는지 다시 읽어요.', '밝게 남은 두 그림 가운데 하나예요.']);
+export const impactHint = (step: number, effect: string, domain?: string) => withPicked(step, ['이 영향은 누구의 생활과 더 직접 이어질까요?', IMPACT_ASK[effect] ?? '카드의 일이 누구에게 일어나는지 다시 읽어요.', '밝게 남은 두 그림 가운데 하나예요.'], domain && IMPACT_PICKED[domain]);
 
-export const sourceHint = (step: number) => pick(step, ['시간을 처음으로 되감아 가장 먼저 빛난 물체를 살펴보세요.', '시간 막대를 맨 왼쪽으로 옮기면 「흔적 있음」이 하나만 남아요.', '처음으로 되감았어요. 「흔적 있음」이 남은 그림을 눌러요.']);
+export const sourceHint = (step: number, node?: string) => withPicked(step, ['시간을 처음으로 되감아 가장 먼저 빛난 물체를 살펴보세요.', '시간 막대를 맨 왼쪽으로 옮기면 「흔적 있음」이 하나만 남아요.', '처음으로 되감았어요. 「흔적 있음」이 남은 그림을 눌러요.'], node && SOURCE_PICKED[node]);
 /** P05: 늦은 때만 눌러 볼 때. 3번째에는 아직 안 눌러 본 가장 이른 때가 빛난다. */
 export const washHint = (step: number) => pick(step, ['이미 옮겨진 흔적은 남아요.', '이미 옮겨진 흔적은 남아요. 흔적이 다른 물건으로 가기 전에 씻으면 어떻게 될까요?', '빛나는 물방울이 가장 이른 때예요. 눌러서 남은 흔적 수를 비교해요.']);
 
-export const zoneHint = (step: number, action: string) => pick(step, ['A와 B의 같은 부분을 다시 비교해 보세요.', `B에서 바꾼 행동은 「${action}」예요. 그 행동을 하는 그림이 있는 칸을 찾아요.`, '남은 두 칸 중에서 A와 그림이 다른 칸이에요.']);
-export const explainHint = (step: number) => pick(step, ['이 행동과 직접 관련된 변화인지 두 장면을 다시 살펴봐요.', 'A에는 있고 B에는 없는 보랏빛을 찾아봐요. 그 보랏빛은 어디에서 어디로 가고 있었나요?', '남은 두 보기 가운데 하나예요. 그림에 나온 물건의 이름이 들어 있어요.']);
+export const zoneHint = (step: number, action: string, zone?: string) => withPicked(step, ['A와 B의 같은 부분을 다시 비교해 보세요.', `B에서 바꾼 행동은 「${action}」예요. 그 행동을 하는 그림이 있는 칸을 찾아요.`, '남은 두 칸 중에서 A와 그림이 다른 칸이에요.'], zone && ZONE_PICKED[zone]);
+export const explainHint = (step: number, metric?: string) => withPicked(step, ['이 행동과 직접 관련된 변화인지 두 장면을 다시 살펴봐요.', 'A에는 있고 B에는 없는 보랏빛을 찾아봐요. 그 보랏빛은 어디에서 어디로 가고 있었나요?', '남은 두 보기 가운데 하나예요. 그림에 나온 물건의 이름이 들어 있어요.'], metric && EXPLAIN_PICKED[metric]);
 
 /** P09 맞지 않는 장소: 1번째는 그 장소 그림에서 볼 곳(stages-strategy의 장면 힌트), 3번째에는 놓을 수 있는 장소가 빛난다. */
 export const siteHint = (step: number, scene: string) => pick(step, [scene, '이 행동은 어떤 흔적을 줄일까요? 그 흔적이 보이는 장소 그림을 찾아요.', '빛나는 장소에 놓을 수 있어요.']);
-const PLAN_ASK: Record<string, string> = { classroom: '교실: 기침이 퍼지거나 공기가 머무는 것을 바꿀 행동이 아직 없어요.', cafeteria: '급식 공간: 자기 숟가락이 함께 먹는 음식에 닿고 있어요.', gym: '체육 활동 공간: 공을 만진 손으로 간식을 집으려고 해요.' };
+const PLAN_ASK: Record<string, string> = { classroom: '교실: 기침이 퍼지거나 공기가 머무는 것을 바꿀 행동이 아직 없어요.', cafeteria: '급식 공간: 자기 숟가락이 함께 먹는 음식에 닿고 있어요.', gym: '체육 활동 공간: 공을 만진 손이 곧 간식에 닿아요.' };
 const PLAN_HALF: Record<string, string> = { classroom: '교실에는 「환기」나 「기침 예절」 같은 행동이 어울려요.', cafeteria: '급식 공간에는 음식을 따로 덜어 담는 행동이 어울려요.', gym: '체육 활동 공간에는 먹기 전에 손을 깨끗이 하는 행동이 어울려요.' };
 /** P09 작전 실행 뒤 흔적이 남은 장소가 있을 때. */
 export function planHint(step: number, remaining: string[]): string {

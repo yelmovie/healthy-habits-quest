@@ -27,6 +27,7 @@ import {DATA,PAGES,STAGES,LABS,SITES,EFFECTS,asset} from './data/game';
 const STAGE_BACKDROPS:Record<string,string>={S1:'bg-plaza-20261116',S2:'bg-gym-20261116',S3:'bg-classroom-20261116',S4:'bg-cafeteria-20261116',S5:'bg-field-20261116'};
 import {fresh,derive,canEnter,tryIntervention,fixtureFor,nextPlacement,addPlacement,placementKey,contactAt,applyPlacement,planResult,EARLY_WASH,noteStart,noteMiss,type State,type Route} from './simulation/model';
 import {achievementSheet} from './ui/achievement';
+import {PREDICTS,canPredict} from './ui/predict';
 import {demonstrationSteps,playbackDelay,playbackSpeed,type PlaybackKind,type DemoStep} from './simulation/playback';
 import {readSave,writeSave,resetSave,saveError} from './state/storage';
 import {icon,esc} from './ui/icons';
@@ -201,7 +202,7 @@ function modal(content:string,closeX=true,layout=''){if(state.route==='C01')canc
 function confirmReset(fromTitle=false){modal(`<h2>새 연구를 시작할까요?</h2><p>현재 기기의 본편 기록은 복구용 사본으로 보관한 뒤 새로 시작해요. 백업 공간이 부족하면 초기화하지 않아요.</p><div class="modal-actions"><button class="btn secondary" data-modal="close">취소</button><button class="btn danger" data-modal="${fromTitle?'confirm-new':'confirm-reset'}">기록 지우기</button></div>`);modalRoot.querySelector<HTMLButtonElement>('.modal-actions [data-modal="close"]')?.focus();}
 function teacher(fromSettings=false){modal(`<div class="eyebrow">TEACHER'S GUIDE</div><h2>관찰에서 실천으로 이어지는 과학</h2><p>5개 미션의 연구 기록을 모아 학교 대응안을 완성해요. 모형의 흔적은 실제 감염 여부나 감염 확률이 아니에요.</p><div class="guide-stages">${STAGES.map((s,i)=>`<div><b>0${i+1} ${s.name}</b><span>${['관찰하고 중요한 단서 고르기','관계를 설명하고 생활 영향 살피기','시간을 되감고 개입 시점 비교하기','다른 조건은 같게, 한 행동만 바꾸기','장소별 예방을 계획하고 생활에서 실천하기'][i]}</span></div>`).join('')}</div><div class="guide-stages"><div><b>사례 토의</b><span>감염병으로 달라지는 생활과 아픈 친구를 돕는 방법을 이야기해요.</span></div><div><b>모형 비교</b><span>보라색은 실제 병원체나 감염된 친구의 표시가 아니에요. 병마다 전파 방식이 다르고, 비말과 공기 중 작은 입자는 함께 퍼질 수 있어요.</span></div><div><b>생활 속 실천</b><span>게임의 세 부위 문지르기는 연습이에요. 실제로는 흐르는 물과 비누로 30초 이상 손 전체를 꼼꼼히 씻어요.</span></div></div>${curriculumGuide()}${achievementSheet(archive??state)}<p>카드는 드래그하거나 선택 후 대상을 눌러 연결할 수 있어요. 입력과 기록은 자동 저장돼요. 같은 기기·같은 주소에서 이어 갈 수 있어요.</p><div class="modal-actions"><button class="btn primary" data-modal="unlock">전 미션 시연 열기</button><button class="btn secondary" data-modal="reset">새 연구 시작</button>${fromSettings?'<button class="btn secondary" data-modal="settings">설정으로 돌아가기</button>':''}</div><small>시연 기록은 학생 본편에 덮어쓰지 않아요. 실제 학교망·기기 동시 접속 검증은 별도로 필요해요.</small>`);}
 // 「새 장면에 써 보기」에서 고른 답. 저장하지 않는 연습이라 창을 열 때마다 비운다.
-let transferPick:TransferPick={...TRANSFER_EMPTY};
+let transferPick:TransferPick={...TRANSFER_EMPTY},transferId='playground';
 function btnForReplay(){return `<button class="btn secondary" data-modal="exit-replay">${icon('undo',20)} 본편 복귀</button>`;}
 // 배경 음악 크기·효과음 크기 막대(0~100%, 5% 단위). 스위치가 꺼져 있으면 막대도 쉰다.
 const VOLUME_KEY={music:'musicVolume',sfx:'sfxVolume'} as const;
@@ -217,7 +218,7 @@ function settings(){modal(`<div data-science-settings><h2>설정</h2><div class=
  modalRoot.querySelector('.science-settings-body')?.scrollTo(0,0);}
 
 function sealed():boolean{const route=state.route;if(route==='P10')return false;const i=PAGES.findIndex(p=>p.id===route);return i>=0&&state.evidence.includes(`E${Math.floor(i/2)+1}`);}
-root.addEventListener('click',e=>{if(Date.now()<suppressClick)return;const target=(e.target as HTMLElement).closest<HTMLElement>('[data-action]');if(!target||target.hasAttribute('disabled'))return;const a=target.dataset.action!,id=target.dataset.id??'';sound(['simulate','observe','scan'].includes(a)?'scan':['select-clue','select-effect','strategy-action','clue','questions'].includes(a)?'pick':'tap');
+root.addEventListener('click',e=>{if(Date.now()<suppressClick)return;const target=(e.target as HTMLElement).closest<HTMLElement>('[data-action]');if(!target||target.hasAttribute('disabled'))return;const a=target.dataset.action!,id=target.dataset.id??'';sound(['simulate','observe','scan'].includes(a)?'scan':['select-clue','select-effect','strategy-action','clue','questions','zone-predict'].includes(a)?'pick':'tap');
  if(['home','map','records','settings','sound','teacher','start','new-start','continue','new-game','next','exit-replay','stage','print','certificate','film','cert-png'].includes(a)){
  switch(a){case 'home':navigate('C00');return;case 'map':navigate('C01');return;case 'records':modal(records(state,archive??state));return;case 'settings':settings();return;case 'teacher':teacher();return;case 'new-game':confirmReset();return;case 'new-start':confirmReset(true);return;
  case 'continue':navigate(state.found.length?state.lastRoute:'C01');return;
@@ -237,6 +238,7 @@ root.addEventListener('click',e=>{if(Date.now()<suppressClick)return;const targe
  // 같은 활동 안에서 보는 화면(탭·장소·실험·카드)을 바꾸면 앞 화면의 오답 안내는 지운다.
  if(['focus','site-preview','site','lab','select-clue','select-effect'].includes(a))hideToast();
  if(a==='focus'){view.focus=id;render();return;}
+ if(a==='zone-predict'){if(canPredict(state)&&PREDICTS[state.route].options.some(([o])=>o===id))update(s=>s.predictions[s.route]=id);return;}
  if(a==='site-preview'){view.site=id;render();return;}
  if(sealed()&&!['site','lab','timeline-play','comparison-play','re-experiment','select-clue','select-effect','reflect'].includes(a)){notify('이 미션의 기록이 완성됐어요. 지도에서 다시 실험할 수 있어요.');return;}
  switch(a){
@@ -261,7 +263,7 @@ root.addEventListener('click',e=>{if(Date.now()<suppressClick)return;const targe
  case 'link-target':if(!view.clue){notify('먼저 연결할 단서를 골라주세요.');return;}linkRelation(view.clue,id);return;
  case 'select-effect':view.effect=id;view.focus='domains';render();return;
  case 'impact-domain':linkImpact(id);return;
- case 'source':if(id==='book'){clearMisses(HINT_KEYS.source);sound('place');update(s=>s.timeline.source=id);return;}{const step=miss(HINT_KEYS.source);update(s=>{s.timeline.source=id;if(step===3)s.timeline.tick=0;});wrong(sourceHint(step));}return;
+ case 'source':if(id==='book'){clearMisses(HINT_KEYS.source);sound('place');update(s=>s.timeline.source=id);return;}{const step=miss(HINT_KEYS.source);update(s=>{s.timeline.source=id;if(step===3)s.timeline.tick=0;});wrong(sourceHint(step,id));}return;
  case 'intervene':{sound('water');update(s=>tryIntervention(s,Number(id)));washFeedback(Number(id));}return;
  case 'timeline-play':play('timeline');return;
  case 'comparison-play':play('comparison');return;
@@ -277,12 +279,12 @@ root.addEventListener('click',e=>{if(Date.now()<suppressClick)return;const targe
   const action=DATA.p07.actionPool.find(x=>x.id===state.experiment.action);
   const event=DATA.p07.events.find(x=>x.id===action?.differenceEvent);
   if(!action||!event||state.experiment.tick<event.time||state.experiment.pinned)return;
-  if(id!==differenceZone(action.id)){const step=miss(HINT_KEYS.zone);wrong(zoneHint(step,action.name));if(step===3)render(true);return;}
+  if(id!==differenceZone(action.id)){const step=miss(HINT_KEYS.zone);wrong(zoneHint(step,action.name,id));if(step===3)render(true);return;}
   sound('place');update(s=>s.experiment.pinned=event.id);
   return;
  }
  case 're-experiment':if(state.evidence.includes('E4')){if(!archive)archive=structuredClone(state);state=fixtureFor(4,state.settings);}navigate('P07');return;
- case 'explain':{const a=DATA.p07.actionPool.find(x=>x.id===state.experiment.action);if(!state.experiment.pinned)return;if(a&&id!==a.metric){const step=miss(HINT_KEYS.explain);wrong(explainHint(step));if(step===3)render(true);return;}sound('reveal');update(s=>s.experiment.explanation=id);return;}
+ case 'explain':{const a=DATA.p07.actionPool.find(x=>x.id===state.experiment.action);if(!state.experiment.pinned)return;if(a&&id!==a.metric){const step=miss(HINT_KEYS.explain);wrong(explainHint(step,id));if(step===3)render(true);return;}sound('reveal');update(s=>s.experiment.explanation=id);return;}
  case 'question':if(state.strategy.asked.includes(id))return;if(state.strategy.asked.length>=3){notify('질문권을 모두 썼어요. 연구 노트와 이미 들은 답을 살펴봐요.');return;}update(s=>s.strategy.asked.push(id));return;
  case 'strategy-action':view.action=view.action===id?'':id;render();return;
  case 'place':if(!view.action){notify('배치할 행동을 먼저 골라주세요.');return;}place(view.action,id);return;
@@ -294,7 +296,7 @@ root.addEventListener('click',e=>{if(Date.now()<suppressClick)return;const targe
  }
 });
 // 단서와 생활 상황은 근거가 맞을 때만 잇는다. 틀린 연결에 완료 표시가 붙어 오개념이 남지 않게 한다.
-function linkRelation(clue:string,target:string){if(!DATA.p03.acceptedBranches.some(b=>b.requiresAll.some(([from,to])=>from===clue&&to===target))){view.clue=clue;wrong(relationHint(miss(HINT_KEYS.relation(clue)),clue));render();return;}clearMisses(HINT_KEYS.relation(clue));sound('place');update(s=>{s.relations[clue]=target;view.clue='';view.focus='';});if(RELATION_SEEN[clue])notify(RELATION_SEEN[clue],'success');}
+function linkRelation(clue:string,target:string){if(!DATA.p03.acceptedBranches.some(b=>b.requiresAll.some(([from,to])=>from===clue&&to===target))){view.clue=clue;wrong(relationHint(miss(HINT_KEYS.relation(clue)),clue,target));render();return;}clearMisses(HINT_KEYS.relation(clue));sound('place');update(s=>{s.relations[clue]=target;view.clue='';view.focus='';});if(RELATION_SEEN[clue])notify(RELATION_SEEN[clue],'success');}
 // P03 맞게 이었을 때 방금 본 장면을 한 문장으로 되짚는다(정답!으로 끝내지 않음).
 const RELATION_SEEN:Record<string,string>={CL01:'창문이 닫혀 있으면 방 안 공기가 그대로 머물러요.',CL02:'여러 손이 공을 차례로 만져서 손에서 공으로, 공에서 다른 손으로 이어져요.',CL03:'공을 만진 손으로 간식을 집으면 손에 묻은 것이 입 가까이 가요.',CL04:'입에 넣었던 숟가락이 함께 먹는 음식에 닿았어요.',CL05:'가리지 않은 기침에서 침방울이 주변으로 튀어요.'};
 // 손 씻는 때를 넣을 때마다 방금 본 것을 한 문장으로 되짚는다. 늦은 때만 거듭 고르면 단계에 따라 이른 때를 가리킨다.
@@ -314,7 +316,7 @@ window.addEventListener('pointercancel',()=>{scanPressed=false;});
 root.addEventListener('pointermove',e=>{if(state.route!=='P01'||sealed())return;const vis=(e.target as HTMLElement).closest<HTMLElement>('.obs-site-visual[data-scan]');if(!vis||(e.pointerType!=='mouse'&&!scanPressed))return;const id=vis.dataset.scan!;if(state.found.includes(id))return;if(scanAt(vis,id,e.clientX,e.clientY)){scanPressed=false;scanGrace={id,until:Date.now()+700};discover(id);}});
 function inspectSite(id:string){view.site=id;view.clue='';view.replacement='';view.focus='clues';render();}
 function cluesHint(){if(state.route==='P02'&&state.clues.length===5&&!state.completed.includes('P02'))wrong(cluesLadder(miss(HINT_KEYS.clues),state.clues));}
-function linkImpact(id:string){if(!view.effect)view.effect=DATA.p04.links.find(x=>!Object.values(state.impacts).includes(x.id))?.id??'';if(!view.effect){notify('먼저 영향 카드를 골라주세요.');return;}if(DATA.p04.links.find(x=>x.id===view.effect)?.domain!==id){const step=miss(HINT_KEYS.impact(view.effect));wrong(impactHint(step,view.effect));if(step===3)render();return;}clearMisses(HINT_KEYS.impact(view.effect));sound('place');update(s=>{s.impacts[id]=view.effect;view.effect='';view.focus='';});}
+function linkImpact(id:string){if(!view.effect)view.effect=DATA.p04.links.find(x=>!Object.values(state.impacts).includes(x.id))?.id??'';if(!view.effect){notify('먼저 영향 카드를 골라주세요.');return;}if(DATA.p04.links.find(x=>x.id===view.effect)?.domain!==id){const step=miss(HINT_KEYS.impact(view.effect));wrong(impactHint(step,view.effect,id));if(step===3)render();return;}clearMisses(HINT_KEYS.impact(view.effect));sound('place');update(s=>{s.impacts[id]=view.effect;view.effect='';view.focus='';});}
 function setLab(id:string,value:number){view.labPreview=null;sound(id==='air'&&value===1?'slide':value===1?'reveal':id==='water'?'miss':'tap');update(s=>{s.labs.values[id]=value;if(id==='water'&&value!==1)noteMiss(s,'P06',1);if(value===1&&!s.labs.done.includes(id))s.labs.done.push(id);});}
 function place(actionId:string,site:string){let result='';update(s=>{result=addPlacement(s,{actionId,site});if(result==='ok')view.action='';});if(result==='ok'){clearMisses(HINT_KEYS.site(actionId));sound('place');}if(result==='budget')wrong('에너지가 부족해요. 기존 행동을 빼거나 바꿔보세요.');if(result==='wrong-site'){const step=miss(HINT_KEYS.site(actionId));wrong(siteHint(step,strategySceneHint(site)));if(step===3)render();}if(result==='duplicate')notify('이미 이 장소에 배치한 행동이에요.');}
 // 작전 실행 뒤: 흔적이 남은 장소가 있으면 단계에 따라 이유를 좁혀 주고, 완성하면 계획에서 고른 것을 되짚는다.
@@ -449,9 +451,9 @@ function questions(){
 root.addEventListener('input',e=>{const el=e.target as HTMLInputElement;if(el.dataset.range==='timeline'){if(timer){stop();showPlay('timeline-play','재생');paintPlaybackControls();}state.timeline.tick=Number(el.value);paintTimeline();}if(el.dataset.range==='comparison'){if(timer){stop();showPlay('comparison-play','비교 재생');paintPlaybackControls();}state.experiment.tick=Number(el.value);paintComparison();}if(el.dataset.range==='window'&&!sealed()){root.querySelector('.window-demo')?.classList.toggle('open',el.value==='1');}});
 root.addEventListener('change',e=>{const el=e.target as HTMLInputElement|HTMLSelectElement;if(el.dataset.select==='observation-site'){hideToast();inspectSite(el.value);return;}if(el.dataset.select==='playback-speed'){view.speed=playbackSpeed(Number(el.value));if(timer){clearTimeout(timer);timer=null;schedulePlayback();}return;}if(el.dataset.range==='timeline'){persist();render();}if(el.dataset.range==='comparison'){persist();render();}if((el.dataset.range==='window'||el.dataset.select==='explanation')&&sealed()){notify('이 미션의 기록이 완성됐어요. 지도에서 다시 실험할 수 있어요.');render();return;}if(el.dataset.range==='window'){sound();setLab('air',Number(el.value));}if(el.dataset.select==='explanation'){const a=DATA.p07.actionPool.find(x=>x.id===state.experiment.action);if(a&&el.value!==a.metric){notify('이 행동과 직접 관련된 변화인지 두 장면을 다시 살펴봐요.');}update(s=>s.experiment.explanation=el.value);}});
 modalRoot.addEventListener('click',e=>{const b=(e.target as HTMLElement).closest<HTMLElement>('[data-modal]');if(!b||b.hasAttribute('disabled'))return;sound();switch(b.dataset.modal){case 'print-achievement':document.body.classList.add('print-achievement');addEventListener('afterprint',()=>document.body.classList.remove('print-achievement'),{once:true});window.print();return;case 'exit-replay':closeModal();exitReplay();return;case 'teacher':teacher(true);return;case 'settings':settings();modalRoot.querySelector<HTMLButtonElement>('[data-modal="teacher"]')?.focus();return;case 'records':modal(records(state,archive??state));return;
-case 'transfer-open':transferPick={...TRANSFER_EMPTY};modal(transferScene(transferPick,false));return;
-case 'transfer':{const kind=b.dataset.kind as keyof TransferPick,id=b.dataset.id!;transferPick[kind]=id;modal(transferScene(transferPick,false));modalRoot.querySelector<HTMLElement>(`[data-kind="${kind}"][data-id="${id}"]`)?.focus();return;}
-case 'transfer-check':{modal(transferScene(transferPick,true));if(transferCheck(transferPick).ok)sound('success');modalRoot.querySelector<HTMLElement>('[data-modal="transfer-check"]')?.focus();return;}
+case 'transfer-open':transferPick={...TRANSFER_EMPTY};transferId=b.dataset.id||'playground';modal(transferScene(transferPick,false,transferId));return;
+case 'transfer':{const kind=b.dataset.kind as keyof TransferPick,id=b.dataset.id!;transferPick[kind]=id;modal(transferScene(transferPick,false,transferId));modalRoot.querySelector<HTMLElement>(`[data-kind="${kind}"][data-id="${id}"]`)?.focus();return;}
+case 'transfer-check':{modal(transferScene(transferPick,true,transferId));const checked=transferCheck(transferPick,transferId);sound(checked.ok?'success':'miss');modalRoot.querySelector<HTMLElement>('[data-modal="transfer-check"]')?.focus();return;}
 case 'question':{const id=b.dataset.id!;if(!state.strategy.asked.includes(id)&&state.strategy.asked.length<3&&!sealed()){state.strategy.asked.push(id);derive(state);persist();}questions();const answer=DATA.p09.questions.find(q=>q.id===id)?.answer;if(answer)narration.announce(answer);return;}case 'close':closeModal();return;case 'film':closeModal();playFilm(b.dataset.id==='outro'?'outro':'intro');return;case 'unlock':if(!archive)archive=structuredClone(state);state=structuredClone(state);view.teacher=true;closeModal();navigate('C01');notify('미션을 고르면 본편을 보존하는 예시 시연으로 열려요.');return;case 'reset':confirmReset();return;case 'confirm-reset':case 'confirm-new':{const next=fresh();next.settings={...state.settings};if(!resetSave(next)){notify(saveError()??'새 연구를 저장하지 못해 기존 기록을 유지했어요.');return;}state=next;archive=null;protectedSave=false;saveWarning=false;view=viewFresh();closeModal();if(b.dataset.modal==='confirm-new'&&playFilm('intro',()=>navigate('C01')))return;navigate('C01');return;}
 case 'voice-guide':narration.say('title-1');return;
 case 'npc':closeModal();disposeNpc?.();disposeNpc=openNpcGuide({text:'보이지 않는 흔적을 함께 찾아보자. 증거를 살펴 감염이 퍼지는 경로를 생각하고, 생활 속에서 실천할 예방 방법을 골라 보자.',stop:()=>narration.stop(),reduced:()=>state.settings.reduced,closed:()=>root.querySelector<HTMLButtonElement>('[data-action="settings"]')?.focus({preventScroll:true})});return;}});

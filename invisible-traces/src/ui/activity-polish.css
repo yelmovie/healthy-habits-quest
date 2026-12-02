@@ -123,3 +123,32 @@ body.on-activity:has(.ending) #toast { top: 76px; bottom: auto; left: 20px; }
 /* P06 탭: 교육과정 낱말(비말·타액)은 괄호로 붙이되, 낮거나 좁은 화면에서는 쉬운 말만 남겨 탭이 두 줄이 되지 않게 한다. */
 .lab-term { white-space: nowrap; }
 @media (max-height: 420px), (max-width: 760px) { .lab-term { display: none; } }
+
+/* 해 보기 전 예상(2026-12-02): 활동 위 한 줄. 고르기 전에는 강조, 고른 뒤·끝낸 뒤에는 작은 기록 줄. */
+.predict-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .8rem; margin: 0 0 .5rem; padding: .35rem .8rem; border-radius: 16px; background: rgba(255,255,255,.94); color: var(--ink-2); font-size: 1rem; line-height: 1.35; box-shadow: 0 4px 14px rgba(16,62,67,.1); }
+.predict-bar.asking { border: 2px solid var(--purple, #7556d4); color: var(--ink, #12313a); }
+.predict-bar.asking > b { display: flex; align-items: center; gap: .35rem; font-weight: 800; }
+.predict-bar .predict-choices { display: flex; flex-wrap: wrap; gap: .4rem; }
+.predict-bar .predict-choices .btn { min-height: 48px; }
+.predict-bar.seen > span:last-child { display: inline-flex; align-items: center; gap: .3rem; color: var(--teal-strong); font-weight: 700; }
+/* 낮은 화면: 질문과 보기를 한 줄로, 앞말과 모형 안내 줄은 잠깐 숨긴다(ⓘ 창에 같은 안내가 있다). */
+@media (max-height: 500px) {
+  .predict-bar { flex-wrap: nowrap; padding: 0 .4rem; margin-bottom: 0; gap: .4rem; }
+  .predict-bar.asking { border: 0; box-shadow: inset 0 0 0 2px var(--purple, #7556d4); }
+  .predict-bar.asking > b { min-width: 0; font-size: .95rem; line-height: 1.2; }
+  .predict-bar.asking > b > svg, .predict-lead { display: none; }
+  .predict-bar .predict-choices { flex-wrap: nowrap; flex: none; gap: .25rem; }
+  .predict-bar .predict-choices .btn { min-height: 44px; padding-inline: .6rem; white-space: nowrap; }
+  .page-content:has(.predict-bar.asking) .trace-model-notice { display: none; }
+}
+/* 좁은 세로 화면: 보기 단추를 한 줄에 셋으로 나눠 높이를 줄인다. */
+@media (max-width: 520px) {
+  .predict-bar { padding: .3rem .5rem; gap: .3rem; }
+  .predict-bar.asking > b > svg, .predict-lead { display: none; }
+  .predict-bar .predict-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+  .predict-bar .predict-choices .btn { padding-inline: .3rem; font-size: .9rem; line-height: 1.15; }
+}
+
+/* P08: 비교판 뒤의 급식 사진은 장소만 알려 주는 배경이다. 판 둘레로 아이 얼굴이 비쳐 어수선하지 않게 흐리게 물린다. */
+.experiment-scene .compare-image, .experiment-scene.calmer .compare-image { opacity: .3; filter: blur(2px) saturate(.6); }
+body.on-activity #toast { word-break: keep-all; overflow-wrap: break-word; }

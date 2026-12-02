@@ -58,6 +58,12 @@ async function note(name, shot = false) {
 }
 // 같은 문제를 세 번 틀리면 안내가 세 가지여야 한다.
 function ladder(name, texts) { if (new Set(texts).size !== 3 || texts.some(t => !t)) problems.push(`${name}: 안내가 단계마다 달라지지 않음 → ${JSON.stringify(texts)}`); }
+async function predict(route, id) {
+  if (!await page.locator('.predict-bar.asking').count()) { problems.push(`${route}: 해 보기 전 예상 줄이 없음`); return; }
+  await click(`[data-action="zone-predict"][data-id="${id}"]`);
+  if (!await page.locator('.predict-bar.chosen').count() || (await save()).predictions?.[route] !== id) problems.push(`${route}: 예상을 골라도 기록되지 않음`);
+}
+async function seen(route) { if (!await page.locator('.predict-bar.seen').count()) problems.push(`${route}: 끝낸 뒤 「내 예상 · 해 보니」 줄이 없음`); }
 async function next(route) { await page.locator('.actionbar [data-action="next"]:not([disabled])').click(); await page.locator(`.activity-layout[data-page="${route}"]`).waitFor(); }
 async function reloadOn(route) { await page.reload(); await page.locator(`.activity-layout[data-page="${route}"]`).waitFor(); if ((await save()).route !== route) problems.push(`${route}: 새로고침 뒤 다른 화면`); }
 const saves = {};
@@ -76,6 +82,7 @@ try {
   await click('.map-next-cue');
   await page.locator('.activity-layout[data-page="P01"]').waitFor({ timeout: 20000 });
   if (width >= 900 && height >= 560 && !await visible('.activity-brief')) problems.push('P01: 상황 한 줄이 안 보임');
+  await predict('P01', 'empty');
 
   // P01: 빈 자리를 세 번 누른 뒤 찾는다.
   for (const site of ['classroom', 'cafeteria', 'gym']) {
@@ -90,7 +97,7 @@ try {
     }
     await page.mouse.click(box.x + box.width * spot[0] / 100, box.y + box.height * spot[1] / 100); await page.waitForTimeout(160);
   }
-  await note('P01-done', true); await next('P02');
+  await seen('P01'); await note('P01-done', true); await next('P02');
 
   // P02: 관계없는 단서를 섞어 세 번 틀린다.
   const pickSite = async site => { if (await visible(`.obs-site-tabs [data-action="site"][data-id="${site}"]`)) await click(`.obs-site-tabs [data-action="site"][data-id="${site}"]`); else { await reveal('.obs-site-picker select', '[data-action="focus"][data-id="clues"]'); await page.locator('.obs-site-picker select').selectOption(site); await page.waitForTimeout(150); } };
@@ -123,14 +130,15 @@ try {
 
   // P04: 첫 카드를 세 번 잘못 놓는다.
   const p04 = [];
+  await predict('P04', 'me');
   for (const wrong of ['school', 'others', 'school']) { await click(`[data-action="impact-domain"][data-id="${wrong}"]`); p04.push(await note(`P04-wrong-${p04.length + 1}`, p04.length !== 1)); }
   ladder('P04', p04);
   if (await page.locator('.impact-domain.obs-ruled-out').count() !== 1) problems.push('P04: 세 번 틀린 뒤 그림 하나가 빠지지 않음');
   for (const d of ['self', 'others', 'school']) await click(`[data-action="impact-domain"][data-id="${d}"]`);
-  await note('P04-done', true); await next('P05');
+  await seen('P04'); await note('P04-done', true); await next('P05');
 
   // P05: 시작한 곳을 세 번 틀리고, 늦은 때만 세 번 고른 뒤 이른 때를 고른다.
-  await note('P05-enter', true);
+  await predict('P05', 'late'); await note('P05-enter', true);
   const p05 = [];
   for (const wrong of ['ball', 'door', 'studentB']) { await click(`[data-action="source"][data-id="${wrong}"]`); p05.push(await note(`P05-source-${wrong}`)); }
   ladder('P05 시작한 곳', p05);
@@ -143,7 +151,7 @@ try {
   await reloadOn('P05');
   await click('[data-action="intervene"][data-id="1.5"]');
   if (!/책에만/.test(await note('P05-done', true))) problems.push('P05: 이른 손 씻기 뒤 본 것을 되짚지 않음');
-  saves.mid = await save();
+  await seen('P05'); saves.mid = await save();
   await next('P06');
 
   // P06: 네 실험과 모아 보기.
@@ -187,7 +195,7 @@ try {
   await note('P08-done', true); await next('P09');
 
   // P09: 맞지 않는 장소 세 번, 교실을 비운 계획으로 세 번 실행한 뒤 기침 예절로 완성한다(환기 대신 인정되는 길).
-  await note('P09-enter', true);
+  await predict('P09', 'one'); await note('P09-enter', true);
   await click('[data-action="questions"]'); await click('[data-modal="question"][data-id="Q4"]'); await note('P09-question', true); await click('[data-modal="close"]');
   const place = async (action, site) => { if (!await page.locator(`[data-action="strategy-action"][data-id="${action}"][aria-pressed="true"]`).count()) await click(`[data-action="strategy-action"][data-id="${action}"]`); await reveal(`[data-action="place"][data-id="${site}"]`, `.strategy-place-tabs [data-action="focus"][data-id="${site}"]`); await click(`[data-action="place"][data-id="${site}"]`); };
   const sites = [];
@@ -205,7 +213,7 @@ try {
   await place('coughEtiquette', 'classroom'); await click('[data-action="simulate"]');
   if (!/대응안 완성/.test(await note('P09-done', true))) problems.push('P09: 완성했을 때 정리 말이 없음');
   if (!(await save()).completed.includes('P09')) throw new Error('P09 did not accept cough etiquette for the classroom');
-  await next('P10');
+  await seen('P09'); await next('P10');
 
   // P10: 놓은 계획 네 가지를 차례로 실천한다. 중간에 새로고침한다.
   for (let i = 0; i < 4; i++) {
@@ -220,6 +228,23 @@ try {
   await page.waitForTimeout(2600);
   await click(await visible('.story-film-certificate') ? '.story-film-certificate' : '[data-action="certificate"]'); await page.locator('.strategy-ending.certificate').waitFor(); await note('certificate', true);
   const done = await save(); saves.done = done;
+  const ANSWERS = { library: ['book-pass', 'hand', 'shared'], group: ['all', 'share', 'care'], playground: ['before-eat', 'washHands', 'hand'], twoclass: ['cannot', 'one', 'fair'], bus: ['sleeve', 'wash', 'both'] };
+  await click('[data-action="records"]');
+  const ids = await page.locator('[data-modal="transfer-open"]').evaluateAll(els => els.map(e => e.dataset.id));
+  if (ids.join() !== Object.keys(ANSWERS).join()) problems.push(`새 장면 문제 목록이 다름: ${ids}`);
+  for (const id of ids) {
+    await click(`[data-modal="transfer-open"][data-id="${id}"]`);
+    const [w, a, r] = ANSWERS[id];
+    await click(`[data-modal="transfer"][data-kind="where"]:not([data-id="${w}"])`); await click(`[data-modal="transfer"][data-kind="action"][data-id="${a}"]`); await click(`[data-modal="transfer"][data-kind="reason"][data-id="${r}"]`);
+    await click('[data-modal="transfer-check"]');
+    const miss = await page.locator('.transfer-feedback').innerText();
+    await click(`[data-modal="transfer"][data-kind="where"][data-id="${w}"]`); await click('[data-modal="transfer-check"]');
+    const ok = await page.locator('.transfer-feedback.ok').count();
+    await note(`transfer-${id}`, true);
+    if (!miss || ok !== 1) problems.push(`새 장면 ${id}: 틀린 안내 「${miss}」 · 맞힘 ${ok}`);
+    await click('[data-modal="records"]');
+  }
+  await click('#modal-root [data-modal="close"]');
   if (!done.completed?.includes('P10') || done.evidence?.length !== 5) throw new Error(`incomplete record: ${JSON.stringify(done.completed)}`);
 
   // 기존 저장 두 가지(중간·전부 완료)를 넣고 열어도 기록이 그대로인지.

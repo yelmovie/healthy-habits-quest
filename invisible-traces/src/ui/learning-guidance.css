@@ -56,3 +56,8 @@
 .transfer-pick .btn { min-height: 48px; }
 .transfer-feedback { min-height: 1.5em; margin: .8rem 0 .3rem; font-weight: 750; color: var(--ink); }
 .transfer-feedback.ok { color: var(--teal-strong); }
+/* 새 장면 문제(2026-12-02): 장면 그림 한 장과 구역별 문제 단추 줄. */
+.transfer-image { display: block; width: 100%; max-height: 30vh; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; margin: .5rem 0; background: var(--sky, #e8f4f7); }
+.transfer-list { margin-top: .8rem; }
+.transfer-list > b { display: block; margin-bottom: .3rem; }
+.transfer-list .modal-actions { flex-wrap: wrap; justify-content: flex-start; }

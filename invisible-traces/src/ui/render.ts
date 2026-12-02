@@ -1,6 +1,8 @@
 import {achievementPanel} from './achievement';
 import {conceptRecall} from './concept-recall';
 import {nextInstruction,progressLabel,BRIEFS} from './learning-guidance';
+import {openScenarios} from './transfer-scene';
+import {predictBar} from './predict';
 import {DATA,STAGES,PAGES,LABS,SITES,CLUE_NAMES,asset} from '../data/game';
 import {branches,type State} from '../simulation/model';
 import {icon} from './icons';
@@ -57,7 +59,7 @@ export function shell(s:State,v:View,content:string){
  const progress=progressLabel(s);
  const instruction=nextInstruction(s,v);
  const task=content.replace(/<p class="mission-question">[\s\S]*?<\/p>/,'');
- return `<main class="play-layout activity-layout" data-page="${s.route}" data-focus="${v.focus}"><section class="play-main"><div id="page-content" class="page-content">${task}</div><footer class="actionbar"><button class="icon-btn activity-info" data-action="model-info" aria-label="힌트와 학습 모형 안내">${icon('info',22)}</button><div class="activity-status" role="status"><b class="next-instruction">${instruction}</b>${progress?`<span class="activity-progress">${progress}</span>`:''}</div>${advance}</footer></section></main>`;
+ return `<main class="play-layout activity-layout" data-page="${s.route}" data-focus="${v.focus}"><section class="play-main"><div id="page-content" class="page-content">${predictBar(s)}${task}</div><footer class="actionbar"><button class="icon-btn activity-info" data-action="model-info" aria-label="힌트와 학습 모형 안내">${icon('info',22)}</button><div class="activity-status" role="status"><b class="next-instruction">${instruction}</b>${progress?`<span class="activity-progress">${progress}</span>`:''}</div>${advance}</footer></section></main>`;
 }
 export function pageContent(s:State,v:View):string {
  const page=Number(s.route.slice(1));
@@ -65,4 +67,4 @@ export function pageContent(s:State,v:View):string {
  if(page<=6)return tracingPages(s,v);
  return strategyPages(s,v);
 }
-export function records(s:State,mine:State=s){return `<h2>연구 기록</h2>${conceptRecall()}<div class="record-list">${DATA.evidence.map(e=>`<div class="record-entry ${s.evidence.includes(e.id)?'ready':''}"><span class="record-icon">${icon(s.evidence.includes(e.id)?'check':'lock',22)}</span><div><b>${e.name}</b><p>${s.evidence.includes(e.id)?e.id==='E1'?s.clues.map(id=>CLUE_NAMES[id]).join(' · '):e.id==='E2'?`설명한 관계 ${branches(s)}가지 · 생활 영향 3영역`:e.id==='E3'?'흔적의 이동과 다섯 생활 상황을 조사했어요.':e.id==='E4'?`${actionName(s.experiment.action)} 전후의 차이를 설명했어요.`:s.strategy.placements.map(p=>`${SITES.find(x=>x.id===p.site)?.name}: ${actionName(p.actionId)}`).join(' · '):'앞으로 탐구하며 채워갈 기록이에요.'}</p></div></div>`).join('')}</div>${achievementPanel(mine)}${s.evidence.includes('E3')?'<div class="modal-actions"><button class="btn primary" data-modal="transfer-open">새 장면에 써 보기</button></div>':''}`;}
+export function records(s:State,mine:State=s){return `<h2>연구 기록</h2>${conceptRecall()}<div class="record-list">${DATA.evidence.map(e=>`<div class="record-entry ${s.evidence.includes(e.id)?'ready':''}"><span class="record-icon">${icon(s.evidence.includes(e.id)?'check':'lock',22)}</span><div><b>${e.name}</b><p>${s.evidence.includes(e.id)?e.id==='E1'?s.clues.map(id=>CLUE_NAMES[id]).join(' · '):e.id==='E2'?`설명한 관계 ${branches(s)}가지 · 생활 영향 3영역`:e.id==='E3'?'흔적의 이동과 다섯 생활 상황을 조사했어요.':e.id==='E4'?`${actionName(s.experiment.action)} 전후의 차이를 설명했어요.`:s.strategy.placements.map(p=>`${SITES.find(x=>x.id===p.site)?.name}: ${actionName(p.actionId)}`).join(' · '):'앞으로 탐구하며 채워갈 기록이에요.'}</p></div></div>`).join('')}</div>${achievementPanel(mine)}${openScenarios(s.evidence).length?`<div class="transfer-list"><b>새 장면에 써 보기</b><div class="modal-actions">${openScenarios(s.evidence).map((x,i)=>`<button class="btn ${i?'secondary':'primary'}" data-modal="transfer-open" data-id="${x.id}">${x.name}</button>`).join('')}</div></div>`:''}`;}

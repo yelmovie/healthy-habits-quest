@@ -453,5 +453,465 @@
     "text": "흥, 지도를 돌려줄게. 낙서는 이제 내 수첩에만!",
     "src": "assets/audio/voices/el-villain-5-5.mp3",
     "keep": true
+  },
+  {
+    "id": "brief-p01",
+    "text": "어느 아침, 학교 세 곳에 보랏빛 흔적이 생겼어요. 어디에 숨었는지 찾아요.",
+    "src": "assets/audio/voices/el-brief-p01.mp3"
+  },
+  {
+    "id": "brief-p02",
+    "text": "흔적은 왜 생겼을까요? 그 자리에서 있었던 일 가운데 흔적과 이어지는 단서를 모아요.",
+    "src": "assets/audio/voices/el-brief-p02.mp3"
+  },
+  {
+    "id": "brief-p03",
+    "text": "모은 단서는 어떤 생활 모습일까요? 닮은 장면끼리 이어요.",
+    "src": "assets/audio/voices/el-brief-p03.mp3"
+  },
+  {
+    "id": "brief-p04",
+    "text": "흔적을 따라 감염병이 퍼지면 생활이 어떻게 달라질까요?",
+    "src": "assets/audio/voices/el-brief-p04.mp3"
+  },
+  {
+    "id": "brief-p05",
+    "text": "흔적이 손과 물건을 따라 옮겨 갔어요. 시작한 곳을 찾고, 학생 A가 손 씻는 때를 바꿔 봐요.",
+    "src": "assets/audio/voices/el-brief-p05.mp3"
+  },
+  {
+    "id": "brief-p06",
+    "text": "병원체가 옮겨 가는 길은 손 말고도 있어요. 네 가지 길을 하나씩 실험해요.",
+    "src": "assets/audio/voices/el-brief-p06.mp3"
+  },
+  {
+    "id": "brief-p07",
+    "text": "점심시간에 행동 하나만 바꾸면 흔적이 달라질까요? 먼저 예상해요.",
+    "src": "assets/audio/voices/el-brief-p07.mp3"
+  },
+  {
+    "id": "brief-p08",
+    "text": "행동 하나만 다른 두 하루예요. 어디가 어떻게 달라졌는지 찾아요.",
+    "src": "assets/audio/voices/el-brief-p08.mp3"
+  },
+  {
+    "id": "brief-p09",
+    "text": "세 장소에서 흔적이 이어지지 않게 에너지 5로 계획을 세워요.",
+    "src": "assets/audio/voices/el-brief-p09.mp3"
+  },
+  {
+    "id": "brief-p10",
+    "text": "내가 세운 계획을 손으로 직접 해 봐요.",
+    "src": "assets/audio/voices/el-brief-p10.mp3"
+  },
+  {
+    "id": "predict-p01-q",
+    "text": "흔적은 어디에 많이 숨어 있을까요?",
+    "src": "assets/audio/voices/el-predict-p01-q.mp3"
+  },
+  {
+    "id": "predict-p04-q",
+    "text": "감염병에 걸리면 누구의 생활이 달라질까요?",
+    "src": "assets/audio/voices/el-predict-p04-q.mp3"
+  },
+  {
+    "id": "predict-p05-q",
+    "text": "학생 A가 언제 손을 씻으면 흔적이 가장 적게 남을까요?",
+    "src": "assets/audio/voices/el-predict-p05-q.mp3"
+  },
+  {
+    "id": "predict-p09-q",
+    "text": "행동 하나로 세 장소를 모두 지킬 수 있을까요?",
+    "src": "assets/audio/voices/el-predict-p09-q.mp3"
+  },
+  {
+    "id": "apply-why-1",
+    "text": "창문이 닫힌 교실에 친구들이 모여 있어요.",
+    "src": "assets/audio/voices/el-apply-why-1.mp3"
+  },
+  {
+    "id": "apply-why-2",
+    "text": "교실에서 기침이 나오려고 해요.",
+    "src": "assets/audio/voices/el-apply-why-2.mp3"
+  },
+  {
+    "id": "apply-why-3",
+    "text": "자기 숟가락으로 함께 먹는 음식을 떠먹고 있어요.",
+    "src": "assets/audio/voices/el-apply-why-3.mp3"
+  },
+  {
+    "id": "apply-why-4",
+    "text": "공을 만진 손으로 간식을 집으려고 해요.",
+    "src": "assets/audio/voices/el-apply-why-4.mp3"
+  },
+  {
+    "id": "apply-why-5",
+    "text": "운동한 뒤 목이 말라요. 컵 하나를 여럿이 돌려 쓰려고 해요.",
+    "src": "assets/audio/voices/el-apply-why-5.mp3"
+  },
+  {
+    "id": "apply-seen-1",
+    "text": "창문을 여니 바깥 공기가 들어와 방 안에 머물던 흔적이 줄었어요.",
+    "src": "assets/audio/voices/el-apply-seen-1.mp3"
+  },
+  {
+    "id": "apply-seen-2",
+    "text": "덜기 도구로 덜어서 내 숟가락이 함께 먹는 음식에 닿지 않았어요.",
+    "src": "assets/audio/voices/el-apply-seen-2.mp3"
+  },
+  {
+    "id": "apply-seen-3",
+    "text": "옷소매로 가리니 침방울이 멀리 퍼지지 않았어요.",
+    "src": "assets/audio/voices/el-apply-seen-3.mp3"
+  },
+  {
+    "id": "apply-seen-4",
+    "text": "내 물병을 쓰니 같은 컵으로 입이 이어지지 않아요.",
+    "src": "assets/audio/voices/el-apply-seen-4.mp3"
+  },
+  {
+    "id": "apply-seen-5",
+    "text": "손을 씻어서 손에 묻은 흔적이 간식으로 옮겨 가지 않아요.",
+    "src": "assets/audio/voices/el-apply-seen-5.mp3"
+  },
+  {
+    "id": "relation-seen-1",
+    "text": "창문이 닫혀 있으면 방 안 공기가 그대로 머물러요.",
+    "src": "assets/audio/voices/el-relation-seen-1.mp3"
+  },
+  {
+    "id": "relation-seen-2",
+    "text": "여러 손이 공을 차례로 만져서 손에서 공으로, 공에서 다른 손으로 이어져요.",
+    "src": "assets/audio/voices/el-relation-seen-2.mp3"
+  },
+  {
+    "id": "relation-seen-3",
+    "text": "공을 만진 손으로 간식을 집으면 손에 묻은 것이 입 가까이 가요.",
+    "src": "assets/audio/voices/el-relation-seen-3.mp3"
+  },
+  {
+    "id": "relation-seen-4",
+    "text": "입에 넣었던 숟가락이 함께 먹는 음식에 닿았어요.",
+    "src": "assets/audio/voices/el-relation-seen-4.mp3"
+  },
+  {
+    "id": "relation-seen-5",
+    "text": "가리지 않은 기침에서 침방울이 주변으로 튀어요.",
+    "src": "assets/audio/voices/el-relation-seen-5.mp3"
+  },
+  {
+    "id": "p02-done",
+    "text": "고른 다섯 단서는 모두 손, 입, 함께 쓰는 물건, 방 안 공기와 이어져요.",
+    "src": "assets/audio/voices/el-p02-done.mp3"
+  },
+  {
+    "id": "p02-done-2",
+    "text": "흔적이 옮겨 갈 수 있는 순간들이에요.",
+    "src": "assets/audio/voices/el-p02-done-2.mp3"
+  },
+  {
+    "id": "p05-early",
+    "text": "공을 만지기 전에 씻으니 흔적이 책에만 남았어요.",
+    "src": "assets/audio/voices/el-p05-early.mp3"
+  },
+  {
+    "id": "p05-early-2",
+    "text": "씻는 때에 따라 남는 흔적이 달라져요.",
+    "src": "assets/audio/voices/el-p05-early-2.mp3"
+  },
+  {
+    "id": "p05-early-3",
+    "text": "다른 때와도 비교해요.",
+    "src": "assets/audio/voices/el-p05-early-3.mp3"
+  },
+  {
+    "id": "p06-term-droplet",
+    "text": "기침할 때 튀는 침방울을 「비말」이라고 해요.",
+    "src": "assets/audio/voices/el-p06-term-droplet.mp3"
+  },
+  {
+    "id": "p06-term-saliva",
+    "text": "입에서 나온 침을 「타액」이라고 해요.",
+    "src": "assets/audio/voices/el-p06-term-saliva.mp3"
+  },
+  {
+    "id": "p09-done-2",
+    "text": "대응안 완성! 에너지는 계획 놀이의 규칙이에요. 생활에서는 환기와 개인 물품 사용도 함께 지켜요.",
+    "src": "assets/audio/voices/el-p09-done-2.mp3"
+  },
+  {
+    "id": "p09-done-3",
+    "text": "대응안 완성! 에너지는 계획 놀이의 규칙이에요. 생활에서는 환기도 함께 지켜요.",
+    "src": "assets/audio/voices/el-p09-done-3.mp3"
+  },
+  {
+    "id": "p09-done-4",
+    "text": "대응안 완성! 에너지는 계획 놀이의 규칙이에요. 생활에서는 기침 예절도 함께 지켜요.",
+    "src": "assets/audio/voices/el-p09-done-4.mp3"
+  },
+  {
+    "id": "hint-01",
+    "text": "친구들이 모여 있거나 함께 쓰는 물건 가까이를 살펴봐요.",
+    "src": "assets/audio/voices/el-hint-01.mp3"
+  },
+  {
+    "id": "hint-02",
+    "text": "보랏빛이 옅게 비치는 곳을 눌러요.",
+    "src": "assets/audio/voices/el-hint-02.mp3"
+  },
+  {
+    "id": "hint-03",
+    "text": "단서함의 단서를 하나씩 눌러 다시 읽어요. 손, 입, 함께 쓰는 물건, 방 안 공기와 상관없는 일이 섞여 있어요.",
+    "src": "assets/audio/voices/el-hint-03.mp3"
+  },
+  {
+    "id": "hint-04",
+    "text": "시간 막대를 맨 왼쪽으로 옮기면 「흔적 있음」이 하나만 남아요.",
+    "src": "assets/audio/voices/el-hint-04.mp3"
+  },
+  {
+    "id": "hint-05",
+    "text": "처음으로 되감았어요. 「흔적 있음」이 남은 그림을 눌러요.",
+    "src": "assets/audio/voices/el-hint-05.mp3"
+  },
+  {
+    "id": "hint-06",
+    "text": "흔적이 다른 물건으로 가기 전에 씻으면 어떻게 될까요?",
+    "src": "assets/audio/voices/el-hint-06.mp3"
+  },
+  {
+    "id": "hint-07",
+    "text": "빛나는 물방울이 가장 이른 때예요. 눌러서 남은 흔적 수를 비교해요.",
+    "src": "assets/audio/voices/el-hint-07.mp3"
+  },
+  {
+    "id": "hint-08",
+    "text": "남은 두 칸 중에서 A와 그림이 다른 칸이에요.",
+    "src": "assets/audio/voices/el-hint-08.mp3"
+  },
+  {
+    "id": "hint-09",
+    "text": "A에는 있고 B에는 없는 보랏빛을 찾아봐요. 그 보랏빛은 어디에서 어디로 가고 있었나요?",
+    "src": "assets/audio/voices/el-hint-09.mp3"
+  },
+  {
+    "id": "hint-10",
+    "text": "남은 두 보기 가운데 하나예요. 그림에 나온 물건의 이름이 들어 있어요.",
+    "src": "assets/audio/voices/el-hint-10.mp3"
+  },
+  {
+    "id": "hint-11",
+    "text": "단서와 같은 일이 그려진 쪽을 골라요.",
+    "src": "assets/audio/voices/el-hint-11.mp3"
+  },
+  {
+    "id": "hint-12",
+    "text": "밝게 남은 두 그림 가운데 하나예요.",
+    "src": "assets/audio/voices/el-hint-12.mp3"
+  },
+  {
+    "id": "hint-13",
+    "text": "이 행동은 어떤 흔적을 줄일까요? 그 흔적이 보이는 장소 그림을 찾아요.",
+    "src": "assets/audio/voices/el-hint-13.mp3"
+  },
+  {
+    "id": "hint-14",
+    "text": "빛나는 장소에 놓을 수 있어요.",
+    "src": "assets/audio/voices/el-hint-14.mp3"
+  },
+  {
+    "id": "hint-15",
+    "text": "창문이 닫혀 있으면 방 안에 무엇이 그대로 머물까요?",
+    "src": "assets/audio/voices/el-hint-15.mp3"
+  },
+  {
+    "id": "hint-16",
+    "text": "공은 무엇으로 잡았나요?",
+    "src": "assets/audio/voices/el-hint-16.mp3"
+  },
+  {
+    "id": "hint-17",
+    "text": "간식은 무엇으로 집어 먹나요?",
+    "src": "assets/audio/voices/el-hint-17.mp3"
+  },
+  {
+    "id": "hint-18",
+    "text": "입에 넣었던 숟가락이 어디에 닿았나요?",
+    "src": "assets/audio/voices/el-hint-18.mp3"
+  },
+  {
+    "id": "hint-19",
+    "text": "기침할 때 입에서 무엇이 나와 어디로 갈까요?",
+    "src": "assets/audio/voices/el-hint-19.mp3"
+  },
+  {
+    "id": "hint-20",
+    "text": "몸이 아픈 사람은 누구인가요?",
+    "src": "assets/audio/voices/el-hint-20.mp3"
+  },
+  {
+    "id": "hint-21",
+    "text": "함께할 친구가 빠지면 누가 아쉬울까요?",
+    "src": "assets/audio/voices/el-hint-21.mp3"
+  },
+  {
+    "id": "hint-22",
+    "text": "일정은 한 사람의 일일까요, 여럿이 함께하는 일일까요?",
+    "src": "assets/audio/voices/el-hint-22.mp3"
+  },
+  {
+    "id": "hint-23",
+    "text": "교실: 기침이 퍼지거나 공기가 머무는 것을 바꿀 행동이 아직 없어요.",
+    "src": "assets/audio/voices/el-hint-23.mp3"
+  },
+  {
+    "id": "hint-24",
+    "text": "교실에는 「환기」나 「기침 예절」 같은 행동이 어울려요.",
+    "src": "assets/audio/voices/el-hint-24.mp3"
+  },
+  {
+    "id": "hint-25",
+    "text": "급식 공간: 자기 숟가락이 함께 먹는 음식에 닿고 있어요.",
+    "src": "assets/audio/voices/el-hint-25.mp3"
+  },
+  {
+    "id": "hint-26",
+    "text": "급식 공간에는 음식을 따로 덜어 담는 행동이 어울려요.",
+    "src": "assets/audio/voices/el-hint-26.mp3"
+  },
+  {
+    "id": "hint-27",
+    "text": "체육 활동 공간: 공을 만진 손이 곧 간식에 닿아요.",
+    "src": "assets/audio/voices/el-hint-27.mp3"
+  },
+  {
+    "id": "hint-28",
+    "text": "체육 활동 공간에는 먹기 전에 손을 깨끗이 하는 행동이 어울려요.",
+    "src": "assets/audio/voices/el-hint-28.mp3"
+  },
+  {
+    "id": "hint-29",
+    "text": "에너지가 모자라면 다른 카드를 빼고 바꿔요.",
+    "src": "assets/audio/voices/el-hint-29.mp3"
+  },
+  {
+    "id": "hint-30",
+    "text": "아직 흔적이 이어지는 장소가 있어요. 돋보기 표시가 붙은 장소 그림을 다시 봐요.",
+    "src": "assets/audio/voices/el-hint-30.mp3"
+  },
+  {
+    "id": "hint-31",
+    "text": "교실 그림에서 기침하는 친구와 닫힌 창문을 살펴봐요.",
+    "src": "assets/audio/voices/el-hint-31.mp3"
+  },
+  {
+    "id": "hint-32",
+    "text": "자기 숟가락이 함께 먹는 음식에 닿는지 살펴봐요.",
+    "src": "assets/audio/voices/el-hint-32.mp3"
+  },
+  {
+    "id": "hint-33",
+    "text": "공을 만진 뒤 음식을 먹기 전의 손을 떠올려요.",
+    "src": "assets/audio/voices/el-hint-33.mp3"
+  },
+  {
+    "id": "hint-34",
+    "text": "「손·물건의 접촉」은 손으로 물건을 만지고 건네는 장면이에요.",
+    "src": "assets/audio/voices/el-hint-34.mp3"
+  },
+  {
+    "id": "hint-35",
+    "text": "「함께 있는 환경」은 여럿이 닫힌 방에 오래 함께 있는 장면이에요.",
+    "src": "assets/audio/voices/el-hint-35.mp3"
+  },
+  {
+    "id": "hint-36",
+    "text": "「기침과 주변 공간」은 기침할 때 입에서 나온 것이 둘레로 가는 장면이에요.",
+    "src": "assets/audio/voices/el-hint-36.mp3"
+  },
+  {
+    "id": "hint-37",
+    "text": "「음식·식기의 사용」은 숟가락과 함께 먹는 음식 장면이에요.",
+    "src": "assets/audio/voices/el-hint-37.mp3"
+  },
+  {
+    "id": "hint-38",
+    "text": "「나」 그림은 아픈 사람이 집에서 쉬는 장면이에요.",
+    "src": "assets/audio/voices/el-hint-38.mp3"
+  },
+  {
+    "id": "hint-39",
+    "text": "「친구·주변 사람」 그림은 함께하던 친구가 빠진 모둠이에요.",
+    "src": "assets/audio/voices/el-hint-39.mp3"
+  },
+  {
+    "id": "hint-40",
+    "text": "「학급·학교생활」 그림은 반 전체의 일정이 바뀌는 장면이에요.",
+    "src": "assets/audio/voices/el-hint-40.mp3"
+  },
+  {
+    "id": "hint-41",
+    "text": "「학생 A의 손」은 사건 1에 흔적이 생겼어요.",
+    "src": "assets/audio/voices/el-hint-41.mp3"
+  },
+  {
+    "id": "hint-42",
+    "text": "「공」은 사건 2에 흔적이 생겼어요.",
+    "src": "assets/audio/voices/el-hint-42.mp3"
+  },
+  {
+    "id": "hint-43",
+    "text": "「학생 B의 손」은 사건 3에 흔적이 생겼어요.",
+    "src": "assets/audio/voices/el-hint-43.mp3"
+  },
+  {
+    "id": "hint-44",
+    "text": "「문손잡이」는 사건 4에 흔적이 생겼어요.",
+    "src": "assets/audio/voices/el-hint-44.mp3"
+  },
+  {
+    "id": "hint-45",
+    "text": "「학생 C의 손」은 사건 5에 흔적이 생겼어요.",
+    "src": "assets/audio/voices/el-hint-45.mp3"
+  },
+  {
+    "id": "hint-46",
+    "text": "「왼쪽」 칸에는 B에서 바꾼 행동이 없어요.",
+    "src": "assets/audio/voices/el-hint-46.mp3"
+  },
+  {
+    "id": "hint-47",
+    "text": "「가운데」 칸에는 B에서 바꾼 행동이 없어요.",
+    "src": "assets/audio/voices/el-hint-47.mp3"
+  },
+  {
+    "id": "hint-48",
+    "text": "「오른쪽」 칸에는 B에서 바꾼 행동이 없어요.",
+    "src": "assets/audio/voices/el-hint-48.mp3"
+  },
+  {
+    "id": "hint-49",
+    "text": "손에서 물건으로 가는 흔적은 손을 씻을 때 달라져요.",
+    "src": "assets/audio/voices/el-hint-49.mp3"
+  },
+  {
+    "id": "hint-50",
+    "text": "기침할 때 퍼지는 흔적은 옷소매로 가릴 때 달라져요.",
+    "src": "assets/audio/voices/el-hint-50.mp3"
+  },
+  {
+    "id": "hint-51",
+    "text": "방 안 공기에 떠 있는 흔적은 창문을 열 때 달라져요.",
+    "src": "assets/audio/voices/el-hint-51.mp3"
+  },
+  {
+    "id": "hint-52",
+    "text": "같은 컵으로 이어지는 흔적은 컵을 따로 쓸 때 달라져요.",
+    "src": "assets/audio/voices/el-hint-52.mp3"
+  },
+  {
+    "id": "hint-53",
+    "text": "숟가락에서 음식으로 가는 흔적은 음식을 덜어 먹을 때 달라져요.",
+    "src": "assets/audio/voices/el-hint-53.mp3"
   }
 ]

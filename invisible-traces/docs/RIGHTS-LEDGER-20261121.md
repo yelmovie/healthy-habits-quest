@@ -119,3 +119,13 @@
 | 36 | 활동 효과음 7개: `audio/sfx/retry-01.mp3`(아쉬움), `pickup-02.mp3`(집기), `drop-01.mp3`(놓기), `twinkle-02.mp3`(결과가 드러남), `open-03.mp3` + `wind-whoosh-01.mp3`(창문 열기), `water-splash-02.mp3`(물) | 과학34 공통 CC0 효과음 라이브러리 `_shared/sfx-library-20261117/sfx/`에서 그대로 복사(바이트 같음). 원작: Kenney Interface Sounds(retry·drop·open), freesound.org el_boss(pickup), 1urker(twinkle), qubodup(wind-whoosh), VacekH(water-splash) | 2026-12-01 복사. 파일별 원본 주소·가공 내용 `_shared/sfx-library-20261117/manifest.json`·`CREDITS.md`. SHA-256 앞 16자리: `c445e6e4a49c8cd2`, `e05abc891948889b`, `db64c35b9c0c1fcd`, `1990f3839a7807aa`, `2df894bc3be141c6`, `812a99e4ee44e7de`, `c5e7bd7741ae0475` | CC0 | `docs/AUDIO-PROVENANCE-20261109.md` 「활동 효과음(2026-12-01)」 | 확인됨 |
 
 - 새 그림에 글자·병원체 그림은 없다. 침방울·떠 있는 흔적·반짝임은 보랏빛 모형 표시다. ElevenLabs·Suno로 새로 만든 소리는 없다(CC0 라이브러리에 맞는 소리가 있어 생성하지 않았다). 새로 녹음한 목소리도 없다(음성이 붙은 문장은 고치지 않았다).
+
+## 2026-12-02 추가 (세부 활동 마무리)
+
+| # | 파일(묶음) | 만든 곳 | 만든 날·기록 위치 | 이용 조건 | 근거 파일 경로 | 상태 |
+|---|---|---|---|---|---|---|
+| 37 | 새 장면 문제 그림 5장(960×540): `assets/transfer-library/playground/group/twoclass/bus-20261202.webp` | Codex 내장 GPT 이미지(`gpt-imagegen` 스킬, 사용자 ChatGPT 유료 요금제). 참고 그림 `asset-bank/original/flow-20261116/plan-classroom.png`, `bg-plaza.png` | 2026-12-02 11:31~11:37 생성. 프롬프트 `.tmp/activity-finish-20261202/gen/queue.sh`, 원본 같은 폴더 `transfer-*.png`(저장소 밖). 크기만 줄여 WebP로. SHA-256 앞 16자리: library `9445f2b8ef7b3d4d`, playground `c1d372c2ab9a0b61`, group `7b9c6182c98160c3`, twoclass `e2ea3a128d3e3d48`, bus `e70bacd72653b2a5` | 그림 1~16줄과 같은 생성 그림 조건 | `docs/ACTIVITY-POLISH-20261201.md` 9절 | 확인됨 |
+| 38 | 안내 음성 92줄: `audio/voices/el-brief-*`(상황 한 줄 10), `el-predict-*-q`(예상 질문 4), `el-hint-*`(오답 안내 2·3단계와 보기별 문장 53), `el-apply-*`(실천 화면 10), `el-relation-seen-*`·`el-p02-done*`·`el-p05-early*`·`el-p06-term-*`·`el-p09-done-2~4`(되짚기 15) | ElevenLabs `eleven_v4`, 기존과 같은 라이브러리 목소리 Sora(`R57C1ECBzXRSHUbNYPYx`, 안내)·oki(`IQt4I2Udet4gAwcFGAlU`, 오답 안내). 공식 API(`_shared/voice-fill-20261118/el_api.py`, Creator 요금제 — `el_api.py check`의 `tier: creator`) | 2026-12-02. 줄마다 requestId·글·받아쓰기·음량·SHA-256: `docs/VOICE-FILL-20261118.json`(date 2026-12-02 줄). 원본 `_scratch/voice-fill-20261118/12-20261202/raw-api` | 기존 25줄과 같은 ElevenLabs 유료 요금제 조건(실제 사람 복제 아님) | 받아쓰기 `_scratch/voice-fill-20261118/12-20261202/asr.jsonl` | 확인됨 |
+
+- 새 그림에 글자·병원체 그림은 없다. 아픈 친구를 그리지 않고 빈자리와 쾌유 카드로만 나타냈다(아픈 사람을 탓하지 않는 규칙).
+- 음성 92줄 가운데 89줄이 받아쓰기 기준(일치 0.9·끝 구절 0.8)을 넘었다. 남은 3줄은 숫자·영문을 읽은 소리를 받아쓰기가 다르게 적은 것이다: `brief-p09`(「에너지 5로」를 「다섯으로」로 읽게 함), `hint-41`(「사건 1에」 → 「사건 이래」로 받아씀), `hint-45`(「C의」 → 「씨의」). 사람이 들어 확인하지는 못했다.
