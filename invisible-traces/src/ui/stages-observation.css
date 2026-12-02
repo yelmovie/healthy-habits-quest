@@ -87,6 +87,9 @@
 @media (max-width:700px),(max-height:560px) {
   .observation-page { gap: .4rem; }
   .observation-page .obs-focus-tabs { display: flex; }
+  /* 활동 칸이 스크롤되면 탭이 위 막대 밑으로 반쯤 잘려 보였다: 탭 줄은 칸 맨 위에 붙여 둔다. */
+  .observation-page > :is(.obs-toolbar,.obs-scan-toolbar,.obs-focus-tabs) { position: sticky; top: 0; z-index: 4; }
+  .observation-page { overflow: clip; } /* hidden 이면 sticky 가 활동 칸 스크롤을 못 따라간다. clip 을 모르는 브라우저는 hidden 그대로. */
   .observation-page .obs-active-selection.ready { display: flex; }
   .observation-p01 .obs-site-tabs { display: flex; }
   .observation-p01 .site-scenes { grid-template-columns: minmax(0,1fr); gap: 0; }
