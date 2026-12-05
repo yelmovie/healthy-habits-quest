@@ -43,7 +43,7 @@ function conditionLab(s: State): string {
     </section>
     ${action?`<aside class="prediction-panel">
       <h2>흔적이 어떻게 달라질까요?</h2>
-      <div class="prediction-choices">${[['fewer','줄어들 것 같아요','↘'],['same','비슷할 것 같아요','＝'],['unsure','아직 모르겠어요','?']].map(([id,label,mark])=>btn(`<span class="predict-mark" aria-hidden="true">${mark}</span>${label}`,'predict','small',`data-id="${id}"`)).join('')}</div>
+      <div class="prediction-choices">${[['fewer','줄어들 것 같아요','down'],['same','비슷할 것 같아요','equal'],['unsure','아직 모르겠어요','question']].map(([id,label,mark])=>btn(`<span class="predict-mark" aria-hidden="true">${icon(mark,22)}</span>${label}`,'predict','small',`data-id="${id}"`)).join('')}</div>
     </aside>`:''}
   </div></div>`;
 }
