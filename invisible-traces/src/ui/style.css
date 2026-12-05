@@ -157,7 +157,7 @@ button:disabled, button[disabled] { cursor: not-allowed; }
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 1rem;
   height: var(--topbar-h);
   padding: 0 max(1.2rem, env(safe-area-inset-right)) 0 max(1.2rem, env(safe-area-inset-left));
-  background: rgba(255, 255, 255, .92); backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, .96);
   border-bottom: 1px solid var(--line);
 }
 .brand { display: inline-flex; align-items: center; gap: .6rem; justify-self: start; min-height: 48px; padding: 0; border: 0; background: none; text-align: left; font-weight: 800; font-size: 1.05rem; }

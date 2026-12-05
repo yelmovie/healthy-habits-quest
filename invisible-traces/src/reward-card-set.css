@@ -10,7 +10,7 @@
 
 /* 2026-11-30 지도 고도화: 그림은 public/assets/map-ui(reward-card-set.ts가 --rc-art-* 로 넘긴다). 여기서는 배치와 움직임만. */
 /* 카드 창이 뜨면 뒤 지도를 충분히 가려 이름표가 비치지 않게 한다. */
-.rc-layer .rc-scrim { background: rgb(8 18 28 / .68); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.rc-layer .rc-scrim { background: rgb(8 18 28 / .76); }
 /* 화면을 가로지르던 줄무늬 대신 카드 뒤에만 빛다발 그림 하나. */
 .rc-layer .rc-rays, .rc-layer[data-rarity] .rc-rays, .rc-layer.is-complete .rc-rays {
   width: min(118vmin, 940px); height: min(118vmin, 940px);

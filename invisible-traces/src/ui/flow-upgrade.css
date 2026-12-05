@@ -7,7 +7,7 @@
 
 /* P05 — 교실 그림 위에 놓인 투명 사물 카드와 비교 결과 */
 .tracing-p05 .timeline-background { opacity: .85; }
-.tracing-p05 .trace-node { background: rgba(255,255,255,.82); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); border-radius: 20px; }
+.tracing-p05 .trace-node { background: rgba(255,255,255,.92); border-radius: 20px; }
 .tracing-p05 .trace-node .trace-object img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(16,62,67,.18)); }
 .tracing-p05 .trace-node.has-trace .trace-object img { filter: drop-shadow(0 0 10px rgba(117,86,212,.9)) drop-shadow(0 0 3px rgba(117,86,212,.9)); }
 
@@ -163,7 +163,7 @@ body.on-activity.has-stage-bg .page-content { background: transparent; }
 .record-entry { border-radius: 18px; padding: .9rem 1rem; }
 .record-entry.ready { background: linear-gradient(160deg, var(--teal-soft), #fff 85%); border: 1px solid #bfe6e1; }
 .modal-actions .btn { min-height: 52px; }
-#toast { padding: .75rem 1.3rem; border: 1px solid rgba(255,255,255,.25); background: rgba(16,62,67,.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 12px 30px rgba(16,62,67,.28); line-height: 1.45; }
+#toast { padding: .75rem 1.3rem; border: 1px solid rgba(255,255,255,.25); background: rgba(16,62,67,.96); box-shadow: 0 12px 30px rgba(16,62,67,.28); line-height: 1.45; }
 #toast.success { background: rgba(10,112,105,.94); }
 @media (max-width: 640px) { .modal { padding: 1.2rem 1rem 1rem; border-radius: 24px; } .modal h2 { font-size: 1.18rem; } }
 .reduced .modal, .reduced .modal-backdrop { animation: none; }

@@ -150,5 +150,5 @@ body.on-activity:has(.ending) #toast { top: 76px; bottom: auto; left: 20px; }
 }
 
 /* P08: 비교판 뒤의 급식 사진은 장소만 알려 주는 배경이다. 판 둘레로 아이 얼굴이 비쳐 어수선하지 않게 흐리게 물린다. */
-.experiment-scene .compare-image, .experiment-scene.calmer .compare-image { opacity: .3; filter: blur(2px) saturate(.6); }
+.experiment-scene .compare-image, .experiment-scene.calmer .compare-image { opacity: .18; filter: saturate(.6); }
 body.on-activity #toast { word-break: keep-all; overflow-wrap: break-word; }
