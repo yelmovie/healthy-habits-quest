@@ -1,6 +1,7 @@
 import lines from '../data/narration.json';
 import {createNarrationPlayer} from '../narration';
 import {icon} from './icons';
+import {releaseMedia,setMediaLevel} from '../media-gain';
 export const VOICE_LEVEL=.7;
 // Captions remain the source of truth. One replay control avoids moving activity cards.
 // Lines marked keep (map villain bubbles) finish even after their short-lived bubble hides.
@@ -11,7 +12,7 @@ export function mountNarration(options:{enabled:()=>boolean;quiet:(value:boolean
  let seen=new Set<string>(),context='',current:string|null=null,scheduled=false,pending:string|null=null,queue:string[]=[],button:HTMLButtonElement|null=null,hold:ReturnType<typeof setTimeout>|null=null;
  const byId=new Map(lines.map(line=>[line.id,line]));
  // Voices play at VOICE_LEVEL: the line files sit near -13.4 LUFS, so the game voice lands near the story films' dialogue (-15.6 LUFS).
- const player=createNarrationPlayer({enabled:()=>options.enabled()&&!document.hidden,quiet:options.quiet,create:src=>{const a=new Audio(src);a.volume=VOICE_LEVEL;return a;},changed:paint,finished:next});
+ const player=createNarrationPlayer({enabled:()=>options.enabled()&&!document.hidden,quiet:options.quiet,create:src=>{const a=new Audio(src);setMediaLevel(a,VOICE_LEVEL);a.addEventListener('pause',()=>releaseMedia(a));return a;},changed:paint,finished:next});
  let deferred:ReturnType<typeof setTimeout>|null=null;
  // 설정의 「안내 목소리 듣기」처럼 화면에 글이 없는 줄을 직접 읽을 때, 다시 훑기가 그 줄을 멈추지 않게 표시한다.
  let forced:string|null=null;

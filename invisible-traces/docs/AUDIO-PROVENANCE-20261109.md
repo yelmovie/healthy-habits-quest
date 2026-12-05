@@ -122,7 +122,7 @@
 
 | 쓰임(`Cue`) | 파일 | 길이 | 앱 크기 | 원작(모두 CC0) |
 |---|---|---|---|---|
-| 틀렸을 때 `miss` | `retry-01.mp3` | 0.37초 | 0.5 | Kenney Interface Sounds `question_002` — 버저가 아니라 물음표 같은 부드러운 음 |
+| 틀렸을 때 `miss` | `wrong-soft-01.mp3` (2026-12-06부터) | 0.51초 | 0.28 | 코드로 만든 부드럽게 내려가는 두 음(`references/audio-made-20261206/wrong-tone.py`). 예전 `retry-01.mp3`(Kenney `question_002`)는 earshot에서 성공 차임으로 들려 바꿨다. 파일은 그대로 둠 |
 | 카드·단서 집기 `pick` | `pickup-02.mp3` | 0.10초 | 0.5 | freesound.org el_boss 「Item or Material Pickup Pop 1 of 3」 |
 | 놓기·잇기 `place` | `drop-01.mp3` | 0.24초 | 0.6 | Kenney Interface Sounds `drop_003` |
 | 결과가 드러남 `reveal` | `twinkle-02.mp3` | 0.31초 | 0.4 | freesound.org 1urker 「anime.wav」 |

@@ -1,5 +1,6 @@
 // Original procedural research cues plus a few CC0 sample cues for map encounters and record completion
 // (docs/AUDIO-PROVENANCE-20261109.md). No microphone or third-party requests.
+import {mediaLevel,setMediaLevel} from './media-gain';
 export type Cue = 'tap' | 'success' | 'scan' | 'swing' | 'hit1' | 'hit2' | 'finish' | 'exit' | 'appear' | 'bump'
  | 'cardWhoosh' | 'cardReveal' | 'cardEpic' | 'cardSlot' | 'cardComplete' | 'unlock'
  // 활동 화면의 손맛: 아쉬움, 집기, 놓기, 결과가 드러남, 창문 밀기, 물.
@@ -16,9 +17,10 @@ const CUE_FILES:Partial<Record<Cue,{file:string;gain:number;rate?:number;then?:{
  cardSlot:{file:'pickup-01.mp3',gain:.55},cardComplete:{file:'victory-jingle-01.mp3',gain:.4},
  // A map place that has just opened: a soft latch, then clean small bells (2026-11-19).
  unlock:{file:'open-01.mp3',gain:.5,then:{file:'twinkle-03.mp3',gain:.4,at:.12}},
- // Activity cues (CC0 library, 2026-12-01): a soft question tone instead of a buzzer, pick up, put down, a result appearing,
+ // Activity cues (CC0 library, 2026-12-01): a soft falling two-note 'try again' (made in code 2026-12-06: the old question tone
+ // read as a success chime), pick up, put down, a result appearing,
  // a window sliding open with a breath of air, a splash of water.
- miss:{file:'retry-01.mp3',gain:.5},pick:{file:'pickup-02.mp3',gain:.5},place:{file:'drop-01.mp3',gain:.6},
+ miss:{file:'wrong-soft-01.mp3',gain:.28},pick:{file:'pickup-02.mp3',gain:.5},place:{file:'drop-01.mp3',gain:.6},
  reveal:{file:'twinkle-02.mp3',gain:.4},slide:{file:'open-03.mp3',gain:.5,then:{file:'wind-whoosh-01.mp3',gain:.4,at:.1}},water:{file:'water-splash-02.mp3',gain:1},
 };
 // Map villain fight cues keep playing under a character voice; a voice never mutes or drops them.
@@ -140,13 +142,13 @@ const MUSIC_FILES:Record<Music,string>={main:'assets/audio/bgm/main-theme.mp3',f
 /** `level` is the music size from the settings (0..1); 0.3 is the size the theme had before it became adjustable. */
 export function createMusic(enabled:()=>boolean,base='./',level:()=>number=()=>.3){
  const players=new Map<Music,HTMLAudioElement>();
- // HTMLAudio volume has no ramp of its own: step it every 16 ms towards the target (each track fades on its own).
+ // Step the size every 16 ms towards the target (each track fades on its own); media-gain carries it as a GainNode where it can.
  const fades=new Map<HTMLAudioElement,{target:number;timer:ReturnType<typeof setTimeout>;done?:()=>void}>();
  function stopFade(el:HTMLAudioElement){const f=fades.get(el);if(f){clearTimeout(f.timer);fades.delete(el);}}
  function fade(el:HTMLAudioElement,target:number,done?:()=>void){
   const f=fades.get(el);if(f&&f.target===target){if(done)f.done=done;return;}
-  stopFade(el);const from=el.volume,began=performance.now();
-  const tick=()=>{const k=Math.min(1,(performance.now()-began)/FADE),then=fades.get(el)?.done;el.volume=k>=1?target:Math.max(0,Math.min(1,from+(target-from)*k));
+  stopFade(el);const from=mediaLevel(el),began=performance.now();
+  const tick=()=>{const k=Math.min(1,(performance.now()-began)/FADE),then=fades.get(el)?.done;setMediaLevel(el,k>=1?target:from+(target-from)*k);
    if(k<1)fades.set(el,{target,timer:setTimeout(tick,16),done:then});else{fades.delete(el);then?.();}};
   fades.set(el,{target,timer:setTimeout(tick,0),done});
  }
@@ -162,7 +164,7 @@ export function createMusic(enabled:()=>boolean,base='./',level:()=>number=()=>.
   a.loop=want==='main'||mapFinale;
   // Sizes follow the 9-16 mix standard (see BGM_GAIN); a track that starts or comes back fades in from silence over FADE ms.
   const target=Math.min(1,size*BGM_GAIN*TRACK_GAIN[want]*(quiet?DUCK:1)*(focus&&want==='main'?FOCUS:1)*(tail?TAIL:1));
-  if(a.paused){stopFade(a);a.volume=0;void a.play().catch(()=>{});}
+  if(a.paused){stopFade(a);setMediaLevel(a,0);void a.play().catch(()=>{});}
   fade(a,target);
  }
  function start(){if(started)return;started=true;sync();}
@@ -176,6 +178,6 @@ export function createMusic(enabled:()=>boolean,base='./',level:()=>number=()=>.
   film(value:boolean){if(value===film)return;film=value;sync();},
   /** An activity page (reading, choosing) is on screen: the main theme sits lower than on the title and the map. */
   focus(value:boolean){if(value===focus)return;focus=value;sync();},
-  get state(){const a=current?players.get(current):undefined;return {track:current,paused:a?.paused??true,time:a?.currentTime??0,volume:a?.volume??0,src:a?.src??''};},
+  get state(){const a=current?players.get(current):undefined;return {track:current,paused:a?.paused??true,time:a?.currentTime??0,volume:a?mediaLevel(a):0,src:a?.src??''};},
   destroy(){fades.forEach(f=>clearTimeout(f.timer));fades.clear();players.forEach(a=>a.pause());players.clear();document.removeEventListener('pointerdown',start,{capture:true});document.removeEventListener('keydown',start,{capture:true});document.removeEventListener('visibilitychange',sync);document.removeEventListener('map-finale-music',onFinale);}};
 }
