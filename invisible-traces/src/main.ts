@@ -36,7 +36,7 @@ function notify(text:string,tone=''){toastRoot.textContent=text;toastRoot.classN
 // 설정의 「효과음」은 효과음과 안내 목소리를, 「배경 음악」과 그 크기는 배경 음악만 맡는다. 머리글 소리 버튼은 둘을 함께 켜고 끈다.
 // 효과음 크기(기본 100%)는 효과음 갈래 전체(UI·전투·보상·발자국)에 곱한다.
 const researchAudio=createResearchAudio(()=>state.settings.sfx,import.meta.env.BASE_URL,()=>state.settings.sfxVolume/100);
-// 이야기 영상(인트로·파이널)의 소리 트랙은 대사뿐이다. 배경 음악은 게임 음악이 설정대로 이어지고, 대사가 들릴 때만 낮춘다.
+// 이야기 영상(인트로·파이널)의 소리 트랙은 대사뿐이다(earshot: 말소리만, 음악 없음). 배경 음악은 게임 음악이 이어지고, 대사가 있는 영상이 열려 있는 동안 낮춘다.
 const music=createMusic(()=>state.settings.music,import.meta.env.BASE_URL,()=>state.settings.musicVolume/100);
 // 정답·기록 효과음이 막 났으면 이어지는 대사는 그 소리가 끝날 즈음 시작한다(voiceWait).
 // 목소리(인물 대사·안내·악당 말풍선 음성)는 자기 스위치를 따른다. 꺼도 글·말풍선은 그대로 보인다.
@@ -73,8 +73,8 @@ function playFilm(kind:'intro'|'outro',after?:()=>void){if(kind==='outro')cancel
  const opened=openStoryFilm(document,{src:`${base}.mp4`,poster:`${base}-poster.jpg`,label:kind==='intro'?'인트로 영상: 우리 학교에 남은 흔적':'파이널 영상: 우리의 발견이 학교를 바꿨어요',
   muted:!voiced,autoplay:!(state.settings.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches),
   onCertificate:kind==='outro'&&state.completed.includes('P10')?showCertificate:undefined,
-  onClose:()=>{if(voiced)music.quiet(false);after?.();}});
- if(opened){narration.stop();researchAudio.stop();if(voiced)music.quiet(true);}
+  onClose:()=>{if(voiced)music.film(false);after?.();}});
+ if(opened){narration.stop();researchAudio.stop();if(voiced)music.film(true);}
  return opened;}
 function navigate(route:Route,fromHistory=false){if(!canEnter(state,route)){notify('앞선 조사 기록을 먼저 완성해 주세요.');return;}if(!fromHistory)hist.sync(route);if(route!==state.route){cancelPendingOutro();cancelPendingApply();clearMisses();}narration.stop();stop();if(route!==state.route)hideToast();state.route=route;if(route!=='C00'&&route!=='C01'){state.lastRoute=route;noteStart(state,route);}view.clue='';view.effect='';view.replacement='';view.action='';view.focus='';view.lab=state.labs.active;view.labPreview=null;view.demoStep=0;playback.reset();derive(state);persist();render();}
 function render(keepTimer=false){
@@ -82,7 +82,7 @@ function render(keepTimer=false){
  const oldActivity=root.querySelector<HTMLElement>('.activity-layout');
  const scrollTop=oldActivity?.dataset.page===state.route&&state.route!=='P10'?oldActivity.querySelector<HTMLElement>('.page-content')?.scrollTop:0;
  disposeNpc?.();if(!keepTimer){stop();playback.reset();}epoch++;travelRequest++;travellingStage=0;mapView.destroy();document.body.classList.toggle('reduced',state.settings.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches);document.body.classList.toggle('large-text',state.settings.large);document.body.classList.toggle('on-map',state.route==='C01');document.body.classList.toggle('on-home',state.route==='C00');document.body.classList.toggle('on-activity',state.route.startsWith('P'));
- music.scene(state.route==='P10'&&['restored','ending','certificate'].includes(state.final.phase)?'final':'main');
+ music.scene(state.route==='P10'&&['restored','ending','certificate'].includes(state.final.phase)?'final':'main');music.focus(state.route.startsWith('P'));
  setStageBackdrop(state.route);
  if(state.route==='P06'&&state.completed.includes('P05')&&!state.labs.done.includes('contact')){state.labs.done.push('contact');derive(state);persist();}
  if(state.route==='P06'&&view.lab==='contact'){view.lab=LABS.find(l=>l.id!=='contact'&&!state.labs.done.includes(l.id))?.id??'synthesis';}

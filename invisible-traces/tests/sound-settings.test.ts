@@ -28,7 +28,7 @@ test('the correct chime is not cut or dropped by the voice that follows, and hol
  assert.equal(audio.voiceWait(),0,'no chime, no wait');
  await audio.play('success');await settle();const chime=ctx.sources.at(-1)!;
  assert.equal(chime.started,1);
- const wait=audio.voiceWait();assert.ok(wait>200&&wait<=300,`the voice waits about 0.3 s (${wait})`);
+ const wait=audio.voiceWait();assert.ok(wait>300&&wait<=345,`the voice waits until the 0.34 s chime has rung out (${wait})`);
  audio.quiet(true);assert.equal(chime.stopped,0,'the toast voice does not cut the chime');
  const count=ctx.sources.length;
  await audio.play('success');await settle();
@@ -41,7 +41,7 @@ test('the correct chime is not cut or dropped by the voice that follows, and hol
  audio.destroy();
 });
 
-test('background music follows its own switch and size, and ducks to a quarter under a voice over 0.2 s',async()=>{
+test('background music follows its own switch and size, and dips 3 dB under a voice over 0.2 s',async()=>{
  const fade=()=>new Promise(resolve=>setTimeout(resolve,260));
  let on=true,size=.3;const music=createMusic(()=>on,'./',()=>size);
  assert.equal(players.length,0,'nothing plays before the first tap');
@@ -49,11 +49,11 @@ test('background music follows its own switch and size, and ducks to a quarter u
  const main=players[0];
  assert.ok(main.src.endsWith('main-theme.mp3'));assert.equal(main.paused,false);assert.equal(main.volume,.3,'30% is the size the theme had before');
  music.quiet(true);await new Promise(resolve=>setTimeout(resolve,90));
- assert.ok(main.volume<.3&&main.volume>.075,`halfway down, not a jump (${main.volume})`);
- await fade();assert.equal(main.volume,.075);assert.equal(main.paused,false,'ducked, not stopped');
+ assert.ok(main.volume<.3&&main.volume>.3*.71,`halfway down, not a jump (${main.volume})`);
+ await fade();assert.ok(Math.abs(main.volume-.3*.71)<1e-9,`ducked to 0.71 (${main.volume})`);assert.equal(main.paused,false,'ducked, not stopped');
  music.quiet(false);await fade();assert.equal(main.volume,.3);
  size=.6;music.sync();await fade();assert.equal(main.volume,.6);
- music.quiet(true);await fade();assert.equal(main.volume,.15);music.quiet(false);await fade();
+ music.quiet(true);await fade();assert.ok(Math.abs(main.volume-.6*.71)<1e-9);music.quiet(false);await fade();
  size=0;music.sync();assert.equal(main.paused,true,'size 0 rests the music');
  size=.3;music.sync();assert.equal(main.paused,false);assert.equal(main.volume,.3,'a track that starts takes its size at once');
  on=false;music.sync();assert.equal(main.paused,true,'the music switch stops it at once');
@@ -116,7 +116,7 @@ test('the effects size multiplies every cue and footstep; 100% keeps the sizes f
  await audio.play('success');await settle();assert.equal(ctx.gains.at(-1)!.gain.value,.5,'100%: the correct chime keeps its 0.5');
  await audio.step();await settle();assert.equal(ctx.gains.at(-1)!.gain.value,.18,'100%: a step keeps its 0.18');
  size=.4;
- await audio.play('finish',true);await settle();assert.ok(Math.abs(ctx.gains.at(-1)!.gain.value-.4)<1e-9,'40% of the heavy hit (1.0)');
+ await audio.play('finish',true);await settle();assert.ok(Math.abs(ctx.gains.at(-1)!.gain.value-.48)<1e-9,'40% of the heavy hit (1.2)');
  await audio.play('unlock');await settle();
  assert.ok(Math.abs(ctx.gains.at(-2)!.gain.value-.2)<1e-9&&Math.abs(ctx.gains.at(-1)!.gain.value-.16)<1e-9,'both unlock layers scale');
  await audio.step();await settle();assert.ok(Math.abs(ctx.gains.at(-1)!.gain.value-.072)<1e-9,'40% of a step');
@@ -124,4 +124,18 @@ test('the effects size multiplies every cue and footstep; 100% keeps the sizes f
  await audio.play('success');await audio.step();await settle();
  assert.equal(ctx.sources.length,count,'0%: nothing plays');assert.equal(audio.voiceWait(),0);
  audio.destroy();
+});
+
+test('a story film keeps the music ducked even when a voice stops inside it; activity pages lower only the main theme',async()=>{
+ const fade=()=>new Promise(resolve=>setTimeout(resolve,260));
+ players.length=0;const music=createMusic(()=>true,'./',()=>.3);
+ for(const fn of listeners.pointerdown??[])fn({});
+ const main=players.find(p=>p.src.endsWith('main-theme.mp3'))!;
+ music.film(true);await fade();assert.ok(Math.abs(main.volume-.3*.71)<1e-9,'ducked for the film');
+ music.quiet(true);music.quiet(false);await fade();assert.ok(Math.abs(main.volume-.3*.71)<1e-9,'a voice stopping inside the film does not bring the music back');
+ music.film(false);await fade();assert.equal(main.volume,.3);
+ music.focus(true);await fade();assert.ok(Math.abs(main.volume-.3*.71)<1e-9,'activity page: main theme 3 dB lower');
+ music.scene('final');const final=players.find(p=>p.src.endsWith('final-theme.mp3'))!;
+ assert.equal(final.volume,.3,'the final theme on the ending is not lowered by the activity page');
+ music.destroy();
 });

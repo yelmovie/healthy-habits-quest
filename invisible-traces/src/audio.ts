@@ -8,8 +8,8 @@ export type Cue = 'tap' | 'success' | 'scan' | 'swing' | 'hit1' | 'hit2' | 'fini
 // `then` layers a second sample `at` seconds after the first (the unlock click, then its small bells).
 const CUE_FILES:Partial<Record<Cue,{file:string;gain:number;rate?:number;then?:{file:string;gain:number;at:number}}>>={
  success:{file:'correct-01.mp3',gain:.5},swing:{file:'spray-hiss-03.mp3',gain:.35,rate:1.1},
- hit1:{file:'bubble-02.mp3',gain:.6},hit2:{file:'hit-light-02.mp3',gain:.7,rate:.92},
- finish:{file:'hit-heavy-02.mp3',gain:1},exit:{file:'villain-exit-04.mp3',gain:.4},
+ hit1:{file:'bubble-02.mp3',gain:.45},hit2:{file:'hit-light-02.mp3',gain:.7,rate:.92},
+ finish:{file:'hit-heavy-02.mp3',gain:1.2},exit:{file:'villain-exit-04.mp3',gain:.4},
  appear:{file:'villain-appear-01.mp3',gain:.6},bump:{file:'hurt-bump-01.mp3',gain:.8},
  // Achievement card cues: fly in, reveal (the two rarest cards use the longer jingle), land in the slot, full set.
  cardWhoosh:{file:'wind-whoosh-03.mp3',gain:.45},cardReveal:{file:'reward-01.mp3',gain:.4},cardEpic:{file:'reward-03.mp3',gain:.4},
@@ -19,7 +19,7 @@ const CUE_FILES:Partial<Record<Cue,{file:string;gain:number;rate?:number;then?:{
  // Activity cues (CC0 library, 2026-12-01): a soft question tone instead of a buzzer, pick up, put down, a result appearing,
  // a window sliding open with a breath of air, a splash of water.
  miss:{file:'retry-01.mp3',gain:.5},pick:{file:'pickup-02.mp3',gain:.5},place:{file:'drop-01.mp3',gain:.6},
- reveal:{file:'twinkle-02.mp3',gain:.4},slide:{file:'open-03.mp3',gain:.5,then:{file:'wind-whoosh-01.mp3',gain:.4,at:.1}},water:{file:'water-splash-02.mp3',gain:.7},
+ reveal:{file:'twinkle-02.mp3',gain:.4},slide:{file:'open-03.mp3',gain:.5,then:{file:'wind-whoosh-01.mp3',gain:.4,at:.1}},water:{file:'water-splash-02.mp3',gain:1},
 };
 // Map villain fight cues keep playing under a character voice; a voice never mutes or drops them.
 const COMBAT=new Set<Cue>(['swing','hit1','hit2','finish','exit','appear','bump']);
@@ -27,8 +27,11 @@ const COMBAT=new Set<Cue>(['swing','hit1','hit2','finish','exit','appear','bump'
 // (tap, scan, success) or a footstep never cuts them. A new interface cue only cuts the interface cue before it.
 const FX=new Set<Cue>([...COMBAT,'cardWhoosh','cardReveal','cardEpic','cardSlot','cardComplete','unlock']);
 const FX_MAX=4;
+// Effective sizes (file loudness + gain) were levelled with earshot on 2026-12-05 (docs/reviews/SCORE-20261205.md 「소리 검사」):
+// activity cues sit about -21 to -26 LUFS, fight hits rise from the first to the final one, true peaks stay under -1 dBTP.
 // The correct/record chime, the scan blip and the unlock chime answer the student's own progress: a voice that follows
-// right away (the toast line, the next page's line) neither cuts nor drops them, and it starts VOICE_HOLD ms after them.
+// right away (the toast line, the next page's line) neither cuts nor drops them, and it starts once they have rung out
+// (at least VOICE_HOLD ms after the request, since a sample may still be loading).
 // The soft miss tone and the hand-washing splash are followed by a spoken hint (P02–P05, P08), so they belong here too.
 const FEEDBACK=new Set<Cue>(['success','scan','unlock','miss','water']);
 const VOICE_HOLD=300;
@@ -42,7 +45,7 @@ type Playing={src:AudioScheduledSourceNode;gain:GainNode;keep:boolean;fx:boolean
 /** `level` is the effects size from the settings (0..1, default 1 = the sizes below unchanged); it multiplies every cue and footstep. */
 export function createResearchAudio(enabled:()=>boolean,base='./',level:()=>number=()=>1){
  const size=()=>Math.max(0,Math.min(1,level()||0)),on=()=>enabled()&&size()>0;
- let context:AudioContext|null=null,quiet=false,request=0,uiRequest=0,plays=0,steps=0,feedbackAt=-Infinity;
+ let context:AudioContext|null=null,quiet=false,request=0,uiRequest=0,plays=0,steps=0,feedbackAt=-Infinity,feedbackEnd=-Infinity;
  const nodes=new Set<Playing>();let footstep:{src:AudioScheduledSourceNode;gain:GainNode}|null=null;
  const bytes=new Map<string,Promise<ArrayBuffer|null>>(),buffers=new Map<string,Promise<AudioBuffer|null>>();
  const fetchFile=(file:string)=>{let p=bytes.get(file);if(!p){p=fetch(base+'assets/audio/sfx/'+file).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);bytes.set(file,p);}return p;};
@@ -50,7 +53,7 @@ export function createResearchAudio(enabled:()=>boolean,base='./',level:()=>numb
  function silence(node:{src:AudioScheduledSourceNode;gain:GainNode}){node.src.onended=null;try{node.src.stop();}catch{}node.src.disconnect();node.gain.disconnect();}
  function drop(node:Playing){silence(node);nodes.delete(node);}
  /** Everything, footsteps included: effects switched off, tab hidden, page left, map finale. */
- function stop(){request++;uiRequest++;for(const node of nodes)silence(node);nodes.clear();if(footstep){silence(footstep);footstep=null;}}
+ function stop(){request++;uiRequest++;feedbackEnd=-Infinity;for(const node of nodes)silence(node);nodes.clear();if(footstep){silence(footstep);footstep=null;}}
  /** Only the interface cue still sounding; fight, card and unlock cues and footsteps ring on. */
  function stopInterface(){uiRequest++;for(const node of nodes)if(!node.fx)drop(node);}
  function track(src:AudioScheduledSourceNode,gain:GainNode,cue:Cue,id:number){
@@ -76,11 +79,13 @@ export function createResearchAudio(enabled:()=>boolean,base='./',level:()=>numb
     if(!allowed(ticket,keep,fx))return;
     if(buffer){
      const start=(data:AudioBuffer,level:number,rate=1,at=0)=>{const src=context!.createBufferSource(),gain=context!.createGain();
-      src.buffer=data;if(rate!==1)src.playbackRate.value=rate;gain.gain.value=level*size();src.connect(gain);gain.connect(context!.destination);track(src,gain,kind,id);src.start(at);};
+      src.buffer=data;if(rate!==1)src.playbackRate.value=rate;gain.gain.value=level*size();src.connect(gain);gain.connect(context!.destination);track(src,gain,kind,id);src.start(at);
+      if(FEEDBACK.has(kind))feedbackEnd=Math.max(feedbackEnd,performance.now()+((at?at-context!.currentTime:0)+data.duration/rate)*1000);};
      start(buffer,sample.gain,sample.rate);if(extra&&sample.then)start(extra,sample.then.gain,1,context.currentTime+sample.then.at);return;
     }
    }
    // Gentle glass-like discovery; neutral scan, no alarm or illness sound.
+   if(FEEDBACK.has(kind))feedbackEnd=Math.max(feedbackEnd,performance.now()+((NOTES[kind].length-1)*.09+.2)*1000);
    NOTES[kind].forEach((hz,i)=>{const osc=context!.createOscillator(),gain=context!.createGain(),t=context!.currentTime+i*.09;
     osc.type='sine';osc.frequency.setValueAtTime(hz,t);gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(Math.max(.0002,.035*size()),t+.008);gain.gain.exponentialRampToValueAtTime(.0001,t+.18);
     osc.connect(gain);gain.connect(context!.destination);track(osc,gain,kind,id);osc.start(t);osc.stop(t+.2);
@@ -111,7 +116,7 @@ export function createResearchAudio(enabled:()=>boolean,base='./',level:()=>numb
   /** True while that cue is still sounding (the full-set jingle holds the map finale until it ends). */
   ringing(cue:Cue){for(const node of nodes)if(node.cue===cue)return true;return false;},
   /** Milliseconds a voice should still wait so the feedback chime that just started is heard first. */
-  voiceWait(){return on()?Math.max(0,Math.ceil(feedbackAt+VOICE_HOLD-performance.now())):0;},
+  voiceWait(){return on()?Math.max(0,Math.ceil(Math.max(feedbackAt+VOICE_HOLD,feedbackEnd)-performance.now())):0;},
   // A voice starting stops interface cues but lets fight, card, unlock and feedback cues (and their pending loads) ring on.
   quiet(value:boolean){quiet=value;if(value)for(const node of nodes)if(!node.keep&&!node.fx)drop(node);},sync(){if(!on())stop();},destroy(){stop();document.removeEventListener('visibilitychange',hidden);window.removeEventListener('pagehide',stop);void context?.close().catch(()=>{});}};
 }
@@ -120,6 +125,10 @@ export function createResearchAudio(enabled:()=>boolean,base='./',level:()=>numb
 export type Music='main'|'final';
 /** Ducking under a voice and coming back take this long (ms). */
 export const FADE=200;
+// Under a voice (or a story film's dialogue) the music dips 3 dB instead of nearly vanishing, so it does not pump on every line;
+// on activity pages (reading and choosing) the main theme sits 3 dB lower than on the title and the map. Measured with earshot
+// on 2026-12-05: voices about -16.4 LUFS, the map theme about -26 LUFS, ducked about -29 LUFS.
+export const DUCK=.71,FOCUS=.71;
 const MUSIC_FILES:Record<Music,string>={main:'assets/audio/bgm/main-theme.mp3',final:'assets/audio/bgm/final-theme.mp3'};
 /** `level` is the music size from the settings (0..1); 0.3 is the size the theme had before it became adjustable. */
 export function createMusic(enabled:()=>boolean,base='./',level:()=>number=()=>.3){
@@ -133,7 +142,7 @@ export function createMusic(enabled:()=>boolean,base='./',level:()=>number=()=>.
   const tick=()=>{const k=Math.min(1,(performance.now()-began)/FADE);el.volume=k>=1?target:Math.max(0,Math.min(1,from+(target-from)*k));fading=k<1?{el,target,timer:setTimeout(tick,16)}:null;};
   fading={el,target,timer:setTimeout(tick,0)};
  }
- let current:Music|null=null,started=false,quiet=false,scene:Music='main',mapFinale=false,finalDone=false;
+ let current:Music|null=null,started=false,quiet=false,film=false,focus=false,scene:Music='main',mapFinale=false,finalDone=false;
  function player(name:Music){let a=players.get(name);if(!a){a=new Audio(base+MUSIC_FILES[name]);a.preload='auto';a.dataset.track=name;a.onended=()=>{if(name==='final'&&!mapFinale){finalDone=true;sync();}};players.set(name,a);}return a;}
  function sync(){
   // After the final theme has played once on the ending/certificate, the main theme carries on at 0.45 instead of silence.
@@ -142,8 +151,8 @@ export function createMusic(enabled:()=>boolean,base='./',level:()=>number=()=>.
   if(silent){stopFade();return;}
   const a=player(want);if(current!==want){if(want==='final')a.currentTime=0;current=want;}
   a.loop=want==='main'||mapFinale;
-  // Ducked to a quarter under character voices instead of stopping, over FADE ms; a track that starts takes its size at once.
-  const target=size*(quiet?.25:1)*(tail?.45:1);
+  // Ducked under character voices and story-film dialogue instead of stopping, over FADE ms; a track that starts takes its size at once.
+  const target=size*(quiet||film?DUCK:1)*(focus&&want==='main'?FOCUS:1)*(tail?.45:1);
   if(a.paused||fading?.el!==a&&Math.abs(a.volume-target)<.001){stopFade();a.volume=target;}else fade(a,target);
   if(a.paused)void a.play().catch(()=>{});
  }
@@ -154,6 +163,10 @@ export function createMusic(enabled:()=>boolean,base='./',level:()=>number=()=>.
  return {sync,
   scene(next:Music){if(next===scene)return;scene=next;if(next==='final')finalDone=false;sync();},
   quiet(value:boolean){if(value===quiet)return;quiet=value;sync();},
+  /** A story film with dialogue is open: duck for its whole length (a voice stopping inside it does not bring the music back). */
+  film(value:boolean){if(value===film)return;film=value;sync();},
+  /** An activity page (reading, choosing) is on screen: the main theme sits lower than on the title and the map. */
+  focus(value:boolean){if(value===focus)return;focus=value;sync();},
   get state(){const a=current?players.get(current):undefined;return {track:current,paused:a?.paused??true,time:a?.currentTime??0,volume:a?.volume??0,src:a?.src??''};},
   destroy(){stopFade();players.forEach(a=>a.pause());players.clear();document.removeEventListener('pointerdown',start,{capture:true});document.removeEventListener('keydown',start,{capture:true});document.removeEventListener('visibilitychange',sync);document.removeEventListener('map-finale-music',onFinale);}};
 }

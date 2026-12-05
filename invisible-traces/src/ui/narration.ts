@@ -1,6 +1,7 @@
 import lines from '../data/narration.json';
 import {createNarrationPlayer} from '../narration';
 import {icon} from './icons';
+export const VOICE_LEVEL=.7;
 // Captions remain the source of truth. One replay control avoids moving activity cards.
 // Lines marked keep (map villain bubbles) finish even after their short-lived bubble hides.
 // Text inside .narration-wait (a villain hit or exit line during its fight cue) is read once the class goes.
@@ -9,7 +10,8 @@ export function mountNarration(options:{enabled:()=>boolean;quiet:(value:boolean
  const base=import.meta.env.BASE_URL;
  let seen=new Set<string>(),context='',current:string|null=null,scheduled=false,pending:string|null=null,queue:string[]=[],button:HTMLButtonElement|null=null,hold:ReturnType<typeof setTimeout>|null=null;
  const byId=new Map(lines.map(line=>[line.id,line]));
- const player=createNarrationPlayer({enabled:()=>options.enabled()&&!document.hidden,quiet:options.quiet,create:src=>new Audio(src),changed:paint,finished:next});
+ // Voices play at VOICE_LEVEL: the line files sit near -13.4 LUFS, so the game voice lands near the story films' dialogue (-15.6 LUFS).
+ const player=createNarrationPlayer({enabled:()=>options.enabled()&&!document.hidden,quiet:options.quiet,create:src=>{const a=new Audio(src);a.volume=VOICE_LEVEL;return a;},changed:paint,finished:next});
  let deferred:ReturnType<typeof setTimeout>|null=null;
  // 설정의 「안내 목소리 듣기」처럼 화면에 글이 없는 줄을 직접 읽을 때, 다시 훑기가 그 줄을 멈추지 않게 표시한다.
  let forced:string|null=null;
@@ -41,7 +43,8 @@ export function mountNarration(options:{enabled:()=>boolean;quiet:(value:boolean
  function firstInput(){acted=true;const pend=retry;if(!pend)return;retry=null;setTimeout(()=>{const left=pend.ids.filter(id=>seen.has(id));if(context===pend.context&&left.length&&!player.active&&!hold&&!document.hidden&&options.enabled()){queue=left;next();}},400);}
  function next(){const id=queue.shift();if(id)speak(id);}
  // While a line is held it already counts as the current one, so a rescan during the hold does not drop it.
- function start(){const wait=options.enabled()?options.delay?.()??0:0;if(wait>0&&queue.length){current=queue[0];hold=setTimeout(()=>{hold=null;next();},wait);}else next();}
+ // The wait is asked again when it runs out: a chime that was still loading may have started (and set a later end) meanwhile.
+ function start(){const wait=options.enabled()?options.delay?.()??0:0;if(wait>0&&queue.length){current=queue[0];hold=setTimeout(()=>{hold=null;start();},wait);}else next();}
  function scan(){scheduled=false;const overlay=document.querySelector('dialog[open], #modal-root .modal');const scope=overlay??document.querySelector('#app');if(!scope)return;
   // The achievement card holds the app inert without being one of the dialogs read here. Lines already read stay read,
   // so closing the card does not read the villain's exit line a second time.
