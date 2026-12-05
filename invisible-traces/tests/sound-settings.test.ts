@@ -139,3 +139,13 @@ test('a story film keeps the music ducked even when a voice stops inside it; act
  assert.equal(final.volume,.3,'the final theme on the ending is not lowered by the activity page');
  music.destroy();
 });
+
+test('warm opens the audio context ahead of the first tap and the first cue reuses it; effects off opens nothing',async()=>{
+ let sfx=false;const audio=createResearchAudio(()=>sfx);const before=ctx;
+ audio.warm();assert.equal(ctx,before,'effects off: no context');
+ sfx=true;audio.warm();const warmed=ctx;assert.notEqual(warmed,before,'context opened before any cue');
+ audio.warm();assert.equal(ctx,warmed,'only once');
+ await audio.play('success');await settle();assert.equal(ctx,warmed,'the first cue uses the warmed context');
+ assert.equal(warmed.sources.length,1);
+ audio.destroy();
+});

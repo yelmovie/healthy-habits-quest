@@ -294,4 +294,9 @@ window.addEventListener('resize',viewport);visualViewport?.addEventListener('res
 if(import.meta.env.PROD&&'serviceWorker' in navigator)addEventListener('load',()=>void navigator.serviceWorker.register('./sw.js').catch(()=>{/* 오프라인 캐시 없이도 앱은 동작한다. */}));
 const hist=installHistory({route:()=>state.route,lastRoute:()=>state.lastRoute,canEnter:r=>canEnter(state,r),navigate,closeModal:()=>{if(modalRoot.innerHTML)closeModal();}});
 viewport();derive(state);hist.boot();
-render();if(loaded.error)setTimeout(()=>notify(`기존 기록을 보존했어요. ${loaded.error} 새 연구는 설정의 「탐험 기록 초기화」에서 시작할 수 있어요.`),400);
+render();
+// 첫 누름이 소리 엔진을 여는 비용(약 200ms)을 지지 않게, 페이지를 다 읽은 뒤 한가할 때 미리 연다(멈춘 채로 열리고 첫 조작이 켠다).
+// 첫 화면 그리기보다 먼저 열면 시작 버튼이 그만큼 늦게 보여서 load 뒤로 미룬다.
+const warmAudio=()=>'requestIdleCallback' in window?requestIdleCallback(()=>researchAudio.warm(),{timeout:800}):setTimeout(()=>researchAudio.warm(),300);
+if(document.readyState==='complete')warmAudio();else addEventListener('load',warmAudio,{once:true});
+if(loaded.error)setTimeout(()=>notify(`기존 기록을 보존했어요. ${loaded.error} 새 연구는 설정의 「탐험 기록 초기화」에서 시작할 수 있어요.`),400);

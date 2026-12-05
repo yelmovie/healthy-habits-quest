@@ -107,12 +107,16 @@ export function createResearchAudio(enabled:()=>boolean,base='./',level:()=>numb
    src.onended=()=>{if(footstep===node)footstep=null;src.disconnect();gain.disconnect();};src.start();
   }catch{/* Walking stays silent. */}
  }
- /** Fetch sample bytes ahead (no AudioContext before a gesture) so the first hit lands on time. */
+ /** Fetch sample bytes ahead so the first hit lands on time (decoding waits for the context, see warm). */
  function preload(kinds:Cue[],withSteps=false){const files=kinds.flatMap(kind=>{const s=CUE_FILES[kind];return s?[s.file,...(s.then?[s.then.file]:[])]:[];});if(withSteps)files.push(...STEP_FILES);
   for(const file of files){if(context)void decode(context,file);else void fetchFile(file);}}
  function hidden(){if(document.hidden){stop();void context?.suspend().catch(()=>{});}}
  document.addEventListener('visibilitychange',hidden);window.addEventListener('pagehide',stop);
  return {play,step,preload,stop,
+  /** Open the audio context while the page is idle, before the first tap. Browsers keep it suspended until a gesture and the
+   *  first cue resumes it inside that gesture (play), so this only moves the ~200 ms the browser spends opening its audio
+   *  device off the first press (F2, measured 2026-12-05). */
+  warm(){if(context||!on()||typeof AudioContext==='undefined')return;try{context=new AudioContext();}catch{/* The first cue opens it instead. */}},
   /** True while that cue is still sounding (the full-set jingle holds the map finale until it ends). */
   ringing(cue:Cue){for(const node of nodes)if(node.cue===cue)return true;return false;},
   /** Milliseconds a voice should still wait so the feedback chime that just started is heard first. */
