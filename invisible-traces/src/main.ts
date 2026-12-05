@@ -36,7 +36,8 @@ function notify(text:string,tone=''){toastRoot.textContent=text;toastRoot.classN
 // 설정의 「효과음」은 효과음과 안내 목소리를, 「배경 음악」과 그 크기는 배경 음악만 맡는다. 머리글 소리 버튼은 둘을 함께 켜고 끈다.
 // 효과음 크기(기본 100%)는 효과음 갈래 전체(UI·전투·보상·발자국)에 곱한다.
 const researchAudio=createResearchAudio(()=>state.settings.sfx,import.meta.env.BASE_URL,()=>state.settings.sfxVolume/100);
-// 이야기 영상(인트로·파이널)의 소리 트랙은 대사뿐이다(earshot: 말소리만, 음악 없음). 배경 음악은 게임 음악이 이어지고, 대사가 있는 영상이 열려 있는 동안 낮춘다.
+// 이야기 영상(인트로·파이널)의 소리 트랙은 대사뿐이다(earshot: 말소리만, 음악 없음). 소리가 나는 영상이 열려 있는 동안 배경 음악은 0.2초에 걸쳐 줄인 뒤 멈추고,
+// 닫으면 다시 서서히 올린다(9~16번 통일 기준). 목소리를 꺼서 영상이 소리 없이 나오면 배경 음악은 그대로 둔다.
 const music=createMusic(()=>state.settings.music,import.meta.env.BASE_URL,()=>state.settings.musicVolume/100);
 // 정답·기록 효과음이 막 났으면 이어지는 대사는 그 소리가 끝날 즈음 시작한다(voiceWait).
 // 목소리(인물 대사·안내·악당 말풍선 음성)는 자기 스위치를 따른다. 꺼도 글·말풍선은 그대로 보인다.

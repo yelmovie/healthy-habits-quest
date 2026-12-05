@@ -41,23 +41,24 @@ test('the correct chime is not cut or dropped by the voice that follows, and hol
  audio.destroy();
 });
 
-test('background music follows its own switch and size, and dips 3 dB under a voice over 0.2 s',async()=>{
- const fade=()=>new Promise(resolve=>setTimeout(resolve,260));
+test('background music follows its own switch and size, fades in, and dips under a voice over 0.2 s (9-16 mix standard)',async()=>{
+ const fade=()=>new Promise(resolve=>setTimeout(resolve,260));const near=(a:number,b:number)=>Math.abs(a-b)<1e-9;
  let on=true,size=.3;const music=createMusic(()=>on,'./',()=>size);
  assert.equal(players.length,0,'nothing plays before the first tap');
  for(const fn of listeners.pointerdown??[])fn({});
  const main=players[0];
- assert.ok(main.src.endsWith('main-theme.mp3'));assert.equal(main.paused,false);assert.equal(main.volume,.3,'30% is the size the theme had before');
+ assert.ok(main.src.endsWith('main-theme.mp3'));assert.equal(main.paused,false);assert.equal(main.volume,0,'starts from silence');
+ await fade();assert.ok(near(main.volume,.45),`30% on the slider is 0.45 after the 1.5 gain (${main.volume})`);
  music.quiet(true);await new Promise(resolve=>setTimeout(resolve,90));
- assert.ok(main.volume<.3&&main.volume>.3*.71,`halfway down, not a jump (${main.volume})`);
- await fade();assert.ok(Math.abs(main.volume-.3*.71)<1e-9,`ducked to 0.71 (${main.volume})`);assert.equal(main.paused,false,'ducked, not stopped');
- music.quiet(false);await fade();assert.equal(main.volume,.3);
- size=.6;music.sync();await fade();assert.equal(main.volume,.6);
- music.quiet(true);await fade();assert.ok(Math.abs(main.volume-.6*.71)<1e-9);music.quiet(false);await fade();
+ assert.ok(main.volume<.45&&main.volume>.45*.76,`halfway down, not a jump (${main.volume})`);
+ await fade();assert.ok(near(main.volume,.45*.76),`ducked to 0.76 (${main.volume})`);assert.equal(main.paused,false,'ducked, not stopped');
+ music.quiet(false);await fade();assert.ok(near(main.volume,.45));
+ size=.6;music.sync();await fade();assert.ok(near(main.volume,.9));
+ size=.8;music.sync();await fade();assert.equal(main.volume,1,'above 66% the music is at full volume');
  size=0;music.sync();assert.equal(main.paused,true,'size 0 rests the music');
- size=.3;music.sync();assert.equal(main.paused,false);assert.equal(main.volume,.3,'a track that starts takes its size at once');
+ size=.3;music.sync();assert.equal(main.paused,false);assert.equal(main.volume,0,'comes back from silence');await fade();assert.ok(near(main.volume,.45));
  on=false;music.sync();assert.equal(main.paused,true,'the music switch stops it at once');
- on=true;music.sync();assert.equal(main.paused,false);assert.equal(main.volume,.3);
+ on=true;music.sync();assert.equal(main.paused,false);await fade();assert.ok(near(main.volume,.45));
  music.destroy();
 });
 
@@ -98,16 +99,17 @@ test('footsteps have their own channel: they cut nothing, nothing but the next s
  audio.destroy();
 });
 
-test('after the final theme ends on the ending screen the main theme carries on at 0.45, and comes back to full size on leaving',async()=>{
+test('the final theme is levelled with the main theme; after it ends on the ending screen the main theme carries on a little lower',async()=>{
  const fade=()=>new Promise(resolve=>setTimeout(resolve,260));
  players.length=0;const music=createMusic(()=>true,'./',()=>.3);
  for(const fn of listeners.pointerdown??[])fn({});
  music.scene('final');const final=players.find(p=>p.src.endsWith('final-theme.mp3'))!;
  assert.equal(final.paused,false);assert.equal(final.loop,false,'the final theme plays once');
+ await fade();assert.ok(Math.abs(final.volume-.45*.87)<1e-9,`final theme 0.87 of the main size (${final.volume})`);
  final.paused=true;final.onended!();
  const main=players.find(p=>p.src.endsWith('main-theme.mp3'))!;
- assert.equal(main.paused,false,'no silence after the final theme');assert.ok(Math.abs(main.volume-.3*.45)<1e-9,`main at 0.45 (${main.volume})`);
- music.scene('main');await fade();assert.equal(main.volume,.3);
+ assert.equal(main.paused,false,'no silence after the final theme');await fade();assert.ok(Math.abs(main.volume-.45*.85)<1e-9,`main at 0.85 (${main.volume})`);
+ music.scene('main');await fade();assert.ok(Math.abs(main.volume-.45)<1e-9);
  music.destroy();
 });
 
@@ -126,17 +128,20 @@ test('the effects size multiplies every cue and footstep; 100% keeps the sizes f
  audio.destroy();
 });
 
-test('a story film keeps the music ducked even when a voice stops inside it; activity pages lower only the main theme',async()=>{
+test('a story film with sound fades the music out and rests it, even when a voice stops inside it; activity pages lower only the main theme',async()=>{
  const fade=()=>new Promise(resolve=>setTimeout(resolve,260));
  players.length=0;const music=createMusic(()=>true,'./',()=>.3);
  for(const fn of listeners.pointerdown??[])fn({});
- const main=players.find(p=>p.src.endsWith('main-theme.mp3'))!;
- music.film(true);await fade();assert.ok(Math.abs(main.volume-.3*.71)<1e-9,'ducked for the film');
- music.quiet(true);music.quiet(false);await fade();assert.ok(Math.abs(main.volume-.3*.71)<1e-9,'a voice stopping inside the film does not bring the music back');
- music.film(false);await fade();assert.equal(main.volume,.3);
- music.focus(true);await fade();assert.ok(Math.abs(main.volume-.3*.71)<1e-9,'activity page: main theme 3 dB lower');
- music.scene('final');const final=players.find(p=>p.src.endsWith('final-theme.mp3'))!;
- assert.equal(final.volume,.3,'the final theme on the ending is not lowered by the activity page');
+ const main=players.find(p=>p.src.endsWith('main-theme.mp3'))!;await fade();
+ music.film(true);await new Promise(resolve=>setTimeout(resolve,90));
+ assert.equal(main.paused,false,'fading out, not cut');assert.ok(main.volume>0&&main.volume<.45);
+ await fade();assert.equal(main.paused,true,'resting while the film plays');
+ music.quiet(true);music.quiet(false);await fade();assert.equal(main.paused,true,'a voice stopping inside the film does not bring the music back');
+ music.film(false);assert.equal(main.paused,false);await fade();assert.ok(Math.abs(main.volume-.45)<1e-9,'back up after the film');
+ music.focus(true);await fade();assert.ok(Math.abs(main.volume-.45*.85)<1e-9,'activity page: main theme 0.85');
+ music.scene('final');const final=players.find(p=>p.src.endsWith('final-theme.mp3'))!;await fade();
+ assert.ok(Math.abs(final.volume-.45*.87)<1e-9,'the final theme on the ending is not lowered by the activity page');
+ assert.equal(main.paused,true,'the main theme faded out when the final theme came in');
  music.destroy();
 });
 

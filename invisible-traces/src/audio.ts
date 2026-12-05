@@ -129,36 +129,41 @@ export function createResearchAudio(enabled:()=>boolean,base='./',level:()=>numb
 export type Music='main'|'final';
 /** Ducking under a voice and coming back take this long (ms). */
 export const FADE=200;
-// Under a voice (or a story film's dialogue) the music dips 3 dB instead of nearly vanishing, so it does not pump on every line;
-// on activity pages (reading and choosing) the main theme sits 3 dB lower than on the title and the map. Measured with earshot
-// on 2026-12-05: voices about -16.4 LUFS, the map theme about -26 LUFS, ducked about -29 LUFS.
-export const DUCK=.71,FOCUS=.71;
+// 9-16 mix standard (2026-12-05, _shared/AUDIO-MIX-STANDARD-20261205.md), measured with earshot as file LUFS + every volume:
+// voices -16.5 LUFS; music without a voice 6-8 LU under them, under a voice 8-10 LU under them; changes take FADE ms; music
+// stops while a story film with sound plays. With the 30% default: map -22.6, activity page -24.0, ducked -25.0 / -26.4 LUFS.
+// BGM_GAIN scales the settings size (so saves that hold 30% get the same mix); TRACK_GAIN levels the final theme (-14.5 LUFS
+// file) with the main theme (-15.7). Above 66% on the slider the music is at full volume.
+export const BGM_GAIN=1.5,DUCK=.76,FOCUS=.85,TAIL=.85;
+const TRACK_GAIN:Record<'main'|'final',number>={main:1,final:.87};
 const MUSIC_FILES:Record<Music,string>={main:'assets/audio/bgm/main-theme.mp3',final:'assets/audio/bgm/final-theme.mp3'};
 /** `level` is the music size from the settings (0..1); 0.3 is the size the theme had before it became adjustable. */
 export function createMusic(enabled:()=>boolean,base='./',level:()=>number=()=>.3){
  const players=new Map<Music,HTMLAudioElement>();
- // HTMLAudio volume has no ramp of its own: step it every 16 ms towards the target.
- let fading:{el:HTMLAudioElement;target:number;timer:ReturnType<typeof setTimeout>}|null=null;
- function stopFade(){if(fading)clearTimeout(fading.timer);fading=null;}
- function fade(el:HTMLAudioElement,target:number){
-  if(fading?.el===el&&fading.target===target)return;
-  stopFade();const from=el.volume,began=performance.now();
-  const tick=()=>{const k=Math.min(1,(performance.now()-began)/FADE);el.volume=k>=1?target:Math.max(0,Math.min(1,from+(target-from)*k));fading=k<1?{el,target,timer:setTimeout(tick,16)}:null;};
-  fading={el,target,timer:setTimeout(tick,0)};
+ // HTMLAudio volume has no ramp of its own: step it every 16 ms towards the target (each track fades on its own).
+ const fades=new Map<HTMLAudioElement,{target:number;timer:ReturnType<typeof setTimeout>;done?:()=>void}>();
+ function stopFade(el:HTMLAudioElement){const f=fades.get(el);if(f){clearTimeout(f.timer);fades.delete(el);}}
+ function fade(el:HTMLAudioElement,target:number,done?:()=>void){
+  const f=fades.get(el);if(f&&f.target===target){if(done)f.done=done;return;}
+  stopFade(el);const from=el.volume,began=performance.now();
+  const tick=()=>{const k=Math.min(1,(performance.now()-began)/FADE),then=fades.get(el)?.done;el.volume=k>=1?target:Math.max(0,Math.min(1,from+(target-from)*k));
+   if(k<1)fades.set(el,{target,timer:setTimeout(tick,16),done:then});else{fades.delete(el);then?.();}};
+  fades.set(el,{target,timer:setTimeout(tick,0),done});
  }
  let current:Music|null=null,started=false,quiet=false,film=false,focus=false,scene:Music='main',mapFinale=false,finalDone=false;
  function player(name:Music){let a=players.get(name);if(!a){a=new Audio(base+MUSIC_FILES[name]);a.preload='auto';a.dataset.track=name;a.onended=()=>{if(name==='final'&&!mapFinale){finalDone=true;sync();}};players.set(name,a);}return a;}
  function sync(){
-  // After the final theme has played once on the ending/certificate, the main theme carries on at 0.45 instead of silence.
+  // After the final theme has played once on the ending/certificate, the main theme carries on a little lower instead of silence.
   const tail=scene==='final'&&!mapFinale&&finalDone,want:Music=mapFinale?'final':tail?'main':scene,size=Math.max(0,Math.min(1,level()||0)),silent=!started||!enabled()||size<=0||document.hidden;
-  for(const [name,a] of players)if(silent||name!==want)a.pause();
-  if(silent){stopFade();return;}
+  // Switched off, size 0 or a hidden tab: stop at once. A story film with sound, or the other track: fade out over FADE, then pause.
+  for(const [name,a] of players){if(a.paused)continue;if(silent){stopFade(a);a.pause();}else if(film||name!==want)fade(a,0,()=>a.pause());}
+  if(silent||film)return;
   const a=player(want);if(current!==want){if(want==='final')a.currentTime=0;current=want;}
   a.loop=want==='main'||mapFinale;
-  // Ducked under character voices and story-film dialogue instead of stopping, over FADE ms; a track that starts takes its size at once.
-  const target=size*(quiet||film?DUCK:1)*(focus&&want==='main'?FOCUS:1)*(tail?.45:1);
-  if(a.paused||fading?.el!==a&&Math.abs(a.volume-target)<.001){stopFade();a.volume=target;}else fade(a,target);
-  if(a.paused)void a.play().catch(()=>{});
+  // Sizes follow the 9-16 mix standard (see BGM_GAIN); a track that starts or comes back fades in from silence over FADE ms.
+  const target=Math.min(1,size*BGM_GAIN*TRACK_GAIN[want]*(quiet?DUCK:1)*(focus&&want==='main'?FOCUS:1)*(tail?TAIL:1));
+  if(a.paused){stopFade(a);a.volume=0;void a.play().catch(()=>{});}
+  fade(a,target);
  }
  function start(){if(started)return;started=true;sync();}
  const onFinale=(e:Event)=>{mapFinale=!!(e as CustomEvent<boolean>).detail;sync();};
@@ -167,10 +172,10 @@ export function createMusic(enabled:()=>boolean,base='./',level:()=>number=()=>.
  return {sync,
   scene(next:Music){if(next===scene)return;scene=next;if(next==='final')finalDone=false;sync();},
   quiet(value:boolean){if(value===quiet)return;quiet=value;sync();},
-  /** A story film with dialogue is open: duck for its whole length (a voice stopping inside it does not bring the music back). */
+  /** A story film with sound is open: the music fades out and rests until it closes (a voice stopping inside it does not bring it back). */
   film(value:boolean){if(value===film)return;film=value;sync();},
   /** An activity page (reading, choosing) is on screen: the main theme sits lower than on the title and the map. */
   focus(value:boolean){if(value===focus)return;focus=value;sync();},
   get state(){const a=current?players.get(current):undefined;return {track:current,paused:a?.paused??true,time:a?.currentTime??0,volume:a?.volume??0,src:a?.src??''};},
-  destroy(){stopFade();players.forEach(a=>a.pause());players.clear();document.removeEventListener('pointerdown',start,{capture:true});document.removeEventListener('keydown',start,{capture:true});document.removeEventListener('visibilitychange',sync);document.removeEventListener('map-finale-music',onFinale);}};
+  destroy(){fades.forEach(f=>clearTimeout(f.timer));fades.clear();players.forEach(a=>a.pause());players.clear();document.removeEventListener('pointerdown',start,{capture:true});document.removeEventListener('keydown',start,{capture:true});document.removeEventListener('visibilitychange',sync);document.removeEventListener('map-finale-music',onFinale);}};
 }
