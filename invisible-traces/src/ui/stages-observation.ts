@@ -83,3 +83,7 @@ const RELATION_ART:Record<string,string>={contact:'rel-contact-20261116','shared
 function relationshipScene(id:string):string {
   return `<span class="obs-relationship-scene obs-relationship-art" aria-hidden="true">${image(RELATION_ART[id],'obs-rel-image')}</span>`;
 }
+// P01 돋보기: 그림 위에서 움직이면 따라오고, 흔적 자리에 닿으면 신호를 찾는다. 키보드는 바로 찾는다.
+export function scanAt(vis:HTMLElement,id:string,x:number,y:number){const r=vis.getBoundingClientRect(),px=(x-r.left)/r.width*100,py=(y-r.top)/r.height*100;const lens=vis.querySelector<HTMLElement>('.scan-lens');if(lens){lens.style.left=`${Math.max(8,Math.min(92,px))}%`;lens.style.top=`${Math.max(10,Math.min(90,py))}%`;}const [hx,hy]=signalInBox(id,r.width,r.height);return Math.hypot(px-hx,(py-hy)*r.height/r.width)<16;}
+// P01: 신호 자리는 그림 기준이다. 칸 비율에 맞춰 화면 자리로 옮겨 둔다(그릴 때마다, 화면 크기가 바뀔 때마다).
+export function placeSignals(root:ParentNode){root.querySelectorAll<HTMLElement>('.obs-site-visual[data-scan]').forEach(vis=>{const r=vis.getBoundingClientRect();if(!r.width||!r.height)return;const [x,y]=signalInBox(vis.dataset.scan!,r.width,r.height);vis.style.setProperty('--hx',`${x}%`);vis.style.setProperty('--hy',`${y}%`);});}
