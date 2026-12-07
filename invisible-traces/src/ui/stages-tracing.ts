@@ -116,7 +116,7 @@ function labDevice(s: State, v: View): string {
         ${result('바깥 공기가 들어오자 방 안에 떠 있던 흔적이 줄었어요.', !!value, '떠 있던 흔적이 줄었어요.', !!value)}`;
     case 'water':
       return `${heading('맑아 보이면 모두 괜찮을까요?')}
-        <div class="tracing-device-art water-options tracing-water-options"><button class="water-card ${value === 1 ? 'selected' : ''}" data-action="water" data-id="1" aria-pressed="${value === 1}">${waterGlass(true)}<strong>학교 정수기에서 받은 물</strong><small>점검 표시가 있어요</small></button><button class="water-card ${value === 2 ? 'selected' : ''}" data-action="water" data-id="2" aria-pressed="${value === 2}">${waterGlass(false)}<strong>출처를 모르는 물</strong><small>누가 언제 받았는지 몰라요</small></button></div>
+        <div class="tracing-device-art water-options tracing-water-options"><button class="water-card ${value === 1 ? 'selected' : ''}" data-action="water" data-id="1" aria-pressed="${value === 1}">${waterGlass(true)}<strong>학교 정수기에서 받은 물</strong><small>점검 표시가 있어요</small></button><button class="water-card ${value === 2 ? 'selected rethink' : ''}" data-action="water" data-id="2" aria-pressed="${value === 2}">${waterGlass(false)}<strong>출처를 모르는 물</strong><small>누가 언제 받았는지 몰라요</small></button></div>
         ${result(value === 1 ? '맑은 건 둘 다 같아요. 점검 표시가 있어 믿고 마실 수 있어요.' : '두 물 모두 맑아요. 맑아 보여도 어디서 온 물인지 모르면 안심할 수 없어요.', value === 1, value === 1 ? '점검 표시를 확인했어요.' : '어디서 온 물일까요?', value !== 0)}`;
     case 'synthesis': {
       const open = s.labs.synthesis.includes('ventilation');

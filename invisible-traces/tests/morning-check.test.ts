@@ -36,7 +36,7 @@ test('단서 5개와 사건 연결 확인을 따로 표시하고, 오답 안내�
 test('관계 진행 표시는 최소 목표와 연결한 개수를 구별한다(3 / 2가 나오지 않는다)', () => {
   const s = fixtureFor(3, {}); s.route = 'P03'; derive(s);
   assert.equal(DATA.p03.acceptedBranches.length, 3);
-  assert.equal(progressLabel(s), '연결한 관계 3가지 · 목표 2가지 이상');
+  assert.equal(progressLabel(s), '이은 단서 5개 · 완성한 관계 3가지 · 목표 2가지 이상');
   assert.doesNotMatch(progressLabel(s), /3\s*\/\s*2/);
 });
 

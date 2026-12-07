@@ -165,7 +165,7 @@ function strategyBoard(s:State,v:View){
     <div class="strategy-placement-tags">${placed.map(p=>btn(`${icon(ACTION_ICONS[p.actionId],17)}<span>${actionName(p.actionId)}</span>${icon('close',15)}`,'remove-placement','tiny',`data-id="${placementKey(p)}" aria-label="${x.name} ${actionName(p.actionId)} 배치 취소"`)).join('')}</div>
   </section>`;
  }).join('')}</div>
- <div class="strategy-actions">${DATA.p09.actions.map(a=>`<button class="action-card ${v.action===a.id?'selected':''}" data-action="strategy-action" data-id="${a.id}" draggable="true" data-drag="strategy" aria-pressed="${v.action===a.id}" aria-label="${a.label}, 에너지 ${a.cost}">
+ <div class="strategy-actions">${DATA.p09.actions.map(a=>`<button class="action-card ${v.action===a.id?'selected':''} ${a.cost>5-cost&&v.action!==a.id?'over-budget':''}" data-action="strategy-action" data-id="${a.id}" draggable="true" data-drag="strategy" aria-pressed="${v.action===a.id}" aria-label="${a.label}, 에너지 ${a.cost}">
    <img class="strategy-action-art" src="${ACTION_ART[a.id]}" alt="" draggable="false"><b>${actionLabel(a.id,a.label)}</b><small>${icon('bolt',16)}${a.cost}</small>
  </button>`).join('')}</div></div>`;
 }

@@ -7,7 +7,7 @@ const suppress=(ms:number)=>{suppressUntil=Date.now()+ms;};
 
 // 손 씻기: 문지르면(끌기) 한 번에, 톡 누르면 세 번에 한 부분이 깨끗해진다. 키보드는 바로 완료.
 const rub:Record<string,number>={};
-export function addRub(el:HTMLElement,id:string,amount:number){rub[id]=Math.min(100,(rub[id]??0)+amount);el.style.setProperty('--rub',`${rub[id]}%`);el.classList.add('rubbing');return rub[id]>=100;}
+export function addRub(el:HTMLElement,id:string,amount:number){rub[id]=Math.min(100,(rub[id]??0)+amount);el.style.setProperty('--rub',`${rub[id]}%`);el.style.setProperty('--dirt',`${1-rub[id]/100}`);el.classList.add('rubbing');return rub[id]>=100;}
 export function clearRub(id:string){delete rub[id];}
 export function installRub(root:HTMLElement,{canRub,finish}:{canRub:(id:string)=>boolean;finish:(id:string,key:string)=>void}){
  let rubbing:{id:string;key:string;el:HTMLElement;x:number;y:number;pointer:number}|null=null;

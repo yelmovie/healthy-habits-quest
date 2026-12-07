@@ -26,7 +26,7 @@ export function progressLabel(s: State): string {
   switch (s.route) {
     case 'P01': return `신호 ${s.found.length} / ${DATA.p01.requiredSites.length}`;
     case 'P02': return `단서 ${s.clues.length} / 5 · ${clueCheckLabel(s)}`;
-    case 'P03': return `연결한 관계 ${branches(s)}가지 · 목표 ${DATA.p03.minExplainedBranches}가지 이상`;
+    case 'P03': return `이은 단서 ${Object.keys(s.relations).length}개 · 완성한 관계 ${branches(s)}가지 · 목표 ${DATA.p03.minExplainedBranches}가지 이상`;
     case 'P04': return `연결 ${Object.keys(s.impacts).length} / 3`;
     case 'P10': return `실천 ${s.final.applied.length} / ${s.strategy.placements.length}`;
     default: return '';

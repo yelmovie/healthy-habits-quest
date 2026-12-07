@@ -152,3 +152,39 @@ body.on-activity:has(.ending) #toast { top: 76px; bottom: auto; left: 20px; }
 /* P08: 비교판 뒤의 급식 사진은 장소만 알려 주는 배경이다. 판 둘레로 아이 얼굴이 비쳐 어수선하지 않게 흐리게 물린다. */
 .experiment-scene .compare-image, .experiment-scene.calmer .compare-image { opacity: .18; filter: saturate(.6); }
 body.on-activity #toast { word-break: keep-all; overflow-wrap: break-word; }
+
+/* 플레이 점검(2026-12-07) 다듬기: 정답은 알려 주지 않고, 손끝에서 바로 "맞았다/다시 보자"가 보이게. */
+/* 틀린 안내는 따뜻한 색 띠로 구별한다(맞은 안내는 청록). 다음에 무언가를 누르면 내려간다. */
+#toast.miss { background: rgba(122,74,12,.95); border-color: rgba(255,214,140,.5); }
+/* 틀리면 누른 자리가 살짝 고개를 젓고, 맞게 놓으면 톡 튄다. translate/scale 낱개 속성이라 기존 transform과 부딪히지 않는다. */
+@keyframes nudge-miss { 0%, 100% { translate: 0; } 20% { translate: -7px; } 45% { translate: 6px; } 70% { translate: -3px; } }
+@keyframes nudge-ok { 0%, 100% { scale: 1; } 40% { scale: 1.06; } }
+.nudge-miss { animation: nudge-miss .38s ease-in-out; }
+.nudge-ok { animation: nudge-ok .32s ease-out; }
+/* P01: 발견하면 흔적이 한 번 크게 퍼지고, 확인 표시는 흔적을 가리지 않게 모서리로 비킨다. 돋보기는 흔적에 가까워지면 보랏빛으로 따뜻해진다. */
+@keyframes trace-bloom { 0% { scale: .6; opacity: .3; } 55% { scale: 1.25; opacity: 1; } 100% { scale: 1; opacity: 1; } }
+.signal-spot.found.just-found { animation: trace-bloom .7s ease-out; }
+.observation-p01 .site-scene.discovered .scanner-orb { width: 44px; height: 44px; translate: 70% -70%; }
+.observation-p01 .scan-lens.near { filter: drop-shadow(0 0 10px rgba(150,110,255,.95)) drop-shadow(0 0 4px rgba(200,180,255,.9)); }
+/* P05: 카드마다 "물로 씻기" 칩의 높이를 맞춘다. */
+.tracing-sequence .trace-node > .trace-wash { min-height: 4.05rem; width: 100%; }
+/* P06 물: 출처를 모르는 물을 고르면 정답 색(청록)이 아니라 "다시 생각해 볼 것" 색으로. */
+.tracing-water-options .water-card.selected.rethink { border-color: #d9902b; outline-color: #d9902b; background: #fff4dc; }
+/* P09: 남은 에너지보다 비싼 카드는 흐리게(눌러서 바꿔 볼 수는 있다). 카드 모양은 그림 위·이름과 에너지 아래로 통일. */
+.strategy-planning .action-card.over-budget { opacity: .5; filter: grayscale(.6); }
+@media (min-width: 900px) and (min-height: 600px) {
+  .strategy-planning .action-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; justify-items: center; column-gap: .35rem; row-gap: .2rem; }
+  .strategy-planning .strategy-action-art { grid-column: 1 / -1; }
+  .strategy-planning .action-card > b { justify-self: end; text-align: right; }
+  .strategy-planning .action-card > small { justify-self: start; }
+}
+/* P09 작전 실행: 막아 낸 장소가 하나씩 차례로 반짝인다. */
+@keyframes zone-cleared { 0% { scale: 1; box-shadow: 0 0 0 0 rgba(18,160,151,.6); } 40% { scale: 1.04; box-shadow: 0 0 0 10px rgba(18,160,151,.25); } 100% { scale: 1; box-shadow: 0 0 0 0 rgba(18,160,151,0); } }
+.strategy-zone.resolved.just-cleared { animation: zone-cleared .7s ease-out both; }
+.strategy-zone-card:nth-child(2) .strategy-zone.just-cleared { animation-delay: .25s; }
+.strategy-zone-card:nth-child(3) .strategy-zone.just-cleared { animation-delay: .5s; }
+/* P10 손 씻기: 문지를수록 손 그림 위 보라 흔적이 옅어진다. */
+.strategy-apply .wash-steps .hand-zone:not(.done)::after { content: ""; position: absolute; inset: 16% 14% 30%; pointer-events: none; opacity: var(--dirt, 1); transition: opacity .15s;
+  background: radial-gradient(circle at 30% 35%, rgba(117,86,212,.6) 0 10px, transparent 12px), radial-gradient(circle at 62% 28%, rgba(117,86,212,.55) 0 7px, transparent 9px), radial-gradient(circle at 48% 58%, rgba(117,86,212,.6) 0 11px, transparent 13px), radial-gradient(circle at 72% 66%, rgba(117,86,212,.5) 0 8px, transparent 10px), radial-gradient(circle at 24% 70%, rgba(117,86,212,.5) 0 7px, transparent 9px); }
+.reduced .nudge-miss, .reduced .nudge-ok, .reduced .signal-spot.found.just-found, .reduced .strategy-zone.just-cleared { animation: none; }
+@media (prefers-reduced-motion: reduce) { .nudge-miss, .nudge-ok, .signal-spot.found.just-found, .strategy-zone.just-cleared { animation: none; } }
