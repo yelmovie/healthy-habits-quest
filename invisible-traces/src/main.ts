@@ -8,7 +8,7 @@ import {saveCertificatePng} from './ui/cert-png';
 import {mountCertificateWax} from './certificate-wax.js';
 import './ui/styles';
 let disposeNpc: (()=>void) | undefined;
-import {learningGuide} from './ui/learning-guidance';
+import {learningGuide,missionBrief} from './ui/learning-guidance';
 import {DATA,PAGES,STAGES,LABS,SITES} from './data/game';
 import {fresh,derive,canEnter,tryIntervention,fixtureFor,nextPlacement,addPlacement,placementKey,applyPlacement,planResult,EARLY_WASH,noteStart,noteMiss,type State,type Route} from './simulation/model';
 import {confirmResetHtml,teacherHtml,settingsHtml,questionsHtml,VOLUME_KEY} from './ui/modal-content';
@@ -82,7 +82,9 @@ function playFilm(kind:'intro'|'outro',after?:()=>void){if(kind==='outro')cancel
   onClose:()=>{if(voiced)music.film(false);after?.();}});
  if(opened){narration.stop();researchAudio.stop();if(voiced)music.film(true);}
  return opened;}
-function navigate(route:Route,fromHistory=false){if(!canEnter(state,route)){notify('앞선 조사 기록을 먼저 완성해 주세요.');return;}if(!fromHistory)hist.sync(route);if(route!==state.route){cancelPendingOutro();cancelPendingApply();clearMisses();}narration.stop();stop();if(route!==state.route)hideToast();state.route=route;if(route!=='C00'&&route!=='C01'){state.lastRoute=route;noteStart(state,route);}view.clue='';view.effect='';view.replacement='';view.action='';view.focus='';view.lab=state.labs.active;view.labPreview=null;view.demoStep=0;playback.reset();derive(state);persist();render();}
+// 조사 수첩: 아직 마치지 않은 활동에 들어갈 때 한 번(이번 접속 동안) 왜·무엇을 하는지 카드로 알린다. 시연·다시 실험·뒤로 가기에서는 띄우지 않는다.
+const briefed=new Set<string>();let afterBrief:(()=>void)|null=null;
+function navigate(route:Route,fromHistory=false){if(!canEnter(state,route)){notify('앞선 조사 기록을 먼저 완성해 주세요.');return;}const brief=route!==state.route&&!fromHistory&&!archive&&/^P\d\d$/.test(route)&&!state.completed.includes(route)&&!briefed.has(route);if(!fromHistory)hist.sync(route);if(route!==state.route){cancelPendingOutro();cancelPendingApply();clearMisses();}narration.stop();stop();if(route!==state.route)hideToast();state.route=route;if(route!=='C00'&&route!=='C01'){state.lastRoute=route;noteStart(state,route);}view.clue='';view.effect='';view.replacement='';view.action='';view.focus='';view.lab=state.labs.active;view.labPreview=null;view.demoStep=0;playback.reset();derive(state);persist();render();if(brief){briefed.add(route);modal(missionBrief(state),false,'mission-brief-modal');}}
 function render(keepTimer=false){
  const focus=activityFocus(state,view);
  const oldActivity=root.querySelector<HTMLElement>('.activity-layout');
@@ -122,7 +124,7 @@ async function startStage(n:number){
  navigate(stage.pages[0] as Route);if(notice)notify(notice);
  }finally{if(request===travelRequest)cancelMapTravel();}}
 function exitReplay(){if(!archive)return;state=archive;archive=null;view.teacher=false;navigate('C01');}
-function closeModal(){narration.stop();modalRoot.innerHTML='';root.inert=false;focusBefore?.focus();focusBefore=null;}
+function closeModal(){narration.stop();modalRoot.innerHTML='';root.inert=false;focusBefore?.focus();focusBefore=null;const next=afterBrief;afterBrief=null;next?.();}
 function modal(content:string,closeX=true,layout=''){if(state.route==='C01')cancelMapTravel();narration.stop();stop();persist();paintPlaybackControls();if(!root.inert)focusBefore=document.activeElement as HTMLElement;root.inert=true;modalRoot.innerHTML=`<div class="modal-backdrop ${layout}"><section class="modal" role="dialog" aria-modal="true" aria-label="조사 안내">${closeX?`<button class="icon-btn modal-close" data-modal="close" aria-label="닫기">${icon('close')}</button>`:''}${content}</section></div>`;modalRoot.querySelector<HTMLButtonElement>('button')?.focus();}
 function confirmReset(fromTitle=false){modal(confirmResetHtml(fromTitle));modalRoot.querySelector<HTMLButtonElement>('.modal-actions [data-modal="close"]')?.focus();}
 function teacher(fromSettings=false){modal(teacherHtml(archive??state,fromSettings));}
@@ -148,6 +150,8 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
  case 'certificate':showCertificate();return;}
  }
  if(a==='auto-play'){play(target.dataset.kind as PlaybackKind);return;}
+ // P05: 한 사건씩 되감거나 앞으로 간다(보기만 바꾸므로 기록이 완성된 뒤에도 쓸 수 있다).
+ if(a==='scene-step'){const t=state.timeline.tick;sound();update(s=>s.timeline.tick=Number(id)<0?Math.max(0,Math.ceil(t-1e-6)-1):Math.min(5,Math.floor(t+1e-6)+1));return;}
  if(a==='questions'){questions();return;}
  if(a==='model-info'){modal(learningGuide(state,view),true,'activity-guide');return;}
  // 같은 활동 안에서 보는 화면(탭·장소·실험·카드)을 바꾸면 앞 화면의 오답 안내는 지운다.
@@ -188,7 +192,7 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
  case 'water':setLab('water',Number(id));return;
  case 'synthesis':if(id==='washHands'){noteMiss(state,'P06',1);persist();wrong(SYNTHESIS_WASH);return;}sound(id==='ventilation'&&!state.labs.synthesis.includes(id)?'slide':'reveal');update(s=>{if(s.labs.synthesis.includes(id))s.labs.synthesis=s.labs.synthesis.filter(x=>x!==id);else s.labs.synthesis.push(id);});return;
  case 'experiment-action':update(s=>{s.experiment.action=id;s.experiment.prediction='';s.experiment.tick=0;s.experiment.pinned='';s.experiment.explanation='';s.experiment.reflection='';});root.querySelector('.prediction-panel')?.scrollIntoView({block:'nearest'});return;
- case 'predict':if(!state.experiment.action)return;update(s=>{s.experiment.prediction=id;s.experiment.tick=0;},false);navigate('P08');play('comparison');return;
+ case 'predict':if(!state.experiment.action)return;update(s=>{s.experiment.prediction=id;s.experiment.tick=0;},false);navigate('P08');if(root.inert)afterBrief=()=>play('comparison');else play('comparison');return;
  case 'reflect':if(state.experiment.pinned&&['matched','different','unsure'].includes(id))update(s=>s.experiment.reflection=id);return;
  case 'difference':{
   const action=DATA.p07.actionPool.find(x=>x.id===state.experiment.action);

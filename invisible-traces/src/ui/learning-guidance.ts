@@ -1,5 +1,5 @@
 import { icon } from './icons';
-import { DATA, PAGES } from '../data/game';
+import { DATA, PAGES, asset } from '../data/game';
 import { branches, nextPlacement, type State } from '../simulation/model';
 import type { View } from './render';
 
@@ -21,6 +21,44 @@ export const BRIEFS: Record<string, string> = {
   P09: '세 장소에서 흔적이 이어지지 않게 에너지 5로 계획을 세워요.',
   P10: '내가 세운 계획을 손으로 직접 해 봐요.',
 };
+/** 「조사 수첩」: 활동마다 왜 하는지와 무엇을 하는지. 처음 들어갈 때 카드로 보여 주고 (i) 창에서 다시 본다.
+ *  답이나 결과는 넣지 않는다. 새 글이라 음성이 없다(카드의 상황 줄 BRIEFS만 읽힌다). */
+export const WHYS: Record<string, readonly [why: string, how: string]> = {
+  P01: ['병원체는 눈에 보이지 않아요. 그래서 병원체가 옮겨 갈 수 있는 길을 보랏빛 흔적으로 그렸어요. 흔적이 어디에 있는지 알아야 조사를 시작할 수 있어요.',
+    '돋보기를 움직여 세 장소에서 보랏빛 신호를 하나씩 찾아요.'],
+  P02: ['흔적은 혼자 움직이지 못해요. 누군가의 행동을 따라 옮겨 가요. 어떤 행동이었는지 알아야 막을 방법도 찾을 수 있어요.',
+    '돋보기를 눌러 그 자리에서 있었던 일을 읽어요. 흔적을 옮길 수 있는 일이 「단서」예요. 상관없는 일도 섞여 있으니 가려서 5개를 모아요.'],
+  P03: ['단서를 닮은 것끼리 묶으면, 흔적이 옮겨 가는 길이 몇 가지인지 보여요.',
+    '단서를 하나 고르고, 같은 일이 그려진 생활 장면에 이어요.'],
+  P04: ['이 길로 감염병이 퍼지면 어떤 일이 생기는지 알아야, 예방이 왜 중요한지 알 수 있어요.',
+    '카드에 적힌 일이 누구에게 생기는지 그림에서 골라요.'],
+  P05: ['흔적이 처음 있던 곳과 옮겨 간 순서를 알면, 어디에서 끊을 수 있는지 보여요.',
+    '① 시간을 거꾸로 돌려 흔적이 시작된 곳을 찾아요. ② 학생 A가 손 씻는 때를 바꿔 남는 흔적을 비교해요.'],
+  P06: ['옮겨 가는 길은 하나가 아니에요. 길마다 막는 방법도 달라요.',
+    '실험을 하나씩 열고, 그림을 눌러 바꾸기 전과 후를 비교해요.'],
+  P07: ['여러 가지를 한꺼번에 바꾸면 무엇 때문에 달라졌는지 알 수 없어요. 그래서 딱 하나만 바꿔요.',
+    '그림에서 바꿀 행동 하나를 고르고, 어떻게 될지 먼저 예상해요.'],
+  P08: ['두 하루에서 다른 점은 행동 하나뿐이에요. 그래서 달라진 곳이 그 행동이 만든 차이이고, 내 생각의 증거가 돼요.',
+    '시간을 움직여 B에서 달라진 곳을 찾고, 어떻게 달라졌는지 골라요.'],
+  P09: ['이제 알아낸 것으로 학교를 지킬 계획을 세울 차례예요. 에너지가 5뿐이라 꼭 필요한 행동을 골라야 해요.',
+    '장소 그림을 살펴보고, 행동 카드를 알맞은 장소에 놓아요.'],
+  P10: ['계획은 직접 해 봐야 내 습관이 돼요.',
+    '계획한 행동을 화면에서 손으로 직접 해 봐요.'],
+};
+const whyLines = (route: string) => {
+  const w = WHYS[route];
+  return w ? `<dl class="guide-why"><div><dt>왜 해요?</dt><dd>${w[0]}</dd></div><div><dt>어떻게 해요?</dt><dd>${w[1]}</dd></div></dl>` : '';
+};
+/** 활동을 처음 열 때 뜨는 카드. 기록 파트너가 수첩을 들고 알려 준다. */
+export function missionBrief(s: State): string {
+  const page = PAGES.find(p => p.id === s.route);
+  if (!page || !WHYS[s.route]) return '';
+  return `<div class="mission-brief"><span class="mission-brief-face" style="background-image:url(${asset('dialogue/recorder')})" aria-hidden="true"></span>
+  <header class="guide-head"><div class="eyebrow">조사 수첩</div><h2>${page.name}</h2></header>
+  <p class="guide-brief">${BRIEFS[s.route]}</p>
+  ${whyLines(s.route)}
+  <div class="modal-actions"><button class="btn primary" data-modal="close">조사 시작</button></div></div>`;
+}
 /** 아래 막대의 진행 표시. 최소 목표와 지금까지 한 개수를 한 분수로 섞지 않는다(「관계 3/2」 방지). */
 export function progressLabel(s: State): string {
   switch (s.route) {
@@ -43,7 +81,7 @@ export function nextInstruction(s: State, v: View): string {
     case 'P03': return v.clue ? '이 단서와 이어지는 생활 상황을 눌러요.' : '연결할 단서를 골라요.';
     case 'P04': return '카드 속 일이 누구에게 생길지 그림을 골라요.';
     case 'P05':
-      if (s.timeline.source !== 'book') return s.timeline.tick > 0 ? '시간 막대를 0으로 옮겨요.' : '처음 흔적이 보이는 물체를 눌러요.';
+      if (s.timeline.source !== 'book') return s.timeline.tick > 0 ? '◀ 단추나 시간 막대로 사건 0(처음)까지 되감아요.' : '처음 흔적이 보이는 물체를 눌러요.';
       return s.timeline.tried.length === 0 ? '물방울을 눌러 학생 A가 손 씻을 때를 골라요.' : '다른 때도 눌러 남은 흔적 수를 비교해요.';
     case 'P06': {
       if (v.lab === 'synthesis') return '닫힌 교실에서 기침이 나요. 바꿀 그림 두 곳을 눌러요.';
@@ -102,6 +140,7 @@ export function learningGuide(s: State, v?: View): string {
   const reviewed = s.completed.includes(s.route);
   return `<header class="guide-head"><h2>관찰 힌트</h2></header>
   <p class="guide-brief">${BRIEFS[s.route] ?? ''}</p>
+  ${whyLines(s.route)}
   ${v ? `<p class="guide-goal">${recheckInstruction(s, v)}</p>` : ''}
   <details class="learning-standards"><summary>그림을 읽는 약속</summary><p>보라색은 옮겨 갈 수 있는 흔적을 나타내는 모형이에요. 실제 병원체나 감염 여부·확률을 나타내지 않아요.</p>${modelNote}</details>
   <details class="learning-standards"><summary>${reviewed?'활동에서 알아본 것':'활동 목표'}</summary><p>${page.learningObjectives.join(' ')}</p>${reviewed?`<p><b>${page.concept.term}</b> · ${concept}</p><p>${page.reflection}</p><p>${page.evidence}</p>`:''}</details>

@@ -5,7 +5,7 @@ import {demonstrationSteps,playbackDelay,type PlaybackKind,type DemoStep} from '
 import {icon} from './ui/icons';
 import {comparisonBoard,comparisonTasks,type View} from './ui/render';
 import {nextInstruction} from './ui/learning-guidance';
-import {traceResult,preventedLabel} from './ui/stages-tracing';
+import {traceResult,preventedLabel,sceneCaption,sceneNumber,timeLabel} from './ui/stages-tracing';
 
 export interface PlaybackContext {
  root:HTMLElement;state:()=>State;view:()=>View;sealed:()=>boolean;persist:()=>void;render:(keepTimer?:boolean)=>void;queueMapEncounter:(previous:Set<string>)=>void;
@@ -16,7 +16,7 @@ export function createPlayback(ctx:PlaybackContext){
  let session:{kind:PlaybackKind;route:Route;steps:DemoStep[];index:number}|null=null;let token=0;
  function stop(){const view=ctx.view();if(timer)clearTimeout(timer);timer=null;view.playing=false;view.autoMode='';token++;}
  function paintInstruction(){const el=root.querySelector('.next-instruction');const text=nextInstruction(ctx.state(),ctx.view());if(el&&el.textContent!==text)el.textContent=text;}
- function paintTimeline(){const state=ctx.state();paintInstruction();const trace=contactAt(state.timeline.tick,state.timeline.intervention);const baseline=contactAt(state.timeline.tick);const result=root.querySelector('#prevention-result span');if(result&&state.timeline.intervention!==null)result.textContent=traceResult(baseline.size,trace.size);root.querySelectorAll<HTMLElement>('[data-node]').forEach(el=>{el.classList.toggle('has-trace',trace.has(el.dataset.node!));const protectedNode=baseline.has(el.dataset.node!)&&!trace.has(el.dataset.node!);el.classList.toggle('trace-protected',protectedNode);const label=el.querySelector('.prevented-trace');if(label)label.textContent=protectedNode?preventedLabel(el.dataset.node!):'';});const text=root.querySelector('#time-label');if(text)text.textContent=`사건 ${state.timeline.tick.toFixed(1)} / 5`;const range=root.querySelector<HTMLInputElement>('[data-range="timeline"]');if(range)range.value=String(state.timeline.tick);}
+ function paintTimeline(){const state=ctx.state();paintInstruction();const trace=contactAt(state.timeline.tick,state.timeline.intervention);const baseline=contactAt(state.timeline.tick);const result=root.querySelector('#prevention-result span');if(result&&state.timeline.intervention!==null)result.textContent=traceResult(baseline.size,trace.size);root.querySelectorAll<HTMLElement>('[data-node]').forEach(el=>{el.classList.toggle('has-trace',trace.has(el.dataset.node!));const protectedNode=baseline.has(el.dataset.node!)&&!trace.has(el.dataset.node!);el.classList.toggle('trace-protected',protectedNode);const label=el.querySelector('.prevented-trace');if(label)label.textContent=protectedNode?preventedLabel(el.dataset.node!):'';});const text=root.querySelector('#time-label');if(text)text.textContent=timeLabel(state.timeline.tick);const caption=root.querySelector('#scene-caption');const line=sceneCaption(state.timeline.tick,state.timeline.intervention);if(caption&&caption.textContent!==line)caption.textContent=line;root.querySelectorAll<HTMLButtonElement>('[data-action="scene-step"]').forEach(b=>{b.disabled=Number(b.dataset.id)<0?state.timeline.tick<=0:sceneNumber(state.timeline.tick)>=5;});const range=root.querySelector<HTMLInputElement>('[data-range="timeline"]');if(range)range.value=String(state.timeline.tick);}
  function paintComparison(){
   const state=ctx.state();
   paintInstruction();

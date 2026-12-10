@@ -21,7 +21,8 @@ export function started(s: State, route: string): boolean {
     default: return true;
   }
 }
-export const canPredict = (s: State) => !!PREDICTS[s.route] && !s.predictions[s.route] && !started(s, s.route) && !s.completed.includes(s.route);
+// P05의 예상은 손 씻기에 대한 질문이라, 시작한 곳을 찾아 손 씻는 때를 고를 차례가 됐을 때 묻는다.
+export const canPredict = (s: State) => !!PREDICTS[s.route] && !s.predictions[s.route] && !started(s, s.route) && !s.completed.includes(s.route) && (s.route !== 'P05' || s.timeline.source === 'book');
 
 /** 활동 위의 한 줄: 고르기 전에는 질문과 보기, 고른 뒤에는 내 예상, 끝낸 뒤에는 내 예상과 본 것. */
 export function predictBar(s: State): string {

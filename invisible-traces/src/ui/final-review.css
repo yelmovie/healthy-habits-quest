@@ -302,7 +302,6 @@
   padding: 4px;
   gap: 3px;
  }
- .tracing-p05 .tracing-sequence .trace-node .trace-wash { padding: 3px 4px; line-height: 1.25; }
  .activity-layout .page-content > .tracing-p06 { grid-template-rows: auto minmax(0,1fr); }
  .tracing-p06 .tracing-device .tracing-cough-people { grid-template-columns: minmax(0,1fr) minmax(22px,.24fr) minmax(0,1fr); }
  .tracing-p06 .tracing-device .tracing-cough-person b { max-width: 100%; overflow-wrap: anywhere; }

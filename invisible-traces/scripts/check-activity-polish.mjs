@@ -16,6 +16,8 @@ const browser = await chromium.launch({
   args: [`--disk-cache-dir=${out}/chrome-cache`, '--disable-breakpad', '--disable-crash-reporter', '--mute-audio'],
 });
 const page = await browser.newPage({ viewport: { width, height }, reducedMotion: process.env.REDUCED ? 'reduce' : 'no-preference' });
+// 조사 수첩 카드(활동에 처음 들어갈 때 뜸)는 나오면 「조사 시작」을 눌러 닫는다.
+await page.addLocatorHandler(page.locator('#modal-root .mission-brief [data-modal="close"]'), b => b.click());
 const errors = [], problems = [], log = [], requested = new Set();
 page.on('pageerror', e => errors.push(e.message));
 page.on('console', m => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) errors.push(m.text()); });
@@ -138,12 +140,15 @@ try {
   await seen('P04'); await note('P04-done', true); await next('P05');
 
   // P05: 시작한 곳을 세 번 틀리고, 늦은 때만 세 번 고른 뒤 이른 때를 고른다.
-  await predict('P05', 'late'); await note('P05-enter', true);
+  // 손 씻는 때 예상은 시작한 곳을 찾은 뒤에 묻는다(찾기 전에는 무엇을 묻는지 알 수 없다).
+  if (await page.locator('.predict-bar.asking').count()) problems.push('P05: 시작한 곳을 찾기 전에 손 씻기 예상을 물음');
+  await note('P05-enter', true);
   const p05 = [];
   for (const wrong of ['ball', 'door', 'studentB']) { await click(`[data-action="source"][data-id="${wrong}"]`); p05.push(await note(`P05-source-${wrong}`)); }
   ladder('P05 시작한 곳', p05);
   if ((await save()).timeline.tick !== 0) problems.push('P05: 세 번 틀려도 처음으로 되감기지 않음');
   await click('[data-action="source"][data-id="book"]');
+  await predict('P05', 'late');
   const late = [];
   for (const tick of ['4.5', '3.5', '2.5']) { await click(`[data-action="intervene"][data-id="${tick}"]`); late.push(await note(`P05-late-${tick}`, tick !== '3.5')); }
   ladder('P05 손 씻는 때', late);

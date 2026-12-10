@@ -1,6 +1,8 @@
 // 조사 지도 에셋을 원본 그림(image/ 19번 학교, 30번 인물)에서 픽셀아트로 다시 만든다.
 // 원본과 sharp는 저장소에 없으므로 필요할 때만 수동으로 돌린다.
 //   SHARP_PATH=/path/to/node_modules/sharp node scripts/build-map-assets.cjs
+// 주의(2026-12-10): map-team.webp 뒤 2칸(기록 파트너 걷기)은 이 스크립트가 만들지 않는다. 따로 그려 덧붙인 것이라
+// 이 스크립트를 다시 돌리면 4칸으로 돌아가 파트너 걷기가 깨진다(docs/RIGHTS-LEDGER-20261121.md 6b줄).
 const sharp = require(process.env.SHARP_PATH || 'sharp');
 const { join } = require('node:path');
 

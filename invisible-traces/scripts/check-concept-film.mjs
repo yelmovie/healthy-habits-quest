@@ -9,7 +9,7 @@ const browser = await chromium.launch({ executablePath: '/Applications/Google Ch
 const results = [];
 for (const [w, h, reduced] of [[1280, 800, false], [1024, 768, false], [915, 412, false], [1920, 1080, true]]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: reduced ? 'reduce' : 'no-preference' });
-  const page = await ctx.newPage(); const errors = [];
+  const page = await ctx.newPage(); await page.addLocatorHandler(page.locator('#modal-root .mission-brief [data-modal="close"]'), b => b.click()); const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(url);
   await page.locator('[data-action="start"]').click();

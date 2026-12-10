@@ -98,7 +98,8 @@ test('새 장면 문제는 구역마다 하나씩, 답은 보기 안에 있고 �
 test('예상 보기는 저장 검사와 화면이 같은 값을 쓰고, 시작한 뒤에는 고를 수 없다', async () => {
   const { PREDICTS, canPredict } = await import('../src/ui/predict');
   const s = fixtureFor(3, {}); s.route = 'P05';
-  assert.ok(canPredict(s));
+  assert.ok(!canPredict(s), '시작한 곳을 찾기 전에는 손 씻기 예상을 묻지 않는다');
+  s.timeline.source = 'book'; assert.ok(canPredict(s));
   for (const [route, p] of Object.entries(PREDICTS)) {
     const saved = sanitize({ ...JSON.parse(JSON.stringify(s)), predictions: Object.fromEntries(p.options.map(([id]) => [route, id]).slice(-1)) });
     assert.equal(saved.predictions[route], p.options.at(-1)![0], route);

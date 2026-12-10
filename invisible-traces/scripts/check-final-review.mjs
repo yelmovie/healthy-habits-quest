@@ -14,7 +14,7 @@ const browser=await chromium.launch({executablePath:'/Applications/Google Chrome
 const results=[];
 async function run(name,seed,fn,{size=[1024,768],large=false,failedVideo=false}={}){
  const context=await browser.newContext({viewport:{width:size[0],height:size[1]},hasTouch:true,reducedMotion:'reduce',serviceWorkers:'block'});
- seed.settings={...settings,large};const page=await context.newPage();const errors=[];
+ seed.settings={...settings,large};const page=await context.newPage();await page.addLocatorHandler(page.locator('#modal-root .mission-brief [data-modal="close"]'), b => b.click());const errors=[];
  page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(([k,s])=>{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify(s));},[KEY,seed]);
  if(failedVideo)await page.route('**/assets/story/*.mp4',r=>r.abort());

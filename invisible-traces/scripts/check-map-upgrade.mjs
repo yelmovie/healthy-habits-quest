@@ -26,6 +26,8 @@ const browser = await chromium.launch({
 });
 const touch = process.env.TOUCH === '1';
 const page = await browser.newPage({ viewport: { width, height }, hasTouch: touch });
+// 조사 수첩 카드(활동에 처음 들어갈 때 뜸)는 나오면 「조사 시작」을 눌러 닫는다.
+await page.addLocatorHandler(page.locator('#modal-root .mission-brief [data-modal="close"]'), b => b.click());
 const errors = [], checks = [], voices = new Set();
 page.on('pageerror', e => errors.push(e.message));
 page.on('console', m => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) errors.push(m.text()); });

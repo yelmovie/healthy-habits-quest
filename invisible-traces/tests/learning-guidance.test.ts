@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DATA } from '../src/data/game';
+import { DATA, PAGES } from '../src/data/game';
 import { fresh } from '../src/simulation/model';
 import type { View } from '../src/ui/render';
-import { learningGuide, nextInstruction } from '../src/ui/learning-guidance';
+import { BRIEFS, WHYS, learningGuide, missionBrief, nextInstruction } from '../src/ui/learning-guidance';
 import { comparisonBoard, comparisonTasks, strategyPages } from '../src/ui/stages-strategy';
 import { tracingPages } from '../src/ui/stages-tracing';
 
@@ -59,4 +59,18 @@ test('예측과 비교의 장소를 유지하고 두 하루에 같은 배경을 
     s.experiment.action = action.id;
     assert.equal((comparisonBoard(s).match(/class="compare-image" src="\/assets\/meal-20261110.webp"/g) ?? []).length, 2);
   }
+});
+
+test('조사 수첩은 활동마다 왜·어떻게를 알려 주고 답은 말하지 않는다', () => {
+  for (const page of PAGES) {
+    const s = fresh(); s.route = page.id as typeof s.route;
+    const card = missionBrief(s);
+    assert.ok(WHYS[page.id], `${page.id} 조사 수첩 문구`);
+    assert.ok(card.includes(BRIEFS[page.id]), `${page.id} 상황 줄은 음성이 있는 글 그대로`);
+    assert.match(card, /왜 해요\?[\s\S]*어떻게 해요\?[\s\S]*data-modal="close"/);
+    assert.ok(learningGuide(s).includes(WHYS[page.id][0]), `${page.id} (i) 창에서 다시 볼 수 있다`);
+  }
+  assert.doesNotMatch(WHYS.P05.join(' '), /책|일찍|공을 만지기 전/);
+  assert.doesNotMatch(WHYS.P09.join(' '), /장소마다/);
+  assert.match(WHYS.P02[1], /「단서」/);
 });

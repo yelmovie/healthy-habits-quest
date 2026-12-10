@@ -29,7 +29,7 @@ const KEYS:Record<string,Direction> = {ArrowUp:'up',ArrowDown:'down',ArrowLeft:'
 // 발자국 소리 간격(ms). 걷는 그림은 13px마다 발을 바꿔 소리로 내기엔 너무 빨라서 시간으로 센다.
 const STEP_EVERY = 300;
 const LABEL_TOP = 132, ROAD_TAP = 22, PAVEMENT_TAP = 70, WALK_SPEED = 150, TRAVEL_SPEED = 190, TRAVEL_MAX_SECONDS = 1.8, STRIDE = 13, MATE_GAP = 38, DRAG_START = 6;
-const FRAME = {width:48,height:58}, HERO_STAND = 0, HERO_STEP = [1,2], MATE = 3;
+const FRAME = {width:48,height:58}, HERO_STAND = 0, HERO_STEP = [1,2], MATE = 3, MATE_STEP = [4,5], TEAM_FRAMES = 6;
 const TEAM_OUTLINE='team-map-outline', PAD=2;
 // 이번에 앱을 연 동안 손전등·돋보기로 드러낸 자리(미션 번호, 발자국 길 번호). 저장하지 않는 놀이 기록이라 다시 열면 다시 찾는다.
 const shownTraces=new Set<number>(),shownTrails=new Set<number>();
@@ -42,9 +42,9 @@ function outlineTeam(textures:Phaser.Textures.TextureManager){
  const source=textures.get('team').getSourceImage() as HTMLImageElement;
  const atlas=document.createElement('canvas'),mask=document.createElement('canvas');
  const width=FRAME.width+PAD*2,height=FRAME.height+PAD*2;
- atlas.width=width*4;atlas.height=mask.height=height;mask.width=width;
+ atlas.width=width*TEAM_FRAMES;atlas.height=mask.height=height;mask.width=width;
  const ctx=atlas.getContext('2d'),silhouette=mask.getContext('2d');if(!ctx||!silhouette)return;
- for(let i=0;i<4;i++){
+ for(let i=0;i<TEAM_FRAMES;i++){
   silhouette.clearRect(0,0,width,height);silhouette.globalCompositeOperation='source-over';
   silhouette.drawImage(source,i*FRAME.width,0,FRAME.width,FRAME.height,PAD,PAD,FRAME.width,FRAME.height);
   silhouette.globalCompositeOperation='source-in';silhouette.fillStyle='#fff4d2';silhouette.fillRect(0,0,width,height);
@@ -52,7 +52,7 @@ function outlineTeam(textures:Phaser.Textures.TextureManager){
   ctx.drawImage(source,i*FRAME.width,0,FRAME.width,FRAME.height,i*width+PAD,PAD,FRAME.width,FRAME.height);
  }
  const texture=textures.addCanvas(TEAM_OUTLINE,atlas);
- if(texture)for(let i=0;i<4;i++)texture.add(i,0,i*width,0,width,height);
+ if(texture)for(let i=0;i<TEAM_FRAMES;i++)texture.add(i,0,i*width,0,width,height);
 }
 
 export async function createMap(parent:HTMLElement,options:MapOptions):Promise<MapHandle>{
@@ -343,7 +343,9 @@ export async function createMap(parent:HTMLElement,options:MapOptions):Promise<M
    const stride=Math.floor(this.walked/STRIDE)%2;
    this.reaction(this.hero,'hero',null);this.reaction(this.mate,'ally',null);
    this.hero.setFrame(walking?HERO_STEP[stride]:HERO_STAND).setFlipX(walking?this.facing>0:this.facing<0);
-   this.mate.setFlipX(this.facing<0);
+   // 전투 자세가 끝나 걷기 그림으로 돌아오면 기본 프레임(0 = 조사원)이 된다. 기록 파트너 프레임을 매번 다시 정한다.
+   // 파트너도 걸을 때 발을 바꾼다(조사원과 반대 발).
+   this.mate.setFrame(walking?MATE_STEP[1-stride]:MATE).setFlipX(this.facing<0);
    this.placeTeam();
    if(walking){this.hero.y-=stride;this.mate.y-=1-stride;if(this.mode==='free')this.setMode('follow');}
    // 걷기 시작하면 바로 한 걸음, 그 뒤 STEP_EVERY마다. 멈추면 다음 걸음은 다시 바로 난다.
