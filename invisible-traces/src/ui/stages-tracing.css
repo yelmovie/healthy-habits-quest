@@ -37,9 +37,6 @@
 .tracing-lab-tabs .btn { min-width: 0; min-height: 44px; gap: .3rem; padding: .35rem .5rem; white-space: normal; }
 .tracing-device { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; align-items: stretch; justify-items: center; min-height: 0; height: 100%; gap: .45rem; padding: .7rem 1rem; overflow: hidden; }
 .tracing-device-contact, .tracing-device-water { grid-template-rows: auto minmax(0, 1fr) auto; }
-.tracing-device .tracing-device-heading { max-width: 100%; font-size: 1.15rem; line-height: 1.3; }
-.tracing-device-heading .tracing-term { display: block; margin-top: .15rem; color: var(--muted); font-size: 1rem; font-weight: 600; line-height: 1.35; }
-@media (max-height: 520px) { .tracing-device-heading .tracing-term { display: none; } }
 .tracing-device-art { display: flex; flex: 1 1 0; width: 100%; height: 100%; min-height: 0; min-width: 0; align-items: center; justify-content: center; }
 .tracing-device-result { display: flex; align-items: center; justify-content: center; gap: .35rem; width: 100%; padding: .3rem .6rem; border-radius: 10px; background: var(--surface-2); text-align: center; font-size: 1rem; line-height: 1.35; }
 .tracing-device-result > svg { color: var(--sky-strong); }
@@ -122,7 +119,6 @@
   .tracing-lab-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem; }
   .tracing-lab-tabs .btn { padding: .25rem; }
   .tracing-device { gap: .4rem; padding: .55rem; }
-  .tracing-device .tracing-device-heading { font-size: 1rem; }
   .tracing-device-result { font-size: 1rem; padding-inline: .3rem; }
   .tracing-contact { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: .5rem; padding: .2rem; }
   .tracing-contact-node { height: 100%; gap: .25rem; padding: .4rem .2rem; }
@@ -149,7 +145,6 @@
   .tracing-page { gap: .3rem; }
   .tracing-stage { padding: .5rem; }
   .tracing-device { gap: .3rem; padding: .4rem .7rem; }
-  .tracing-device .tracing-device-heading { font-size: 1rem; }
   .tracing-device-result { font-size: 1rem; padding: .2rem .4rem; }
   .tracing-contact { gap: .6rem; padding: .2rem; }
   .tracing-contact-node { height: 100%; padding: .3rem .15rem; gap: .2rem; }
@@ -176,7 +171,6 @@
   .tracing-p06 { grid-template-rows: 44px minmax(0, 1fr) 44px; gap: 0; }
   .tracing-p06 .tracing-device { padding: 0; gap: 0 8px; }
   .tracing-p06 .tracing-device { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-  .tracing-p06 .tracing-device .tracing-device-heading { display: none; }
   .tracing-p06 .tracing-device-contact, .tracing-p06 .tracing-device-water { grid-template-columns: minmax(0, 1fr) minmax(250px, 34%); grid-template-rows: minmax(0, 1fr); grid-template-areas: "art result"; }
   .tracing-p06 :is(.tracing-device-contact, .tracing-device-water) .tracing-device-art { grid-area: art; }
   .tracing-p06 :is(.tracing-device-contact, .tracing-device-water) .tracing-device-result { grid-area: result; align-self: center; font-size: 1rem; padding: 0; }

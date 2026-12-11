@@ -183,7 +183,6 @@
  .tracing-p06 .tracing-lab-tabs { grid-template-columns: repeat(5,minmax(0,1fr)); }
  .tracing-p06 .tracing-device { grid-template-rows: auto minmax(0,1fr) auto; background: transparent; border: 0; box-shadow: none; backdrop-filter: none; }
  .tracing-p06 .tracing-device-synthesis, .tracing-p06 .tracing-device:not(:has(.tracing-device-heading)) { grid-template-rows: minmax(0, 1fr) auto; }
- .tracing-device .tracing-device-heading { background: var(--hud-paper); padding: 5px 12px; border-radius: var(--radius-sm); text-align: center; }
  .tracing-p06 .tracing-cough-view { background: color-mix(in srgb, var(--hud-paper) 45%, transparent); }
  .tracing-p06 .tracing-cough-person b { padding: 4px 8px; border-radius: var(--radius-sm); background: var(--hud-paper); }
  .tracing-device-result { width: fit-content; max-width: 100%; background: var(--hud-paper); }

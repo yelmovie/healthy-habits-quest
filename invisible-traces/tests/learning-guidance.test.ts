@@ -31,10 +31,10 @@ test('단서와 영향 연결은 선택 전후에 맞는 다음 조작을 알려
 
 test('실험 안내는 현재 실험의 조작과 완료 뒤 이동을 구별한다', () => {
   const s = fresh(), v = viewFresh(); s.route = 'P06'; v.lab = 'air';
-  assert.match(nextInstruction(s, v), /열기/);
+  assert.match(nextInstruction(s, v), /창문을 눌러/);
   s.labs.done.push('air'); assert.match(nextInstruction(s, v), /다음 실험/);
   s.route = 'P05'; s.timeline.tick = 5;
-  assert.match(nextInstruction(s, v), /0/);
+  assert.match(nextInstruction(s, v), /되감기/);
   s.timeline.tick = 0; assert.match(nextInstruction(s, v), /처음 흔적/);
 });
 

@@ -84,7 +84,7 @@ export function progressPips(s: State): [number, number] | null {
 
 // Keep the instruction tied to the learner's state without identifying an answer.
 export function nextInstruction(s: State, v: View): string {
-  if (s.completed.includes(s.route) && s.route !== 'P10') return v.conclude && s.route === 'P05' ? '결론을 골라요.' : '조사를 마쳤어요.';
+  if (s.completed.includes(s.route) && s.route !== 'P10') return v.conclude && s.route === 'P05' ? '씻어 본 결과를 보고 답을 골라요.' : s.route === 'P05' || s.route === 'P06' ? '조사를 마쳤어요. 아래 단추를 눌러요.' : '조사를 마쳤어요.';
   switch (s.route) {
     case 'P01': return '돋보기를 움직여 숨은 신호를 찾아요.';
     case 'P02': return v.replacement ? '단서함에서 바꿀 단서를 눌러요.'
@@ -92,16 +92,20 @@ export function nextInstruction(s: State, v: View): string {
     case 'P03': return v.clue ? '이 단서와 이어지는 생활 상황을 눌러요.' : '연결할 단서를 골라요.';
     case 'P04': return '카드 속 일이 누구에게 생길지 그림을 골라요.';
     case 'P05':
-      if (s.timeline.source !== 'book') return s.timeline.tick > 0 ? '◀ 를 눌러 처음(사건 0)까지 되감아요.' : '처음 흔적이 보이는 물체를 눌러요.';
-      return s.timeline.tried.length === 0 ? '언제 씻을지 하나 골라 눌러 봐요.' : '다른 때도 눌러 남은 흔적을 비교해요.';
+      // 저절로 움직이는 동안에는 아직 없는 단추를 누르라고 하지 않는다.
+      if (s.timeline.source !== 'book' && v.playing) return v.autoMode === 'rewind' ? '처음으로 되감고 있어요.' : '흔적이 옮겨 가는 모습을 살펴봐요.';
+      if (s.timeline.source !== 'book') return s.timeline.tick > 0 ? '「처음으로 되감기」를 눌러요.' : '처음 흔적이 있던 그림 하나를 눌러요.';
+      if (!s.predictions.P05 && !s.timeline.tried.length) return '먼저 내 예상을 골라요.'; // predict.ts canPredict와 같은 조건
+      return s.timeline.tried.length === 0 ? '「A가 손 씻는 때」에서 하나를 눌러 봐요.' : '다른 때도 눌러 비교해요.';
     case 'P06': {
-      if (v.lab === 'synthesis') return '닫힌 교실에서 기침이 나요. 바꿀 그림 두 곳을 눌러요.';
-      if (s.labs.done.includes(v.lab) || v.lab === 'contact') return '그림을 다시 보거나 다음 실험으로 가요.';
+      // 「모아 보기」: 바꾼 개수만 알려 준다(어느 그림인지는 말하지 않는다).
+      if (v.lab === 'synthesis') return s.labs.synthesis.length < 2 ? `바꿀 그림을 눌러요. (${s.labs.synthesis.length} / 2)` : '아직 안 한 실험을 위에서 골라 눌러요.';
+      if (s.labs.done.includes(v.lab) || v.lab === 'contact') return '다음 실험으로 가요. 아래 단추를 눌러요.';
       const instructions: Record<string, string> = {
-        droplet: '기침하는 친구를 눌러 전후 모습을 비교해요.',
-        air: '창문을 눌러 열기 전과 후를 비교해요.',
-        water: '두 물을 비교하고 마실 물을 골라요.',
-        saliva: '덜기 도구를 끌거나 내 접시를 눌러요.',
+        droplet: '기침하는 친구를 눌러 봐요.',
+        air: '창문을 눌러 열어 봐요.',
+        water: '두 컵을 살펴보고 마실 물을 눌러요.',
+        saliva: '덜기 도구를 내 접시로 끌어요. 접시를 눌러도 돼요.',
       };
       return instructions[v.lab] ?? '살펴볼 실험을 골라요.';
     }

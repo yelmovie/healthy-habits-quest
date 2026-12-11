@@ -13,4 +13,5 @@ import '../reward-cards.css';
 import '../reward-card-set.css';
 import './map-upgrade.css';
 import './activity-polish.css';
+import './mission-card.css';
 import './achievement.css';

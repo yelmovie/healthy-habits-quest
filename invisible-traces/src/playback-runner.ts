@@ -13,7 +13,7 @@ export interface PlaybackContext {
 export function createPlayback(ctx:PlaybackContext){
  const {root}=ctx;
  let timer:ReturnType<typeof setTimeout>|null=null;
- let session:{kind:PlaybackKind;route:Route;steps:DemoStep[];index:number}|null=null;let token=0;
+ let session:{kind:PlaybackKind|'rewind';route:Route;steps:DemoStep[];index:number}|null=null;let token=0;
  function stop(){const view=ctx.view();if(timer)clearTimeout(timer);timer=null;view.playing=false;view.autoMode='';token++;}
  function paintInstruction(){const el=root.querySelector('.next-instruction');const text=nextInstruction(ctx.state(),ctx.view());if(el&&el.textContent!==text)el.textContent=text;}
  function paintTimeline(){const state=ctx.state();paintInstruction();const trace=contactAt(state.timeline.tick,state.timeline.intervention);const baseline=contactAt(state.timeline.tick);const result=root.querySelector('#prevention-result span');if(result&&state.timeline.intervention!==null)result.textContent=traceResult(baseline.size,trace.size);root.querySelectorAll<HTMLElement>('[data-node]').forEach(el=>{el.classList.toggle('has-trace',trace.has(el.dataset.node!));const protectedNode=baseline.has(el.dataset.node!)&&!trace.has(el.dataset.node!);el.classList.toggle('trace-protected',protectedNode);const label=el.querySelector('.prevented-trace');if(label)label.textContent=protectedNode?preventedLabel(el.dataset.node!):'';});const text=root.querySelector('#time-label');if(text)text.textContent=timeLabel(state.timeline.tick);const caption=root.querySelector('#scene-caption');const line=sceneCaption(state.timeline.tick);if(caption&&caption.textContent!==line)caption.textContent=line;root.querySelectorAll<HTMLButtonElement>('[data-action="scene-step"]').forEach(b=>{b.disabled=Number(b.dataset.id)<0?state.timeline.tick<=0:sceneNumber(state.timeline.tick)>=5;});const range=root.querySelector<HTMLInputElement>('[data-range="timeline"]');if(range)range.value=String(state.timeline.tick);}
@@ -55,7 +55,11 @@ export function createPlayback(ctx:PlaybackContext){
   const mine=token;
   timer=setTimeout(()=>{
    timer=null;const state=ctx.state(),view=ctx.view();if(mine!==token||!view.playing||state.route!==current.route||root.inert||document.hidden){stop();paintPlaybackControls();return;}
-   if(current.kind==='timeline'||current.kind==='comparison'){
+   if(current.kind==='rewind'){
+    // 한 사건씩 사라지는 모습이 보이게 0.25씩 되감는다(다섯 사건에 2.4초).
+    state.timeline.tick=Math.max(0,Math.round((state.timeline.tick-.25)*1000)/1000);paintTimeline();
+    if(state.timeline.tick<=0){stop();session=null;ctx.persist();ctx.render(true);return;}
+   }else if(current.kind==='timeline'||current.kind==='comparison'){
     const target=current.kind==='timeline'?state.timeline:state.experiment;
     target.tick=Math.min(5,Math.round((target.tick+.12*view.speed)*1000)/1000);
     if(current.kind==='timeline')paintTimeline();else paintComparison();
@@ -66,10 +70,17 @@ export function createPlayback(ctx:PlaybackContext){
     ctx.render(true);
    }
    schedule();
-  },current.kind==='timeline'||current.kind==='comparison'?120:playbackDelay(ctx.view().speed));
+  },current.kind==='rewind'||current.kind==='timeline'||current.kind==='comparison'?120:playbackDelay(ctx.view().speed));
  }
- function play(which:PlaybackKind){
+ function play(which:PlaybackKind|'rewind'){
   const state=ctx.state(),view=ctx.view();
+  if(which==='rewind'){
+   // P05 「처음으로 되감기」. 다시 누르면 멈춘다. 움직임 줄이기를 켰으면 바로 처음으로 간다.
+   const again=view.playing&&view.autoMode==='rewind';if(view.playing)stop();
+   if(again||state.route!=='P05'){ctx.persist();ctx.render(true);return;}
+   if(document.body.classList.contains('reduced')){state.timeline.tick=0;session=null;ctx.persist();ctx.render(true);return;}
+   session={kind:'rewind',route:state.route,steps:[],index:0};view.playing=true;view.autoMode='rewind';ctx.render(true);schedule();return;
+  }
   if(!['scan','timeline','lab','comparison','apply'].includes(which))return;
   if(view.playing&&view.autoMode===which){stop();ctx.persist();ctx.render(true);return;}
   if(view.playing)stop();

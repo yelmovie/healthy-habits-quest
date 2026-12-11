@@ -3,6 +3,7 @@ import {conceptRecall} from './concept-recall';
 import {nextInstruction,progressLabel,progressPips} from './learning-guidance';
 import {openScenarios} from './transfer-scene';
 import {predictBar} from './predict';
+import {missionCard} from './mission-card';
 import {DATA,STAGES,PAGES,LABS,SITES,CLUE_NAMES,asset} from '../data/game';
 import {branches,type State} from '../simulation/model';
 import {icon} from './icons';
@@ -63,8 +64,10 @@ export function shell(s:State,v:View,content:string){
  // 진행은 글 대신 점으로 보여 준다(글은 화면 낭독기용 이름으로만 남긴다).
  const pips=progressPips(s);
  const instruction=nextInstruction(s,v);
+ // 미션 3(P05·P06)은 문제와 할 일을 화면 맨 위 카드에 둔다. 그때 아래 막대에는 할 일을 다시 쓰지 않는다.
+ const card=missionCard(s,v);
  const task=content.replace(/<p class="mission-question">[\s\S]*?<\/p>/,'');
- return `<main class="play-layout activity-layout" data-page="${s.route}" data-focus="${v.focus}"><section class="play-main"><div id="page-content" class="page-content">${predictBar(s,v.conclude)}${task}</div><footer class="actionbar"><button class="icon-btn activity-info" data-action="model-info" aria-label="힌트와 학습 모형 안내">${icon('info',22)}</button><div class="activity-status" role="status"><b class="next-instruction">${instruction}</b>${pips?`<span class="activity-progress progress-pips" role="img" aria-label="${progressLabel(s)}">${'<i class="on"></i>'.repeat(pips[0])}${'<i></i>'.repeat(Math.max(0,pips[1]-pips[0]))}</span>`:''}</div>${advance}</footer></section></main>`;
+ return `<main class="play-layout activity-layout" data-page="${s.route}" data-focus="${v.focus}"><section class="play-main"><div id="page-content" class="page-content">${card||predictBar(s,v.conclude)}${task}</div><footer class="actionbar"><button class="icon-btn activity-info" data-action="model-info" aria-label="힌트와 학습 모형 안내">${icon('info',22)}</button><div class="activity-status" role="status">${card?'':`<b class="next-instruction">${instruction}</b>`}${pips?`<span class="activity-progress progress-pips" role="img" aria-label="${progressLabel(s)}">${'<i class="on"></i>'.repeat(pips[0])}${'<i></i>'.repeat(Math.max(0,pips[1]-pips[0]))}</span>`:''}</div>${advance}</footer></section></main>`;
 }
 export function pageContent(s:State,v:View):string {
  const page=Number(s.route.slice(1));

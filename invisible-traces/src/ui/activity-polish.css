@@ -189,17 +189,6 @@ body.on-activity #toast { word-break: keep-all; overflow-wrap: break-word; }
 @media (prefers-reduced-motion: reduce) { .nudge-miss, .nudge-ok, .signal-spot.found.just-found, .strategy-zone.just-cleared { animation: none; } }
 
 /* ── P05 흐름 고침(2026-12-10): 지금 할 일 띠 · 사건 자막 · 한 사건씩 되감기 · 카드 사이에 놓인 손 씻는 때 ── */
-.tracing-p05 { grid-template-rows: auto minmax(0, 1fr) auto; }
-.trace-quest { display: flex; align-items: center; gap: .4rem .8rem; flex-wrap: wrap; padding: .4rem .8rem; border-radius: 16px; background: rgba(255,255,255,.95); color: var(--ink); }
-.trace-quest-steps { display: inline-flex; gap: .35rem; flex: none; }
-.trace-quest-step { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .65rem .2rem .3rem; border-radius: 999px; background: #e6eef0; color: var(--ink-2); font-size: 1rem; font-weight: 700; white-space: nowrap; } /* 회색 바탕 위 아직 할 단계: --muted는 4.3:1이라 --ink-2 */
-.trace-quest-step > i { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #fff; font-style: normal; font-weight: 800; }
-.trace-quest-step.now { background: var(--purple); color: #fff; }
-.trace-quest-step.now > i { color: var(--purple); }
-.trace-quest-step.done { background: var(--teal-soft); color: var(--teal-strong); padding-left: .5rem; }
-.trace-quest { width: fit-content; }
-.trace-quest-steps { align-items: center; }
-.trace-quest-steps > svg { color: var(--muted); }
 .tracing-p05 .tracing-stage { flex-direction: column; align-items: stretch; justify-content: center; gap: .5rem; }
 .tracing-p05 .tracing-sequence { flex: 1 1 0; width: 100%; height: auto; max-height: 320px; }
 .tracing-p05 .trace-node .trace-step-number { padding: .05rem .6rem; border-radius: 999px; background: rgba(16,62,67,.08); font-weight: 800; }
@@ -249,11 +238,8 @@ body.on-activity #toast { word-break: keep-all; overflow-wrap: break-word; }
   .trace-wash-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .trace-wash-rail .trace-wash { grid-row: auto; }
   .tracing-p05 .tracing-sequence { max-height: none; }
-  .trace-quest-steps { flex-wrap: wrap; flex: 1 1 100%; }
 }
 @media (max-height: 560px) and (min-width: 641px) {
-  .trace-quest-steps { display: none; }
-  .trace-quest { padding-block: .2rem; }
   .trace-wash-rail .trace-wash { min-height: 48px; }
 }
 
@@ -306,8 +292,6 @@ body.on-activity #toast { word-break: keep-all; overflow-wrap: break-word; }
 .observation-p03 .source-card.obs-next,
 .observation-p03 .target-card.obs-next,
 .observation-p04 .impact-domain.obs-next,
-.tracing-p05.is-finding .scene-step[data-id="-1"]:not(:disabled),
-.tracing-p05.is-finding:has(.scene-step[data-id="-1"]:disabled) button.trace-node,
 .actionbar .btn.next-target { animation: tap-ring 1.6s ease-out infinite; }
 .lab-picture-control[aria-pressed="false"] .lab-touch-mark { color: #fff; background: var(--purple); animation: tap-ring 1.6s ease-out infinite, tap-bounce 1.1s ease-in-out infinite; }
 .reduced .clue-hotspot-mark, .reduced .obs-next, .reduced .scene-step, .reduced .trace-node, .reduced .actionbar .btn.next-target, .reduced .lab-touch-mark, .reduced .trace-wash-try { animation: none; }

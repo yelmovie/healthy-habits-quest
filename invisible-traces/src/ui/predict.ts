@@ -30,14 +30,24 @@ export const canPredict = (s: State) => !!PREDICTS[s.route] && !s.predictions[s.
 const CONCLUDE_MISS: Record<string, string> = { late: '나중에 씻었을 때 흔적이 더 적게 남았나요? 다시 눌러 비교해 봐요.', same: '씻는 때를 바꿔도 남은 흔적 수가 같았나요? 다시 눌러 비교해 봐요.' };
 export const concludeHint = (step: number, id: string) => step <= 1 ? CONCLUDE_MISS[id] ?? '' : step === 2 ? '손 씻는 때마다 「모형 흔적」 수를 비교해요.' : '흐려진 보기는 답이 아니에요.';
 export const CONCLUDE_OUT = 'same';
+export const CONCLUDE_Q = '해 보니 흔적이 가장 적게 남은 때는?';
 
 /** 활동 위의 한 줄: 고르기 전에는 질문과 보기, 고른 뒤에는 내 예상, 끝낸 뒤에는 내 예상과 본 것. conclude면 P05 결론 고르기. */
-export function predictBar(s: State, conclude = false): string {
+export function predictBar(s: State, conclude = false, bare = false): string {
   const p = PREDICTS[s.route];
   if (!p) return '';
-  if (conclude && s.route === 'P05') return `<section class="predict-bar asking" aria-label="해 본 뒤 결론 고르기"><b>${icon('check', 20)}<span>해 보니 흔적이 가장 적게 남은 때는?</span></b><span class="predict-choices">${p.options.map(([id, label]) => { const out = id === CONCLUDE_OUT && missStep('P05:c') >= 3; return `<button type="button" class="btn small${out ? ' obs-ruled-out' : ''}" data-action="conclude" data-id="${id}"${out ? ' disabled' : ''}>${label}</button>`; }).join('')}</span></section>`;
+  if (conclude && s.route === 'P05') return `<section class="predict-bar asking" aria-label="해 본 뒤 결론 고르기">${bare ? '' : `<b>${icon('check', 20)}<span>${CONCLUDE_Q}</span></b>`}<span class="predict-choices">${p.options.map(([id, label]) => { const out = id === CONCLUDE_OUT && missStep('P05:c') >= 3; return `<button type="button" class="btn small${out ? ' obs-ruled-out' : ''}" data-action="conclude" data-id="${id}"${out ? ' disabled' : ''}>${label}</button>`; }).join('')}</span></section>`;
   const mine = p.options.find(([id]) => id === s.predictions[s.route])?.[1];
-  if (canPredict(s)) return `<section class="predict-bar asking" aria-label="해 보기 전에 예상하기"><b>${icon('search', 20)}<span><span class="predict-lead">먼저 예상해요: </span>${p.q}</span></b><span class="predict-choices">${p.options.map(([id, label]) => `<button type="button" class="btn small" data-action="zone-predict" data-id="${id}">${label}</button>`).join('')}</span></section>`;
+  if (canPredict(s)) return `<section class="predict-bar asking" aria-label="해 보기 전에 예상하기">${bare ? '' : `<b>${icon('search', 20)}<span><span class="predict-lead">먼저 예상해요: </span>${p.q}</span></b>`}<span class="predict-choices">${p.options.map(([id, label]) => `<button type="button" class="btn small" data-action="zone-predict" data-id="${id}">${label}</button>`).join('')}</span></section>`;
   if (s.completed.includes(s.route)) return mine ? `<p class="predict-bar seen"><span>내 예상: <b>${mine}</b></span><span>${icon('check', 18)} 해 보니: ${p.seen}</span></p>` : '';
   return mine ? `<p class="predict-bar chosen">내 예상: <b>${mine}</b></p>` : '';
+}
+
+/** P05의 지금 단계: 시작한 곳 찾기 → 예상 → 손 씻는 때 비교 → 결론 → 끝. 미션 카드와 누를 곳 표시가 함께 쓴다. */
+export type TracePhase = 'find' | 'predict' | 'wash' | 'conclude' | 'done';
+export function tracePhase(s: State, conclude: boolean): TracePhase {
+  if (s.timeline.source !== 'book') return 'find';
+  if (conclude) return 'conclude';
+  if (s.completed.includes('P05')) return 'done';
+  return canPredict(s) ? 'predict' : 'wash';
 }

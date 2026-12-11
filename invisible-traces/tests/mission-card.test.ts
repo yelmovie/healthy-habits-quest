@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { fresh } from '../src/simulation/model';
+import type { View } from '../src/ui/render';
+import { missionCard, TRACE_PROBLEM, LAB_PROBLEMS } from '../src/ui/mission-card';
+import { tracingPages } from '../src/ui/stages-tracing';
+import { nextInstruction } from '../src/ui/learning-guidance';
+import { PREDICTS } from '../src/ui/predict';
+
+// render.ts는 CSS를 함께 불러와서 여기서는 필요한 값만 채운 화면 상태를 쓴다.
+const viewFresh = (): View => ({ lab: 'contact', clue: '', effect: '', replacement: '', action: '', conclude: false, playing: false, autoMode: '', labPreview: null, demoStep: 0 } as View);
+const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+const count = (html: string, part: string) => html.split(part).length - 1;
+/** 카드에서 문제와 할 일 두 줄만(보기 단추는 뺀다). */
+const lines = (html: string) => text(html.match(/<div class="mission-lines">[\s\S]*?<\/div>/)![0]);
+
+test('미션 카드는 미션 3(P05·P06)에만 있고, 단계마다 문제와 할 일을 한 줄씩 보여 준다', () => {
+  const s = fresh(), v = viewFresh();
+  s.route = 'P03'; assert.equal(missionCard(s, v), '');
+  s.route = 'P05';
+  for (const step of ['find', 'predict', 'wash', 'conclude', 'done']) {
+    if (step === 'predict') s.timeline.source = 'book';
+    if (step === 'wash') { s.predictions.P05 = 'late'; s.timeline.tried = [4.5]; }
+    if (step === 'conclude') { s.completed.push('P05'); v.conclude = true; }
+    if (step === 'done') v.conclude = false;
+    const card = missionCard(s, v);
+    assert.match(card, new RegExp(`data-phase="${step}"`));
+    assert.equal(count(card, 'class="mission-problem'), 1, step);
+    assert.equal(count(card, 'class="next-instruction"'), 1, step);
+    assert.ok(card.includes(nextInstruction(s, v)), `${step}: 할 일은 nextInstruction 한 곳에서 온다`);
+    assert.equal(count(card, 'aria-current="step"'), step === 'done' ? 0 : 1, step);
+    assert.equal(/data-action="(zone-predict|conclude)"/.test(card), step === 'predict' || step === 'conclude', `${step}: 보기 단추`);
+  }
+});
+
+test('문제와 할 일은 답을 말하지 않는다', () => {
+  const s = fresh(), v = viewFresh(); s.route = 'P05';
+  assert.doesNotMatch(TRACE_PROBLEM, /책/);
+  for (const tick of [5, 0]) { s.timeline.tick = tick; assert.doesNotMatch(lines(missionCard(s, v)), /책|학생 A의 손|공|문손잡이/); }
+  // 손 씻는 때: 결론을 고르기 전까지 어느 때가 가장 적은지 말하지 않는다.
+  s.timeline.source = 'book';
+  const early = PREDICTS.P05.options.find(([id]) => id === 'early')![1];
+  for (const tried of [[], [4.5], [4.5, 1.5]]) { s.timeline.tried = tried; assert.ok(!lines(missionCard(s, v)).includes(early)); assert.doesNotMatch(lines(missionCard(s, v)), /일찍|먼저 씻|만지기 전/); }
+  s.completed.push('P05'); v.conclude = true;
+  assert.ok(!lines(missionCard(s, v)).includes(early));
+  // 실험: 방법(옷소매·환기·점검 표시·덜기 도구)은 직접 해 본 뒤 결과 글에서 처음 나온다.
+  assert.doesNotMatch(LAB_PROBLEMS.droplet, /옷소매|가리|예절/);
+  assert.doesNotMatch(LAB_PROBLEMS.water, /정수기|점검/);
+  assert.doesNotMatch(LAB_PROBLEMS.saliva, /덜기 도구|집게|내 접시/);
+  assert.doesNotMatch(LAB_PROBLEMS.synthesis, /옷소매|가리|예절|창문|환기|손 씻/);
+  s.route = 'P06'; v.lab = 'synthesis'; v.conclude = false;
+  for (const picked of [[], ['ventilation']]) { s.labs.synthesis = picked; assert.doesNotMatch(lines(missionCard(s, v)), /옷소매|창문|환기|손 씻/); }
+});
+
+test('누를 곳 표시는 후보 모두에 똑같이 붙는다(답만 가리키지 않는다)', () => {
+  const s = fresh(), v = viewFresh(); s.route = 'P05';
+  // 여섯 곳이 다 보일 때는 되감기 하나만, 처음으로 되감은 뒤에는 카드 여섯 장 모두.
+  let page = tracingPages(s, v);
+  assert.equal(count(page, 'data-kind="rewind"'), 1); assert.equal(count(page, 'class="cue-hand"'), 1); assert.equal(count(page, 'playback-toggle'), 0);
+  s.timeline.tick = 2; page = tracingPages(s, v);
+  assert.equal(count(page, 'data-kind="rewind"'), 1); assert.equal(count(page, 'playback-toggle'), 1, '도중에는 자동재생도 쓸 수 있다');
+  s.timeline.tick = 0; page = tracingPages(s, v);
+  assert.equal(count(page, 'data-kind="rewind"'), 0); assert.equal(count(page, 'class="cue-hand"'), 6);
+  // 손 씻는 때: 예상을 고른 뒤, 안 해 본 때 모두.
+  s.timeline.source = 'book'; s.timeline.tick = 5;
+  assert.equal(count(tracingPages(s, v), 'tried cue') + count(tracingPages(s, v), ' cue" style'), 0, '예상을 고르기 전에는 손 씻기 단추를 가리키지 않는다');
+  s.predictions.P05 = 'same'; page = tracingPages(s, v);
+  assert.equal(count(page, ' cue" style'), 4);
+  s.timeline.tried = [4.5]; assert.equal(count(tracingPages(s, v), ' cue" style'), 3);
+  // 실험: 물 두 컵 모두, 「모아 보기」 세 그림 모두.
+  s.route = 'P06'; v.lab = 'water';
+  assert.equal(count(tracingPages(s, v), 'class="cue-hand"'), 2);
+  v.lab = 'synthesis'; page = tracingPages(s, v);
+  assert.equal(count(page, 'data-action="synthesis"'), 3); assert.equal(count(page, 'aria-pressed="false"'), 3); assert.equal(count(page, 'class="lab-touch-mark"'), 3);
+});
+
+test('실험 탭은 카드의 순서 줄이고, 「모아 보기」를 먼저 끝내면 남은 실험 탭을 누를 곳으로 알린다', () => {
+  const s = fresh(), v = viewFresh(); s.route = 'P06'; v.lab = 'droplet';
+  let card = missionCard(s, v);
+  for (const id of ['droplet', 'air', 'water', 'saliva', 'synthesis']) assert.equal(count(card, `data-action="lab" class="btn lab-tab`) + count(card, `data-id="${id}"`) > 0, true, id);
+  assert.equal(count(card, 'data-action="lab"'), 5); assert.equal(count(card, 'data-id="contact"'), 0);
+  assert.equal(count(card, ' cue"'), 0);
+  v.lab = 'synthesis'; s.labs.synthesis = ['ventilation', 'coughEtiquette']; s.labs.done = ['contact', 'droplet', 'air'];
+  card = missionCard(s, v);
+  assert.equal(count(card, ' cue"'), 2, '물·침 탭');
+  assert.match(lines(card), /안 한 실험/);
+});
