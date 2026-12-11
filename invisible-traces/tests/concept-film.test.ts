@@ -24,3 +24,11 @@ test('개념 영상: 안내 문구의 길이가 HyperFrames 소스 길이와 맞
   assert.equal(label, Math.floor(seconds));
   assert.match(recall, new RegExp(`${label}초 영상`));
 });
+
+test('개념 영상: 결과를 보여 주므로 침방울 실험을 해 본 뒤에만 연구 기록에서 열린다', () => {
+  const recall = read('src/ui/concept-recall.ts');
+  assert.match(recall, /conceptRecall\(dropletDone:boolean\)/);
+  assert.match(recall, /\$\{dropletDone\?`<figure class="science-recall-film">/);
+  assert.match(recall, /science-recall-locked/);
+  assert.match(read('src/ui/render.ts'), /conceptRecall\(s\.labs\.done\.includes\('droplet'\)\)/);
+});
