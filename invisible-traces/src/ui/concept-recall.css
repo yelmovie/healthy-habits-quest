@@ -2,3 +2,4 @@
 
 .science-recall-film{margin:0 14px 14px;padding:10px;background:#fffdf4;border:1px solid #d8dfcd;border-radius:14px}.science-recall-film video{display:block;width:100%;aspect-ratio:16/9;height:auto;border-radius:10px;background:#f6fbfb}.science-recall-film figcaption{margin-top:8px;font-size:18px;font-weight:600;line-height:1.45;color:#234f43}.science-recall-film figcaption strong{font-weight:800}.science-recall-film figcaption span{display:block;margin-top:2px;color:#536b61;font-weight:700}
 .science-recall-locked{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;line-height:1.45;color:#536b61}.science-recall-locked svg{flex:none}
+.science-recall-scenes article.science-recall-wait{background:#f3f5ef;border-style:dashed}.science-recall-wait .science-recall-locked{margin-top:10px}
