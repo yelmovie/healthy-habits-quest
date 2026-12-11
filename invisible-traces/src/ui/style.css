@@ -164,6 +164,7 @@ button:disabled, button[disabled] { cursor: not-allowed; }
 .brand > span:last-child { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
 .brand small { color: var(--muted); font-weight: 600; font-size: 1rem; }
 .brand-mark { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 14px; background: var(--ink); color: #7ff0e4; }
+.topbar-nav { justify-self: start; display: flex; align-items: center; gap: 8px; min-width: 0; }
 .header-center { justify-self: center; }
 .tools { justify-self: end; display: flex; align-items: center; gap: .5rem; }
 
@@ -207,7 +208,7 @@ body.on-map .topbar, body.on-home .topbar { position: absolute; inset: 0 0 auto;
 body.on-map .topbar > *, body.on-home .topbar > * { pointer-events: auto; }
 body.on-map .brand { padding: .3rem 1rem .3rem .3rem; border: 2px solid #fff; border-radius: 999px; background: rgba(255, 255, 255, .94); box-shadow: var(--map-shadow); }
 body.on-map .header-center .chip { min-height: 44px; padding-inline: 1rem; border: 2px solid #fff; background: rgba(255, 255, 255, .94); box-shadow: var(--map-shadow); }
-body.on-map .tools .icon-btn, body.on-home .tools .icon-btn { border-color: #fff; background: rgba(255, 255, 255, .94); box-shadow: var(--map-shadow); }
+body.on-map .tools .icon-btn, body.on-map .topbar-nav .icon-btn, body.on-home .tools .icon-btn { border-color: #fff; background: rgba(255, 255, 255, .94); box-shadow: var(--map-shadow); }
 .map-page { position: relative; flex: 1; min-height: var(--app-h); overflow: hidden; background: var(--ink); }
 body.on-map, body.on-home { --map-shadow: 0 3px 0 rgba(16, 62, 67, .28), 0 8px 18px rgba(16, 62, 67, .18); }
 #pixel-map { position: absolute; inset: 0; background-position: center; background-size: cover; cursor: pointer; }

@@ -23,9 +23,11 @@ export function header(s:State,sandbox:boolean,cards=''){
  const page=PAGES.find(p=>p.id===s.route);
  const onMap=s.route==='C01';
  const tools=`${sandbox&&!onMap?btn(`${icon('undo',20)}<span>본편 복귀</span>`,'exit-replay','small','aria-label="본편 복귀"'):''}${s.route!=='C00'&&!onMap?`<button class="icon-btn" data-action="records" aria-label="연구 기록">${icon('file')}</button>`:''}${cards}<button class="icon-btn" data-action="sound" aria-label="${soundOn(s)?'소리 끄기':'소리 켜기'}" aria-pressed="${soundOn(s)}">${icon(soundOn(s)?'sound':'mute')}</button><button class="icon-btn" data-action="settings" aria-label="설정">${icon('settings')}</button>`;
- if(page)return `<header class="topbar activity-topbar"><button class="icon-btn" data-action="map" aria-label="조사 지도로 돌아가기">${icon('map',22)}</button><div class="activity-heading"><span class="activity-mission">미션 ${Number(page.stage.slice(1))} / 5</span><h1>${page.name}</h1></div><nav class="tools" aria-label="공통 도구">${tools}</nav></header>`;
+ // 좌측 상단: 홈 → 되돌아가기(브라우저 뒤로 가기와 같은 처리) → 지도. 지도 화면에는 지도 버튼을 그리지 않는다.
+ const back=`<button class="icon-btn" data-action="back" aria-label="되돌아가기">${icon('back',22)}</button>`;
+ if(page)return `<header class="topbar activity-topbar"><div class="topbar-nav"><button class="icon-btn" data-action="home" aria-label="처음 화면으로">${icon('home',22)}</button>${back}<button class="icon-btn" data-action="map" aria-label="조사 지도로 돌아가기">${icon('map',22)}</button></div><div class="activity-heading"><span class="activity-mission">미션 ${Number(page.stage.slice(1))} / 5</span><h1>${page.name}</h1></div><nav class="tools" aria-label="공통 도구">${tools}</nav></header>`;
  if(s.route==='C00')return `<header class="topbar title-topbar"><nav class="tools" aria-label="공통 도구">${tools}</nav></header>`;
- return `<header class="topbar map-topbar"><button class="brand" data-action="home" aria-label="메인으로"><span class="brand-mark">${icon('home',24)}</span><span>처음 화면</span></button><div class="header-center">${sandbox?chip('flask','다시 실험','purple'):''}</div><nav class="tools" aria-label="공통 도구">${tools}</nav></header>`;
+ return `<header class="topbar map-topbar"><div class="topbar-nav"><button class="brand" data-action="home" aria-label="메인으로"><span class="brand-mark">${icon('home',24)}</span><span>처음 화면</span></button>${back}</div><div class="header-center">${sandbox?chip('flask','다시 실험','purple'):''}</div><nav class="tools" aria-label="공통 도구">${tools}</nav></header>`;
 }
 // 그림 속 빛나는 자리(%)에 맞춰 신호가 깜빡인다.
 const TITLE_SIGNALS=[['purple',26.2,43.6],['blue',50.7,52.8],['amber',78,51.6],['orange',82.6,75.5]] as const;

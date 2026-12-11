@@ -2,7 +2,7 @@
 body.on-activity { height: var(--app-h); min-height: 0; overflow: hidden; }
 .on-activity #app { display: grid; grid-template-rows: auto minmax(0,1fr); height: var(--app-h); min-height: 0; }
 .on-activity #app:has(.storage-warning) { grid-template-rows: auto auto minmax(0,1fr); }
-.activity-topbar { position: static; grid-template-columns: 44px minmax(0,1fr) auto; gap: 12px; height: 64px; padding-inline: 20px; }
+.activity-topbar { position: static; grid-template-columns: auto minmax(0,1fr) auto; gap: 12px; height: 64px; padding-inline: 20px; }
 .activity-topbar .icon-btn { width: 44px; height: 44px; }
 .activity-heading { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .activity-heading h1 { font-size: 1.4rem; line-height: 1.25; }
@@ -32,7 +32,7 @@ body.on-activity { height: var(--app-h); min-height: 0; overflow: hidden; }
 .question-dialog-card { display: flex; flex-direction: column; align-items: flex-start; border-radius: 12px; text-align: left; padding: 12px; }
 .question-dialog-card > span { font-weight: 500; color: var(--ink-2); }
 @media (min-width: 768px) and (min-height: 600px) {
- .activity-topbar { grid-template-columns: 48px minmax(0, 1fr) auto; }
+ .activity-topbar { grid-template-columns: auto minmax(0, 1fr) auto; }
  .activity-topbar .icon-btn, .activity-layout .activity-info { width: 48px; height: 48px; }
  .activity-layout :is(button, select, input[type="range"]) { min-height: 48px; }
 }
