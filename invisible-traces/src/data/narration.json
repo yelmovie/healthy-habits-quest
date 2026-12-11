@@ -700,6 +700,11 @@
     "src": "assets/audio/voices/el-hint-10.mp3"
   },
   {
+    "id": "hint-55",
+    "text": "흐려진 그림은 답이 아니에요.",
+    "src": "assets/audio/voices/el-hint-55.mp3"
+  },
+  {
     "id": "hint-11",
     "text": "단서와 같은 일이 그려진 쪽을 골라요.",
     "src": "assets/audio/voices/el-hint-11.mp3"
@@ -788,6 +793,21 @@
     "id": "hint-28",
     "text": "체육 활동 공간에는 먹기 전에 손을 깨끗이 하는 행동이 어울려요.",
     "src": "assets/audio/voices/el-hint-28.mp3"
+  },
+  {
+    "id": "hint-59",
+    "text": "교실 칸이 비어 있어요. 교실에 놓을 수 있는 카드를 찾아봐요.",
+    "src": "assets/audio/voices/el-hint-59.mp3"
+  },
+  {
+    "id": "hint-60",
+    "text": "「개인 물품 사용」으로는 음식에 닿는 숟가락이 바뀌지 않아요.",
+    "src": "assets/audio/voices/el-hint-60.mp3"
+  },
+  {
+    "id": "hint-61",
+    "text": "「개인 물품 사용」으로는 공을 만진 손이 바뀌지 않아요.",
+    "src": "assets/audio/voices/el-hint-61.mp3"
   },
   {
     "id": "hint-29",
@@ -913,5 +933,25 @@
     "id": "hint-53",
     "text": "숟가락에서 음식으로 가는 흔적은 음식을 덜어 먹을 때 달라져요.",
     "src": "assets/audio/voices/el-hint-53.mp3"
+  },
+  {
+    "id": "hint-54",
+    "text": "어두워진 쪽에는 신호가 없어요. 밝은 쪽을 살펴봐요.",
+    "src": "assets/audio/voices/el-hint-54.mp3"
+  },
+  {
+    "id": "hint-56",
+    "text": "흐려진 물건에서는 흔적이 시작되지 않았어요.",
+    "src": "assets/audio/voices/el-hint-56.mp3"
+  },
+  {
+    "id": "hint-57",
+    "text": "아직 눌러 보지 않은 때가 있어요. 눌러서 남은 흔적 수를 비교해요.",
+    "src": "assets/audio/voices/el-hint-57.mp3"
+  },
+  {
+    "id": "hint-58",
+    "text": "흐려진 장소에는 놓을 수 없어요.",
+    "src": "assets/audio/voices/el-hint-58.mp3"
   }
 ]

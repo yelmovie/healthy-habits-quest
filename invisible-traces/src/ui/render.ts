@@ -50,13 +50,15 @@ export function map(s:State,v:View){const {open,done,next}=mapStatus(s,v);const 
  const ability=(action:string,image:string,name:string,unlocked:boolean,when:string)=>`<button class="map-ability" data-action="${action}" aria-disabled="${!unlocked}" aria-label="${name}${unlocked?'':`, ${when} 열려요`}" title="${name}">${art(image,'map-ability-art')}${unlocked?'':art('badge-lock','map-ability-lock')}</button>`;
  const abilities=`<section class="map-abilities" aria-label="탐정 도구">${ability('map-light','btn-light','형광 손전등으로 손자국 비추기',done[0],'첫 미션을 마치면')}${ability('map-lens','btn-lens','돋보기로 발자국 따라가기',done[2],'미션 3을 마치면')}</section>`;
  return `<main class="map-page"><div id="pixel-map" role="application" aria-label="학교를 비스듬히 내려다보는 픽셀 지도. 장소 이름표나 길을 누르면 걸어가요. 방향키로도 걷고 Enter로 들어가요." style="background-image:url(${asset('school')})"></div><div class="map-places">${PLACES.map(label).join('')}</div><p class="map-status" role="status"></p>${abilities}<aside class="map-next" aria-label="지도 보기와 다음 조사"><div class="map-view-tools">${btn(icon('hand',24),'map-hand','small map-icon-tool','aria-label="손으로 지도 움직이기" title="손으로 지도 움직이기" aria-pressed="false"')}${btn(icon('map',24),'map-view','small map-icon-tool',`aria-label="${v.mapOverview?'이전 지도 보기로 돌아가기':'지도 한눈에 보기'}" title="${v.mapOverview?'이전 지도 보기로 돌아가기':'지도 한눈에 보기'}" aria-pressed="${v.mapOverview}"`)}</div>${next>=0?`${btn(`${nextPlace.to} 가기 ${icon('arrow',20)}`,'stage','primary map-next-cue',`data-id="${next+1}"`)}`:`${btn(`연구 기록 보기 ${icon('arrow',20)}`,'records','primary')}`}</aside></main>`;}
+// 다 마친 활동의 주 버튼: 「다음」 대신 다음에 할 일을 말한다.
+const NEXT_LABEL:Record<string,string>={P01:'현장 조사하기',P02:'단서 분석하기',P03:'영향 살펴보기',P04:'시간 되감기',P05:'경로 실험하기',P06:'조건 실험하기',P07:'두 하루 비교하기',P08:'작전 세우기',P09:'계획 실천하기'};
 export function shell(s:State,v:View,content:string){
  const done=s.completed.includes(s.route);
  const following=PAGES.find(p=>p.id===s.route)?.next;
  const lab=s.route==='P06'&&s.labs.done.includes(v.lab)?nextLab(s):undefined;
  let advance='';
- if(s.route!=='P10'&&done)advance=btn(`${following==='C01'?'조사 지도':'다음 조사'} ${icon('arrow',20)}`,'next','primary next-target');
- else if(lab&&lab!==v.lab)advance=btn(`${lab==='synthesis'?'모아 보기':'다음 실험'} ${icon('arrow',20)}`,'lab','primary next-target',`data-id="${lab}"`);
+ if(s.route!=='P10'&&done)advance=btn(`${following==='C01'?'조사 지도':NEXT_LABEL[s.route]??'조사 이어 가기'} ${icon('arrow',20)}`,'next','primary next-target');
+ else if(lab&&lab!==v.lab)advance=btn(`${lab==='synthesis'?'모아 보기':`${LABS.find(x=>x.id===lab)?.name??''} 실험하기`} ${icon('arrow',20)}`,'lab','primary next-target',`data-id="${lab}"`);
  else if(s.route==='P09'&&s.strategy.placements.length&&!v.action&&!s.strategy.simulated)advance=btn(`${icon('play',20)}작전 실행`,'simulate','primary');
  // 진행은 글 대신 점으로 보여 준다(글은 화면 낭독기용 이름으로만 남긴다).
  const pips=progressPips(s);

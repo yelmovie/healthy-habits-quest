@@ -9,16 +9,18 @@
 
 /* 알림은 아래 안내 줄 자리에 뜬다(조작 대상과 결과 글을 가리지 않게). 그동안 안내 글 대신 알림을 읽는다. */
 body.on-activity #toast { left: 80px; right: auto; bottom: calc(4px + env(safe-area-inset-bottom)); max-width: min(860px, calc(100% - 290px)); min-height: 48px; padding: .3rem 1rem; line-height: 1.3; display: flex; align-items: center; text-align: left; z-index: 40; }
+/* 알림이 아래 안내 줄을 덮는 동안 그 줄 글은 숨긴다(한 번에 한 안내만). */
+body.on-activity:has(#toast.visible) .next-instruction { visibility: hidden; }
 /* 좁은 화면: 오른쪽 「다음 조사」 버튼 자리를 비워 둔다. */
 @media (max-width: 760px) { body.on-activity #toast { left: 64px; max-width: calc(100% - 64px - 170px); font-size: .95rem; } }
 
 /* 세 번 틀리면 보기를 줄인다: 빠진 보기는 흐리게, 누를 수 없게. */
 .obs-ruled-out { opacity: .32; filter: grayscale(.7); pointer-events: none; }
 .experiment-zone.ruled-out { background: rgba(120,130,140,.28); border-radius: 14px; }
-.strategy-zone.placement-fit { outline: 4px solid var(--teal-action, #0a7069); outline-offset: 2px; animation: polish-pulse 1.2s ease-in-out infinite; }
-.site-scene.obs-hinted .signal-spot { opacity: .8; animation: polish-pulse 1.2s ease-in-out infinite; }
-@keyframes polish-pulse { 50% { filter: brightness(1.25); } }
-.reduced .strategy-zone.placement-fit, .reduced .site-scene.obs-hinted .signal-spot { animation: none; }
+/* P01 세 번째: 신호가 없는 쪽 절반만 어둡게(신호 자리는 빛내지 않는다). */
+.site-scene:is(.obs-half-left, .obs-half-right) .obs-site-visual::after { content: ''; position: absolute; top: 0; bottom: 0; z-index: 2; width: 50%; background: rgba(28, 22, 52, .55); pointer-events: none; }
+.site-scene.obs-half-left .obs-site-visual::after { right: 0; }
+.site-scene.obs-half-right .obs-site-visual::after { left: 0; }
 
 /* P02: 단서는 그림 안에 그려져 있고, 표시는 그 자리의 돋보기 하나다. */
 .clue-hotspot { width: 56px; height: 56px; }
@@ -190,7 +192,7 @@ body.on-activity #toast { word-break: keep-all; overflow-wrap: break-word; }
 .tracing-p05 { grid-template-rows: auto minmax(0, 1fr) auto; }
 .trace-quest { display: flex; align-items: center; gap: .4rem .8rem; flex-wrap: wrap; padding: .4rem .8rem; border-radius: 16px; background: rgba(255,255,255,.95); color: var(--ink); }
 .trace-quest-steps { display: inline-flex; gap: .35rem; flex: none; }
-.trace-quest-step { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .65rem .2rem .3rem; border-radius: 999px; background: #e6eef0; color: var(--muted); font-size: 1rem; font-weight: 700; white-space: nowrap; }
+.trace-quest-step { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .65rem .2rem .3rem; border-radius: 999px; background: #e6eef0; color: var(--ink-2); font-size: 1rem; font-weight: 700; white-space: nowrap; } /* 회색 바탕 위 아직 할 단계: --muted는 4.3:1이라 --ink-2 */
 .trace-quest-step > i { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #fff; font-style: normal; font-weight: 800; }
 .trace-quest-step.now { background: var(--purple); color: #fff; }
 .trace-quest-step.now > i { color: var(--purple); }

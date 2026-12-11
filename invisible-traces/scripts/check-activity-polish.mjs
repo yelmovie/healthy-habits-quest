@@ -95,7 +95,7 @@ try {
       const texts = [];
       for (let i = 0; i < 3; i++) { await page.mouse.click(box.x + box.width * .92, box.y + box.height * .08); texts.push(await note(`P01-miss-${i + 1}`, i === 2)); }
       ladder('P01', texts);
-      if (!await page.locator('.site-scene.obs-hinted').count()) problems.push('P01: 세 번 틀려도 자리가 빛나지 않음');
+      if (!await page.locator('.site-scene:is(.obs-half-left, .obs-half-right)').count()) problems.push('P01: 세 번 틀려도 신호 없는 쪽이 어두워지지 않음');
     }
     await page.mouse.click(box.x + box.width * spot[0] / 100, box.y + box.height * spot[1] / 100); await page.waitForTimeout(160);
   }
@@ -125,7 +125,8 @@ try {
   const p03 = [];
   for (const wrong of ['meal', 'respiratory', 'shared-environment']) { await link('CL02', wrong); p03.push(await note(`P03-wrong-${wrong}`, wrong !== 'respiratory')); }
   ladder('P03', p03);
-  if (await page.locator('.target-card.obs-ruled-out').count() !== 2) problems.push('P03: 세 번 틀린 뒤 보기가 두 개로 줄지 않음');
+  // 세 번째 도움은 틀린 보기 하나만 지운다(두 개를 지워 둘만 남기면 답을 좁혀 주는 셈).
+  if (await page.locator('.target-card.obs-ruled-out').count() !== 1) problems.push('P03: 세 번 틀린 뒤 틀린 보기 하나만 지우지 않음');
   await click('[data-action="link-target"][data-id="contact"]');
   for (const [c, t] of [['CL03', 'contact'], ['CL01', 'shared-environment'], ['CL05', 'respiratory'], ['CL04', 'meal']]) await link(c, t);
   await note('P03-done', true); await next('P04');
@@ -146,13 +147,17 @@ try {
   const p05 = [];
   for (const wrong of ['ball', 'door', 'studentB']) { await click(`[data-action="source"][data-id="${wrong}"]`); p05.push(await note(`P05-source-${wrong}`)); }
   ladder('P05 시작한 곳', p05);
-  if ((await save()).timeline.tick !== 0) problems.push('P05: 세 번 틀려도 처음으로 되감기지 않음');
+  // 세 번째 도움은 틀린 물건 하나만 흐리게 지운다. 처음(정답이 홀로 빛나는 때)으로 대신 되감지 않는다.
+  if ((await save()).timeline.tick === 0) problems.push('P05: 세 번 틀리면 처음으로 되감아 정답을 보여 줌');
+  if (await page.locator('[data-action="source"].obs-ruled-out').count() !== 1) problems.push('P05: 세 번 틀려도 틀린 물건 하나를 지우지 않음');
   await click('[data-action="source"][data-id="book"]');
   await predict('P05', 'late');
   const late = [];
   for (const tick of ['4.5', '3.5', '2.5']) { await click(`[data-action="intervene"][data-id="${tick}"]`); late.push(await note(`P05-late-${tick}`, tick !== '3.5')); }
   ladder('P05 손 씻는 때', late);
-  if (!await page.locator('[data-action="intervene"][data-id="1.5"].next-target').count()) problems.push('P05: 늦은 때만 세 번 골라도 이른 때를 가리키지 않음');
+  // 정답(가장 이른 때)을 빛내지 않는다. 남은 때가 있다는 말만 한다.
+  if (await page.locator('[data-action="intervene"].next-target').count()) problems.push('P05: 늦은 때만 세 번 고르면 이른 때를 빛내 정답을 알려 줌');
+  if (!/아직 눌러 보지 않은 때/.test(late.at(-1) || '')) problems.push('P05: 세 번째 도움이 남은 때를 찾게 하지 않음');
   await reloadOn('P05');
   await click('[data-action="intervene"][data-id="1.5"]');
   if (!/책에만/.test(await note('P05-done', true))) problems.push('P05: 이른 손 씻기 뒤 본 것을 되짚지 않음');
@@ -206,7 +211,7 @@ try {
   const sites = [];
   for (let i = 0; i < 3; i++) { await place('ventilation', 'gym'); sites.push(await note(`P09-site-${i + 1}`, i === 2)); }
   ladder('P09 장소', sites);
-  if (!await page.locator('.strategy-zone.placement-fit').count()) problems.push('P09: 세 번 틀린 뒤 놓을 장소가 빛나지 않음');
+  if (await page.locator('.strategy-zone.obs-ruled-out').count() !== 1) problems.push('P09: 세 번 틀린 뒤 놓을 수 없는 장소 하나가 흐려지지 않음');
   await click('[data-action="strategy-action"][data-id="ventilation"]');
   const plans = [];
   for (const [action, site] of [['portionFood', 'cafeteria'], ['washHands', 'gym'], ['personalItems', 'gym']]) { await place(action, site); await click('[data-action="simulate"]'); plans.push(await note(`P09-plan-${plans.length + 1}`, true)); }

@@ -34,9 +34,9 @@ export const WHYS: Record<string, readonly [why: string, how: string]> = {
     '카드에 적힌 일이 누구에게 생기는지 그림에서 골라요.'],
   P05: ['처음 있던 곳과 옮겨 간 순서를 알면 어디에서 끊을 수 있는지 보여요.',
     '① 시간을 거꾸로 돌려 흔적이 시작된 곳을 찾아요. ② 학생 A가 손 씻는 때를 바꿔 남는 흔적을 비교해요.'],
-  P06: ['옮겨 가는 길마다 막는 방법이 달라요.',
+  P06: ['옮겨 가는 길이 다르면 막는 방법도 다를까요?',
     '실험을 하나씩 열고, 그림을 눌러 바꾸기 전과 후를 비교해요.'],
-  P07: ['딱 하나만 바꿔야 무엇 때문에 달라졌는지 알 수 있어요.',
+  P07: ['여러 가지를 한꺼번에 바꾸면 무엇 때문에 달라졌는지 알 수 있을까요?',
     '그림에서 바꿀 행동 하나를 고르고, 어떻게 될지 먼저 예상해요.'],
   P08: ['다른 점이 행동 하나뿐이라, 달라진 곳이 내 생각의 증거가 돼요.',
     '시간을 움직여 B에서 달라진 곳을 찾고, 어떻게 달라졌는지 골라요.'],
@@ -54,7 +54,7 @@ export function missionBrief(s: State): string {
   const page = PAGES.find(p => p.id === s.route);
   if (!page || !WHYS[s.route]) return '';
   return `<div class="mission-brief"><span class="mission-brief-face" style="background-image:url(${asset('dialogue/recorder')})" aria-hidden="true"></span>
-  <header class="guide-head"><div class="eyebrow">조사 수첩</div><h2>${page.name}</h2></header>
+  <header class="guide-head"><div class="eyebrow">조사 수첩</div></header>
   <p class="guide-brief">${BRIEFS[s.route]}</p>
   <p class="brief-why"><b>왜 해요?</b>${WHYS[s.route][0]}</p>
   <div class="modal-actions"><button class="btn primary" data-modal="close">조사 시작</button></div></div>`;
@@ -93,7 +93,7 @@ export function nextInstruction(s: State, v: View): string {
     case 'P04': return '카드 속 일이 누구에게 생길지 그림을 골라요.';
     case 'P05':
       if (s.timeline.source !== 'book') return s.timeline.tick > 0 ? '◀ 를 눌러 처음(사건 0)까지 되감아요.' : '처음 흔적이 보이는 물체를 눌러요.';
-      return s.timeline.tried.length === 0 ? '학생 A가 손 씻는 때를 눌러 봐요.' : '다른 때도 눌러 남은 흔적을 비교해요.';
+      return s.timeline.tried.length === 0 ? '언제 씻을지 하나 골라 눌러 봐요.' : '다른 때도 눌러 남은 흔적을 비교해요.';
     case 'P06': {
       if (v.lab === 'synthesis') return '닫힌 교실에서 기침이 나요. 바꿀 그림 두 곳을 눌러요.';
       if (s.labs.done.includes(v.lab) || v.lab === 'contact') return '그림을 다시 보거나 다음 실험으로 가요.';
@@ -132,12 +132,12 @@ export function nextInstruction(s: State, v: View): string {
 
 export function recheckInstruction(s: State, v: View): string {
   switch(s.route) {
-    case 'P02': return '그림 속 단서를 다시 눌러 그 장소와 행동을 살펴봐요. 같은 흔적이 앞 장소와 다음 장소에서도 이어지는지 찾아 비교해요.';
-    case 'P03': case 'P04': return '카드를 눌러 관찰 문장을 다시 읽어요. 고른 생활 장면에서 같은 변화가 있는지 살펴봐요.';
-    case 'P05': case 'P08': return '시간 막대를 움직여 앞뒤 장면의 같은 곳을 봐요. 흔적이 나타난 곳과 사라진 곳을 비교해요.';
-    case 'P06': return '살펴본 실험의 처음과 결과를 비교해요. 어떤 조건을 바꿨고 흔적이 어디까지 남았는지 확인해요.';
-    case 'P07': return '두 하루의 조건을 다시 읽어요. 내가 바꾼 행동이 어느 장면에 영향을 줄지 생각해요.';
-    case 'P09': return '작전 실행 뒤 남은 연결을 봐요. 장소와 행동 카드를 다시 눌러 어떤 연결이 유지됐는지 비교해요.';
+    case 'P02': return '같은 흔적이 앞 장소와 다음 장소에서도 이어지는지 단서를 다시 눌러 비교해요.';
+    case 'P03': case 'P04': return '카드를 다시 읽고, 고른 그림에 같은 일이 있는지 살펴봐요.';
+    case 'P05': case 'P08': return '시간 막대를 움직여 흔적이 나타난 곳과 사라진 곳을 비교해요.';
+    case 'P06': return '무엇을 바꿨는지, 흔적이 어디까지 남았는지 처음과 결과를 비교해요.';
+    case 'P07': return '내가 바꾼 행동이 어느 장면에 영향을 줄지 생각해요.';
+    case 'P09': return '작전 실행 뒤 흔적이 남은 장소 그림을 다시 봐요.';
     default: return nextInstruction(s,v);
   }
 }
@@ -150,7 +150,6 @@ export function learningGuide(s: State, v?: View): string {
   const concept = s.route === 'P03' ? '창문 닫힘은 경로가 아니라 공기 흐름에 영향을 주는 조건이에요.' : page.concept.description;
   const reviewed = s.completed.includes(s.route);
   return `<header class="guide-head"><h2>관찰 힌트</h2></header>
-  <p class="guide-brief">${BRIEFS[s.route] ?? ''}</p>
   ${whyLines(s.route)}
   ${v ? `<p class="guide-goal">${recheckInstruction(s, v)}</p>` : ''}
   <details class="learning-standards"><summary>그림을 읽는 약속</summary><p>보라색은 옮겨 갈 수 있는 흔적을 나타내는 모형이에요. 실제 병원체나 감염 여부·확률을 나타내지 않아요.</p>${modelNote}</details>

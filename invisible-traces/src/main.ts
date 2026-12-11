@@ -182,7 +182,7 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
  case 'link-target':if(!view.clue){notify('먼저 연결할 단서를 골라주세요.');return;}linkRelation(view.clue,id);return;
  case 'select-effect':view.effect=id;view.focus='domains';render();return;
  case 'impact-domain':linkImpact(id);return;
- case 'source':if(id==='book'){clearMisses(HINT_KEYS.source);sound('place');update(s=>s.timeline.source=id);return;}{const step=miss(HINT_KEYS.source);update(s=>{s.timeline.source=id;if(step===3)s.timeline.tick=0;});wrong(sourceHint(step,id));}return;
+ case 'source':if(id==='book'){clearMisses(HINT_KEYS.source);sound('place');update(s=>s.timeline.source=id);return;}{const step=miss(HINT_KEYS.source);update(s=>s.timeline.source=id);wrong(sourceHint(step,id));}return;
  case 'intervene':{sound('water');update(s=>tryIntervention(s,Number(id)));washFeedback(Number(id));}return;
  case 'timeline-play':play('timeline');return;
  case 'comparison-play':play('comparison');return;

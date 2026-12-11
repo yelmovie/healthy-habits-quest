@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DATA } from '../src/data/game';
 import { derive, fixtureFor, planResult, sanitize } from '../src/simulation/model';
 import { BRIEFS } from '../src/ui/learning-guidance';
-import { RELATION_PICKED, IMPACT_PICKED, SOURCE_PICKED, ZONE_PICKED, EXPLAIN_PICKED, miss, missStep, clearMisses, cluesHint, relationHint, relationPair, relationTarget, impactHint, sourceHint, washHint, zoneHint, explainHint, planHint, scanHint } from '../src/ui/hint-ladder';
+import { RELATION_PICKED, IMPACT_PICKED, SOURCE_PICKED, ZONE_PICKED, EXPLAIN_PICKED, miss, missStep, clearMisses, cluesHint, relationHint, relationRuledOut, relationTarget, impactHint, sourceHint, sourceRuledOut, washHint, zoneHint, explainHint, planHint, scanHint } from '../src/ui/hint-ladder';
 
 const plan = (classroom: string) => [{ actionId: classroom, site: 'classroom' }, { actionId: 'portionFood', site: 'cafeteria' }, { actionId: 'washHands', site: 'gym' }];
 
@@ -29,22 +29,28 @@ test('오답 안내는 단계마다 달라지고 어느 단계도 정답을 말�
   const chosen = ['CL01', 'CL02', 'CL04', 'CL05', 'CL06'];
   const clues = texts([1, 2, 3].map(step => cluesHint(step, chosen)));
   assert.doesNotMatch(clues, /시계|운동화|급식표/); assert.match(cluesHint(3, chosen), /1개.*교실/);
-  // P03: 맞는 생활 상황의 이름을 말하지 않고, 3단계에서 남기는 두 보기에는 맞는 것이 들어 있다.
+  // P03: 맞는 생활 상황의 이름을 말하지 않고, 3단계에서 흐리게 지우는 보기는 틀린 것 하나다.
   for (const clue of DATA.p03.sourceNodes) {
     const hint = texts([1, 2, 3].map(step => relationHint(step, clue)));
     assert.doesNotMatch(hint, /손·물건의 접촉|함께 있는 환경|기침과 주변 공간|음식·식기의 사용/);
-    assert.equal(relationPair(clue).length, 2); assert.ok(relationPair(clue).includes(relationTarget(clue)));
+    assert.notEqual(relationRuledOut(clue), relationTarget(clue));
   }
   for (const link of DATA.p04.links) assert.doesNotMatch(texts([1, 2, 3].map(step => impactHint(step, link.id))), /친구·주변 사람|학급·학교생활/);
   assert.doesNotMatch(texts([1, 2, 3].map(step => sourceHint(step))), /책/);
   assert.doesNotMatch(texts([1, 2, 3].map(washHint)), /공을 만지기 전/);
   assert.doesNotMatch(texts([1, 2, 3].map(step => zoneHint(step, '손 씻기'))), /왼쪽|가운데|오른쪽/);
   texts([1, 2, 3].map(step => explainHint(step))); texts([1, 2, 3].map(scanHint));
-  // P09: 1·2단계는 행동 이름을 말하지 않고, 3단계에서만 절반을 함께 푼다.
+  // 정답 칸을 빛낸다고 말하는 힌트는 없다(틀린 후보를 흐리게 지울 뿐).
+  assert.doesNotMatch([scanHint(3), washHint(3), sourceHint(3)].join(' '), /빛나|빛이|보랏빛이 옅게/);
+  // P05 세 번째 도움은 틀린 물건 하나만 지운다(책도, 방금 고른 것도 아님).
+  for (const node of ['', 'studentA', 'studentC']) { const out = sourceRuledOut(node); assert.notEqual(out, 'book'); assert.notEqual(out, node); }
+  // P09: 1·2단계는 행동 이름을 말하지 않고, 3단계는 맞는 행동 이름 대신 안 맞는 카드 하나를 지운다.
   for (const site of ['classroom', 'cafeteria', 'gym']) {
     const [first, second] = [1, 2].map(step => planHint(step, [site]));
     for (const action of DATA.p09.actions) assert.ok(!first.includes(action.label) && !second.includes(action.label), `${site}: ${action.label}`);
     assert.notEqual(planHint(3, [site]), second);
+    const right = { classroom: ['환기', '기침 예절'], cafeteria: ['음식 덜어 먹기'], gym: ['손 씻기'] }[site]!;
+    for (const label of right) assert.ok(!planHint(3, [site]).includes(label), `${site} 3단계: ${label}`);
   }
 });
 

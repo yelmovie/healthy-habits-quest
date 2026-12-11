@@ -152,13 +152,15 @@ export const strategySceneHint=(site:string)=>SCENE_HINTS[site]??'그 장소에�
 function strategyBoard(s:State,v:View){
  const result=planResult(s.strategy.placements),cost=planCost(s.strategy.placements);
  const activeSite=SITES.find(x=>x.id===v.focus)?.id??SITES[0].id;
+ // 3번째 힌트: 고른 카드를 놓을 수 없는 장소 하나만 흐리게 지운다(놓을 수 있는 곳은 빛내지 않는다).
+ const ruledOut=v.action&&missStep(HINT_KEYS.site(v.action))>=3?SITES.filter(x=>!validPlacement({actionId:v.action,site:x.id})).at(-1)?.id??'':'';
  return `<div class="strategy-activity strategy-planning"><div class="strategy-toolbar"><div class="strategy-energy"><b>${5-cost}<small>/ 5</small></b><span>에너지</span><span class="energy-cells" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i<5-cost?'available':''}"></i>`).join('')}</span></div>${btn(`${icon('people',20)}현장 질문 <b>${3-s.strategy.asked.length}</b>`,'questions','small')}</div>
  <div class="strategy-place-tabs" aria-label="살펴볼 장소">${SITES.map(x=>btn(x.name,'focus',activeSite===x.id?'small selected':'small',`data-id="${x.id}" aria-pressed="${activeSite===x.id}"`)).join('')}</div>
  <div class="strategy-zones">${SITES.map(x=>{
   const placed=s.strategy.placements.filter(p=>p.site===x.id);
   const resolved=s.strategy.simulated&&result.resolved.includes(x.id);
   return `<section class="strategy-zone-card ${x.id===activeSite?'focused':''}">
-    <button class="strategy-zone ${s.strategy.simulated?(resolved?'resolved':'remaining'):''} ${v.action?'placement-ready':''} ${v.action&&missStep(HINT_KEYS.site(v.action))>=3&&validPlacement({actionId:v.action,site:x.id})?'placement-fit':''}" data-action="place" data-id="${x.id}" data-drop="strategy">
+    <button class="strategy-zone ${s.strategy.simulated?(resolved?'resolved':'remaining'):''} ${v.action?'placement-ready':''} ${x.id===ruledOut?'obs-ruled-out':''}" ${x.id===ruledOut?'disabled':''} data-action="place" data-id="${x.id}" data-drop="strategy">
       <span class="strategy-zone-picture">${image(PLAN_SCENES[x.id]??x.image)}<span aria-hidden="true">${icon(v.action?'hand':x.icon,23)}</span></span>
       <span class="strategy-zone-title"><strong>${x.name}</strong>${s.strategy.simulated?icon(resolved?'check':'search',21):''}</span>
     </button>
@@ -215,5 +217,5 @@ function finalPage(s:State,v:View){
 const APPLY_WHY:Record<string,string>={ventilation:'창문이 닫힌 교실에 친구들이 모여 있어요.',coughEtiquette:'교실에서 기침이 나오려고 해요.',portionFood:'자기 숟가락으로 함께 먹는 음식을 떠먹고 있어요.',washHands:'공을 만진 손으로 간식을 집으려고 해요.',personalItems:'운동한 뒤 목이 말라요. 컵 하나를 여럿이 돌려 쓰려고 해요.'};
 
 function realHandwashingGuide(){
- return `<aside class="wash-real-guide" aria-label="실제 손 씻기 그림 안내"><b>실제로는 흐르는 물과 비누로 30초 이상 꼼꼼히 씻어요.</b><ol><li>${icon('drop',30)}<span>물을 적시고<br>비누 거품 내기</span></li><li><span class="wash-guide-pictures">${['wash-palm-20261116','wash-back-20261116','wash-fingers-20261116'].map(name=>image(name)).join('')}</span><span>손바닥·손등·손가락 사이·마주 잡은 손가락을 문질러요.<br>엄지도 돌려 씻고, 손끝과 손톱 밑도 꼼꼼히 씻어요.</span></li><li>${icon('drop',30)}<span>흐르는 물로 헹구고<br>깨끗하게 말리기</span></li></ol></aside>`;
+ return `<aside class="wash-real-guide" aria-label="실제 손 씻기 그림 안내"><b>실제로는 흐르는 물과 비누로 30초 이상 꼼꼼히 씻어요.</b><ol><li>${icon('drop',30)}<span>물을 적시고<br>비누 거품 내기</span></li><li><span class="wash-guide-pictures">${['wash-palm-20261116','wash-back-20261116','wash-fingers-20261116'].map(name=>image(name)).join('')}</span><span>엄지·손끝·손톱 밑까지<br>함께 문질러요.</span></li><li>${icon('drop',30)}<span>흐르는 물로 헹구고<br>깨끗하게 말리기</span></li></ol></aside>`;
 }

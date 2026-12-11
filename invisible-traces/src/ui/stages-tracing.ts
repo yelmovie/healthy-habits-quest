@@ -1,8 +1,8 @@
 import { labAssets } from '../data/lab-assets';
 import { DATA, LABS, NODE_NAMES } from '../data/game';
-import { missStep, HINT_KEYS } from './hint-ladder';
 import { contactAt, EARLY_WASH, type State } from '../simulation/model';
 import { icon } from './icons';
+import { missStep, HINT_KEYS, sourceRuledOut } from './hint-ladder';
 import { btn, image, playbackControls, windowIllustration } from './render-parts';
 export const VISIBLE_LABS = LABS.filter(l => l.id !== 'contact');
 export const nextLab = (s: State): string => VISIBLE_LABS.find(l => !s.labs.done.includes(l.id))?.id ?? 'synthesis';
@@ -26,17 +26,18 @@ export const sceneNumber = (tick: number) => Math.floor(tick + 1e-6);
 export const timeLabel = (tick: number) => `사건 ${sceneNumber(tick)} / 5`;
 /** 지금 시간에 벌어진 일 한 줄. 손 씻는 때를 넣었으면 그 순간도 이야기에 넣는다. */
 export function sceneCaption(tick: number, intervention: number | null = null): string {
+  // 「사건 n」은 바로 옆 시간 표시(#time-label)에 있어 문장에서는 뺀다.
   const n = sceneNumber(tick);
-  const head = n ? `사건 ${n}` : '처음';
-  if (intervention !== null && Math.ceil(intervention) === n) return `${head} · 학생 A가 손을 씻었어요. 그 뒤 ${SCENES[n]}`;
-  return `${head} · ${SCENES[n]}${intervention !== null && tick >= intervention && n < intervention ? ' 그리고 학생 A가 손을 씻었어요.' : ''}`;
+  if (intervention !== null && Math.ceil(intervention) === n) return `학생 A가 손을 씻었어요. 그 뒤 ${SCENES[n]}`;
+  return `${SCENES[n]}${intervention !== null && tick >= intervention && n < intervention ? ' 그리고 학생 A가 손을 씻었어요.' : ''}`;
 }
 function traceStop(s: State, node: string, i: number, trace: Set<string>, avoided: string[]): string {
   const source = s.timeline.source === node;
   const choosingSource = s.timeline.source !== 'book';
+  const out = choosingSource && missStep(HINT_KEYS.source) >= 3 && sourceRuledOut(s.timeline.source) === node;
   const tag = choosingSource ? 'button' : 'div';
   const action = choosingSource ? `data-action="source" data-id="${node}" aria-pressed="${source}"` : '';
-  return `<div class="trace-stop"><${tag} class="trace-node ${trace.has(node)?'has-trace':''} ${source?'source':''} ${avoided.includes(node)?'trace-protected':''}" data-node="${node}" ${action}>
+  return `<div class="trace-stop"><${tag} class="trace-node ${trace.has(node)?'has-trace':''} ${source?'source':''} ${avoided.includes(node)?'trace-protected':''} ${out?'obs-ruled-out':''}" data-node="${node}" ${action} ${out?'disabled':''}>
     <span class="trace-step-number">${i ? `사건 ${i}` : '처음'}</span>
     <span class="trace-object">${nodeImage(i)}</span>
     <b>${node==='door'?'문<wbr>손잡이':NODE_NAMES[node]}</b>
@@ -47,12 +48,11 @@ function traceStop(s: State, node: string, i: number, trace: Set<string>, avoide
 /** 손 씻는 때 줄: 물방울이 카드와 카드 사이(그 일이 벌어진 때)에 놓인다. 해 본 때에는 남은 흔적을 점과 숫자로 남겨 서로 비교한다. */
 function washRail(s: State): string {
   if (s.timeline.source !== 'book') return '';
-  return `<div class="trace-wash-rail" role="group" aria-label="학생 A가 손 씻는 때"><b class="trace-wash-title">${icon('drop', 18)}<span>학생 A가 손 씻는 때</span></b>${DATA.p05.intervention.allowedTicks.map((tick, i) => {
+  return `<div class="trace-wash-rail" role="group" aria-label="학생 A가 손 씻는 때"><b class="trace-wash-title" aria-hidden="true">${icon('drop', 18)}</b>${DATA.p05.intervention.allowedTicks.map((tick, i) => {
     const tried = s.timeline.tried.includes(tick), active = s.timeline.intervention === tick, left = contactAt(5, tick).size;
     // 늦은 때만 세 번 고르면 아직 안 눌러 본 가장 이른 때가 빛난다.
-    const nudge = tick === EARLY_WASH && !tried && missStep(HINT_KEYS.wash) >= 3;
     const timing = interventionNames[i];
-    return `<button type="button" class="trace-wash ${active?'active':''} ${tried?'tried':''} ${nudge?'next-target':''}" style="--slot:${i + 1}" data-action="intervene" data-id="${tick}" aria-label="${timing} 손 씻기${tried?`, 모형 흔적 ${left}곳`:''}" aria-pressed="${active}">
+    return `<button type="button" class="trace-wash ${active?'active':''} ${tried?'tried':''}" style="--slot:${i + 1}" data-action="intervene" data-id="${tick}" aria-label="${timing} 손 씻기${tried?`, 모형 흔적 ${left}곳`:''}" aria-pressed="${active}">
       <span class="trace-wash-when">${icon(tried?'check':'drop', 18)}<span>${timing}</span></span>
       ${tried ? `<span class="trace-wash-left"><span class="trace-dots" aria-hidden="true">${'<i class="on"></i>'.repeat(left)}${'<i></i>'.repeat(6 - left)}</span><span>모형 흔적 ${left}곳</span></span>` : `<span class="trace-wash-left trace-wash-try" aria-hidden="true">${icon('hand', 22)}</span>`}
     </button>`;

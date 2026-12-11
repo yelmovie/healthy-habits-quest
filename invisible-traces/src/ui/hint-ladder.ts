@@ -1,7 +1,7 @@
 import { DATA, SITES, TARGETS, CLUE_NAMES } from '../data/game';
 import { CLUE_RECHECK } from './learning-guidance';
 
-// 틀린 횟수에 따라 안내를 좁힌다: 1번째 다시 볼 곳 → 2번째 비교할 단서 → 3번째 절반을 함께 푼다. 정답은 말하지 않는다.
+// 틀린 횟수에 따라 안내를 좁힌다: 1번째 다시 볼 곳 → 2번째 비교할 단서 → 3번째 틀린 후보 하나를 흐리게 지운다. 정답은 말하거나 빛내지 않는다.
 // 단계는 저장하지 않는다(활동을 나갔다 오면 1번째부터). 교사용 횟수·최고 단계는 성취 기록(model noteMiss)에 따로 남긴다.
 const misses = new Map<string, number>();
 /** 그 문제에서 틀린 횟수를 하나 올리고 지금 단계(1~3)를 돌려준다. */
@@ -45,8 +45,10 @@ export const HINT_KEYS = {
   source: 'P05:source', wash: 'P05:wash', zone: 'P08:zone', explain: 'P08:explain', site: (action: string) => `P09:${action}`, plan: 'P09:plan',
 };
 
-/** P01: 3번째에는 그림의 그 자리가 옅게 빛난다(scanGlow). */
-export const scanHint = (step: number) => pick(step, ['이 자리에서는 신호가 없어요.', '친구들이 모여 있거나 함께 쓰는 물건 가까이를 살펴봐요.', '보랏빛이 옅게 비치는 곳을 눌러요.']);
+/** P01: 3번째에는 신호가 없는 쪽 절반이 어두워진다(scanHalf). */
+export const scanHint = (step: number) => pick(step, ['이 자리에서는 신호가 없어요.', '친구들이 모여 있거나 함께 쓰는 물건 가까이를 살펴봐요.', '어두워진 쪽에는 신호가 없어요. 밝은 쪽을 살펴봐요.']);
+/** P01 3번째: 신호 자리가 그림 왼쪽 절반이면 'left'(오른쪽을 어둡게), 아니면 'right'. */
+export const scanHalf = (spotX: number) => spotX < 50 ? 'left' : 'right';
 
 /** P02: 어느 단서인지는 끝까지 말하지 않는다. 3번째에는 몇 개가 어느 장소에 있는지만 알려 준다. */
 export function cluesHint(step: number, chosen: string[]): string {
@@ -62,26 +64,29 @@ const RELATION_ASK: Record<string, string> = {
 };
 /** P03에서 그 단서가 이어지는 생활 상황. */
 export const relationTarget = (clue: string) => DATA.p03.acceptedBranches.flatMap(b => b.requiresAll).find(([from]) => from === clue)?.[1] ?? '';
-/** P03 3번째에 남기는 보기 두 개(맞는 것 하나와 다른 것 하나). */
-export function relationPair(clue: string): string[] { const right = relationTarget(clue); return [right, TARGETS.find(t => t.id !== right)!.id]; }
-export const relationHint = (step: number, clue: string, target?: string) => withPicked(step, ['이 단서와 더 직접 이어지는 생활 상황을 다시 골라 봐요.', RELATION_ASK[clue] ?? `「${CLUE_NAMES[clue]}」에서 무엇이 무엇에 닿았는지 떠올려요.`, '밝게 남은 두 그림 가운데 하나예요. 단서와 같은 일이 그려진 쪽을 골라요.'], target && RELATION_PICKED[target]);
+/** P03 3번째에 흐리게 지우는 틀린 보기 하나(맨 끝의 다른 보기). */
+export function relationRuledOut(clue: string): string { const right = relationTarget(clue); return TARGETS.filter(t => t.id !== right).at(-1)!.id; }
+export const relationHint = (step: number, clue: string, target?: string) => withPicked(step, ['이 단서와 더 직접 이어지는 생활 상황을 다시 골라 봐요.', RELATION_ASK[clue] ?? `「${CLUE_NAMES[clue]}」에서 무엇이 무엇에 닿았는지 떠올려요.`, '흐려진 그림은 답이 아니에요. 단서와 같은 일이 그려진 쪽을 골라요.'], target && RELATION_PICKED[target]);
 
 const IMPACT_ASK: Record<string, string> = { IM01: '몸이 아픈 사람은 누구인가요?', IM02: '함께할 친구가 빠지면 누가 아쉬울까요?', IM03: '일정은 한 사람의 일일까요, 여럿이 함께하는 일일까요?' };
 export const impactHint = (step: number, effect: string, domain?: string) => withPicked(step, ['이 영향은 누구의 생활과 더 직접 이어질까요?', IMPACT_ASK[effect] ?? '카드의 일이 누구에게 일어나는지 다시 읽어요.', '밝게 남은 두 그림 가운데 하나예요.'], domain && IMPACT_PICKED[domain]);
 
-export const sourceHint = (step: number, node?: string) => withPicked(step, ['시간을 처음으로 되감아 가장 먼저 빛난 물체를 살펴보세요.', '시간 막대를 맨 왼쪽으로 옮기면 「흔적 있음」이 하나만 남아요.', '처음으로 되감았어요. 「흔적 있음」이 남은 그림을 눌러요.'], node && SOURCE_PICKED[node]);
-/** P05: 늦은 때만 눌러 볼 때. 3번째에는 아직 안 눌러 본 가장 이른 때가 빛난다. */
-export const washHint = (step: number) => pick(step, ['이미 옮겨진 흔적은 남아요.', '이미 옮겨진 흔적은 남아요. 흔적이 다른 물건으로 가기 전에 씻으면 어떻게 될까요?', '빛나는 물방울이 가장 이른 때예요. 눌러서 남은 흔적 수를 비교해요.']);
+export const sourceHint = (step: number, node?: string) => withPicked(step, ['시간을 처음으로 되감아 가장 먼저 빛난 물체를 살펴보세요.', '시간 막대를 맨 왼쪽으로 옮기면 「흔적 있음」이 하나만 남아요.', '흐려진 물건에서는 흔적이 시작되지 않았어요.'], node && SOURCE_PICKED[node]);
+/** P05 세 번째: 지울 틀린 후보 하나(방금 고른 것 말고 맨 뒤 물건). */
+export const sourceRuledOut = (picked?: string) => DATA.p05.nodes.filter(n => n !== 'book' && n !== picked).at(-1)!;
+/** P05: 늦은 때만 눌러 볼 때. 어느 때가 답인지는 빛내지 않는다. */
+export const washHint = (step: number) => pick(step, ['이미 옮겨진 흔적은 남아요.', '이미 옮겨진 흔적은 남아요. 흔적이 다른 물건으로 가기 전에 씻으면 어떻게 될까요?', '아직 눌러 보지 않은 때가 있어요. 눌러서 남은 흔적 수를 비교해요.']);
 
 export const zoneHint = (step: number, action: string, zone?: string) => withPicked(step, ['A와 B의 같은 부분을 다시 비교해 보세요.', `B에서 바꾼 행동은 「${action}」예요. 그 행동을 하는 그림이 있는 칸을 찾아요.`, '남은 두 칸 중에서 A와 그림이 다른 칸이에요.'], zone && ZONE_PICKED[zone]);
 export const explainHint = (step: number, metric?: string) => withPicked(step, ['이 행동과 직접 관련된 변화인지 두 장면을 다시 살펴봐요.', 'A에는 있고 B에는 없는 보랏빛을 찾아봐요. 그 보랏빛은 어디에서 어디로 가고 있었나요?', '남은 두 보기 가운데 하나예요. 그림에 나온 물건의 이름이 들어 있어요.'], metric && EXPLAIN_PICKED[metric]);
 
-/** P09 맞지 않는 장소: 1번째는 그 장소 그림에서 볼 곳(stages-strategy의 장면 힌트), 3번째에는 놓을 수 있는 장소가 빛난다. */
-export const siteHint = (step: number, scene: string) => pick(step, [scene, '이 행동은 어떤 흔적을 줄일까요? 그 흔적이 보이는 장소 그림을 찾아요.', '빛나는 장소에 놓을 수 있어요.']);
+/** P09 맞지 않는 장소: 1번째는 그 장소 그림에서 볼 곳(stages-strategy의 장면 힌트), 3번째에는 놓을 수 없는 장소 하나가 흐려진다. */
+export const siteHint = (step: number, scene: string) => pick(step, [scene, '이 행동은 어떤 흔적을 줄일까요? 그 흔적이 보이는 장소 그림을 찾아요.', '흐려진 장소에는 놓을 수 없어요.']);
 const PLAN_ASK: Record<string, string> = { classroom: '교실: 기침이 퍼지거나 공기가 머무는 것을 바꿀 행동이 아직 없어요.', cafeteria: '급식 공간: 자기 숟가락이 함께 먹는 음식에 닿고 있어요.', gym: '체육 활동 공간: 공을 만진 손이 곧 간식에 닿아요.' };
-const PLAN_HALF: Record<string, string> = { classroom: '교실에는 「환기」나 「기침 예절」 같은 행동이 어울려요.', cafeteria: '급식 공간에는 음식을 따로 덜어 담는 행동이 어울려요.', gym: '체육 활동 공간에는 먹기 전에 손을 깨끗이 하는 행동이 어울려요.' };
+// 3번째: 맞는 행동 이름을 말하지 않고 그 장소에 안 맞는 카드 하나만 지운다.
+const PLAN_OUT: Record<string, string> = { classroom: '교실 칸이 비어 있어요. 교실에 놓을 수 있는 카드를 찾아봐요.', cafeteria: '「개인 물품 사용」으로는 음식에 닿는 숟가락이 바뀌지 않아요.', gym: '「개인 물품 사용」으로는 공을 만진 손이 바뀌지 않아요.' };
 /** P09 작전 실행 뒤 흔적이 남은 장소가 있을 때. */
 export function planHint(step: number, remaining: string[]): string {
   const site = remaining[0];
-  return pick(step, ['아직 흔적이 이어지는 장소가 있어요. 돋보기 표시가 붙은 장소 그림을 다시 봐요.', PLAN_ASK[site] ?? '남은 장소의 그림을 다시 봐요.', `${PLAN_HALF[site] ?? ''} 에너지가 모자라면 다른 카드를 빼고 바꿔요.`.trim()]);
+  return pick(step, ['아직 흔적이 이어지는 장소가 있어요. 돋보기 표시가 붙은 장소 그림을 다시 봐요.', PLAN_ASK[site] ?? '남은 장소의 그림을 다시 봐요.', `${PLAN_OUT[site] ?? ''} 에너지가 모자라면 다른 카드를 빼고 바꿔요.`.trim()]);
 }
