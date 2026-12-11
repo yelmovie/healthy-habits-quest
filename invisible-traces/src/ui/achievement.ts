@@ -32,7 +32,7 @@ export function achievementSheet(s: State): string {
     const e = s.achievement.log[id], again = s.achievement.again.includes(id) ? ' · 다시 하기로 해냄' : '';
     return e ? ['완료' + again, `${e.tries}번`, e.hints ? `${e.hints}단계` : '쓰지 않음'] : ['완료(기록 전)' + again, '-', '-'];
   };
-  return `<section class="ach-sheet" aria-label="학생 성취 기록 요약"><h3>학생 성취 기록 요약</h3><p class="ach-note">이 기기의 기록만 보여 줘요. 이름은 저장하지 않고 밖으로 보내지 않아요. 도움 단계: 1 다시 볼 곳 · 2 비교할 단서 · 3 절반 함께 풀기.</p>
+  return `<section class="ach-sheet" aria-label="학생 성취 기록 요약"><h3>학생 성취 기록 요약</h3><p class="ach-note">이 기기의 기록만 보여 줘요. 이름은 저장하지 않고 밖으로 보내지 않아요. 도움 단계: 1 다시 볼 곳 · 2 비교할 단서 · 3 틀린 보기 하나 지우기.</p>
 <table><thead><tr><th>성취기준</th><th>단계</th><th>활동</th><th>결과</th><th>틀린 횟수</th><th>가장 높은 도움</th></tr></thead><tbody>${DATA.standards.map(st => {
     const pages = pagesOf(st.id);
     return pages.map((p, i) => { const [r, t, h] = cell(p.id); return `<tr>${i ? '' : `<td rowspan="${pages.length}"><b>${st.id}</b><br>${st.focus}</td><td rowspan="${pages.length}">${LEVEL[standardLevel(s, st.id)].text}</td>`}<td>${p.id} ${p.name}</td><td>${r}</td><td>${t}</td><td>${h}</td></tr>`; }).join('');

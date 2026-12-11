@@ -12,15 +12,15 @@ import {learningGuide,missionBrief} from './ui/learning-guidance';
 import {DATA,PAGES,STAGES,LABS,SITES} from './data/game';
 import {fresh,derive,canEnter,tryIntervention,fixtureFor,nextPlacement,addPlacement,placementKey,applyPlacement,planResult,EARLY_WASH,noteStart,noteMiss,type State,type Route} from './simulation/model';
 import {confirmResetHtml,teacherHtml,settingsHtml,questionsHtml,VOLUME_KEY} from './ui/modal-content';
-import {PREDICTS,canPredict} from './ui/predict';
+import {PREDICTS,canPredict,concludeHint} from './ui/predict';
 import {playbackSpeed,type PlaybackKind} from './simulation/playback';
 import {createPlayback} from './playback-runner';
 import {activityFocus} from './ui/activity-focus';
 import {setStageBackdrop,bindImageRetry} from './ui/page-chrome';
 import {installHistory} from './history-nav';
 import {createMapMount} from './map-mount';
-import {RELATION_SEEN,APPLY_SEEN,P02_DONE,SYNTHESIS_WASH,SEALED_NOTE,earlyWashText,planDoneText} from './data/feedback-lines';
-import {clickSuppressed,addRub,clearRub,installRub,installDragDrop,installSwipe} from './ui/pointer-input';
+import {RELATION_SEEN,APPLY_SEEN,P02_DONE,SYNTHESIS_WASH,SEALED_NOTE,earlyWashText,WASH_CONCEPT,planDoneText} from './data/feedback-lines';
+import {nudgeHit,clickSuppressed,addRub,clearRub,installRub,installDragDrop,installSwipe} from './ui/pointer-input';
 import {readSave,writeSave,resetSave,saveError} from './state/storage';
 import {icon} from './ui/icons';
 import {header,home,map,shell,pageContent,records,viewFresh,soundOn,type View} from './ui/render';
@@ -47,9 +47,8 @@ function syncSound(){researchAudio.sync();music.sync();narration.sync();const on
 function sound(kind:Cue='tap'){void researchAudio.play(kind);}
 // 틀렸을 때: 부드러운 아쉬움 소리와 단계에 맞는 안내. 벌점이나 실패 화면은 없다.
 function wrong(text:string){sound('miss');notify(text,'miss');nudge('miss');}
-// 방금 누르거나 놓은 자리. 틀리면 그 자리가 살짝 흔들리고, 맞게 놓으면 톡 튄다(소리·안내와 함께 손끝에서 바로 보이게).
 let hit:[string,string]=['',''];
-function nudge(kind:'ok'|'miss'){const [a,id]=hit;if(!a)return;requestAnimationFrame(()=>{const el=root.querySelector<HTMLElement>(`[data-action="${a}"][data-id="${CSS.escape(id)}"]`);const part=el?.querySelector<HTMLElement>('.scan-lens')??el;if(!part)return;part.classList.remove('nudge-ok','nudge-miss');void part.offsetWidth;part.classList.add(`nudge-${kind}`);part.addEventListener('animationend',()=>part.classList.remove(`nudge-${kind}`),{once:true});});}
+const nudge=(kind:'ok'|'miss')=>nudgeHit(root,hit,kind);
 // 틀린 안내는 아이가 다시 무언가를 누르면 내린다(맞힌 뒤에도 틀린 안내가 남아 헷갈리지 않게). 내려가면 그 안내 목소리도 멈춘다.
 function act(a:string,id:string){hit=[a,id];if(toastRoot.classList.contains('miss'))hideToast();}
 // 성취 카드 소리는 앞 소리(악당 퇴장, 카드 등장)를 끊지 않고 겹쳐 낸다. 지도 파이널은 완성 징글이 끝난 뒤에 열리고(encounterHold),
@@ -183,7 +182,8 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
  case 'select-effect':view.effect=id;view.focus='domains';render();return;
  case 'impact-domain':linkImpact(id);return;
  case 'source':if(id==='book'){clearMisses(HINT_KEYS.source);sound('place');update(s=>s.timeline.source=id);return;}{const step=miss(HINT_KEYS.source);update(s=>s.timeline.source=id);wrong(sourceHint(step,id));}return;
- case 'intervene':{sound('water');update(s=>tryIntervention(s,Number(id)));washFeedback(Number(id));}return;
+ case 'intervene':{const was=state.completed.includes('P05');sound('water');update(s=>tryIntervention(s,Number(id)));if(!was&&state.completed.includes('P05')){view.conclude=true;render();}washFeedback(Number(id));}return;
+ case 'conclude':if(id==='early'){view.conclude=false;clearMisses('P05:c');sound('success');notify(WASH_CONCEPT,'success');}else wrong(concludeHint(miss('P05:c'),id));render();return;
  case 'timeline-play':play('timeline');return;
  case 'comparison-play':play('comparison');return;
  case 'lab':view.lab=id;view.labPreview=null;view.demoStep=0;state.labs.active=id;persist();render();return;
@@ -218,7 +218,7 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
 function linkRelation(clue:string,target:string){if(!DATA.p03.acceptedBranches.some(b=>b.requiresAll.some(([from,to])=>from===clue&&to===target))){view.clue=clue;wrong(relationHint(miss(HINT_KEYS.relation(clue)),clue,target));render();return;}clearMisses(HINT_KEYS.relation(clue));sound('place');nudge('ok');update(s=>{s.relations[clue]=target;view.clue='';view.focus='';});if(RELATION_SEEN[clue])notify(RELATION_SEEN[clue],'success');}
 // 손 씻는 때를 넣을 때마다 방금 본 것을 한 문장으로 되짚는다. 늦은 때만 거듭 고르면 단계에 따라 이른 때를 가리킨다.
 function washFeedback(tick:number){
- if(tick===EARLY_WASH){clearMisses(HINT_KEYS.wash);notify(earlyWashText(state.completed.includes('P05')),'success');return;}
+ if(tick===EARLY_WASH){clearMisses(HINT_KEYS.wash);notify(earlyWashText(state.completed.includes('P05')&&!view.conclude),'success');return;}
  const step=state.timeline.tried.includes(EARLY_WASH)?1:miss(HINT_KEYS.wash);notify(washHint(step));if(step===3)render();
 }
 function discover(id:string){if(state.found.includes(id))return;hideToast();clearMisses(HINT_KEYS.scan(id));sound('reveal');update(s=>{if(!s.found.includes(id))s.found.push(id);});root.querySelector(`[data-scan="${id}"] .signal-spot`)?.classList.add('just-found');}

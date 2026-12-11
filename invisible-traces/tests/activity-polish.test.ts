@@ -113,3 +113,14 @@ test('예상 보기는 저장 검사와 화면이 같은 값을 쓰고, 시작�
   assert.deepEqual(sanitize({ ...JSON.parse(JSON.stringify(s)), predictions: { P05: 'nonsense', P99: 'x' } }).predictions, {});
   s.timeline.source = 'book'; s.timeline.tried = [4.5]; assert.ok(!canPredict(s), '손 씻는 때를 넣어 본 뒤에는 예상을 받지 않는다');
 });
+
+test('P05 결론 고르기: 틀린 보기마다 다른 안내, 3번째는 틀린 보기 하나만 흐리게, 정답 이름은 말하지 않는다', async () => {
+  const { PREDICTS, concludeHint, CONCLUDE_OUT } = await import('../src/ui/predict');
+  const wrongIds = PREDICTS.P05.options.map(([id]) => id).filter(id => id !== 'early');
+  const first = wrongIds.map(id => concludeHint(1, id));
+  assert.equal(new Set(first).size, wrongIds.length, '보기마다 다른 1번째 안내');
+  assert.ok(first.every(Boolean));
+  assert.ok(wrongIds.includes(CONCLUDE_OUT), '지우는 보기는 틀린 보기');
+  const early = PREDICTS.P05.options.find(([id]) => id === 'early')![1];
+  for (const id of wrongIds) for (const step of [1, 2, 3]) assert.ok(!concludeHint(step, id).includes(early), `정답 「${early}」를 말함: ${step}`);
+});

@@ -41,3 +41,5 @@ export function installSwipe(root:HTMLElement,{epoch,sealed,swipe}:{epoch:()=>nu
  root.addEventListener('pointercancel',()=>gesture=null);
  return {cancel(){gesture=null;}};
 }
+// 방금 누르거나 놓은 자리. 틀리면 그 자리가 살짝 흔들리고, 맞게 놓으면 톡 튄다(소리·안내와 함께 손끝에서 바로 보이게).
+export function nudgeHit(root:HTMLElement,[a,id]:[string,string],kind:'ok'|'miss'){if(!a)return;requestAnimationFrame(()=>{const el=root.querySelector<HTMLElement>(`[data-action="${a}"][data-id="${CSS.escape(id)}"]`);const part=el?.querySelector<HTMLElement>('.scan-lens')??el;if(!part)return;part.classList.remove('nudge-ok','nudge-miss');void part.offsetWidth;part.classList.add(`nudge-${kind}`);part.addEventListener('animationend',()=>part.classList.remove(`nudge-${kind}`),{once:true});});}

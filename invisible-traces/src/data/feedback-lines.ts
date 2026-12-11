@@ -8,7 +8,8 @@ export const APPLY_SEEN:Record<string,string>={ventilation:'창문을 여니 바
 export const P02_DONE='고른 다섯 단서는 모두 손, 입, 함께 쓰는 물건, 방 안 공기와 이어져요. 흔적이 옮겨 갈 수 있는 순간들이에요.';
 export const SYNTHESIS_WASH='손 씻기도 중요해요. 지금은 기침과 닫힌 공간을 각각 바꾸는 행동을 생각해 보세요.';
 export const SEALED_NOTE='이 미션의 기록이 완성됐어요. 지도에서 다시 실험할 수 있어요.';
-export const earlyWashText=(p05Done:boolean)=>p05Done?'공을 만지기 전에 씻으니 흔적이 책에만 남았어요. 씻는 때에 따라 남는 흔적이 달라져요.':'공을 만지기 전에 씻으니 흔적이 책에만 남았어요.';
+export const WASH_CONCEPT='씻는 때에 따라 남는 흔적이 달라져요.';
+export const earlyWashText=(p05Done:boolean)=>p05Done?`공을 만지기 전에 씻으니 흔적이 책에만 남았어요. ${WASH_CONCEPT}`:'공을 만지기 전에 씻으니 흔적이 책에만 남았어요.';
 // 계획에 없는 행동을 생활에서 함께 지키자고 말한다. 환기 계획일 때는 음성(p09-done)과 글자 그대로 같은 문장이 된다.
 export function planDoneText(placements:Placement[]){
  const rest=([['ventilation','환기'],['coughEtiquette','기침 예절'],['personalItems','개인 물품 사용']] as const).filter(([id])=>!placements.some(p=>p.actionId===id)).map(([,name])=>name);

@@ -84,7 +84,7 @@ export function progressPips(s: State): [number, number] | null {
 
 // Keep the instruction tied to the learner's state without identifying an answer.
 export function nextInstruction(s: State, v: View): string {
-  if (s.completed.includes(s.route) && s.route !== 'P10') return '조사를 마쳤어요.';
+  if (s.completed.includes(s.route) && s.route !== 'P10') return v.conclude && s.route === 'P05' ? '결론을 골라요.' : '조사를 마쳤어요.';
   switch (s.route) {
     case 'P01': return '돋보기를 움직여 숨은 신호를 찾아요.';
     case 'P02': return v.replacement ? '단서함에서 바꿀 단서를 눌러요.'

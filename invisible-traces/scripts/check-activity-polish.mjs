@@ -161,6 +161,14 @@ try {
   await reloadOn('P05');
   await click('[data-action="intervene"][data-id="1.5"]');
   if (!/책에만/.test(await note('P05-done', true))) problems.push('P05: 이른 손 씻기 뒤 본 것을 되짚지 않음');
+  // 결론은 학생이 고른다: 맞히기 전에는 다음 버튼이 없고, 틀린 보기마다 안내가 달라지며 3번째는 틀린 보기 하나만 흐리게 지운다.
+  if (await page.locator('.actionbar [data-action="next"]').count()) problems.push('P05: 결론을 고르기 전에 다음 버튼이 나옴');
+  const conc = [];
+  for (const id of ['late', 'same', 'late']) { await click(`[data-action="conclude"][data-id="${id}"]`); conc.push(await note(`P05-conclude-${id}`, id === 'same')); }
+  ladder('P05 결론', conc);
+  if (await page.locator('[data-action="conclude"].obs-ruled-out').count() !== 1) problems.push('P05: 결론을 세 번 틀려도 틀린 보기 하나를 지우지 않음');
+  await click('[data-action="conclude"][data-id="early"]');
+  if (!/씻는 때에 따라/.test(await note('P05-concluded', true))) problems.push('P05: 결론을 맞힌 뒤 개념 문장이 없음');
   await seen('P05'); saves.mid = await save();
   await next('P06');
 

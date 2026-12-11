@@ -96,6 +96,7 @@ try {
   await click('[data-action="intervene"][data-id="1.5"]', 'P05 early wash');
   if ((await save()).completed.includes('P05')) throw new Error('P05 finished after a single wash timing');
   await click('[data-action="intervene"][data-id="4.5"]', 'P05 late wash');
+  await click('[data-action="conclude"][data-id="early"]', 'P05 conclusion');
   await shot('P05'); await next('P06');
 
   for (const lab of ['droplet', 'air', 'saliva']) {

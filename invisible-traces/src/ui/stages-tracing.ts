@@ -25,11 +25,9 @@ const SCENES = ['아직 아무도 만지지 않았어요.', '학생 A가 책을 
 export const sceneNumber = (tick: number) => Math.floor(tick + 1e-6);
 export const timeLabel = (tick: number) => `사건 ${sceneNumber(tick)} / 5`;
 /** 지금 시간에 벌어진 일 한 줄. 손 씻는 때를 넣었으면 그 순간도 이야기에 넣는다. */
-export function sceneCaption(tick: number, intervention: number | null = null): string {
-  // 「사건 n」은 바로 옆 시간 표시(#time-label)에 있어 문장에서는 뺀다.
-  const n = sceneNumber(tick);
-  if (intervention !== null && Math.ceil(intervention) === n) return `학생 A가 손을 씻었어요. 그 뒤 ${SCENES[n]}`;
-  return `${SCENES[n]}${intervention !== null && tick >= intervention && n < intervention ? ' 그리고 학생 A가 손을 씻었어요.' : ''}`;
+export function sceneCaption(tick: number): string {
+  // 「사건 n」은 바로 옆 시간 표시(#time-label)에, 손 씻은 때는 손 씻기 줄과 「씻어 냄」 표시에 있어 문장에서는 뺀다.
+  return SCENES[sceneNumber(tick)];
 }
 function traceStop(s: State, node: string, i: number, trace: Set<string>, avoided: string[]): string {
   const source = s.timeline.source === node;
@@ -50,7 +48,6 @@ function washRail(s: State): string {
   if (s.timeline.source !== 'book') return '';
   return `<div class="trace-wash-rail" role="group" aria-label="학생 A가 손 씻는 때"><b class="trace-wash-title" aria-hidden="true">${icon('drop', 18)}</b>${DATA.p05.intervention.allowedTicks.map((tick, i) => {
     const tried = s.timeline.tried.includes(tick), active = s.timeline.intervention === tick, left = contactAt(5, tick).size;
-    // 늦은 때만 세 번 고르면 아직 안 눌러 본 가장 이른 때가 빛난다.
     const timing = interventionNames[i];
     return `<button type="button" class="trace-wash ${active?'active':''} ${tried?'tried':''}" style="--slot:${i + 1}" data-action="intervene" data-id="${tick}" aria-label="${timing} 손 씻기${tried?`, 모형 흔적 ${left}곳`:''}" aria-pressed="${active}">
       <span class="trace-wash-when">${icon(tried?'check':'drop', 18)}<span>${timing}</span></span>
@@ -83,7 +80,7 @@ export function tracingPages(s: State, v: View): string {
           ${washRail(s)}
         </section>
       </div>
-      <div class="tracing-play-row">${playbackControls(v, 'timeline')}<div class="tracing-time-controls">${stepButton(-1, '한 사건 앞으로 되감기')}<input id="tracing-time" aria-label="사건 시간 되감기" data-range="timeline" type="range" min="0" max="5" step="0.1" value="${s.timeline.tick}">${stepButton(1, '다음 사건으로')}<span id="time-label">${timeLabel(s.timeline.tick)}</span><p class="scene-caption" id="scene-caption" role="status">${sceneCaption(s.timeline.tick, s.timeline.intervention)}</p><span class="trace-model-note" id="prevention-result"><span>${s.timeline.intervention===null?'':traceResult(before.size,trace.size)}</span></span></div></div></section>`;
+      <div class="tracing-play-row">${playbackControls(v, 'timeline')}<div class="tracing-time-controls">${stepButton(-1, '한 사건 앞으로 되감기')}<input id="tracing-time" aria-label="사건 시간 되감기" data-range="timeline" type="range" min="0" max="5" step="0.1" value="${s.timeline.tick}">${stepButton(1, '다음 사건으로')}<span id="time-label">${timeLabel(s.timeline.tick)}</span><p class="scene-caption" id="scene-caption" role="status">${sceneCaption(s.timeline.tick)}</p><span class="trace-model-note" id="prevention-result"><span>${s.timeline.intervention===null?'':traceResult(before.size,trace.size)}</span></span></div></div></section>`;
   }
   if (s.route === 'P06') {
     // 접촉 실험은 P05 기록과 같은 장면이라 탭을 따로 두지 않는다(자동으로 기록됨).

@@ -141,6 +141,7 @@ try {
   await press('[data-action="source"][data-id="book"]');
   await press('[data-action="intervene"][data-id="1.5"]');
   await press('[data-action="intervene"][data-id="4.5"]');
+  await press('[data-action="conclude"][data-id="early"]');
   await page.locator('.actionbar [data-action="next"]:not([disabled])').click();
   await page.locator('.activity-layout[data-page="P06"]').waitFor();
   for (const lab of ['droplet', 'air', 'saliva']) { await press(`.lab-tabs [data-action="lab"][data-id="${lab}"]`); await press(`.tracing-device [data-action="lab-set"][data-id="${lab}"][data-value="1"]`); }
