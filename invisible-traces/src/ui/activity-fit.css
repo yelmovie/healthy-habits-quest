@@ -36,6 +36,10 @@ body.on-activity { height: var(--app-h); min-height: 0; overflow: hidden; }
  .activity-topbar .icon-btn, .activity-layout .activity-info { width: 48px; height: 48px; }
  .activity-layout :is(button, select, input[type="range"]) { min-height: 48px; }
 }
+/* 세로 태블릿: 제목 카드가 두세 줄로 늘면(다시 실험 + 큰 글씨) 머리줄이 같이 자라, 왼쪽 버튼과 제목이 아래 단계 표시를 덮지 않는다. */
+@media (min-width: 701px) and (max-width: 1100px) and (orientation: portrait) {
+ .activity-topbar { height: auto; min-height: 64px; }
+}
 @media (max-width:700px) {
  .activity-topbar { padding-inline: 8px; gap: 8px; height: 56px; }
  .activity-heading h1 { font-size: 1.15rem; }
