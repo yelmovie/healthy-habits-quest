@@ -2,6 +2,12 @@
 
 최신 대조일 2026-11-22.
 
+## 2026-12-11 기침 예절 개념 영상을 P06 침방울 실험에 맞춤
+
+- 지침 `_shared/CONCEPT-FILM-STAGE-FIT-20261211.md`. 대조표 `invisible-traces/docs/reviews/CONCEPT-FIT-20261211.md`: 스테이지 개념영상은 기침 예절 1편, 옛 판(점 5개·모눈·옛 질문)이 지금 P06과 어긋나 다시 만들었다(13.5초, 무음, 새 그림 없음). 연구 기록에서는 침방울 실험을 한 뒤에만 열린다.
+- 검증: `hyperframes check` 0/0, 테스트 101개, 빌드, `scripts/check-concept-film.mjs` 네 화면 크기(실험 전 잠김·실험 뒤 webm 재생 13.5초·오류 0).
+- 커밋 `40347d6` → Worker `2afeb415-54e1-4f34-a9b6-7120c710bf61`(`deploy.sh 12 …`). 운영 mp4·webm·포스터 SHA-256이 게시본과 같고(`89475d28…`, `ed38327f…`, `c5e7e1e7…`), Range `bytes=0-99` mp4·webm 206. index·JS·CSS MATCH. 운영 헤드리스에서 잠김→재생, 좌측 상단 홈·되돌아가기·지도 버튼 확인. 자료 `.tmp/concept-fit-20261211/prod/`.
+
 ## 2026-12-11 좌측 상단 홈·되돌아가기·지도 버튼
 
 - 지침 `_shared/NAV-BUTTONS-20261211.md`. 활동(P01~P10) 머리글 왼쪽 위는 홈(`home`)→되돌아가기(`back`)→지도(`map`) 아이콘, 지도 화면은 「처음 화면」→되돌아가기(지도 버튼 없음). 되돌아가기는 `history.back()`이라 `src/history-nav.ts`의 브라우저 뒤로 가기 처리를 그대로 탄다(활동→지도, 지도→처음 화면). 활동 머리글 첫 칸 44/48px → `auto`.
