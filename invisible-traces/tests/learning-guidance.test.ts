@@ -61,16 +61,18 @@ test('예측과 비교의 장소를 유지하고 두 하루에 같은 배경을 
   }
 });
 
-test('조사 수첩은 활동마다 왜·어떻게를 알려 주고 답은 말하지 않는다', () => {
+test('조사 수첩 카드는 왜 한 줄만, ⓘ 창은 왜·어떻게를 알려 주고 답은 말하지 않는다', () => {
   for (const page of PAGES) {
     const s = fresh(); s.route = page.id as typeof s.route;
     const card = missionBrief(s);
     assert.ok(WHYS[page.id], `${page.id} 조사 수첩 문구`);
     assert.ok(card.includes(BRIEFS[page.id]), `${page.id} 상황 줄은 음성이 있는 글 그대로`);
-    assert.match(card, /왜 해요\?[\s\S]*어떻게 해요\?[\s\S]*data-modal="close"/);
+    assert.match(card, /왜 해요\?[\s\S]*data-modal="close"/);
+    assert.doesNotMatch(card, /어떻게 해요\?/, `${page.id} 방법은 아래 안내 줄과 겹쳐 카드에 쓰지 않는다`);
+    assert.ok(learningGuide(s).includes(WHYS[page.id][1]), `${page.id} 방법은 (i) 창에서 본다`);
     assert.ok(learningGuide(s).includes(WHYS[page.id][0]), `${page.id} (i) 창에서 다시 볼 수 있다`);
   }
   assert.doesNotMatch(WHYS.P05.join(' '), /책|일찍|공을 만지기 전/);
   assert.doesNotMatch(WHYS.P09.join(' '), /장소마다/);
-  assert.match(WHYS.P02[1], /「단서」/);
+  assert.match(WHYS.P02[0], /「단서」/); // 카드에 보이는 왜 줄에서 단서가 무엇인지 말한다
 });

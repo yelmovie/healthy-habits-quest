@@ -21,26 +21,26 @@ export const BRIEFS: Record<string, string> = {
   P09: '세 장소에서 흔적이 이어지지 않게 에너지 5로 계획을 세워요.',
   P10: '내가 세운 계획을 손으로 직접 해 봐요.',
 };
-/** 「조사 수첩」: 활동마다 왜 하는지와 무엇을 하는지. 처음 들어갈 때 카드로 보여 주고 (i) 창에서 다시 본다.
+/** 「조사 수첩」: 활동마다 왜 하는지(한 문장)와 어떻게 하는지. 처음 들어갈 때 카드에는 왜만 보여 주고(방법은 아래 안내 줄과 겹친다), (i) 창에서 둘 다 다시 본다.
  *  답이나 결과는 넣지 않는다. 새 글이라 음성이 없다(카드의 상황 줄 BRIEFS만 읽힌다). */
 export const WHYS: Record<string, readonly [why: string, how: string]> = {
-  P01: ['병원체는 눈에 보이지 않아요. 그래서 병원체가 옮겨 갈 수 있는 길을 보랏빛 흔적으로 그렸어요. 흔적이 어디에 있는지 알아야 조사를 시작할 수 있어요.',
+  P01: ['병원체는 눈에 보이지 않아서, 옮겨 갈 수 있는 길을 보랏빛 흔적으로 그렸어요.',
     '돋보기를 움직여 세 장소에서 보랏빛 신호를 하나씩 찾아요.'],
-  P02: ['흔적은 혼자 움직이지 못해요. 누군가의 행동을 따라 옮겨 가요. 어떤 행동이었는지 알아야 막을 방법도 찾을 수 있어요.',
-    '돋보기를 눌러 그 자리에서 있었던 일을 읽어요. 흔적을 옮길 수 있는 일이 「단서」예요. 상관없는 일도 섞여 있으니 가려서 5개를 모아요.'],
-  P03: ['단서를 닮은 것끼리 묶으면, 흔적이 옮겨 가는 길이 몇 가지인지 보여요.',
+  P02: ['흔적을 옮길 수 있는 일이 「단서」예요. 단서를 알아야 막을 방법도 찾을 수 있어요.',
+    '돋보기를 눌러 그 자리에서 있었던 일을 읽어요. 상관없는 일도 섞여 있으니 가려서 5개를 모아요.'],
+  P03: ['닮은 단서끼리 묶으면 흔적이 옮겨 가는 길이 몇 가지인지 보여요.',
     '단서를 하나 고르고, 같은 일이 그려진 생활 장면에 이어요.'],
-  P04: ['이 길로 감염병이 퍼지면 어떤 일이 생기는지 알아야, 예방이 왜 중요한지 알 수 있어요.',
+  P04: ['어떤 일이 생기는지 알아야 예방이 왜 중요한지 알 수 있어요.',
     '카드에 적힌 일이 누구에게 생기는지 그림에서 골라요.'],
-  P05: ['흔적이 처음 있던 곳과 옮겨 간 순서를 알면, 어디에서 끊을 수 있는지 보여요.',
+  P05: ['처음 있던 곳과 옮겨 간 순서를 알면 어디에서 끊을 수 있는지 보여요.',
     '① 시간을 거꾸로 돌려 흔적이 시작된 곳을 찾아요. ② 학생 A가 손 씻는 때를 바꿔 남는 흔적을 비교해요.'],
-  P06: ['옮겨 가는 길은 하나가 아니에요. 길마다 막는 방법도 달라요.',
+  P06: ['옮겨 가는 길마다 막는 방법이 달라요.',
     '실험을 하나씩 열고, 그림을 눌러 바꾸기 전과 후를 비교해요.'],
-  P07: ['여러 가지를 한꺼번에 바꾸면 무엇 때문에 달라졌는지 알 수 없어요. 그래서 딱 하나만 바꿔요.',
+  P07: ['딱 하나만 바꿔야 무엇 때문에 달라졌는지 알 수 있어요.',
     '그림에서 바꿀 행동 하나를 고르고, 어떻게 될지 먼저 예상해요.'],
-  P08: ['두 하루에서 다른 점은 행동 하나뿐이에요. 그래서 달라진 곳이 그 행동이 만든 차이이고, 내 생각의 증거가 돼요.',
+  P08: ['다른 점이 행동 하나뿐이라, 달라진 곳이 내 생각의 증거가 돼요.',
     '시간을 움직여 B에서 달라진 곳을 찾고, 어떻게 달라졌는지 골라요.'],
-  P09: ['이제 알아낸 것으로 학교를 지킬 계획을 세울 차례예요. 에너지가 5뿐이라 꼭 필요한 행동을 골라야 해요.',
+  P09: ['에너지가 5뿐이라 꼭 필요한 행동을 골라야 해요.',
     '장소 그림을 살펴보고, 행동 카드를 알맞은 장소에 놓아요.'],
   P10: ['계획은 직접 해 봐야 내 습관이 돼요.',
     '계획한 행동을 화면에서 손으로 직접 해 봐요.'],
@@ -56,7 +56,7 @@ export function missionBrief(s: State): string {
   return `<div class="mission-brief"><span class="mission-brief-face" style="background-image:url(${asset('dialogue/recorder')})" aria-hidden="true"></span>
   <header class="guide-head"><div class="eyebrow">조사 수첩</div><h2>${page.name}</h2></header>
   <p class="guide-brief">${BRIEFS[s.route]}</p>
-  ${whyLines(s.route)}
+  <p class="brief-why"><b>왜 해요?</b>${WHYS[s.route][0]}</p>
   <div class="modal-actions"><button class="btn primary" data-modal="close">조사 시작</button></div></div>`;
 }
 /** 아래 막대의 진행 표시. 최소 목표와 지금까지 한 개수를 한 분수로 섞지 않는다(「관계 3/2」 방지). */
@@ -71,18 +71,29 @@ export function progressLabel(s: State): string {
   }
 }
 
+/** 아래 막대의 진행 점: [한 개수, 전체]. 글(progressLabel)은 낭독기용 이름으로 함께 쓴다. P02는 단서함 칸이 곧 진행 표시라 점을 두지 않는다. */
+export function progressPips(s: State): [number, number] | null {
+  switch (s.route) {
+    case 'P01': return [s.found.length, DATA.p01.requiredSites.length];
+    case 'P03': return [Object.keys(s.relations).length, s.clues.length];
+    case 'P04': return [Object.keys(s.impacts).length, 3];
+    case 'P10': return [s.final.applied.length, s.strategy.placements.length];
+    default: return null;
+  }
+}
+
 // Keep the instruction tied to the learner's state without identifying an answer.
 export function nextInstruction(s: State, v: View): string {
   if (s.completed.includes(s.route) && s.route !== 'P10') return '조사를 마쳤어요.';
   switch (s.route) {
-    case 'P01': return '그림 위에서 돋보기를 움직여 숨은 신호를 찾아요.';
+    case 'P01': return '돋보기를 움직여 숨은 신호를 찾아요.';
     case 'P02': return v.replacement ? '단서함에서 바꿀 단서를 눌러요.'
-      : s.clues.length === 5 ? '사건과 이어지는 단서인지 앞뒤 장소에서 비교해요.' : '그림 속 돋보기를 눌러 읽고, 사건의 단서 5개를 모아요.';
+      : s.clues.length === 5 ? '사건과 이어지는 단서인지 앞뒤 장소에서 비교해요.' : '돋보기를 눌러 단서 5개를 모아요.';
     case 'P03': return v.clue ? '이 단서와 이어지는 생활 상황을 눌러요.' : '연결할 단서를 골라요.';
     case 'P04': return '카드 속 일이 누구에게 생길지 그림을 골라요.';
     case 'P05':
-      if (s.timeline.source !== 'book') return s.timeline.tick > 0 ? '◀ 단추나 시간 막대로 사건 0(처음)까지 되감아요.' : '처음 흔적이 보이는 물체를 눌러요.';
-      return s.timeline.tried.length === 0 ? '물방울을 눌러 학생 A가 손 씻을 때를 골라요.' : '다른 때도 눌러 남은 흔적 수를 비교해요.';
+      if (s.timeline.source !== 'book') return s.timeline.tick > 0 ? '◀ 를 눌러 처음(사건 0)까지 되감아요.' : '처음 흔적이 보이는 물체를 눌러요.';
+      return s.timeline.tried.length === 0 ? '학생 A가 손 씻는 때를 눌러 봐요.' : '다른 때도 눌러 남은 흔적을 비교해요.';
     case 'P06': {
       if (v.lab === 'synthesis') return '닫힌 교실에서 기침이 나요. 바꿀 그림 두 곳을 눌러요.';
       if (s.labs.done.includes(v.lab) || v.lab === 'contact') return '그림을 다시 보거나 다음 실험으로 가요.';

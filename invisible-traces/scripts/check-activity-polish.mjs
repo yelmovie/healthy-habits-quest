@@ -83,7 +83,7 @@ try {
   await page.waitForTimeout(1500);
   await click('.map-next-cue');
   await page.locator('.activity-layout[data-page="P01"]').waitFor({ timeout: 20000 });
-  if (width >= 900 && height >= 560 && !await visible('.activity-brief')) problems.push('P01: 상황 한 줄이 안 보임');
+  if (await page.locator('.activity-brief').count()) problems.push('P01: 머리글에 상황 줄이 다시 생김(조사 수첩 카드·ⓘ 창과 겹침)');
   await predict('P01', 'empty');
 
   // P01: 빈 자리를 세 번 누른 뒤 찾는다.

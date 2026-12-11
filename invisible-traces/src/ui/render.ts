@@ -1,6 +1,6 @@
 import {achievementPanel} from './achievement';
 import {conceptRecall} from './concept-recall';
-import {nextInstruction,progressLabel,BRIEFS} from './learning-guidance';
+import {nextInstruction,progressLabel,progressPips} from './learning-guidance';
 import {openScenarios} from './transfer-scene';
 import {predictBar} from './predict';
 import {DATA,STAGES,PAGES,LABS,SITES,CLUE_NAMES,asset} from '../data/game';
@@ -23,7 +23,7 @@ export function header(s:State,sandbox:boolean,cards=''){
  const page=PAGES.find(p=>p.id===s.route);
  const onMap=s.route==='C01';
  const tools=`${sandbox&&!onMap?btn(`${icon('undo',20)}<span>본편 복귀</span>`,'exit-replay','small','aria-label="본편 복귀"'):''}${s.route!=='C00'&&!onMap?`<button class="icon-btn" data-action="records" aria-label="연구 기록">${icon('file')}</button>`:''}${cards}<button class="icon-btn" data-action="sound" aria-label="${soundOn(s)?'소리 끄기':'소리 켜기'}" aria-pressed="${soundOn(s)}">${icon(soundOn(s)?'sound':'mute')}</button><button class="icon-btn" data-action="settings" aria-label="설정">${icon('settings')}</button>`;
- if(page)return `<header class="topbar activity-topbar"><button class="icon-btn" data-action="map" aria-label="조사 지도로 돌아가기">${icon('map',22)}</button><div class="activity-heading"><span class="activity-mission">미션 ${Number(page.stage.slice(1))} / 5</span><h1>${page.name}</h1><p class="activity-brief">${BRIEFS[page.id]??''}</p></div><nav class="tools" aria-label="공통 도구">${tools}</nav></header>`;
+ if(page)return `<header class="topbar activity-topbar"><button class="icon-btn" data-action="map" aria-label="조사 지도로 돌아가기">${icon('map',22)}</button><div class="activity-heading"><span class="activity-mission">미션 ${Number(page.stage.slice(1))} / 5</span><h1>${page.name}</h1></div><nav class="tools" aria-label="공통 도구">${tools}</nav></header>`;
  if(s.route==='C00')return `<header class="topbar title-topbar"><nav class="tools" aria-label="공통 도구">${tools}</nav></header>`;
  return `<header class="topbar map-topbar"><button class="brand" data-action="home" aria-label="메인으로"><span class="brand-mark">${icon('home',24)}</span><span>처음 화면</span></button><div class="header-center">${sandbox?chip('flask','다시 실험','purple'):''}</div><nav class="tools" aria-label="공통 도구">${tools}</nav></header>`;
 }
@@ -56,10 +56,11 @@ export function shell(s:State,v:View,content:string){
  if(s.route!=='P10'&&done)advance=btn(`${following==='C01'?'조사 지도':'다음 조사'} ${icon('arrow',20)}`,'next','primary next-target');
  else if(lab&&lab!==v.lab)advance=btn(`${lab==='synthesis'?'모아 보기':'다음 실험'} ${icon('arrow',20)}`,'lab','primary next-target',`data-id="${lab}"`);
  else if(s.route==='P09'&&s.strategy.placements.length&&!v.action&&!s.strategy.simulated)advance=btn(`${icon('play',20)}작전 실행`,'simulate','primary');
- const progress=progressLabel(s);
+ // 진행은 글 대신 점으로 보여 준다(글은 화면 낭독기용 이름으로만 남긴다).
+ const pips=progressPips(s);
  const instruction=nextInstruction(s,v);
  const task=content.replace(/<p class="mission-question">[\s\S]*?<\/p>/,'');
- return `<main class="play-layout activity-layout" data-page="${s.route}" data-focus="${v.focus}"><section class="play-main"><div id="page-content" class="page-content">${predictBar(s)}${task}</div><footer class="actionbar"><button class="icon-btn activity-info" data-action="model-info" aria-label="힌트와 학습 모형 안내">${icon('info',22)}</button><div class="activity-status" role="status"><b class="next-instruction">${instruction}</b>${progress?`<span class="activity-progress">${progress}</span>`:''}</div>${advance}</footer></section></main>`;
+ return `<main class="play-layout activity-layout" data-page="${s.route}" data-focus="${v.focus}"><section class="play-main"><div id="page-content" class="page-content">${predictBar(s)}${task}</div><footer class="actionbar"><button class="icon-btn activity-info" data-action="model-info" aria-label="힌트와 학습 모형 안내">${icon('info',22)}</button><div class="activity-status" role="status"><b class="next-instruction">${instruction}</b>${pips?`<span class="activity-progress progress-pips" role="img" aria-label="${progressLabel(s)}">${'<i class="on"></i>'.repeat(pips[0])}${'<i></i>'.repeat(Math.max(0,pips[1]-pips[0]))}</span>`:''}</div>${advance}</footer></section></main>`;
 }
 export function pageContent(s:State,v:View):string {
  const page=Number(s.route.slice(1));

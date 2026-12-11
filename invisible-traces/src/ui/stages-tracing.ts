@@ -54,18 +54,15 @@ function washRail(s: State): string {
     const timing = interventionNames[i];
     return `<button type="button" class="trace-wash ${active?'active':''} ${tried?'tried':''} ${nudge?'next-target':''}" style="--slot:${i + 1}" data-action="intervene" data-id="${tick}" aria-label="${timing} 손 씻기${tried?`, 모형 흔적 ${left}곳`:''}" aria-pressed="${active}">
       <span class="trace-wash-when">${icon(tried?'check':'drop', 18)}<span>${timing}</span></span>
-      ${tried ? `<span class="trace-wash-left"><span class="trace-dots" aria-hidden="true">${'<i class="on"></i>'.repeat(left)}${'<i></i>'.repeat(6 - left)}</span><span>모형 흔적 ${left}곳</span></span>` : '<span class="trace-wash-left trace-wash-try">눌러 보기</span>'}
+      ${tried ? `<span class="trace-wash-left"><span class="trace-dots" aria-hidden="true">${'<i class="on"></i>'.repeat(left)}${'<i></i>'.repeat(6 - left)}</span><span>모형 흔적 ${left}곳</span></span>` : `<span class="trace-wash-left trace-wash-try" aria-hidden="true">${icon('hand', 22)}</span>`}
     </button>`;
   }).join('')}</div>`;
 }
-/** 지금 할 일 한 줄(두 단계). 왜 하는지와 방법만 말하고 답은 말하지 않는다. */
+/** 두 단계 가운데 지금 어디인지. 할 일은 아래 안내 줄이 말한다(같은 말을 두 번 쓰지 않는다). */
 function traceQuest(s: State): string {
   const found = s.timeline.source === 'book', done = s.completed.includes('P05');
-  const text = done ? '두 가지를 모두 알아냈어요. 다른 때도 눌러 비교할 수 있어요.'
-    : found ? '물방울을 눌러 손 씻는 때를 바꾸고, 남는 흔적을 비교해요.'
-      : '지금은 여섯 곳 모두 보랏빛이에요. 시간을 거꾸로 돌려, 맨 처음부터 흔적이 있던 곳을 찾아요.';
   const step = (n: number, label: string, state: string) => `<span class="trace-quest-step ${state}">${state === 'done' ? icon('check', 16) : `<i>${n}</i>`}${label}</span>`;
-  return `<div class="trace-quest"><span class="trace-quest-steps">${step(1, '시작한 곳 찾기', found ? 'done' : 'now')}${step(2, '손 씻는 때 비교', done ? 'done' : found ? 'now' : '')}</span><b class="trace-quest-text">${text}</b></div>`;
+  return `<div class="trace-quest"><span class="trace-quest-steps">${step(1, '시작한 곳 찾기', found ? 'done' : 'now')}${icon('arrow', 18)}${step(2, '손 씻는 때 비교', done ? 'done' : found ? 'now' : '')}</span></div>`;
 }
 
 export function tracingPages(s: State, v: View): string {

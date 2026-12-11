@@ -31,5 +31,5 @@ export function predictBar(s: State): string {
   const mine = p.options.find(([id]) => id === s.predictions[s.route])?.[1];
   if (canPredict(s)) return `<section class="predict-bar asking" aria-label="해 보기 전에 예상하기"><b>${icon('search', 20)}<span><span class="predict-lead">먼저 예상해요: </span>${p.q}</span></b><span class="predict-choices">${p.options.map(([id, label]) => `<button type="button" class="btn small" data-action="zone-predict" data-id="${id}">${label}</button>`).join('')}</span></section>`;
   if (s.completed.includes(s.route)) return mine ? `<p class="predict-bar seen"><span>내 예상: <b>${mine}</b></span><span>${icon('check', 18)} 해 보니: ${p.seen}</span></p>` : '';
-  return mine ? `<p class="predict-bar chosen">내 예상: <b>${mine}</b> · 해 보며 확인해요</p>` : '';
+  return mine ? `<p class="predict-bar chosen">내 예상: <b>${mine}</b></p>` : '';
 }

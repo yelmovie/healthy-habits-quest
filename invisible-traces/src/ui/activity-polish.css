@@ -1,12 +1,10 @@
 /* 세부 활동 고도화(2026-12-01). 앞선 스타일 파일들 뒤에 읽혀 활동 화면만 덮어쓴다. 지도 화면 규칙은 없다. */
 
-/* 머리글 상황 한 줄: 무슨 일이 있었고 왜 이 활동을 하는지. 좁거나 낮은 화면에서는 ⓘ 창에서 본다. */
-.activity-brief { display: none; }
+/* 상황 한 줄(BRIEFS)은 머리글에 두지 않는다(2026-12-11): 처음 들어갈 때 조사 수첩 카드와 ⓘ 창에서만 본다. */
 .guide-brief { margin: 0 0 .6rem; padding: .6rem .8rem; border-radius: 12px; background: var(--teal-soft); color: var(--teal-strong); font-weight: 700; line-height: 1.5; }
 @media (min-width: 900px) and (min-height: 560px) {
   .activity-heading { flex-wrap: nowrap; }
   .activity-heading h1 { flex: none; }
-  .activity-brief { flex: 0 1 auto; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-width: 0; margin: 0; padding: 5px 12px; border-radius: 12px; background: rgba(255,255,255,.86); color: var(--ink-2); font-size: 1rem; font-weight: 600; line-height: 1.25; }
 }
 
 /* 알림은 아래 안내 줄 자리에 뜬다(조작 대상과 결과 글을 가리지 않게). 그동안 안내 글 대신 알림을 읽는다. */
@@ -197,7 +195,9 @@ body.on-activity #toast { word-break: keep-all; overflow-wrap: break-word; }
 .trace-quest-step.now { background: var(--purple); color: #fff; }
 .trace-quest-step.now > i { color: var(--purple); }
 .trace-quest-step.done { background: var(--teal-soft); color: var(--teal-strong); padding-left: .5rem; }
-.trace-quest-text { flex: 1 1 18rem; font-size: 1.05rem; font-weight: 800; line-height: 1.35; }
+.trace-quest { width: fit-content; }
+.trace-quest-steps { align-items: center; }
+.trace-quest-steps > svg { color: var(--muted); }
 .tracing-p05 .tracing-stage { flex-direction: column; align-items: stretch; justify-content: center; gap: .5rem; }
 .tracing-p05 .tracing-sequence { flex: 1 1 0; width: 100%; height: auto; max-height: 320px; }
 .tracing-p05 .trace-node .trace-step-number { padding: .05rem .6rem; border-radius: 999px; background: rgba(16,62,67,.08); font-weight: 800; }
@@ -222,7 +222,7 @@ body.on-activity #toast { word-break: keep-all; overflow-wrap: break-word; }
 .trace-wash-when svg { display: none; }
 .trace-wash.active .trace-wash-when svg { display: block; flex: none; }
 .trace-wash-left { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .15rem .35rem; font-size: 1rem; font-weight: 700; }
-.trace-wash-try { opacity: .75; }
+.trace-wash-try { color: var(--purple); animation: tap-bounce 1.1s ease-in-out infinite; }
 .trace-dots { display: inline-flex; gap: 4px; }
 .trace-dots > i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid currentColor; opacity: .45; }
 .trace-dots > i.on { background: var(--purple); border-color: var(--purple); opacity: 1; }
@@ -247,7 +247,6 @@ body.on-activity #toast { word-break: keep-all; overflow-wrap: break-word; }
   .trace-wash-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .trace-wash-rail .trace-wash { grid-row: auto; }
   .tracing-p05 .tracing-sequence { max-height: none; }
-  .trace-quest-text { flex-basis: 100%; font-size: 1rem; }
   .trace-quest-steps { flex-wrap: wrap; flex: 1 1 100%; }
 }
 @media (max-height: 560px) and (min-width: 641px) {
@@ -262,6 +261,8 @@ body.on-activity #toast { word-break: keep-all; overflow-wrap: break-word; }
 .mission-brief .guide-head { padding-right: 6.5rem; min-height: 4.2rem; align-content: center; }
 .mission-brief .guide-brief { margin: 0; font-size: 1.1rem; }
 .mission-brief-face { position: absolute; top: .5rem; right: .9rem; width: 104px; height: 104px; background-size: 200% 100%; background-position: 0 0; background-repeat: no-repeat; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(16,62,67,.25)); }
+.brief-why { display: flex; align-items: baseline; gap: .6rem; margin: 0; color: var(--ink); font-weight: 700; line-height: 1.5; }
+.brief-why > b { flex: none; padding: .1rem .6rem; border-radius: 999px; background: var(--purple); color: #fff; font-size: 1rem; font-weight: 800; white-space: nowrap; }
 .guide-why { display: grid; gap: .5rem; margin: 0; }
 .guide-why > div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .2rem .7rem; align-items: start; padding: .55rem .8rem; border-radius: 12px; background: rgba(255,255,255,.9); border: 1px solid rgba(16,62,67,.12); }
 .guide-why dt { padding: .1rem .6rem; border-radius: 999px; background: var(--purple); color: #fff; font-size: 1rem; font-weight: 800; white-space: nowrap; }
@@ -288,3 +289,23 @@ body.on-activity #toast { word-break: keep-all; overflow-wrap: break-word; }
   .large-text .activity-layout .page-content > .tracing-p05.is-washing { min-height: 1220px; }
   .tracing-p05 .tracing-play-row { flex-wrap: wrap; }
 }
+
+/* ── 글 줄이기·누를 곳 표시(2026-12-11) ─────────────────────────────
+   같은 말을 머리글·카드·아래 안내에 되풀이하지 않는다. 할 일은 아래 안내 한 줄만 말하고,
+   진행은 점으로, 지금 누를 곳은 그림이 숨 쉬듯 빛나는 것으로 알린다. */
+.predict-bar.chosen { width: fit-content; max-width: 100%; }
+.activity-status .progress-pips { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.progress-pips > i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--teal-strong); background: #fff; }
+.progress-pips > i.on { background: var(--teal-strong); }
+@keyframes tap-ring { 0% { box-shadow: 0 0 0 0 rgba(117,86,212,.7); } 70%, 100% { box-shadow: 0 0 0 14px rgba(117,86,212,0); } }
+@keyframes tap-ring-mark { 0% { box-shadow: 0 0 0 3px #694cbf, 0 0 0 3px rgba(117,86,212,.7); } 70%, 100% { box-shadow: 0 0 0 3px #694cbf, 0 0 0 17px rgba(117,86,212,0); } }
+@keyframes tap-bounce { 50% { translate: 0 -5px; } }
+.observation-p02 .clue-hotspot[aria-pressed="false"]:not(.inspected) .clue-hotspot-mark { animation: tap-ring-mark 1.6s ease-out infinite; }
+.observation-p03 .source-card.obs-next,
+.observation-p03 .target-card.obs-next,
+.observation-p04 .impact-domain.obs-next,
+.tracing-p05.is-finding .scene-step[data-id="-1"]:not(:disabled),
+.tracing-p05.is-finding:has(.scene-step[data-id="-1"]:disabled) button.trace-node,
+.actionbar .btn.next-target { animation: tap-ring 1.6s ease-out infinite; }
+.lab-picture-control[aria-pressed="false"] .lab-touch-mark { color: #fff; background: var(--purple); animation: tap-ring 1.6s ease-out infinite, tap-bounce 1.1s ease-in-out infinite; }
+.reduced .clue-hotspot-mark, .reduced .obs-next, .reduced .scene-step, .reduced .trace-node, .reduced .actionbar .btn.next-target, .reduced .lab-touch-mark, .reduced .trace-wash-try { animation: none; }
