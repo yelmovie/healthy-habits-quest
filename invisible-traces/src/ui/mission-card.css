@@ -152,3 +152,70 @@ body.on-activity:has(#toast.visible) .tracing-p05 #prevention-result { visibilit
 /* 손 씻는 때를 비교하는 동안 칸 이름은 그림과 A·B·C 글자로만 보인다. */
 .tracing-p05.is-washing .trace-node > b > span[aria-hidden] { display: inline-grid; place-items: center; min-width: 1.6em; border-radius: 999px; background: var(--hud-paper, #fff); font-weight: 900; }
 .tracing-p05.is-washing .trace-state svg { color: inherit; }
+
+/* ══ 미션 1·2·4·5도 같은 카드(2026-12-13, mission-card.ts pageCard) ══════════════════
+   순서 · 문제 · 할 일을 한 줄에 두고(좁으면 접힌다), 누를 곳은 미션 3과 같은 주황 테두리 + 주황 손이다.
+   손은 그림(::after)이라 화면 글 양과 낭독에 들어가지 않는다. 후보가 여럿이면 모두 똑같이 붙여 답을 가리키지 않는다. */
+.mission-card-row { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .35rem 1rem; padding: .45rem .8rem; }
+.mission-card-row ol.mission-steps { gap: .3rem 1.2rem; }
+.mission-card-row .mission-problem { flex: 1 1 15rem; align-items: center; font-size: 1.15rem; }
+.mission-card-row > .predict-bar { grid-column: 1 / -1; }
+/* 안내는 한 번에 하나: 알림(결과·힌트 한 줄)이 떠 있거나 설명 창이 열린 동안에는 순서만 남기고 글을 잠시 접는다 */
+body.on-activity:has(#toast.visible) .mission-card-row :is(.mission-lines, .next-instruction), #app[inert] .mission-card-row .mission-lines { visibility: hidden; }
+/* 그동안 빈 흰 띠가 남지 않게 띠를 걷고 순서 표시만 둔다(자리와 높이는 그대로라 아래 그림이 움직이지 않는다) */
+body.on-activity:has(#toast.visible) .page-content > .mission-card-row, #app[inert] .page-content > .mission-card-row { background: none; box-shadow: none; }
+/* 질문이 카드로 올라가 계획 확인 화면은 그림 줄과 단추 줄만 남는다 */
+.strategy-report { grid-template-rows: minmax(0, 1fr) auto; }
+
+.activity-layout { --cue-hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13V9a2 2 0 0 1 3 0V5a2 2 0 0 1 3 0v5-7a2 2 0 0 1 3 0v7-4a2 2 0 0 1 3 0v7l2-2a2 2 0 0 1 3 2l-5 7H8l-5-6a2 2 0 0 1 2-1z'/%3E%3C/svg%3E"); }
+/* 지금 할 일이 그림을 누르는 것일 때만(예상을 고르는 동안·끝낸 뒤·살펴보기 줄이 닫힌 동안·설명 창이 떠 있는 동안은 아님) */
+body:not(.gate-shut) #app:not([inert]) .page-content:has(> .mission-card-row:not([data-phase="done"])):not(:has(.predict-bar.asking)) :is(
+  .observation-p01 .site-scene.obs-next,
+  .observation-p03 :is(.source-card, .target-card).obs-next,
+  .observation-p04 .impact-domain.obs-next,
+  .condition-workspace:not(.has-prediction) .condition-target-ring,
+  .prediction-choices .btn,
+  .experiment-zone:not(.recorded, .ruled-out),
+  .explain-choices .btn, .reflection-choices .btn:not(.selected),
+  .strategy-planning:not(:has(.action-card.selected)) .action-card:not(.over-budget),
+  .strategy-zone.placement-ready,
+  .strategy-apply .next-target, .strategy-report > .btn.next-target
+) { border-color: var(--orange); outline: 3px solid var(--orange); outline-offset: -3px; }
+body:not(.gate-shut) #app:not([inert]) .page-content:has(> .mission-card-row:not([data-phase="done"])):not(:has(.predict-bar.asking)) :is(
+  .observation-p01 .site-scene.obs-next,
+  .observation-p03 :is(.source-card, .target-card).obs-next,
+  .observation-p04 .impact-domain.obs-next,
+  .strategy-planning:not(:has(.action-card.selected)) .action-card:not(.over-budget),
+  .strategy-apply .next-target
+)::after { content: ''; position: absolute; z-index: 3; top: .35rem; right: .35rem; width: 2rem; height: 2rem; border-radius: 50%; background: var(--orange-strong) var(--cue-hand) center / 62% no-repeat; box-shadow: 0 2px 6px rgba(16,62,67,.35); pointer-events: none; animation: tap-bounce 1.1s ease-in-out infinite; }
+:is(.observation-p01 .site-scene, .observation-p03 :is(.source-card, .target-card), .observation-p04 .impact-domain, .strategy-planning .action-card) { position: relative; }
+/* 행동을 놓을 장소 칸에는 손 표시가 이미 있다. 그 손을 주황으로 칠한다. */
+#app:not([inert]) .page-content:has(> .mission-card-row) .placement-ready .strategy-zone-picture > span { background: var(--orange-strong); }
+/* 단서 돋보기(P02): 아직 안 고른 돋보기는 모두 주황 */
+#app:not([inert]) .page-content:has(> .mission-card-row:not([data-phase="done"])) .observation-p02 .clue-hotspot:not([aria-pressed="true"]) .clue-hotspot-mark { background: var(--orange-strong); color: #fff; box-shadow: 0 0 0 3px #fff, 0 4px 12px #112d3c88; }
+/* 끝낸 뒤·작전 실행 차례에는 아래 큰 단추가 누를 곳이다 */
+#app:not([inert]) .activity-layout:has(.mission-card) .actionbar .btn.primary { outline: 3px solid var(--orange); outline-offset: 2px; }
+.reduced .activity-layout ::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { .activity-layout .page-content ::after { animation: none; } }
+@media (max-width: 700px) { .mission-card-row { grid-template-columns: minmax(0, 1fr); } }
+/* 낮은 화면: 순서 줄이 접히므로 한 칸으로 쓰고, 예상 보기는 미션 3처럼 문제 옆에 둔다. 끝낸 뒤 보여 줄 글이 없으면 카드를 걷는다(아래 단추가 길을 알린다). */
+@media (max-height: 620px) and (min-width: 641px) {
+  .mission-card-row { grid-template-columns: minmax(0, 1fr); }
+  .mission-card-row > .predict-bar { grid-column: auto; }
+  .mission-card-row[data-phase="done"]:not(:has(.mission-problem)) { display: none; }
+}
+/* 아주 낮은 화면(높이 340px 아래): 예상을 고르는 동안 카드를 예전 예상 줄만큼 낮춘다(그림 칸이 눌리지 않게) */
+@media (max-height: 340px) and (min-width: 641px) {
+  .mission-card-row:has(> .predict-bar.asking) { padding-block: 0; }
+  .mission-card-row:has(> .predict-bar.asking) .mission-problem { font-size: .95rem; line-height: 1.2; }
+  .mission-card-row:has(> .predict-bar.asking) .mission-problem .mission-tag { display: none; }
+}
+/* 좁은 세로 화면: 예상을 고르는 동안은 보기가 곧 할 일이라 순서·할 일 줄을 접고, 보기 셋을 예전처럼 한 줄에 둔다(그림 칸 자리) */
+@media (max-width: 700px) {
+  .mission-card-row:has(> .predict-bar.asking) :is(.mission-steps, .mission-todo) { display: none; }
+  .mission-card-row .predict-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mission-card-row .predict-bar .predict-choices .btn.small { padding-inline: .15rem; font-size: .95rem; white-space: normal; line-height: 1.2; }
+  .mission-card-row:has(> .predict-bar.asking) { padding-inline: .5rem; }
+}
+/* 카드가 위에 붙어 있는 화면: 닫힌 보기를 눌러 시간 막대를 보여 줄 때 막대가 카드 밑에 들어가지 않게 한다 */
+@media (min-width: 701px) { .activity-layout :is([data-range="timeline"], [data-range="comparison"]) { scroll-margin-top: 6.5rem; } }

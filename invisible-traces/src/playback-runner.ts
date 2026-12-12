@@ -21,13 +21,12 @@ export function createPlayback(ctx:PlaybackContext){
   const state=ctx.state();
   paintInstruction();
   const live=root.querySelector<HTMLElement>('.comparison-live'),tasks=root.querySelector<HTMLElement>('.comparison-tasks');
-  const text=root.querySelector('#comparison-time'),range=root.querySelector<HTMLInputElement>('[data-range="comparison"]');
+  const range=root.querySelector<HTMLInputElement>('[data-range="comparison"]');
   const action=DATA.p07.actionPool.find(x=>x.id===state.experiment.action);
   const event=DATA.p07.events.find(x=>x.id===action?.differenceEvent);
   const after=String(!!event&&state.experiment.tick>=event.time);
   if(live&&live.dataset.after!==after){live.dataset.after=after;live.innerHTML=comparisonBoard(state);}
   if(tasks&&tasks.dataset.after!==after){tasks.dataset.after=after;tasks.innerHTML=comparisonTasks(state);}
-  if(text)text.textContent=`${state.experiment.tick.toFixed(1)} / 5`;
   if(range&&document.activeElement!==range)range.value=String(state.experiment.tick);
  }
  function showPlay(action:string,label:string){const b=root.querySelector(`[data-action="${action}"]`);if(b){b.innerHTML=icon('play',20);b.setAttribute('aria-label',label);}}

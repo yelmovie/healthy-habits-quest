@@ -25,7 +25,8 @@ test('단서와 영향 연결은 선택 전후에 맞는 다음 조작을 알려
   assert.match(nextInstruction(s, v), /단서를 골라/);
   v.clue = 'CL01'; assert.match(nextInstruction(s, v), /생활 상황/);
   // P04는 빠른 분류: 카드를 따로 고르지 않고 반짝이는 카드의 일이 생길 그림을 바로 누른다.
-  s.route = 'P04'; assert.match(nextInstruction(s, v), /카드 속 일/);
+  s.route = 'P04'; assert.match(nextInstruction(s, v), /먼저 내 예상/);
+  s.predictions.P04 = 'all'; assert.match(nextInstruction(s, v), /카드 속 일/);
   assert.match(nextInstruction(s, v), /그림을 골라요/);
 });
 

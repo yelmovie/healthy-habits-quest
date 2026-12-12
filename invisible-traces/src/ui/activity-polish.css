@@ -87,7 +87,6 @@ body.on-activity:has(#toast.visible) .next-instruction { visibility: hidden; }
 /* P10: 실천할 장소의 장면을 왼쪽에, 직접 해 보는 그림을 오른쪽에. 뒤 운동장이 비치지 않게 판을 깐다. */
 .apply-heading { flex-wrap: wrap; }
 .apply-heading > h2 { flex: none; }
-.apply-why { margin: 0; padding: 4px 12px; border-radius: 12px; background: rgba(255,255,255,.9); color: var(--ink-2); font-weight: 600; line-height: 1.35; }
 .apply-stage { display: grid; grid-template-columns: minmax(0,1fr); min-height: 0; height: 100%; gap: .8rem; }
 .strategy-apply.has-scene .apply-stage { grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); }
 .apply-scene { margin: 0; align-self: center; width: 100%; max-height: 100%; aspect-ratio: 4 / 3; min-height: 0; border-radius: 22px; overflow: hidden; box-shadow: 0 8px 22px rgba(16,62,67,.16); }
@@ -103,7 +102,7 @@ body.on-activity:has(#toast.visible) .next-instruction { visibility: hidden; }
 .apply-cough > b { grid-column: 1 / -1; font-size: 1.05rem; }
 @media (max-width: 760px), (max-height: 520px) {
   .strategy-apply.has-scene .apply-stage { grid-template-columns: minmax(0,1fr); }
-  .apply-scene, .apply-why { display: none; }
+  .apply-scene { display: none; }
 }
 
 /* 엔딩 카드가 떠 있을 때는 알림을 위로 올려 「조사 인증서」 버튼을 가리지 않는다. */

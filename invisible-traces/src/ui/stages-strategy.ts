@@ -41,8 +41,7 @@ function conditionLab(s: State): string {
       </div></div>
       <div class="condition-constants">${chip('lock','장소 · 친구 · 시간 · 순서는 같아요')}</div>
     </section>
-    ${action?`<aside class="prediction-panel">
-      <h2>흔적이 어떻게 달라질까요?</h2>
+    ${action?`<aside class="prediction-panel" aria-label="내 예상 고르기">
       <div class="prediction-choices">${[['fewer','줄어들 것 같아요','down'],['same','비슷할 것 같아요','equal'],['unsure','아직 모르겠어요','question']].map(([id,label,mark])=>btn(`<span class="predict-mark" aria-hidden="true">${icon(mark,22)}</span>${label}`,'predict','small',`data-id="${id}"`)).join('')}</div>
     </aside>`:''}
   </div></div>`;
@@ -55,7 +54,7 @@ export function strategyPages(s:State,v:View):string {
   const a=DATA.p07.actionPool.find(a=>a.id===s.experiment.action);
   if(!a)return note('조건 실험실에서 행동을 먼저 골라주세요.');
   const after=s.experiment.tick>=DATA.p07.events.find(e=>e.id===a.differenceEvent)!.time;
-  return `<div class="strategy-activity comparison-activity"><div class="comparison-live strategy-comparison-live" data-after="${after}">${comparisonBoard(s)}</div><div class="comparison-control-row">${playbackControls(v,'comparison')}<div class="time-controls strategy-time"><input id="comparison-range" type="range" aria-label="두 하루의 공통 시간" data-range="comparison" min="0" max="5" step="0.1" value="${s.experiment.tick}"><span id="comparison-time">${s.experiment.tick.toFixed(1)} / 5</span></div></div><div class="comparison-tasks strategy-tasks" data-after="${after}">${comparisonTasks(s)}</div></div>`;
+  return `<div class="strategy-activity comparison-activity"><div class="comparison-live strategy-comparison-live" data-after="${after}">${comparisonBoard(s)}</div><div class="comparison-control-row">${playbackControls(v,'comparison')}<div class="time-controls strategy-time"><input id="comparison-range" type="range" aria-label="두 하루의 공통 시간" data-range="comparison" min="0" max="5" step="0.1" value="${s.experiment.tick}"></div></div><div class="comparison-tasks strategy-tasks" data-after="${after}">${comparisonTasks(s)}</div></div>`;
  }
  case 'P09': return strategyBoard(s,v);
  case 'P10': return finalPage(s,v);
@@ -139,11 +138,11 @@ export function comparisonTasks(s:State){
  const change=btn(`${icon('undo',19)}<span>행동 바꾸기</span>`,'re-experiment','text');
  if(!s.experiment.pinned)return change;
  if(s.experiment.explanation===a.metric){
-  return `<div class="prediction-reflection"><b>내 예상과 뭐가 달랐나요?</b><div class="reflection-choices">${REFLECTIONS.map(([id,label])=>btn(label,'reflect',`small ${s.experiment.reflection===id?'selected':''}`,`data-id="${id}" aria-pressed="${s.experiment.reflection===id}"`)).join('')}</div></div>${change}`;
+  return `<div class="prediction-reflection" role="group" aria-label="내 예상과 견주기"><div class="reflection-choices">${REFLECTIONS.map(([id,label])=>btn(label,'reflect',`small ${s.experiment.reflection===id?'selected':''}`,`data-id="${id}" aria-pressed="${s.experiment.reflection===id}"`)).join('')}</div></div>${change}`;
  }
  // 세 번 틀리면 틀린 보기 하나를 빼서 두 개만 남긴다.
  const pool=DATA.p07.actionPool,i=pool.findIndex(x=>x.id===a.id),options=[pool[i],pool[(i+1)%pool.length],...(missStep(HINT_KEYS.explain)>=3?[]:[pool[(i+3)%pool.length]])].sort((x,y)=>x.metric.localeCompare(y.metric));
- return `<div class="explain-step"><span class="explain-label">${icon('link',19)}무엇이 달라졌나요?</span><div class="explain-choices">${options.map(x=>btn(SHORT_EFFECTS[x.id],'explain','choice',`data-id="${x.metric}"`)).join('')}</div></div>${change}`;
+ return `<div class="explain-step" role="group" aria-label="달라진 점 고르기"><div class="explain-choices">${options.map(x=>btn(SHORT_EFFECTS[x.id],'explain','choice',`data-id="${x.metric}"`)).join('')}</div></div>${change}`;
 }
 
 const SCENE_HINTS:Record<string,string>={classroom:'교실 그림에서 기침하는 친구와 닫힌 창문을 살펴봐요.',cafeteria:'자기 숟가락이 함께 먹는 음식에 닿는지 살펴봐요.',gym:'공을 만진 뒤 음식을 먹기 전의 손을 떠올려요.'};
@@ -201,7 +200,7 @@ function finalPage(s:State,v:View){
  if(['restored','ending','certificate'].includes(s.final.phase)){
   return `<div class="ending strategy-ending">${image('restored','ending-background')}<div class="ending-card"><h2>우리의 발견이 학교를 바꿨어요.</h2><p class="ending-share"><b>오늘의 약속</b><span>나는 ______할 때 ______할 거야.</span></p><div class="ending-actions">${btn(`${icon('file',20)} 조사 인증서`,'certificate','primary next-target')}${btn(`${icon('play',20)} 파이널 영상`,'film','text','data-id="outro"')}</div></div></div>`;
  }
- if(s.final.phase==='report')return `<div class="strategy-activity strategy-report"><div class="final-report-heading">${icon('flag',26)}<h2>내가 설계한 계획을 실천해요</h2></div><div class="final-plan-cards">${s.strategy.placements.map((p,i)=>`<section class="final-plan-card"><div class="final-plan-picture">${image(SITES.find(x=>x.id===p.site)?.image??'classroom')}${experimentDrawing(p.actionId,true,true)}</div><div class="final-plan-caption"><b>${i+1}</b><span><small class="final-plan-place">${SITES.find(x=>x.id===p.site)?.name}</small><strong>${actionName(p.actionId)}</strong></span></div></section>`).join('')}</div>${btn(`직접 실천하기 ${icon('arrow',22)}`,'begin-apply','primary next-target')}</div>`;
+ if(s.final.phase==='report')return `<div class="strategy-activity strategy-report"><div class="final-plan-cards">${s.strategy.placements.map((p,i)=>`<section class="final-plan-card"><div class="final-plan-picture">${image(SITES.find(x=>x.id===p.site)?.image??'classroom')}${experimentDrawing(p.actionId,true,true)}</div><div class="final-plan-caption"><b>${i+1}</b><span><small class="final-plan-place">${SITES.find(x=>x.id===p.site)?.name}</small><strong>${actionName(p.actionId)}</strong></span></div></section>`).join('')}</div>${btn(`직접 실천하기 ${icon('arrow',22)}`,'begin-apply','primary next-target')}</div>`;
  const p=nextPlacement(s);if(!p)return '';const key=placementKey(p),done=v.demoStep>0,site=SITES.find(x=>x.id===p.site);
  // 실천할 장소의 문제 장면을 옆에 두고(왜 하는지), 오른쪽에서 직접 해 본다. 손 씻기는 세 칸이 넓어서, 개인 물품은 컵이 나오는 장면 그림이 없어서 한 줄로만 알려 준다.
  const scene=['washHands','personalItems'].includes(p.actionId)?'':`<figure class="apply-scene">${image(PLAN_SCENES[p.site]??site?.image??'classroom','',`${site?.name} 장면`)}</figure>`;
@@ -211,10 +210,8 @@ function finalPage(s:State,v:View){
  else if(p.actionId==='coughEtiquette')device=`<button type="button" class="apply-cough ${done?'is-covered':'next-target'}" data-action="apply" data-id="${key}" aria-label="${done?'옷소매로 입과 코를 가렸어요':'옷소매로 입과 코 가리기'}" ${done?'disabled':''}>${learnerFigure(done,true)}<img class="apply-spray" src="${labAssets.spray.src}" alt="" draggable="false"><b>${done?'옷소매로 가렸어요!':'기침이 나와요'}</b></button>`;
  else if(p.actionId==='personalItems')device=`<div class="serving-demo final-serving"><div class="shared-bowl"><img class="final-food-illustration" src="${labAssets.waterGlass.src}" alt="여럿이 함께 쓰던 컵" draggable="false"><b>함께 쓰던 컵</b></div><span class="final-serving-direction">${icon('arrow',40)}</span><button class="personal-plate ${done?'filled':'next-target'}" data-action="apply" data-id="${key}" ${done?'disabled':''}>${prop('bottle','final-food-illustration')}<b>${done?'내 물병을 써요!':'내 물병'}</b></button></div>`;
  else device=`<div class="serving-demo final-serving"><div class="shared-bowl" draggable="true" data-drag="final-serve" data-id="${key}">${image('serving-bowl-20261112','final-food-illustration','함께 먹는 음식과 덜기 도구')}<b>함께 먹는 음식과 덜기 도구</b></div><span class="final-serving-direction">${icon('arrow',40)}</span><button class="personal-plate ${done?'filled':'next-target'}" data-action="apply" data-id="${key}" data-drop="final-serve" ${done?'disabled':''}>${done?image('personal-plate-20261112','final-food-illustration','내 접시에 덜어 담은 음식'):prop('plate','final-food-illustration')}<b>${done?'내 접시에 덜었어요!':'내 접시'}</b></button></div>`;
- return `<div class="strategy-activity strategy-apply ${scene?'has-scene':''}"><div class="apply-heading"><h2>${site?.name} · ${actionName(p.actionId)}</h2><p class="apply-why">${APPLY_WHY[p.actionId]??''}</p></div><div class="apply-stage">${scene}<div class="apply-device">${device}</div></div></div>`;
+ return `<div class="strategy-activity strategy-apply ${scene?'has-scene':''}"><div class="apply-heading"><h2>${site?.name} · ${actionName(p.actionId)}</h2></div><div class="apply-stage">${scene}<div class="apply-device">${device}</div></div></div>`;
 }
-// 실천 화면의 상황 한 줄: 왜 이 행동을 하는지(결과는 실천한 뒤 알림으로 되짚는다).
-const APPLY_WHY:Record<string,string>={ventilation:'창문이 닫힌 교실에 친구들이 모여 있어요.',coughEtiquette:'교실에서 기침이 나오려고 해요.',portionFood:'자기 숟가락으로 함께 먹는 음식을 떠먹고 있어요.',washHands:'공을 만진 손으로 간식을 집으려고 해요.',personalItems:'운동한 뒤 목이 말라요. 컵 하나를 여럿이 돌려 쓰려고 해요.'};
 
 function realHandwashingGuide(){
  // 게임은 세 부위만 연습한다. 실제로 더 할 것(비누·30초·엄지·손톱 밑)만 한 줄로 둔다(활동 화면 글 80자 안).

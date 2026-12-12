@@ -84,13 +84,14 @@ export function progressPips(s: State): [number, number] | null {
 
 // Keep the instruction tied to the learner's state without identifying an answer.
 export function nextInstruction(s: State, v: View): string {
-  if (s.completed.includes(s.route) && s.route !== 'P10') return v.conclude && s.route === 'P05' ? '씻어 본 결과를 보고 답을 골라요.' : s.route === 'P05' || s.route === 'P06' ? '아래 단추를 눌러요.' : '조사를 마쳤어요.';
+  if (s.completed.includes(s.route) && s.route !== 'P10') return v.conclude && s.route === 'P05' ? '씻어 본 결과를 보고 답을 골라요.' : '아래 단추를 눌러요.';
   switch (s.route) {
-    case 'P01': return '돋보기를 움직여 숨은 신호를 찾아요.';
+    // 예상이 있는 화면(P01·P04·P09)은 시작하기 전에 먼저 예상을 묻는다(predict.ts canPredict와 같은 조건).
+    case 'P01': return !s.predictions.P01 && !s.found.length ? '먼저 내 예상을 골라요.' : '돋보기를 움직여 숨은 신호를 찾아요.';
     case 'P02': return v.replacement ? '단서함에서 바꿀 단서를 눌러요.'
       : s.clues.length === 5 ? '사건과 이어지는 단서인지 앞뒤 장소에서 비교해요.' : '돋보기를 눌러 단서 5개를 모아요.';
     case 'P03': return v.clue ? '이 단서와 이어지는 생활 상황을 눌러요.' : '연결할 단서를 골라요.';
-    case 'P04': return '카드 속 일이 누구에게 생길지 그림을 골라요.';
+    case 'P04': return !s.predictions.P04 && !Object.keys(s.impacts).length ? '먼저 내 예상을 골라요.' : '카드 속 일이 누구에게 생길지 그림을 골라요.';
     case 'P05':
       // 저절로 움직이는 동안에는 아직 없는 단추를 누르라고 하지 않는다.
       if (s.timeline.source !== 'book' && v.playing) return v.autoMode === 'rewind' ? '처음으로 되감고 있어요.' : '흔적이 옮겨 가는 모습을 살펴봐요.';
@@ -118,7 +119,8 @@ export function nextInstruction(s: State, v: View): string {
       if (s.experiment.explanation) return '하나 골라요.';
       return s.experiment.pinned ? '그림에서 어떻게 달라졌는지 골라요.' : '두 그림을 보고 B에서 행동이 바뀐 곳을 눌러요.';
     }
-    case 'P09': return v.action ? '행동을 놓을 장소를 눌러요.'
+    case 'P09': return !s.predictions.P09 && !s.strategy.simulated && !s.strategy.placements.length && !v.action ? '먼저 내 예상을 골라요.'
+      : v.action ? '행동을 놓을 장소를 눌러요.'
       : s.strategy.simulated ? '남은 연결을 보고 배치를 바꿔요.'
         : s.strategy.placements.length ? '더 배치하거나 작전을 실행해요.' : '장소 그림을 보고 아래 행동을 골라요.';
     case 'P10': {

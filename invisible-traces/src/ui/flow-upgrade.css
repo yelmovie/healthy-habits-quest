@@ -21,12 +21,10 @@
 /* P08 — B 그림 위 깃발, 결과 카드 */
 .comparison-activity .strategy-tasks { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .explain-step { display: flex; align-items: center; gap: .6rem; min-width: 0; padding: .45rem .6rem; border-radius: 18px; background: rgba(255,255,255,.8); border: 1px solid var(--line); }
-.explain-label { display: inline-flex; align-items: center; gap: .35rem; flex: none; font-weight: 800; color: var(--ink); font-size: 1rem; }
 .explain-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; flex: 1; min-width: 0; }
 .explain-choices .btn { min-height: 48px; padding: .35rem .6rem; font-size: 1rem; line-height: 1.3; white-space: normal; border-radius: 16px; }
 /* 낮은 가로 화면: 한 줄을 유지하고 안내 글만 줄인다. */
 @media (max-height: 620px) {
-  .explain-label { display: none; }
   .explain-step { padding: .25rem .35rem; }
   .explain-choices .btn { min-height: 44px; padding: .2rem .45rem; font-size: 1rem; line-height: 1.2; }
 }
