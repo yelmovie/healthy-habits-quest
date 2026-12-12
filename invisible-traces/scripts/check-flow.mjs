@@ -4,6 +4,7 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
+import { openGate, PACE } from './gate-helper.mjs';
 
 const out = path.resolve(process.env.OUT || '../.tmp/flow-check');
 fs.mkdirSync(out, { recursive: true });
@@ -25,10 +26,12 @@ page.setDefaultTimeout(15000);
 const steps = [];
 const KEY = 'invisible-traces-science-save-v1';
 const save = () => page.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), KEY);
+// 닫힌 보기는 먼저 직접 살펴봐서 열고(막 눌러 통과 막기), 사람처럼 한 박자 쉬고 누른다.
 const click = async (selector, note = selector) => {
+  if (await openGate(page, touch)) steps.push('살펴보고 열기');
   const target = page.locator(selector).first();
   if (touch) await target.tap(); else await target.click();
-  steps.push(note); await page.waitForTimeout(120);
+  steps.push(note); await page.waitForTimeout(PACE);
 };
 const point = (x, y) => touch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
 // 작은 화면은 장소·단서를 하나씩 보여 준다. 대상이 안 보이면 화면에 있는 탭을 먼저 눌러 꺼낸다.
@@ -86,6 +89,9 @@ try {
   }
   await shot('P03'); await next('P04');
 
+  // 막 눌러 통과 막기: 살펴보기 전에는 보기를 눌러도 이어지지 않는다.
+  await page.locator('[data-action="impact-domain"][data-id="self"]').first()[touch ? 'tap' : 'click'](); await page.waitForTimeout(PACE);
+  if (Object.keys((await save()).impacts).length) throw new Error('P04 accepted a pick before the learner looked');
   for (const [effect, domain] of [['IM01', 'self'], ['IM02', 'others'], ['IM03', 'school']]) {
     await click(`[data-action="impact-domain"][data-id="${domain}"]`, `P04 → ${domain}`);
     if ((await save()).impacts[domain] !== effect) throw new Error(`P04 failed to connect ${effect} to ${domain}`);
@@ -105,9 +111,9 @@ try {
     const picture = `.tracing-device [data-action="lab-set"][data-id="${lab}"]`;
     if (lab === 'air' && !touch) {
       // Keyboard activation must work on the same window and preserve focus after the image changes.
-      await page.locator(picture).focus(); await page.keyboard.press('Enter'); steps.push('P06 window Enter');
+      await page.locator(picture).focus(); await page.keyboard.press('Enter'); steps.push('P06 window Enter'); await page.waitForTimeout(PACE);
       if (!await page.locator(`${picture}[data-value="0"]`).evaluate(el => el === document.activeElement)) throw new Error('P06 window lost keyboard focus');
-      await page.keyboard.press('Space'); steps.push('P06 window Space');
+      await page.keyboard.press('Space'); steps.push('P06 window Space'); await page.waitForTimeout(PACE * 2);
       if ((await save()).labs.values.air !== 0) throw new Error('P06 window could not be closed from the same picture');
     }
     await click(`${picture}[data-value="1"]`, `P06 ${lab}`);
@@ -122,6 +128,7 @@ try {
   await click('[data-action="predict"][data-id="fewer"]', 'P07 predict');
   await page.locator('.activity-layout[data-page="P08"]').waitFor();
   const difference = '.experiment-picture [data-action="difference"][data-id="left"]';
+  if (await openGate(page, touch)) steps.push('P08 시간 막대 직접 움직이기');
   await page.locator(difference).waitFor({ timeout: 20000 });
   await click('.experiment-picture [data-action="difference"][data-id="right"]', 'P08 compare an unchanged area');
   if ((await save()).experiment.pinned) throw new Error('P08 accepted a different area');

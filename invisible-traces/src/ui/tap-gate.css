@@ -1,0 +1,21 @@
+/* 막 눌러 통과 막기(tap-gate.ts, 2026-12-12): 닫힌 보기와 「직접 살펴보기」 줄. 줄은 아래 안내 자리에 놓인다. */
+.gate-bar { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 2px 16px; border: 3px solid var(--orange); border-radius: 16px; background: #fff; color: var(--ink); }
+.gate-bar b { flex: none; max-width: 100%; font-size: 1rem; font-weight: 800; word-break: keep-all; }
+.gate-bar input { flex: 1; min-width: 140px; }
+.gate-bar.time input { display: none; }
+.gate-pips { flex: none; display: inline-flex; gap: 6px; }
+.gate-pips i { width: 14px; height: 14px; border: 2px solid var(--purple); border-radius: 50%; }
+.gate-pips i.on { background: var(--purple); }
+body.gate-shut .activity-status { display: none; }
+/* 닫혀 있는 동안에는 누를 곳 표시(주황 손·깜빡임)를 살펴볼 도구 쪽으로만 둔다. */
+body.gate-shut .cue-hand, body.gate-shut .lab-touch-mark { display: none; }
+body.gate-shut :is(.cue, .obs-next, .lab-picture-control) { outline: 0; animation: none; }
+body.gate-shut :is([data-action="conclude"], [data-action="explain"], [data-action="predict"]) { opacity: .5; }
+body.gate-shut:not(.gate-look) :is([data-range="timeline"], [data-range="comparison"]) { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 12px; }
+/* 돋보기: 막대를 미는 만큼 밝은 자리가 그림 위를 왼쪽에서 오른쪽으로 지나간다. */
+body.gate-look::after { content: ''; position: fixed; inset: var(--gate-top, 64px) 0 var(--gate-bottom, 76px) 0; z-index: 14; pointer-events: none; background: radial-gradient(ellipse 24vw 90% at calc(10% + 80% * var(--look, 0)) 50%, rgba(255, 255, 255, 0) 0 68%, rgba(12, 32, 48, .5) 100%); }
+body.gate-look:has(#app[inert])::after { display: none; }
+/* 좁은 화면: 막대를 한 줄 통째로 준다(진행 점은 막대가 대신 보여 준다). */
+@media (max-width: 600px) { .gate-bar { flex-wrap: wrap; gap: 2px 8px; padding-block: 4px; } .gate-bar input { flex: 1 0 100%; } .gate-bar:not(.time) .gate-pips { display: none; } }
+@media (max-height: 500px) { .gate-bar { min-height: 44px; border-width: 2px; } }
+@media print { .gate-bar, body.gate-look::after { display: none; } }

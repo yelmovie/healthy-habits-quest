@@ -1,6 +1,7 @@
 // 로컬 전용 회귀 재현. 실기기 검증을 대신하지 않는다.
 // BASE=http://127.0.0.1:5433/ OUT=.tmp/final-review-20261123 node --import tsx scripts/check-final-review.mjs
 import assert from 'node:assert/strict';
+import {openGate,PACE} from './gate-helper.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {chromium} from 'playwright';
@@ -19,7 +20,7 @@ async function run(name,seed,fn,{size=[1024,768],large=false,failedVideo=false}=
  await page.addInitScript(([k,s])=>{if(!localStorage.getItem(k))localStorage.setItem(k,JSON.stringify(s));},[KEY,seed]);
  if(failedVideo)await page.route('**/assets/story/*.mp4',r=>r.abort());
  const save=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),KEY);
- const tap=async(selector)=>{await page.locator(selector).first().tap();};
+ const tap=async(selector)=>{await openGate(page,true);await page.locator(selector).first().tap();await page.waitForTimeout(PACE);};
  const shot=async(tag='')=>page.screenshot({path:path.join(out,name+(tag?'-'+tag:'')+'.png')});
  try{await page.goto(base,{waitUntil:'load'});await fn({page,save,tap,shot});assert.deepEqual(errors,[]);results.push({name,ok:true,viewport:size,large,touchEmulation:true,errors});}
  catch(e){await shot('failure').catch(()=>{});results.push({name,ok:false,error:e.message,errors});}
@@ -28,7 +29,7 @@ async function run(name,seed,fn,{size=[1024,768],large=false,failedVideo=false}=
 }
 function stage(n,route){const s=fixtureFor(n,settings);s.route=route;s.lastRoute=route;if(route==='P06'){s.timeline.source='book';s.timeline.intervention=1.5;s.timeline.tried=[4.5,1.5];derive(s);}return s;}
 function finalSeed(){const s=stage(5,'P10');s.strategy={asked:[],placements:[{site:'classroom',actionId:'ventilation'},{site:'cafeteria',actionId:'portionFood'},{site:'gym',actionId:'washHands'}],simulated:true};s.final.applied=s.strategy.placements.slice(0,2).map(placementKey);s.final.hands=['palm','back'];s.final.phase='apply';return derive(s);}
-async function finish({page}){await page.locator('[data-action="hand-zone"][data-id="fingers"]').focus();await page.keyboard.press('Enter');await page.locator('.ending-card').waitFor();}
+async function finish({page}){await openGate(page,true);await page.locator('[data-action="hand-zone"][data-id="fingers"]').focus();await page.keyboard.press('Enter');await page.locator('.ending-card').waitFor();}
 async function certificateStays({page,save,shot}){await page.locator('[data-cert-paper]').waitFor();await page.waitForTimeout(1900);assert.equal(await page.locator('.story-film-dialog').count(),0);assert.equal((await save()).final.phase,'certificate');assert.equal((await save()).evidence.length,5);assert.ok((await save()).completed.includes('P10'));await shot();}
 try{
  await run('p01-touch-scene',stage(1,'P01'),async({page,save,shot})=>{

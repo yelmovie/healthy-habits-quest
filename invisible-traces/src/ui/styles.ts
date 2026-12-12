@@ -15,3 +15,4 @@ import './map-upgrade.css';
 import './activity-polish.css';
 import './mission-card.css';
 import './achievement.css';
+import './tap-gate.css';

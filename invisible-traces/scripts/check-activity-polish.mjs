@@ -6,6 +6,7 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
+import { openGate, PACE } from './gate-helper.mjs';
 
 const out = path.resolve(process.env.OUT || '.tmp/activity-polish-20261201/after');
 fs.mkdirSync(out, { recursive: true });
@@ -26,7 +27,9 @@ page.setDefaultTimeout(15000);
 const KEY = 'invisible-traces-science-save-v1';
 const save = () => page.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), KEY);
 const visible = sel => page.locator(sel).first().isVisible();
-const click = async sel => { await page.locator(sel).first().click(); await page.waitForTimeout(140); };
+// 닫힌 보기는 먼저 직접 살펴봐서 연다(막 눌러 통과 막기). 틀린 직후의 안내는 누른 뒤 바로 확인하고, 다음 누름 전에 한 박자 쉰다.
+let lastClick = 0;
+const click = async sel => { await openGate(page); const wait = PACE - (Date.now() - lastClick); if (wait > 0) await page.waitForTimeout(wait); await page.locator(sel).first().click(); lastClick = Date.now(); await page.waitForTimeout(140); };
 // 작은 화면은 탭으로 나뉜다. 대상이 안 보이면 탭을 눌러 꺼낸다.
 async function reveal(target, ...tabs) { if (await visible(target)) return; for (const tab of tabs) if (await visible(tab)) { await click(tab); if (await visible(target)) return; } }
 const toast = () => page.evaluate(() => { const t = document.querySelector('#toast'); return t?.classList.contains('visible') ? t.textContent : ''; });
@@ -206,7 +209,7 @@ try {
   await page.locator('[data-range="comparison"]').fill('5'); await page.locator('[data-range="comparison"]').dispatchEvent('change');
   await click(zone('left'));
   const explain = [];
-  for (let i = 0; i < 3; i++) { await page.locator('[data-action="explain"]:not([data-id="uncovered-cough-range"])').first().click(); explain.push(await note(`P08-explain-${i + 1}`, i === 0)); }
+  for (let i = 0; i < 3; i++) { await click('[data-action="explain"]:not([data-id="uncovered-cough-range"])'); explain.push(await note(`P08-explain-${i + 1}`, i === 0)); }
   ladder('P08 무엇이 달라졌나요', explain);
   if (await page.locator('[data-action="explain"]').count() !== 2) problems.push('P08: 세 번 틀린 뒤 보기가 두 개로 줄지 않음');
   await click('[data-action="explain"][data-id="uncovered-cough-range"]'); await click('[data-action="reflect"][data-id="unsure"]');
@@ -238,6 +241,7 @@ try {
     const s = await save(), p = s.strategy.placements.find(p => !s.final.applied.includes(`${p.site}:${p.actionId}`)); if (!p) break;
     await note(`P10-${p.actionId}`, true);
     if (i === 1) await reloadOn('P10');
+    await openGate(page);
     if (p.actionId === 'washHands') { for (const z of ['palm', 'back', 'fingers']) for (let k = 0; k < 3; k++) await click(`[data-action="hand-zone"][data-id="${z}"]`); await note('P10-washHands-done'); }
     else { const before = s.final.applied.length; await page.locator('.apply-device [data-action="apply"]').first().click({ clickCount: 3, delay: 30 }).catch(() => {}); await page.waitForTimeout(140); await note(`P10-${p.actionId}-applied`, true); await page.waitForTimeout(1500); if (!await toast()) problems.push(`P10 ${p.actionId}: 실천 뒤 본 것을 되짚지 않음`); if ((await save()).final.applied.length !== before + 1) problems.push(`P10 ${p.actionId}: 연타하면 한 번에 여러 계획이 적용됨`); await note(`P10-${p.actionId}-seen`); }
   }
