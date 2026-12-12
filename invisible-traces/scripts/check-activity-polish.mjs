@@ -100,7 +100,7 @@ try {
       ladder('P01', texts);
       if (!await page.locator('.site-scene:is(.obs-half-left, .obs-half-right)').count()) problems.push('P01: 세 번 틀려도 신호 없는 쪽이 어두워지지 않음');
     }
-    await page.mouse.click(box.x + box.width * spot[0] / 100, box.y + box.height * spot[1] / 100); await page.waitForTimeout(160);
+    for (let i = 0; i < 2; i++) { await page.mouse.click(box.x + box.width * spot[0] / 100, box.y + box.height * spot[1] / 100); await page.waitForTimeout(400); } // 처음 짚으면 밝히기만, 두 번째에 찾는다
   }
   await seen('P01'); await note('P01-done', true); await next('P02');
 

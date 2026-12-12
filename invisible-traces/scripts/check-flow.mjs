@@ -63,6 +63,9 @@ try {
     // 돋보기 탐색: 흔적 자리 밖을 누르면 찾지 못하고, 흔적 자리를 누르면 찾는다.
     await point(box.x + box.width * .9, box.y + box.height * .12); steps.push(`P01 miss ${site}`); await page.waitForTimeout(120);
     if ((await save()).found?.includes(site)) throw new Error(`P01 found ${site} without reaching the hidden trace`);
+    // 신호 위를 처음 짚으면 돋보기만 밝아지고(찾지 않음), 한 번 더 짚으면 찾는다.
+    await point(box.x + box.width * spot[0] / 100, box.y + box.height * spot[1] / 100); await page.waitForTimeout(400);
+    if ((await save()).found?.includes(site)) throw new Error(`P01 found ${site} on the first jump onto the trace`);
     await point(box.x + box.width * spot[0] / 100, box.y + box.height * spot[1] / 100); steps.push(`P01 ${site}`); await page.waitForTimeout(150); }
   await shot('P01'); await next('P02');
 

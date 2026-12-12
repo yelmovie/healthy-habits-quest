@@ -9,7 +9,7 @@ const SHUT_ONLY = new Set(['hand-zone']);
 const START_SHUT = new Set(['P04', 'P07', 'P08', 'P10', 'P05:c']);
 /** 시간 막대가 보이는 화면은 돋보기 대신 그 막대를 직접 움직인다(P05 결론 화면은 막대를 접어 두어 돋보기). */
 const TIME_BAR = new Set(['P05', 'P08']);
-const TEXT = { look: '돋보기를 끝까지 밀어 살펴봐요', time: '시간 막대를 끝에서 끝까지 움직여 봐요' };
+const TEXT = { look: '돋보기를 끝까지 밀어 살펴봐요', time: '시간 막대를 양 끝까지 밀어 봐요' };
 
 const stamps: number[] = [];
 /** 채점 보기를 누를 때마다 부른다. 1.6초 안 네 번째부터 true(무시). 무시한 누름도 센다(계속 두드리면 계속 무시). */
@@ -44,6 +44,19 @@ export function sweep(v: number): boolean {
   shut = false; marks.clear();
   return true;
 }
+
+/** P01 돋보기(12-12 오후): 신호는 바로 앞 읽기에서 돋보기가 이미 그 그림의 가까운 자리(밝아진 곳)에 있었을 때만 잡힌다.
+ *  손으로 다가가면(움직이거나 근처를 이어 짚으면) 그대로 찾고, 화면 아무 데나 마구 누르면 앞 누름이 다른 그림이거나 먼 자리라 잡히지 않는다.
+ *  같은 자리를 0.3초 안에 두 번 읽는 것(마우스 이동 + 클릭)은 한 번으로 센다. x·y·d는 그림 기준 %. */
+let seen = { id: '', x: NaN, y: NaN, t: -1e9, near: false, hit: false, held: false };
+export function scanStep(id: string, x: number, y: number, d: number, t: number): boolean {
+  if (id === seen.id && Math.abs(x - seen.x) < .5 && Math.abs(y - seen.y) < .5 && t - seen.t < 300) return seen.hit;
+  const hit = d < 16 && id === seen.id && seen.near;
+  seen = { id, x, y, t, near: d < 34, hit, held: d < 16 && !hit };
+  return hit;
+}
+/** 방금 읽은 자리가 신호 위였지만 아직 잡지 않았는가(틀린 안내를 내지 않는다). */
+export const scanHeld = () => seen.held;
 
 // ── 아래는 화면(DOM) 쪽. 테스트(node)에서는 실행하지 않는다.
 let bar: HTMLElement | null = null;

@@ -8,13 +8,13 @@ import { btn } from './render-parts';
 
 // 미션 3(P05·P06) 화면 맨 위 카드: 어디까지 왔는지 → 문제 → 지금 할 일. 답과 결과는 넣지 않는다.
 // 녹음된 문장(predict-p05-q, p06-air·water·saliva·synthesis)은 글자 그대로 넣어 목소리가 읽게 한다.
-export const TRACE_PROBLEM = '흔적이 여섯 곳에 남았어요. 맨 처음에는 어디에 있었을까요?';
+export const TRACE_PROBLEM = '맨 처음 흔적은 어디였을까요?';
 export const LAB_PROBLEMS: Record<string, string> = {
   contact: '흔적이 손에서 물건으로, 다시 다른 손으로 옮겨 갔어요.',
-  droplet: '기침할 때 침방울 흔적이 친구에게 날아가요. 줄일 수 있을까요?',
+  droplet: '기침 침방울이 친구에게 날아가요. 줄여 볼까요?',
   air: '닫힌 방에 흔적이 떠 있어요. 창문을 열면 무엇이 달라질까요?',
   water: '물 두 컵이 똑같이 맑아요. 맑아 보이면 모두 괜찮을까요?',
-  saliva: '여럿이 한 그릇 음식을 함께 먹어요. 공용 음식은 어떻게 덜어 먹을까요?',
+  saliva: '공용 음식은 어떻게 덜어 먹을까요?',
   synthesis: '닫힌 교실에서 기침한다면? 흔적을 줄일 행동 두 가지를 찾아요.',
 };
 const P05_STEPS = ['시작한 곳 찾기', '손 씻는 때 비교', '결론 고르기'];
@@ -26,7 +26,7 @@ export function missionCard(s: State, v: View): string {
   if (s.route === 'P05') {
     const phase = tracePhase(s, v.conclude), at = { find: 0, predict: 1, wash: 1, conclude: 2, done: 3 }[phase];
     const p = PREDICTS.P05, mine = p.options.find(([id]) => id === s.predictions.P05)?.[1];
-    const steps = `<ol class="mission-steps" aria-label="조사 순서">${P05_STEPS.map((label, i) => i < at ? `<li class="done" aria-label="${label}, 끝냄">${icon('check', 16)}</li>` : `<li${i === at ? ' class="now" aria-current="step"' : ''}><i>${i + 1}</i><span>${label}</span></li>`).join('')}</ol>`;
+    const steps = `<ol class="mission-steps" aria-label="조사 순서">${P05_STEPS.map((label, i) => i < at ? `<li class="done" aria-label="${label}, 끝냄">${icon('check', 16)}</li>` : i === at ? `<li class="now" aria-current="step"><i>${i + 1}</i><span>${label}</span></li>` : `<li aria-label="${label}"><i>${i + 1}</i></li>`).join('')}</ol>`;
     const problem = phase === 'done' ? `<h2 class="mission-problem is-found">${tag('check', '알아낸 것')}<b>${p.seen}</b></h2>`
       : `<h2 class="mission-problem">${tag('search', '문제')}<b>${phase === 'find' ? TRACE_PROBLEM : phase === 'conclude' ? CONCLUDE_Q : p.q}</b></h2>`;
     const asking = phase === 'predict' || phase === 'conclude';

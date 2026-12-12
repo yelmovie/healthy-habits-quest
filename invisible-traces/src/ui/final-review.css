@@ -13,22 +13,16 @@
 .reflection-choices { display: flex; flex-wrap: wrap; gap: .4rem; width: 100%; }
 .reflection-choices .btn { flex: 1; min-height: 48px; font-size: 1rem; white-space: normal; }
 .strategy-energy > span:not(.energy-cells) { max-width: 6rem; }
-.strategy-apply .wash-steps { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(180px, 1fr) auto; gap: .6rem; }
-.wash-practice-note { margin: 0; padding: .4rem .6rem; border-radius: 12px; background: var(--purple-soft); color: var(--ink); font-size: 1rem; line-height: 1.4; }
+.strategy-apply .wash-steps { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(180px, 1fr) auto; gap: .6rem; }
 .wash-real-guide { padding: .55rem .75rem; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-size: 1rem; line-height: 1.4; }
-.wash-real-guide > b { display: block; margin-bottom: .35rem; }
-.wash-real-guide ol { display: grid; grid-template-columns: 1fr 3fr 1fr; list-style: none; padding: 0; margin: 0; gap: .6rem; }
-.wash-real-guide li { display: flex; align-items: center; gap: .4rem; }
-.wash-real-guide li > svg { flex: none; color: var(--teal-strong); }
-.wash-guide-pictures { display: flex; flex: none; gap: 2px; }
-.wash-guide-pictures img { width: 40px; height: 48px; object-fit: contain; }
+.wash-real-guide > b { display: flex; align-items: center; gap: .35rem; }
+.wash-real-guide > b > svg { flex: none; color: var(--teal-strong); }
 @media (max-height: 620px), (max-width: 640px) {
  .activity-layout .page-content:has(.comparison-activity,.wash-steps,.observation-p01,.tracing-p06) { overflow-y: auto; }
  .activity-layout .page-content > .comparison-activity { min-height: 580px; flex-shrink: 0; }
  .activity-layout .page-content > .strategy-apply:has(.wash-steps) { min-height: 650px; flex-shrink: 0; }
  .observation-p01 { min-height: 410px; flex-shrink: 0; }
  .tracing-p06 { min-height: 410px; flex-shrink: 0; }
- .wash-real-guide ol { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
  .comparison-activity .strategy-tasks { grid-template-columns: minmax(0, 1fr); }
@@ -259,7 +253,6 @@
   border-radius: var(--radius-sm);
  }
  .strategy-apply .apply-heading { width: fit-content; }
- .strategy-apply .wash-practice-note { justify-self: start; background: var(--hud-paper); }
  .activity-layout:has(.strategy-ending) .page-content { padding: 0; }
  .ending.strategy-ending { border-radius: 0; }
  .ending.strategy-ending > .ending-background { opacity: 1; pointer-events: none; }

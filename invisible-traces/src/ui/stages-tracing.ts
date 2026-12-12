@@ -22,6 +22,8 @@ const nodeImage = (i: number) => `<img src="${nodeArt[i].src}" alt="" width="${n
 export const traceResult = (before: number, after: number) => `모형 속 흔적 ${before}곳 → ${after}곳 (실제 감염자 수가 아니에요)`;
 /** 손을 씻어 흔적이 없어진 손과, 그 덕분에 흔적이 옮겨 오지 않은 곳을 쉬운 말로 구분한다. */
 export const preventedLabel = (node: string) => node === 'studentA' ? '씻어 냄' : '안 옮겨 옴';
+/** 화면에는 그림 표시(씻은 손은 물방울, 옮겨 오지 않은 곳은 체크)만, 글은 화면 낭독기에만 준다. */
+export const preventedMark = (node: string) => `${icon(node === 'studentA' ? 'drop' : 'check', 16)}<span class="sr-only">${preventedLabel(node)}</span>`;
 const interventionNames = ['공을 만지기 전', '공을 만진 뒤', 'B가 공을 받은 뒤', 'B가 문손잡이를 잡은 뒤'];
 // 사건마다 누가 무엇을 만졌는지 한 문장. 시간 막대와 함께 바뀐다. 「처음」은 시작한 곳(답)을 말하지 않는다.
 const SCENES = ['아직 아무도 만지지 않았어요.', '학생 A가 책을 만졌어요.', '학생 A가 공을 만졌어요.', '학생 B가 그 공을 받았어요.', '학생 B가 문손잡이를 잡았어요.', '학생 C가 문손잡이를 잡았어요.'];
@@ -42,8 +44,8 @@ function traceStop(s: State, node: string, i: number, trace: Set<string>, avoide
   return `<div class="trace-stop"><${tag} class="trace-node ${trace.has(node)?'has-trace':''} ${source?'source':''} ${avoided.includes(node)?'trace-protected':''} ${out?'obs-ruled-out':cue?'cue':''}" data-node="${node}" ${action} ${out?'disabled':''}>
     <span class="trace-step-number">${i ? `사건 ${i}` : '처음'}</span>
     <span class="trace-object">${nodeImage(i)}${cue && !out ? cueHand : ''}</span>
-    <b>${node==='door'?'문<wbr>손잡이':NODE_NAMES[node]}</b>
-    <span class="trace-state"><span class="trace-state-on">${icon('search',16)} 흔적 있음</span><span class="trace-state-off">흔적 없음</span><span class="prevented-trace">${avoided.includes(node)?preventedLabel(node):''}</span></span>
+    <b>${choosingSource ? (node==='door'?'문<wbr>손잡이':NODE_NAMES[node]) : `<span class="sr-only">${NODE_NAMES[node]}</span>${/^student/.test(node) ? `<span aria-hidden="true">${node.slice(-1)}</span>` : ''}`}</b>
+    <span class="trace-state">${choosingSource ? `<span class="trace-state-on">${icon('search',16)} 흔적 있음</span><span class="trace-state-off">흔적 없음</span><span class="prevented-trace"></span>` : `<span class="trace-state-on">${icon('search',16)}<span class="sr-only">흔적 있음</span></span><span class="trace-state-off"><span class="sr-only">흔적 없음</span></span><span class="prevented-trace">${avoided.includes(node)?preventedMark(node):''}</span>`}</span>
     <em class="trace-source-label">${icon('flag',16)} 시작</em>
   </${tag}></div>`;
 }
@@ -142,10 +144,10 @@ function labDevice(s: State, v: View): string {
         <button type="button" class="tracing-synthesis-window lab-picture-control ${open?'open':''}" data-action="synthesis" data-id="ventilation" aria-pressed="${open}" aria-label="${open?'창문 닫기':'창문 열기'}"><img src="${(open?labAssets.windowOpen:labAssets.windowClosed).src}" alt="" draggable="false"><b>${open?'열린 창문':'닫힌 창문'}</b><span class="lab-touch-mark" aria-hidden="true">${icon(open?'undo':'hand',19)}</span></button>
         ${coughFigure(s.labs.synthesis.includes('coughEtiquette'),true)}
         <button type="button" class="tracing-synthesis-hand lab-picture-control" data-action="synthesis" data-id="washHands" aria-pressed="false"><img src="${labAssets.handPalm.src}" alt="" draggable="false"><b>손 씻기</b><span class="lab-touch-mark" aria-hidden="true">${icon('hand',19)}</span></button>
-        </div>${result(synthesisReady(s.labs.synthesis) ? '기침 예절은 튀는 침방울을, 환기는 방 안에 머무는 공기를 바꿔요.' : '하나를 바꿨어요. 기침과 닫힌 방을 하나씩 바꿔 봐요.', synthesisReady(s.labs.synthesis), undefined, s.labs.synthesis.length > 0)}`;
+        </div>${result(synthesisReady(s.labs.synthesis) ? '기침 예절은 침방울을, 환기는 방 안 공기를 바꿔요.' : '하나를 바꿨어요. 기침과 닫힌 방을 하나씩 바꿔 봐요.', synthesisReady(s.labs.synthesis), undefined, s.labs.synthesis.length > 0)}`;
     }
     default:
       return `<div class="tracing-device-art serving-demo tracing-serving ${value ? 'separated' : ''}"><div class="shared-bowl">${value ? foodIllustration() : image('shared-before-20261201', 'tracing-food-drawing tracing-food-before', '함께 먹는 음식에 저마다 자기 숟가락을 넣은 모습')}<b>${value ? '함께 먹는 음식' : '자기 숟가락으로 떠먹어요'}</b></div><div class="serving-tool" draggable="true" data-drag="serving" data-id="serve">${prop('tongs', 'serving-tool-art')}<span>덜기 도구</span></div><button class="personal-plate ${value ? '' : 'next-target cue'}" data-action="lab-set" data-id="saliva" data-value="1" data-drop="serving" aria-label="내 접시에 덜기">${value ? foodIllustration(true) : `${prop('plate', 'tracing-empty-plate-art')}${cueHand}`}<b>내 접시</b></button></div>
-        ${result('덜기 도구로 덜어서 내 숟가락이 함께 먹는 음식에 닿지 않아요. 입에서 나온 침을 「타액」이라고 해요.', !!value, '닿지 않아요.', !!value)}`;
+        ${result('덜어 먹으니 내 숟가락이 닿지 않아요. 입에서 나온 침을 「타액」이라고 해요.', !!value, '닿지 않아요.', !!value)}`;
   }
 }

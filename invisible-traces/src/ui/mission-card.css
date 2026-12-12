@@ -138,3 +138,17 @@ body.on-activity:has(#toast.visible) .mission-card .next-instruction { visibilit
   .trace-wash-rail .trace-wash::before { content: none; }
   .tracing-p05 .tracing-stage { justify-content: flex-start; }
 }
+
+/* 12-12 오후: 설명 창이 떠 있는 동안(#app이 inert) 뒤 화면의 주 버튼·손 강조를 감춰 주 버튼이 창의 하나만 보이게 한다. */
+#app[inert] .tracing-page :is(.rewind-toggle, span.cue-hand, .lab-touch-mark) { visibility: hidden; }
+#app[inert] .tracing-page .cue { outline: 0; animation: none; }
+
+/* 12-12 오후 활동 화면 글 줄이기 */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* 막대를 미는 동안에는 막대 안내가 할 일이다. 카드의 「되감기를 눌러요」는 잠시 접는다. */
+body.gate-shut .mission-card .mission-todo { display: none; }
+/* 알림(결과 한 줄)이 떠 있는 동안 아래 숫자 줄은 잠시 감춘다(안내는 한 번에 하나). */
+body.on-activity:has(#toast.visible) .tracing-p05 #prevention-result { visibility: hidden; }
+/* 손 씻는 때를 비교하는 동안 칸 이름은 그림과 A·B·C 글자로만 보인다. */
+.tracing-p05.is-washing .trace-node > b > span[aria-hidden] { display: inline-grid; place-items: center; min-width: 1.6em; border-radius: 999px; background: var(--hud-paper, #fff); font-weight: 900; }
+.tracing-p05.is-washing .trace-state svg { color: inherit; }

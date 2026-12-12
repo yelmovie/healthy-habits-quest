@@ -60,7 +60,7 @@ function persist(){if(archive||protectedSave)return;if(!writeSave(state)&&!saveW
 setMissListener((page,step)=>{if(page!==state.route)return;noteMiss(state,page,step);persist();});
 let pendingOutro:ReturnType<typeof setTimeout>|null=null;
 function cancelPendingOutro(){if(pendingOutro)clearTimeout(pendingOutro);pendingOutro=null;}
-function showCertificate(){cancelPendingOutro();update(s=>s.final.phase='certificate');sound('success');}
+function showCertificate(){cancelPendingOutro();hideToast();update(s=>s.final.phase='certificate');sound('success');}
 function queueMapEncounter(previous:Set<string>){if(!archive)for(const [i,stage] of STAGES.entries())if(state.completed.includes(stage.pages[1])&&!previous.has(stage.pages[1]))mapView.queueEncounter(i);}
 const playback=createPlayback({root,state:()=>state,view:()=>view,sealed,persist,render,queueMapEncounter});
 const {stop,play,paintTimeline,paintComparison,paintPlaybackControls,showPlay}=playback;

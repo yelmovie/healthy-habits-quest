@@ -73,7 +73,8 @@ export const relationHint = (step: number, clue: string, target?: string) => wit
 const IMPACT_ASK: Record<string, string> = { IM01: '몸이 아픈 사람은 누구인가요?', IM02: '함께할 친구가 빠지면 누가 아쉬울까요?', IM03: '일정은 한 사람의 일일까요, 여럿이 함께하는 일일까요?' };
 export const impactHint = (step: number, effect: string, domain?: string) => withPicked(step, ['이 영향은 누구의 생활과 더 직접 이어질까요?', IMPACT_ASK[effect] ?? '카드의 일이 누구에게 일어나는지 다시 읽어요.', '밝게 남은 두 그림 가운데 하나예요.'], domain && IMPACT_PICKED[domain]);
 
-export const sourceHint = (step: number, node?: string) => withPicked(step, ['시간을 처음으로 되감아 가장 먼저 빛난 물체를 살펴보세요.', '시간 막대를 맨 왼쪽으로 옮기면 「흔적 있음」이 하나만 남아요.', '흐려진 물건에서는 흔적이 시작되지 않았어요.'], node && SOURCE_PICKED[node]);
+// 틀린 그림을 누른 첫 번째에는 그 그림 이야기 한 줄만 낸다(무엇을 할지는 시간 막대 안내가 맡는다).
+export const sourceHint = (step: number, node?: string) => step <= 1 && node && SOURCE_PICKED[node] ? SOURCE_PICKED[node] : pick(step, ['시간을 처음으로 되감아 가장 먼저 빛난 물체를 살펴보세요.', '시간 막대를 맨 왼쪽으로 옮기면 「흔적 있음」이 하나만 남아요.', '흐려진 물건에서는 흔적이 시작되지 않았어요.']);
 /** P05 세 번째: 지울 틀린 후보 하나(방금 고른 것 말고 맨 뒤 물건). */
 export const sourceRuledOut = (picked?: string) => DATA.p05.nodes.filter(n => n !== 'book' && n !== picked).at(-1)!;
 /** P05: 늦은 때만 눌러 볼 때. 어느 때가 답인지는 빛내지 않는다. */

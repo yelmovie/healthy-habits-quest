@@ -36,7 +36,7 @@ try{
   assert.match(await page.locator('.trace-model-notice').innerText(),/모형에서 옮겨 가는 흔적/);
   for(const [id,x,y] of [['classroom',.30,.52],['cafeteria',.50,.80],['gym',.46,.72]]){
    const box=await page.locator(`[data-scan="${id}"]`).boundingBox();
-   await page.touchscreen.tap(box.x+x*box.width,box.y+y*box.height);
+   for(let i=0;i<2;i++){await page.touchscreen.tap(box.x+x*box.width,box.y+y*box.height);await page.waitForTimeout(400);} // 처음 짚으면 밝히기만, 두 번째에 찾는다
   }
   assert.ok((await save()).completed.includes('P01'));await shot();
  });
@@ -81,14 +81,14 @@ try{
   await tap('[data-action="simulate"]');assert.match(await page.locator('.next-instruction').innerText(),/남은 연결/);
   await tap('[data-action="strategy-action"][data-id="ventilation"]');await tap('[data-action="place"][data-id="classroom"]');await tap('[data-action="strategy-action"][data-id="washHands"]');await tap('[data-action="place"][data-id="gym"]');await tap('[data-action="simulate"]');assert.ok((await save()).completed.includes('P09'));await shot();
  });
- await run('certificate-immediate',finalSeed(),async(ctx)=>{assert.match(await ctx.page.locator('.wash-practice-note').innerText(),/게임에서는 세 부위/);assert.match(await ctx.page.locator('.wash-real-guide').innerText(),/흐르는 물과 비누로 30초 이상/);await ctx.shot('wash-guide');await finish(ctx);await ctx.tap('[data-action="certificate"]');await certificateStays(ctx);await ctx.page.reload();await ctx.page.locator('[data-cert-paper]').waitFor();assert.equal((await ctx.save()).final.phase,'certificate');});
+ await run('certificate-immediate',finalSeed(),async(ctx)=>{assert.match(await ctx.page.locator('.wash-real-guide').innerText(),/비누로 30초/);await ctx.shot('wash-guide');await finish(ctx);await ctx.tap('[data-action="certificate"]');await certificateStays(ctx);await ctx.page.reload();await ctx.page.locator('[data-cert-paper]').waitFor();assert.equal((await ctx.save()).final.phase,'certificate');});
  await run('certificate-after-1600ms',finalSeed(),async(ctx)=>{await finish(ctx);await ctx.page.locator('.story-film-dialog').waitFor();assert.equal(await ctx.page.locator('.story-film-dialog video').evaluate(v=>v.muted),true);await ctx.tap('.story-film-certificate');await certificateStays(ctx);});
  await run('certificate-after-skip',finalSeed(),async(ctx)=>{await finish(ctx);await ctx.page.locator('.story-film-dialog').waitFor();await ctx.tap('.story-film-skip');await ctx.tap('[data-action="certificate"]');await certificateStays(ctx);});
  await run('certificate-video-failure',finalSeed(),async(ctx)=>{await finish(ctx);await ctx.page.locator('.story-film-dialog [role="status"]').filter({hasText:'지금은 영상을'}).waitFor();await ctx.tap('.story-film-certificate');await certificateStays(ctx);},{failedVideo:true});
  await run('intro-video-failure-muted',fresh(),async({page,tap,shot})=>{await tap('[data-action="start"]');await page.locator('.story-film-dialog [role="status"]').filter({hasText:'지금은 영상을'}).waitFor();assert.equal(await page.locator('.story-film-dialog video').evaluate(v=>v.muted),true);await tap('.story-film-skip');await page.locator('.map-next-cue').waitFor();await shot();},{failedVideo:true});
  for(const [w,h,large] of [[1280,800,false],[1024,768,true],[915,412,false],[390,844,false]])await run(`wash-layout-${w}x${h}${large?'-large':''}`,finalSeed(),async({page,shot})=>{
   await page.locator('.wash-real-guide').scrollIntoViewIfNeeded();assert.ok(await page.locator('.wash-real-guide').isVisible());
-  const geometry=await page.locator('.wash-steps').evaluate(el=>{const parent=el.getBoundingClientRect(),guide=el.querySelector('.wash-real-guide').getBoundingClientRect(),note=el.querySelector('.wash-practice-note').getBoundingClientRect();return {wide:guide.width>=parent.width*.9,ordered:guide.top>note.bottom};});assert.deepEqual(geometry,{wide:true,ordered:true});
+  const geometry=await page.locator('.wash-steps').evaluate(el=>{const parent=el.getBoundingClientRect(),guide=el.querySelector('.wash-real-guide').getBoundingClientRect(),zones=el.querySelector('.hand-zones').getBoundingClientRect();return {wide:guide.width>=parent.width*.9,ordered:guide.top>=zones.bottom};});assert.deepEqual(geometry,{wide:true,ordered:true});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);
   const small=await page.locator('.hand-zone').evaluateAll(es=>es.map(e=>e.getBoundingClientRect()).some(r=>r.width<48||r.height<48));assert.equal(small,false);await shot();
  },{size:[w,h],large});

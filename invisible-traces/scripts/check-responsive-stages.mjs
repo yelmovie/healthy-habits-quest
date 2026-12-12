@@ -62,10 +62,10 @@ function audit() {
   let node;
   while ((node = walker.nextNode())) {
     if (!node.textContent.trim() || node.parentElement.closest('svg') || !visible(node.parentElement)) continue;
-    // Visually hidden live regions are intentional, not clipped learner text.
+    // Visually hidden text (live regions, .sr-only names for screen readers) is intentional, not clipped learner text.
     const textStyle = getComputedStyle(node.parentElement);
     const textBox = node.parentElement.getBoundingClientRect();
-    if (node.parentElement.matches('.playback-state[role="status"]') && textStyle.clipPath === 'inset(50%)' && textBox.width <= 1 && textBox.height <= 1) continue;
+    if (node.parentElement.matches('.playback-state[role="status"], .sr-only') && textStyle.clipPath === 'inset(50%)' && textBox.width <= 1 && textBox.height <= 1) continue;
     const range = document.createRange(); range.selectNodeContents(node);
     const rects = [...range.getClientRects()].filter(within);
     const button = node.parentElement.closest('button');

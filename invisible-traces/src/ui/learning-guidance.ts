@@ -84,7 +84,7 @@ export function progressPips(s: State): [number, number] | null {
 
 // Keep the instruction tied to the learner's state without identifying an answer.
 export function nextInstruction(s: State, v: View): string {
-  if (s.completed.includes(s.route) && s.route !== 'P10') return v.conclude && s.route === 'P05' ? '씻어 본 결과를 보고 답을 골라요.' : s.route === 'P05' || s.route === 'P06' ? '조사를 마쳤어요. 아래 단추를 눌러요.' : '조사를 마쳤어요.';
+  if (s.completed.includes(s.route) && s.route !== 'P10') return v.conclude && s.route === 'P05' ? '씻어 본 결과를 보고 답을 골라요.' : s.route === 'P05' || s.route === 'P06' ? '아래 단추를 눌러요.' : '조사를 마쳤어요.';
   switch (s.route) {
     case 'P01': return '돋보기를 움직여 숨은 신호를 찾아요.';
     case 'P02': return v.replacement ? '단서함에서 바꿀 단서를 눌러요.'
@@ -100,7 +100,7 @@ export function nextInstruction(s: State, v: View): string {
     case 'P06': {
       // 「모아 보기」: 바꾼 개수만 알려 준다(어느 그림인지는 말하지 않는다).
       if (v.lab === 'synthesis') return s.labs.synthesis.length < 2 ? `바꿀 그림을 눌러요. (${s.labs.synthesis.length} / 2)` : '아직 안 한 실험을 위에서 골라 눌러요.';
-      if (s.labs.done.includes(v.lab) || v.lab === 'contact') return '다음 실험으로 가요. 아래 단추를 눌러요.';
+      if (s.labs.done.includes(v.lab) || v.lab === 'contact') return '다음 실험 단추를 눌러요.';
       const instructions: Record<string, string> = {
         droplet: '기침하는 친구를 눌러 봐요.',
         air: '창문을 눌러 열어 봐요.',
@@ -115,7 +115,7 @@ export function nextInstruction(s: State, v: View): string {
       const event = DATA.p07.events.find(e => e.id === action?.differenceEvent);
       if (!event) return '조건 실험실에서 행동을 먼저 골라요.';
       if (s.experiment.tick < event.time) return '재생하거나 시간 막대를 움직여요.';
-      if (s.experiment.explanation) return '처음 예상과 비교해 돌아봐요.';
+      if (s.experiment.explanation) return '하나 골라요.';
       return s.experiment.pinned ? '그림에서 어떻게 달라졌는지 골라요.' : '두 그림을 보고 B에서 행동이 바뀐 곳을 눌러요.';
     }
     case 'P09': return v.action ? '행동을 놓을 장소를 눌러요.'
