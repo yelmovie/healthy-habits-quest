@@ -2,14 +2,16 @@
 // (1) 짧은 간격 연타: 1.6초 안 네 번째 누름부터 채점 보기는 무시한다.
 // (2) 틀리면 보기가 닫히고, 돋보기(또는 그 화면의 시간 막대)를 손으로 끝까지 움직여야 다시 열린다. 자동재생·한 번 누르기로는 열리지 않는다.
 // (3) 고르기만 하면 넘어가는 화면(P04·P07·P08·P10·P05 결론)은 처음부터 닫혀 있다.
+// (4) 2026-12-16: 돋보기 막대 대신 그림을 손으로 직접 문질러 안개 다섯 칸을 걷는다(막대는 키보드용으로 남긴다). 시간 막대 화면은 손 그림이 미는 법을 보여 준다.
 // 상태는 저장하지 않는다(활동을 나갔다 오면 처음부터). main.ts는 이 파일을 모른다: 누름은 캡처 단계에서 먼저 받는다.
+import { SAVE_KEY } from '../state/storage';
 const GATED = new Set(['link-target', 'impact-domain', 'source', 'conclude', 'water', 'synthesis', 'lab-set', 'experiment-action', 'predict', 'difference', 'explain', 'begin-apply', 'apply']);
 /** 닫혀 있을 때만 막는다(손 씻기는 같은 곳을 이어서 눌러야 해서 연타 무시에서 뺀다). */
 const SHUT_ONLY = new Set(['hand-zone']);
 const START_SHUT = new Set(['P04', 'P07', 'P08', 'P10', 'P05:c']);
 /** 시간 막대가 보이는 화면은 돋보기 대신 그 막대를 직접 움직인다(P05 결론 화면은 막대를 접어 두어 돋보기). */
 const TIME_BAR = new Set(['P05', 'P08']);
-const TEXT = { look: '돋보기를 끝까지 밀어 살펴봐요', time: '시간 막대를 양 끝까지 밀어 봐요' };
+const TEXT = { look: '그림을 쓱쓱 문질러 살펴봐요', time: '시간 막대를 양 끝까지 밀어 봐요' };
 
 const stamps: number[] = [];
 /** 채점 보기를 누를 때마다 부른다. 1.6초 안 네 번째부터 true(무시). 무시한 누름도 센다(계속 두드리면 계속 무시). */
@@ -19,18 +21,18 @@ export function tooFast(now: number): boolean {
   return stamps.length > 3;
 }
 
-let key = '', shut = false, last = NaN;
+let key = '', shut = false, last = NaN, touched = false;
 const marks = new Set<number>();
 export const gateShut = () => shut;
 /** 화면(활동·단계)이 바뀌면 부른다. 같은 화면이면 그대로 둔다. */
 export function enterGate(next: string) {
   if (next === key) return;
-  key = next; shut = START_SHUT.has(next); marks.clear(); last = NaN;
+  key = next; shut = START_SHUT.has(next); marks.clear(); last = NaN; touched = false;
 }
 /** 틀렸을 때(힌트 사다리의 키). 예측처럼 채점하지 않는 것과 이미 막힌 활동(P01·P02·P09)은 닫지 않는다. */
 export function closeGate(missKey: string) {
   if (!/^P0[3468]|^P05:(source|c)$/.test(missKey)) return;
-  shut = true; marks.clear(); last = NaN; paint();
+  shut = true; marks.clear(); last = NaN; touched = false; paint();
 }
 /** 막대 위치(0~1)를 받아 다섯 구간(양 끝 8%와 가운데 세 구간)을 이어서 모두 지나면 연다. 눌러서 20% 넘게 건너뛰면 처음부터 다시 센다(끌어서 지나가야 한다. 여기저기 눌러서는 끝에서 끝까지 다섯 번을 잇달아 맞혀야 해 열리지 않는다). */
 export function sweep(v: number): boolean {
@@ -40,6 +42,17 @@ export function sweep(v: number): boolean {
   if (jumped) { marks.clear(); return false; }
   const zone = v <= .08 ? 0 : v >= .92 ? 4 : v >= .2 && v < .4 ? 1 : v >= .4 && v < .6 ? 2 : v >= .6 && v < .8 ? 3 : -1;
   if (zone >= 0) marks.add(zone);
+  if (marks.size < 5) return false;
+  shut = false; marks.clear();
+  return true;
+}
+
+/** 그림을 직접 문지르기: 가로 위치(0~1)와 이번 한 획에서 손이 움직인 거리(px)를 받아, 그 자리의 안개 칸(다섯 칸)을 걷는다.
+ *  누르기만 해서는(움직인 거리 24px 아래) 걷히지 않아 마구 눌러서는 열리지 않는다. 손을 떼었다가 이어 문질러도 걷힌 칸은 그대로다. 다섯 칸을 다 걷으면 연다. */
+export function wipe(v: number, moved: number): boolean {
+  if (!shut) return true;
+  if (moved < 24) return false;
+  marks.add(Math.max(0, Math.min(4, Math.floor(v * 5))));
   if (marks.size < 5) return false;
   shut = false; marks.clear();
   return true;
@@ -59,7 +72,22 @@ export function scanStep(id: string, x: number, y: number, d: number, t: number)
 export const scanHeld = () => seen.held;
 
 // ── 아래는 화면(DOM) 쪽. 테스트(node)에서는 실행하지 않는다.
-let bar: HTMLElement | null = null;
+let bar: HTMLElement | null = null, fog: HTMLElement | null = null, hand: HTMLElement | null = null, openedAt = 0;
+/** 안개가 걷힐 때의 짧은 소리(효과음을 켠 때만). 파일 없이 바로 만든다. */
+let ac: AudioContext | null = null;
+function blip(done: boolean) {
+  try {
+    const set = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}').settings;
+    if (set && set.sfx === false) return;
+    ac ??= new AudioContext();
+    const t = ac.currentTime, g = ac.createGain(), level = .05 * ((set?.sfxVolume ?? 60) / 60);
+    g.connect(ac.destination);
+    (done ? [660, 880, 1320] : [520 + marks.size * 70]).forEach((f, i) => {
+      const o = ac!.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.connect(g); o.start(t + i * .07); o.stop(t + i * .07 + .14);
+    });
+    g.gain.setValueAtTime(level, t); g.gain.exponentialRampToValueAtTime(.0001, t + (done ? .4 : .16));
+  } catch { /* 소리를 못 내도 조작은 그대로 */ }
+}
 function paint() {
   if (typeof document === 'undefined') return;
   const layout = document.querySelector<HTMLElement>('#app .activity-layout'), route = layout?.dataset.page ?? '';
@@ -71,20 +99,35 @@ function paint() {
   const time = TIME_BAR.has(key), body = document.body;
   body.classList.toggle('gate-shut', on);
   body.classList.toggle('gate-look', on && !time);
-  if (!on) { bar?.remove(); return; }
-  bar ??= Object.assign(document.createElement('div'), { className: 'gate-bar', innerHTML: '<b aria-live="polite"></b><input type="range" min="0" max="100" value="0" aria-label="돋보기 밀기"><span class="gate-pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' });
+  if (!on) { bar?.remove(); fog?.remove(); hand?.remove(); return; }
+  bar ??= Object.assign(document.createElement('div'), { className: 'gate-bar', innerHTML: '<b aria-live="polite"></b><input type="range" min="0" max="100" value="0" aria-label="살펴보기 막대"><span class="gate-pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' });
   bar.setAttribute('role', 'group');
   bar.classList.toggle('time', time);
   const label = bar.querySelector('b')!, text = time ? TEXT.time : TEXT.look;
   if (label.textContent !== text) label.textContent = text;
   const slider = bar.querySelector('input')!;
   // 돋보기는 왼쪽 끝에서 시작한다(문이 막 닫혔을 때만 되돌린다. 건너뛰어 다시 세는 중에는 손 밑의 막대를 옮기지 않는다).
-  if (!marks.size && Number.isNaN(last)) { slider.value = '0'; body.style.setProperty('--look', '0'); if (!time) { marks.add(0); last = 0; } }
+  if (!marks.size && Number.isNaN(last)) slider.value = '0';
   bar.querySelectorAll('i').forEach((pip, i) => pip.classList.toggle('on', marks.has(i)));
   const content = layout?.querySelector('#page-content')?.getBoundingClientRect();
   if (bar.previousElementSibling !== status) status!.after(bar);
-  // 돋보기 빛은 활동 그림 위에만 드리운다(머리글·아래 줄은 그대로).
-  if (content) { body.style.setProperty('--gate-top', `${content.top}px`); body.style.setProperty('--gate-bottom', `${innerHeight - content.bottom}px`); }
+  // 안개는 활동 그림 위에만 낀다(머리글·문제 카드·아래 줄은 그대로 읽힌다).
+  fog ??= Object.assign(document.createElement('div'), { className: 'gate-fog', innerHTML: '<i></i><i></i><i></i><i></i><i></i><u></u>' });
+  hand ??= Object.assign(document.createElement('div'), { className: 'gate-hand', innerHTML: '<span></span>' });
+  fog.setAttribute('aria-hidden', 'true'); hand.setAttribute('aria-hidden', 'true');
+  const card = layout?.querySelector('.mission-card')?.getBoundingClientRect();
+  const top = content ? Math.max(content.top, card && card.bottom < content.bottom - 120 ? card.bottom : content.top) : 0;
+  if (!time && content) {
+    Object.assign(fog.style, { top: `${top}px`, left: `${content.left}px`, width: `${content.width}px`, height: `${content.bottom - top}px` });
+    fog.querySelectorAll('i').forEach((strip, i) => strip.classList.toggle('clear', marks.has(i)));
+    if (!fog.isConnected) body.append(fog);
+  } else fog.remove();
+  // 손 그림: 문지를 그림(또는 밀 시간 막대) 위를 오가며 하는 법을 보여 준다. 학생이 손을 대면 사라진다.
+  const where = time ? timeBar()?.getBoundingClientRect() : content && { top, left: content.left, width: content.width, height: content.bottom - top };
+  if (where && where.width && !touched) {
+    Object.assign(hand.style, { top: `${where.top + where.height / 2}px`, left: `${where.left}px`, width: `${where.width}px` });
+    if (!hand.isConnected) body.append(hand);
+  } else hand.remove();
 }
 const timeBar = () => document.querySelector<HTMLElement>('#app :is([data-range="timeline"], [data-range="comparison"])');
 function nudge(el: HTMLElement) { el.classList.remove('nudge-miss'); void el.offsetWidth; el.classList.add('nudge-miss'); }
@@ -98,6 +141,8 @@ function install() {
     const action = el.dataset.action!, id = el.dataset.id;
     const only = SHUT_ONLY.has(action);
     if (!only && !GATED.has(action)) return;
+    // 문지르던 손을 떼며 생긴 누름은 답으로 받지 않는다.
+    if (Date.now() - openedAt < 400) { e.stopPropagation(); return; }
     if (shut || !only && tooFast(Date.now())) {
       e.stopPropagation(); nudge(el);
       if (shut && bar) { nudge(bar); if (TIME_BAR.has(key)) timeBar()?.scrollIntoView({ block: 'nearest' }); } // 낮은 화면: 움직일 시간 막대가 아래에 가려 있으면 보여 준다
@@ -112,10 +157,29 @@ function install() {
     const look = !!bar?.contains(el);
     if (!look && !(TIME_BAR.has(key) && /^(timeline|comparison)$/.test(el.dataset.range ?? ''))) return;
     const v = (Number(el.value) - Number(el.min)) / (Number(el.max) - Number(el.min) || 1);
-    if (look) document.body.style.setProperty('--look', String(v));
-    sweep(v);
+    touched = true;
+    if (look) { const zone = Math.max(0, Math.min(4, Math.floor(v * 5))); if (!marks.has(zone)) { marks.add(zone); blip(marks.size > 4); } if (marks.size > 4) { shut = false; marks.clear(); } }
+    else if (sweep(v)) blip(true);
     paint();
   }, true);
+  // 그림을 직접 문지르기(손가락·마우스·펜). 한 획에서 움직인 거리를 재어 wipe에 넘긴다.
+  let stroke: { x: number; y: number; moved: number } | null = null;
+  const inFog = (e: PointerEvent) => { const r = fog?.isConnected ? fog.getBoundingClientRect() : null; return r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom ? r : null; };
+  document.addEventListener('pointerdown', e => { stroke = shut && inFog(e) ? { x: e.clientX, y: e.clientY, moved: 0 } : null; }, true);
+  document.addEventListener('pointermove', e => {
+    const r = stroke && shut ? inFog(e) : null;
+    if (!stroke || !r) return;
+    stroke.moved += Math.hypot(e.clientX - stroke.x, e.clientY - stroke.y); stroke.x = e.clientX; stroke.y = e.clientY;
+    fog!.style.setProperty('--lx', `${e.clientX - r.left}px`); fog!.style.setProperty('--ly', `${e.clientY - r.top}px`);
+    fog!.classList.add('wiping');
+    const before = marks.size, open = wipe((e.clientX - r.left) / r.width, stroke.moved);
+    if (stroke.moved >= 24) touched = true;
+    if (open) { openedAt = Date.now(); blip(true); paint(); } else if (marks.size !== before) { blip(false); paint(); } else if (touched && hand?.isConnected) paint();
+  }, true);
+  for (const type of ['pointerup', 'pointercancel'] as const) document.addEventListener(type, () => { stroke = null; fog?.classList.remove('wiping'); }, true);
+  addEventListener('scroll', () => { if (shut) paint(); }, true);
+  // 문지르는 동안 그림이 끌려 나오지 않게 한다.
+  document.addEventListener('dragstart', e => { if (shut && fog?.isConnected) e.preventDefault(); }, true);
   // 틀렸을 때의 안내는 아래 줄(막대 자리)에 뜬다. 무언가를 누르면 내려 막대가 보이게 한다(main.ts의 「다음에 누르면 내려간다」와 같은 규칙).
   document.addEventListener('pointerdown', () => { if (shut) document.querySelector('#toast.miss')?.removeAttribute('class'); }, true);
   addEventListener('resize', paint);

@@ -10,12 +10,32 @@ body.gate-shut .activity-status { display: none; }
 /* 닫혀 있는 동안에는 누를 곳 표시(주황 손·깜빡임)를 살펴볼 도구 쪽으로만 둔다. */
 body.gate-shut .cue-hand, body.gate-shut .lab-touch-mark { display: none; }
 body.gate-shut :is(.cue, .obs-next, .lab-picture-control) { outline: 0; animation: none; }
+body.gate-shut .mission-card .predict-choices { opacity: .45; }
 body.gate-shut :is([data-action="conclude"], [data-action="explain"], [data-action="predict"]) { opacity: .5; }
 body.gate-shut:not(.gate-look) :is([data-range="timeline"], [data-range="comparison"]) { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 12px; }
-/* 돋보기: 막대를 미는 만큼 밝은 자리가 그림 위를 왼쪽에서 오른쪽으로 지나간다. */
-body.gate-look::after { content: ''; position: fixed; inset: var(--gate-top, 64px) 0 var(--gate-bottom, 76px) 0; z-index: 14; pointer-events: none; background: radial-gradient(ellipse 24vw 90% at calc(10% + 80% * var(--look, 0)) 50%, rgba(255, 255, 255, 0) 0 68%, rgba(12, 32, 48, .5) 100%); }
-body.gate-look:has(#app[inert])::after { display: none; }
+/* 직접 문질러 살펴보기(2026-12-16): 그림 위에 안개 다섯 칸이 끼고, 손으로 문지른 칸부터 걷힌다. 누름은 그대로 아래 그림이 받는다. */
+.gate-fog { position: fixed; z-index: 14; display: grid; grid-template-columns: repeat(5, 1fr); pointer-events: none; overflow: hidden; border-radius: 18px; }
+.gate-fog i { background: linear-gradient(180deg, rgba(232, 243, 248, .66), rgba(204, 224, 236, .74)); backdrop-filter: blur(4px) saturate(.7); -webkit-backdrop-filter: blur(4px) saturate(.7); transition: opacity .45s ease, scale .45s ease; }
+.gate-fog i + i { border-left: 2px dashed rgba(255, 255, 255, .75); }
+.gate-fog i.clear { opacity: 0; scale: 1.06; }
+/* 손끝을 따라다니는 돋보기 */
+.gate-fog u { position: absolute; left: var(--lx, -200px); top: var(--ly, -200px); width: 96px; height: 96px; margin: -48px 0 0 -48px; border: 5px solid #fff; border-radius: 50%; box-shadow: 0 0 0 3px var(--orange), 0 6px 18px rgba(16, 62, 67, .35); opacity: 0; transition: opacity .2s; }
+.gate-fog.wiping u { opacity: 1; }
+/* 하는 법을 보여 주는 손: 그림(또는 시간 막대) 위를 왼쪽에서 오른쪽으로 오간다. */
+.gate-hand { position: fixed; z-index: 15; height: 0; pointer-events: none; }
+.gate-hand span { position: absolute; top: -32px; left: 0; width: 64px; height: 64px; border-radius: 50%; background: var(--orange-strong) var(--gate-hand-icon) center / 60% no-repeat; box-shadow: 0 0 0 4px #fff, 0 6px 16px rgba(16, 62, 67, .4); animation: gate-hand 2.6s ease-in-out infinite; }
+body { --gate-hand-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13V9a2 2 0 0 1 3 0V5a2 2 0 0 1 3 0v5-7a2 2 0 0 1 3 0v7-4a2 2 0 0 1 3 0v7l2-2a2 2 0 0 1 3 2l-5 7H8l-5-6a2 2 0 0 1 2-1z'/%3E%3C/svg%3E"); }
+@keyframes gate-hand { 0%, 8% { left: 4%; } 46%, 54% { left: calc(96% - 64px); } 92%, 100% { left: 4%; } }
+body:has(#app[inert]) :is(.gate-fog, .gate-hand), body:has(#toast.visible) .gate-hand { display: none; }
+.reduced .gate-hand span { animation: none; left: calc(50% - 32px); }
+.reduced .gate-fog i { transition: none; }
+@media (prefers-reduced-motion: reduce) { .gate-hand span { animation: none; left: calc(50% - 32px); } .gate-fog i { transition: none; } }
+/* 문지르는 동안 가로로 미는 손길이 화면 넘기기로 빠지지 않게 한다(세로 밀기는 그대로). */
+body.gate-look #page-content { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+/* 막대는 키보드로 살펴볼 때만 보인다. */
+.gate-bar:not(.time) input { position: absolute; width: 1px; height: 1px; min-width: 0; opacity: 0; }
+.gate-bar:not(.time) input:focus-visible { position: static; flex: 1; width: auto; height: auto; min-width: 140px; opacity: 1; }
 /* 좁은 화면: 막대를 한 줄 통째로 준다(진행 점은 막대가 대신 보여 준다). */
-@media (max-width: 600px) { .gate-bar { flex-wrap: wrap; gap: 2px 8px; padding-block: 4px; } .gate-bar input { flex: 1 0 100%; } .gate-bar:not(.time) .gate-pips { display: none; } }
+@media (max-width: 600px) { .gate-bar { flex-wrap: wrap; gap: 2px 8px; padding-block: 4px; } .gate-fog u { width: 72px; height: 72px; margin: -36px 0 0 -36px; } .gate-hand span { width: 52px; height: 52px; top: -26px; } }
 @media (max-height: 500px) { .gate-bar { min-height: 44px; border-width: 2px; } }
-@media print { .gate-bar, body.gate-look::after { display: none; } }
+@media print { .gate-bar, .gate-fog, .gate-hand { display: none; } }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {tooFast,enterGate,closeGate,gateShut,sweep,scanStep,scanHeld} from '../src/ui/tap-gate';
+import {tooFast,enterGate,closeGate,gateShut,sweep,wipe,scanStep,scanHeld} from '../src/ui/tap-gate';
 import {miss,clearMisses,HINT_KEYS} from '../src/ui/hint-ladder';
 
 test('짧은 간격 연타: 1.6초 안 네 번째 누름부터 무시하고, 쉬면 다시 받는다',()=>{
@@ -61,4 +61,20 @@ test('P01 돋보기: 화면 아무 데나 빠르게 120번 눌러도 세 곳을 
   }
   assert.ok(found.size<3,`씨앗 ${seed}: ${[...found]}`);
  }
+});
+
+test('그림을 직접 문질러 살펴보기: 누르기만 해서는 안개가 걷히지 않고, 다섯 칸을 모두 문질러야 열린다(손을 떼었다 이어도 된다)',()=>{
+ enterGate('');enterGate('P04');
+ for(let i=0;i<40;i++)for(const v of [.1,.3,.5,.7,.9])assert.equal(wipe(v,0),false,'움직이지 않은 누름은 세지 않는다');
+ for(const v of [.1,.3,.5,.7,.9])assert.equal(wipe(v,12),false,'조금 떨린 누름도 세지 않는다');
+ assert.equal(gateShut(),true);
+ // 한 획: 왼쪽 세 칸만 문지르고 손을 뗀다
+ for(const v of [.05,.25,.45])assert.equal(wipe(v,60),false);
+ assert.equal(gateShut(),true,'세 칸만으로는 안 열림');
+ // 새 획: 오른쪽 두 칸을 이어 문지르면 열린다
+ assert.equal(wipe(.7,30),false);
+ assert.equal(wipe(.95,80),true);
+ assert.equal(gateShut(),false);
+ closeGate('P04');assert.equal(gateShut(),true,'틀리면 안개가 다시 끼고 처음부터');
+ assert.equal(wipe(.95,80),false);
 });
