@@ -65,6 +65,21 @@
     "src": "assets/audio/voices/el-p05-q.mp3"
   },
   {
+    "id": "p05-find-q",
+    "text": "흔적은 맨 처음 어디에 묻어 있었을까요?",
+    "src": "assets/audio/voices/el-p05-find-q.mp3"
+  },
+  {
+    "id": "p05-find-rewind",
+    "text": "주황 단추를 「처음」까지 밀어 시간을 되감아요.",
+    "src": "assets/audio/voices/el-p05-find-rewind.mp3"
+  },
+  {
+    "id": "p05-find-pick",
+    "text": "처음부터 흔적이 있던 그림을 눌러요.",
+    "src": "assets/audio/voices/el-p05-find-pick.mp3"
+  },
+  {
     "id": "p05-retry",
     "text": "시간을 처음으로 되감아 가장 먼저 빛난 물체를 살펴보세요.",
     "src": "assets/audio/voices/el-p05-retry.mp3"

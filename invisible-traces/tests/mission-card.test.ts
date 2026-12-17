@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { existsSync, readFileSync } from 'node:fs';
 import { fresh } from '../src/simulation/model';
 import type { View } from '../src/ui/render';
 import { missionCard, pageStep, APPLY_WHY, TRACE_PROBLEM, LAB_PROBLEMS } from '../src/ui/mission-card';
@@ -30,6 +31,18 @@ test('미션 3(P05·P06) 카드는 단계마다 문제와 할 일을 한 줄씩 
     assert.ok(card.includes(nextInstruction(s, v)), `${step}: 할 일은 nextInstruction 한 곳에서 온다`);
     assert.equal(count(card, 'aria-current="step"'), step === 'done' ? 0 : 1, step);
     assert.equal(/data-action="(zone-predict|conclude)"/.test(card), step === 'predict' || step === 'conclude', `${step}: 보기 단추`);
+  }
+});
+
+test('시작한 곳 찾기의 문제와 할 일은 글자 그대로 녹음되어 있다(글이 바뀌면 소리가 안 나온다)', () => {
+  const voiced = JSON.parse(readFileSync(new URL('../src/data/narration.json', import.meta.url), 'utf8')) as { text: string; src: string }[];
+  const s = fresh(), v = viewFresh(); s.route = 'P05';
+  for (const tick of [5, 0]) {
+    s.timeline.tick = tick;
+    for (const line of [TRACE_PROBLEM, nextInstruction(s, v)]) {
+      const voice = voiced.find(l => l.text === line);
+      assert.ok(voice && existsSync(new URL(`../public/${voice.src}`, import.meta.url)), line);
+    }
   }
 });
 
