@@ -139,8 +139,8 @@ body.on-activity:has(#toast.visible) .mission-card .next-instruction { visibilit
   .tracing-p05 .tracing-stage { justify-content: flex-start; }
 }
 
-/* 12-12 오후: 설명 창이 떠 있는 동안(#app이 inert) 뒤 화면의 주 버튼·손 강조를 감춰 주 버튼이 창의 하나만 보이게 한다. */
-#app[inert] .tracing-page :is(.rewind-toggle, span.cue-hand, .lab-touch-mark) { visibility: hidden; }
+/* 12-12 오후: 설명 창이 떠 있는 동안(#app이 inert) 뒤 화면의 주 버튼·손 강조·카드의 「할 일」을 감춰 주 버튼과 할 일이 창의 하나만 보이게 한다. */
+#app[inert] .tracing-page :is(.rewind-toggle, span.cue-hand, .lab-touch-mark), #app[inert] .mission-card .mission-todo { visibility: hidden; }
 #app[inert] .tracing-page .cue { outline: 0; animation: none; }
 
 /* 12-12 오후 활동 화면 글 줄이기 */
