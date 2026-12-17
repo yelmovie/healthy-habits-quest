@@ -190,14 +190,14 @@ body.on-activity #toast { word-break: keep-all; overflow-wrap: break-word; }
 /* ── P05 흐름 고침(2026-12-10): 지금 할 일 띠 · 사건 자막 · 한 사건씩 되감기 · 카드 사이에 놓인 손 씻는 때 ── */
 .tracing-p05 .tracing-stage { flex-direction: column; align-items: stretch; justify-content: center; gap: .5rem; }
 .tracing-p05 .tracing-sequence { flex: 1 1 0; width: 100%; height: auto; max-height: 320px; }
-.tracing-p05 .trace-node .trace-step-number { padding: .05rem .6rem; border-radius: 999px; background: rgba(16,62,67,.08); font-weight: 800; }
-.tracing-p05 .trace-node.has-trace .trace-step-number { background: rgba(117,86,212,.16); color: #573ba7; }
 /* 카드 사이 화살표: 흔적이 넘어간 길은 보랏빛으로 */
 .tracing-p05 .trace-stop:not(:last-child)::before { left: calc(100% + .12rem); border-top-width: 8px; border-bottom-width: 8px; border-left-width: 9px; border-left-color: #fff; filter: drop-shadow(0 1px 2px rgba(16,62,67,.35)); z-index: 1; }
 .tracing-p05 .trace-stop:has(.has-trace):has(+ .trace-stop .has-trace)::before { border-left-color: var(--purple); }
-/* 시작한 곳을 찾는 동안 누를 수 있는 카드라는 것을 알린다 */
-.tracing-p05.is-finding button.trace-node { cursor: pointer; box-shadow: 0 4px 0 rgba(16,62,67,.18); }
-.tracing-p05.is-finding button.trace-node:active { translate: 0 2px; box-shadow: 0 2px 0 rgba(16,62,67,.18); }
+/* 시작한 곳을 찾는 동안: 카드는 순서 맞추기가 아니라 고를 그림이라 화살표를 찾은 뒤에 보이고, 시간을 다 되감은 뒤에만 누를 수 있게 도드라진다 */
+.tracing-p05.is-finding .trace-stop::before { display: none; }
+.tracing-p05.is-finding:not(.at-start) button.trace-node { cursor: default; }
+.tracing-p05.at-start button.trace-node { cursor: pointer; box-shadow: 0 4px 0 rgba(16,62,67,.18); }
+.tracing-p05.at-start button.trace-node:active { translate: 0 2px; box-shadow: 0 2px 0 rgba(16,62,67,.18); }
 /* 손 씻는 때 줄: 물방울이 그 일이 벌어진 카드 사이를 가리킨다 */
 .trace-wash-rail { flex: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .3rem .8rem; align-items: stretch; padding: .45rem .5rem .5rem; border-radius: 16px; background: rgba(255,255,255,.93); }
 /* 제목은 비어 있는 첫 칸에 두어 한 줄을 아낀다(카드 그림이 작아지지 않게). */
@@ -219,14 +219,8 @@ body.on-activity #toast { word-break: keep-all; overflow-wrap: break-word; }
 .trace-wash.active .trace-dots > i.on { background: #d9ccff; border-color: #d9ccff; }
 .trace-wash-rail .trace-wash.next-target { animation: polish-pulse 1.2s ease-in-out infinite; }
 .reduced .trace-wash-rail .trace-wash.next-target { animation: none; outline: 3px solid var(--orange); }
-/* 시간 줄: ◀ 막대 ▶ 사건 n/5, 아래에 지금 벌어진 일 한 줄 */
-.tracing-p05 .tracing-time-controls { grid-template-columns: auto minmax(48px, 1fr) auto auto; gap: 4px 8px; }
-.tracing-p05 .tracing-time-controls #time-label { grid-column: 4; grid-row: 1; font-weight: 800; color: var(--ink); white-space: nowrap; }
 .tracing-p05 .tracing-play-row { align-items: start; }
-.tracing-p05 .scene-step { min-width: 48px; min-height: 48px; padding: 0; justify-content: center; }
-.tracing-p05 .scene-step:disabled { opacity: .4; }
-.scene-caption { grid-column: 1 / -1; grid-row: 2; margin: 0; padding: .3rem .8rem; border-radius: 12px; background: rgba(255,255,255,.95); color: var(--ink); font-size: 1.05rem; font-weight: 800; line-height: 1.35; }
-.tracing-p05 .tracing-time-controls .trace-model-note { grid-row: 3; }
+.scene-caption { grid-column: 1 / -1; justify-self: center; margin: 0; padding: .3rem .8rem; border-radius: 12px; background: rgba(255,255,255,.95); color: var(--ink); font-size: 1.05rem; font-weight: 800; line-height: 1.35; }
 @media (max-width: 900px) {
   .trace-wash-rail { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem .4rem; }
   .trace-wash-title { grid-column: 1 / -1; }
@@ -293,4 +287,4 @@ body.on-activity #toast { word-break: keep-all; overflow-wrap: break-word; }
 .observation-p04 .impact-domain.obs-next,
 .actionbar .btn.next-target { animation: tap-ring 1.6s ease-out infinite; }
 .lab-picture-control[aria-pressed="false"] .lab-touch-mark { color: #fff; background: var(--purple); animation: tap-ring 1.6s ease-out infinite, tap-bounce 1.1s ease-in-out infinite; }
-.reduced .clue-hotspot-mark, .reduced .obs-next, .reduced .scene-step, .reduced .trace-node, .reduced .actionbar .btn.next-target, .reduced .lab-touch-mark, .reduced .trace-wash-try { animation: none; }
+.reduced .clue-hotspot-mark, .reduced .obs-next, .reduced .trace-node, .reduced .actionbar .btn.next-target, .reduced .lab-touch-mark, .reduced .trace-wash-try { animation: none; }

@@ -149,8 +149,6 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
  case 'certificate':showCertificate();return;}
  }
  if(a==='auto-play'){play(target.dataset.kind as PlaybackKind);return;}
- // P05: 한 사건씩 되감거나 앞으로 간다(보기만 바꾸므로 기록이 완성된 뒤에도 쓸 수 있다).
- if(a==='scene-step'){const t=state.timeline.tick;sound();update(s=>s.timeline.tick=Number(id)<0?Math.max(0,Math.ceil(t-1e-6)-1):Math.min(5,Math.floor(t+1e-6)+1));return;}
  if(a==='questions'){questions();return;}
  if(a==='model-info'){modal(learningGuide(state,view),true,'activity-guide');return;}
  // 같은 활동 안에서 보는 화면(탭·장소·실험·카드)을 바꾸면 앞 화면의 오답 안내는 지운다.
@@ -181,7 +179,7 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
  case 'link-target':if(!view.clue){notify('먼저 연결할 단서를 골라주세요.');return;}linkRelation(view.clue,id);return;
  case 'select-effect':view.effect=id;view.focus='domains';render();return;
  case 'impact-domain':linkImpact(id);return;
- case 'source':if(id==='book'){clearMisses(HINT_KEYS.source);sound('place');update(s=>s.timeline.source=id);return;}{const step=miss(HINT_KEYS.source);update(s=>s.timeline.source=id);wrong(sourceHint(step,id));}return;
+ case 'source':if(id==='book'){clearMisses(HINT_KEYS.source);sound('place');update(s=>{s.timeline.source=id;s.timeline.tick=5;});return;}{const step=miss(HINT_KEYS.source);update(s=>{s.timeline.source=id;s.timeline.tick=5;});wrong(sourceHint(step,id));}return;
  case 'intervene':{const was=state.completed.includes('P05');sound('water');update(s=>tryIntervention(s,Number(id)));if(!was&&state.completed.includes('P05')){view.conclude=true;render();}washFeedback(Number(id));}return;
  case 'conclude':if(id==='early'){view.conclude=false;clearMisses('P05:c');sound('success');notify(WASH_CONCEPT,'success');}else wrong(concludeHint(miss('P05:c'),id));render();return;
  case 'timeline-play':play('timeline');return;

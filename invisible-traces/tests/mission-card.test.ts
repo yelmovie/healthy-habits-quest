@@ -54,13 +54,18 @@ test('문제와 할 일은 답을 말하지 않는다', () => {
 
 test('누를 곳 표시는 후보 모두에 똑같이 붙는다(답만 가리키지 않는다)', () => {
   const s = fresh(), v = viewFresh(); s.route = 'P05';
-  // 여섯 곳이 다 보일 때는 되감기 하나만, 처음으로 되감은 뒤에는 카드 여섯 장 모두.
-  let page = tracingPages(s, v);
-  assert.equal(count(page, 'data-kind="rewind"'), 1); assert.equal(count(page, 'class="cue-hand"'), 1); assert.equal(count(page, 'playback-toggle'), 0);
-  s.timeline.tick = 2; page = tracingPages(s, v);
-  assert.equal(count(page, 'data-kind="rewind"'), 1); assert.equal(count(page, 'playback-toggle'), 1, '도중에는 자동재생도 쓸 수 있다');
+  // 되감는 동안에는 시간 막대 하나만(카드는 아직 못 누른다), 처음까지 되감은 뒤에는 카드 여섯 장 모두.
+  let page = '';
+  for (const tick of [5, 2]) {
+    s.timeline.tick = tick; page = tracingPages(s, v);
+    assert.equal(count(page, 'trace-rail-hand'), 1); assert.equal(count(page, 'class="cue-hand"'), 0); assert.equal(count(page, 'aria-disabled="true"'), 6);
+    assert.equal(count(page, 'playback-toggle') + count(page, 'class="btn'), 0, '같은 일을 하는 단추를 더 두지 않는다');
+  }
+  // 순서 맞추기로 읽히지 않게 카드에 번호를 달지 않고, 틀리게 고른 그림에 「시작」 표시를 붙이지 않는다.
+  s.timeline.source = 'ball'; page = tracingPages(s, v);
+  assert.doesNotMatch(page.replace(/<p class="scene-caption".*?<\/p>/, ''), /사건 \d/); assert.doesNotMatch(page, /trace-node[^"]* source /);
   s.timeline.tick = 0; page = tracingPages(s, v);
-  assert.equal(count(page, 'data-kind="rewind"'), 0); assert.equal(count(page, 'class="cue-hand"'), 6);
+  assert.equal(count(page, 'trace-rail-hand'), 0); assert.equal(count(page, 'class="cue-hand"'), 6); assert.equal(count(page, 'aria-disabled="false"'), 6);
   // 손 씻는 때: 예상을 고른 뒤, 안 해 본 때 모두.
   s.timeline.source = 'book'; s.timeline.tick = 5;
   assert.equal(count(tracingPages(s, v), 'tried cue') + count(tracingPages(s, v), ' cue" style'), 0, '예상을 고르기 전에는 손 씻기 단추를 가리키지 않는다');

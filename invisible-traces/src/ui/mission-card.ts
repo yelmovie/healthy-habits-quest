@@ -10,7 +10,7 @@ import { nextPlacement } from '../simulation/model';
 
 // 미션 3(P05·P06) 화면 맨 위 카드: 어디까지 왔는지 → 문제 → 지금 할 일. 답과 결과는 넣지 않는다.
 // 녹음된 문장(predict-p05-q, p06-air·water·saliva·synthesis)은 글자 그대로 넣어 목소리가 읽게 한다.
-export const TRACE_PROBLEM = '맨 처음 흔적은 어디였을까요?';
+export const TRACE_PROBLEM = '흔적은 맨 처음 어디에 묻어 있었을까요?';
 export const LAB_PROBLEMS: Record<string, string> = {
   contact: '흔적이 손에서 물건으로, 다시 다른 손으로 옮겨 갔어요.',
   droplet: '기침 침방울이 친구에게 날아가요. 줄여 볼까요?',

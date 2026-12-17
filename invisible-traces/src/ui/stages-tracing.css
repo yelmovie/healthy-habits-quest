@@ -8,10 +8,9 @@
 .tracing-stage { display: flex; padding: .8rem; min-height: 0; height: 100%; background: var(--ink); isolation: isolate; }
 .tracing-stage .timeline-background { z-index: -1; opacity: .17; }
 .tracing-sequence { position: relative; inset: auto; display: grid; flex: 1 1 0; min-height: 0; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: .8rem; align-items: stretch; }
-.tracing-sequence .trace-node { position: relative; left: auto; top: auto; width: auto; min-width: 0; min-height: 44px; padding: .5rem .25rem; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto; gap: .25rem; align-items: center; justify-items: center; border: 2px solid #a9c8c9; border-radius: 14px; box-shadow: none; background: #f7fbfc; }
+.tracing-sequence .trace-node { position: relative; left: auto; top: auto; width: auto; min-width: 0; min-height: 44px; padding: .5rem .25rem; display: grid; grid-template-rows: minmax(48px, 1fr) auto auto auto; gap: .25rem; align-items: center; justify-items: center; border: 2px solid #a9c8c9; border-radius: 14px; box-shadow: none; background: #f7fbfc; }
 .trace-stop:not(:last-child)::before { content: ''; position: absolute; left: calc(100% + .18rem); top: 50%; width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 6px solid #d2e6e7; pointer-events: none; }
 .tracing-sequence .trace-node > span { width: auto; height: auto; border-radius: 0; background: none; color: inherit; }
-.tracing-sequence .trace-node .trace-step-number { display: inline; color: var(--ink-2); font-size: 1rem; font-weight: 700; }
 .tracing-sequence .trace-node .trace-object { display: grid; place-items: center; width: 100%; max-width: 150px; height: 100%; max-height: 150px; min-height: 0; border-radius: 16px; background: var(--sky); color: var(--sky-strong); }
 .tracing-sequence .trace-object > svg { width: 80%; height: 80%; max-width: 120px; max-height: 120px; min-height: 0; }
 .tracing-sequence .trace-node b { font-size: 1rem; font-weight: 800; line-height: 1.35; }
@@ -29,9 +28,7 @@
 .tracing-play-row { display: flex; flex-wrap: nowrap; gap: .7rem; align-items: center; min-height: 44px; }
 .tracing-page .playback-state { display: none; }
 .tracing-time-controls { display: grid; grid-template-columns: minmax(48px, 1fr) auto; gap: 4px 12px; flex: 1; align-items: center; min-width: 0; }
-.tracing-time-controls input { width: 100%; min-width: 48px; height: 48px; margin: 0; }
 .tracing-time-controls .trace-model-note { grid-column: 1 / -1; grid-row: 2; line-height: 1.35; color: var(--ink); }
-.tracing-time-controls #time-label { grid-column: 2; grid-row: 1; }
 .tracing-time-controls > span { flex: none; font-size: 1rem; font-variant-numeric: tabular-nums; color: var(--ink-2); }
 .tracing-lab-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .4rem; margin: 0; }
 .tracing-lab-tabs .btn { min-width: 0; min-height: 44px; gap: .3rem; padding: .35rem .5rem; white-space: normal; }
@@ -167,7 +164,7 @@
   .tracing-p05 .mission-question { display: none; }
   .tracing-p05 { grid-template-rows: minmax(0, 1fr) auto; }
   .tracing-sequence .trace-node { grid-template-rows: minmax(0, 1fr) auto; padding: .2rem; gap: .1rem; }
-  .tracing-sequence .trace-node .trace-step-number, .tracing-sequence .trace-node .trace-state, .tracing-sequence .trace-source-label { display: none; }
+  .tracing-sequence .trace-node .trace-state, .tracing-sequence .trace-source-label { display: none; }
   .tracing-p06 { grid-template-rows: 44px minmax(0, 1fr) 44px; gap: 0; }
   .tracing-p06 .tracing-device { padding: 0; gap: 0 8px; }
   .tracing-p06 .tracing-device { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
@@ -204,8 +201,7 @@
   .activity-layout .page-content:has(.tracing-p05) { overflow-y: auto; }
   .tracing-p05 { min-height: 704px; flex-shrink: 0; }
   .large-text .tracing-p05 { min-height: 800px; }
-  .tracing-p05 .trace-node { grid-template-rows: minmax(48px, 1fr) auto auto auto; }
-  .tracing-p05 .trace-node .trace-step-number, .tracing-p05 .trace-source-label { display: none; }
+  .tracing-p05 .trace-source-label { display: none; }
   .tracing-p05 .trace-node .trace-object { min-height: 48px; }
   .tracing-p05 .trace-node.source > b::before { content: '시작 · '; color: var(--orange-strong); }
 }

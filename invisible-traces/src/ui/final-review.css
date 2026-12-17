@@ -172,7 +172,6 @@
  .tracing-p05 .trace-node { height: 100%; }
  .tracing-p05 .trace-model-note { width: fit-content; padding: 3px 8px; border-radius: var(--radius-sm); background: var(--hud-paper); }
  .tracing-p05 .trace-model-note:has(span:empty) { display: none; }
- .tracing-p05 #time-label { padding: 4px 8px; border-radius: var(--radius-sm); background: var(--hud-paper); }
  .tracing-p06 { grid-template-rows: auto minmax(0,1fr); }
  .tracing-p06 .tracing-lab-tabs { grid-template-columns: repeat(5,minmax(0,1fr)); }
  .tracing-p06 .tracing-device { grid-template-rows: auto minmax(0,1fr) auto; background: transparent; border: 0; box-shadow: none; backdrop-filter: none; }
@@ -290,7 +289,7 @@
  .tracing-p05 .tracing-sequence > .trace-stop:nth-child(n) { grid-area: auto; }
  .tracing-p05 .tracing-sequence > .trace-stop::before { display: none; }
  .tracing-p05 .tracing-sequence .trace-node {
-  grid-template-rows: auto minmax(0,1fr) auto auto auto;
+  grid-template-rows: minmax(0,1fr) auto auto auto;
   padding: 4px;
   gap: 3px;
  }

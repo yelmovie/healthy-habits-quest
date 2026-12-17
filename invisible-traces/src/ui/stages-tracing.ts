@@ -28,21 +28,21 @@ const interventionNames = ['공을 만지기 전', '공을 만진 뒤', 'B가 �
 // 사건마다 누가 무엇을 만졌는지 한 문장. 시간 막대와 함께 바뀐다. 「처음」은 시작한 곳(답)을 말하지 않는다.
 const SCENES = ['아직 아무도 만지지 않았어요.', '학생 A가 책을 만졌어요.', '학생 A가 공을 만졌어요.', '학생 B가 그 공을 받았어요.', '학생 B가 문손잡이를 잡았어요.', '학생 C가 문손잡이를 잡았어요.'];
 export const sceneNumber = (tick: number) => Math.floor(tick + 1e-6);
-export const timeLabel = (tick: number) => `사건 ${sceneNumber(tick)} / 5`;
-/** 지금 시간에 벌어진 일 한 줄. 손 씻는 때를 넣었으면 그 순간도 이야기에 넣는다. */
+/** 지금 시간에 벌어진 일 한 줄. 카드에는 순서 번호를 달지 않아(순서 맞추기로 읽혔다) 「사건 n」은 여기에만 있다. */
 export function sceneCaption(tick: number): string {
-  // 「사건 n」은 바로 옆 시간 표시(#time-label)에, 손 씻은 때는 손 씻기 줄과 「씻어 냄」 표시에 있어 문장에서는 뺀다.
-  return SCENES[sceneNumber(tick)];
+  const n = sceneNumber(tick);
+  return `${n ? `사건 ${n}` : '처음'} · ${SCENES[n]}`;
 }
 function traceStop(s: State, node: string, i: number, trace: Set<string>, avoided: string[]): string {
-  const cue = s.timeline.source !== 'book' && s.timeline.tick <= 0;
-  const source = s.timeline.source === node;
   const choosingSource = s.timeline.source !== 'book';
+  // 시간을 「처음」까지 되감아야 고를 수 있다(tap-gate.ts). 그때 여섯 그림 모두에 손을 붙인다.
+  const cue = choosingSource && s.timeline.tick <= 0;
+  // 「시작」 깃발은 찾아낸 뒤에만 붙는다(틀린 그림에 붙으면 맞힌 것처럼 보인다).
+  const source = !choosingSource && node === 'book';
   const out = choosingSource && missStep(HINT_KEYS.source) >= 3 && sourceRuledOut(s.timeline.source) === node;
   const tag = choosingSource ? 'button' : 'div';
-  const action = choosingSource ? `data-action="source" data-id="${node}" aria-pressed="${source}"` : '';
+  const action = choosingSource ? `data-action="source" data-id="${node}" aria-disabled="${!cue}"` : '';
   return `<div class="trace-stop"><${tag} class="trace-node ${trace.has(node)?'has-trace':''} ${source?'source':''} ${avoided.includes(node)?'trace-protected':''} ${out?'obs-ruled-out':cue?'cue':''}" data-node="${node}" ${action} ${out?'disabled':''}>
-    <span class="trace-step-number">${i ? `사건 ${i}` : '처음'}</span>
     <span class="trace-object">${nodeImage(i)}${cue && !out ? cueHand : ''}</span>
     <b>${choosingSource ? (node==='door'?'문<wbr>손잡이':NODE_NAMES[node]) : `<span class="sr-only">${NODE_NAMES[node]}</span>${/^student/.test(node) ? `<span aria-hidden="true">${node.slice(-1)}</span>` : ''}`}</b>
     <span class="trace-state">${choosingSource ? `<span class="trace-state-on">${icon('search',16)} 흔적 있음</span><span class="trace-state-off">흔적 없음</span><span class="prevented-trace"></span>` : `<span class="trace-state-on">${icon('search',16)}<span class="sr-only">흔적 있음</span></span><span class="trace-state-off"><span class="sr-only">흔적 없음</span></span><span class="prevented-trace">${avoided.includes(node)?preventedMark(node):''}</span>`}</span>
@@ -66,15 +66,12 @@ export function tracingPages(s: State, v: View): string {
     const trace = contactAt(s.timeline.tick, s.timeline.intervention);
     const before = contactAt(s.timeline.tick);
     const avoided = [...before].filter(node => !trace.has(node));
-    const scene = sceneNumber(s.timeline.tick);
-    const phase = tracePhase(s, v.conclude), rewinding = v.playing && v.autoMode === 'rewind';
-    // 시작한 곳을 찾는 동안에는 한 번 눌러 처음까지 되감는다(막대와 ◀ 는 그대로 쓸 수 있다). 처음에 닿으면 자동재생 단추로 돌아온다.
-    const finding = phase === 'find' && s.timeline.tick > 0;
-    const rewind = finding ? `<button type="button" class="btn primary rewind-toggle${rewinding ? '' : ' cue'}" data-action="auto-play" data-kind="rewind" aria-pressed="${rewinding}">${icon(rewinding ? 'pause' : 'rewind', 20)}<span>${rewinding ? '되감는 중' : '처음으로 되감기'}</span>${rewinding ? '' : cueHand}</button>` : '';
-    // 여섯 곳이 다 보이는 첫 모습과 되감는 동안에는 되감기 하나만 둔다. 그 밖에는 자동재생으로 다시 볼 수 있다.
-    const transport = rewind + (finding && (s.timeline.tick >= 5 || rewinding) ? '' : playbackControls(v, 'timeline'));
-    const stepButton = (dir: number, label: string) => `<button type="button" class="btn secondary scene-step" data-action="scene-step" data-id="${dir}" aria-label="${label}" ${dir < 0 ? (s.timeline.tick <= 0 ? 'disabled' : '') : scene >= 5 ? 'disabled' : ''}>${icon(dir < 0 ? 'back' : 'arrow', 20)}</button>`;
-    return `<section class="tracing-page tracing-p05 ${s.timeline.source === 'book' ? 'is-washing' : 'is-finding'} phase-${phase}"><p class="mission-question">흔적이 시작된 곳을 고르고, <b>손 씻을 때</b>를 바꿔요.</p>
+    const phase = tracePhase(s, v.conclude), tick = s.timeline.tick;
+    // 시작한 곳을 찾는 동안 할 일은 하나다: 주황 단추를 「처음」까지 밀기. 흔적이 하나씩 사라지고, 다 밀면 그림을 고른다. 찾은 뒤에는 자동재생으로 다시 본다.
+    const row = phase === 'find'
+      ? `<div class="trace-rewind" style="--at:${tick / 5}"><b>처음</b><span class="trace-rail"><input id="tracing-time" aria-label="시간 되감기" data-range="timeline" type="range" min="0" max="5" step="0.1" value="${tick}">${tick > 0 ? `<span class="trace-rail-hand" aria-hidden="true">${icon('hand', 26)}</span>` : ''}</span><b>지금</b><p class="scene-caption" id="scene-caption" role="status">${sceneCaption(tick)}</p></div>`
+      : `${playbackControls(v, 'timeline')}<div class="tracing-time-controls"><span class="trace-model-note" id="prevention-result"><span>${s.timeline.intervention===null?'':traceResult(before.size,trace.size)}</span></span></div>`;
+    return `<section class="tracing-page tracing-p05 ${s.timeline.source === 'book' ? 'is-washing' : `is-finding${tick > 0 ? '' : ' at-start'}`} phase-${phase}"><p class="mission-question">흔적이 시작된 곳을 고르고, <b>손 씻을 때</b>를 바꿔요.</p>
       <div class="timeline-layout tracing-timeline">
         <section class="timeline-stage tracing-stage" aria-label="접촉 순서 모형">
           ${image('classroom', 'timeline-background')}
@@ -84,7 +81,7 @@ export function tracingPages(s: State, v: View): string {
           ${washRail(s, phase === 'wash')}
         </section>
       </div>
-      <div class="tracing-play-row">${transport}<div class="tracing-time-controls">${stepButton(-1, '한 사건 앞으로 되감기')}<input id="tracing-time" aria-label="사건 시간 되감기" data-range="timeline" type="range" min="0" max="5" step="0.1" value="${s.timeline.tick}">${stepButton(1, '다음 사건으로')}<span id="time-label">${timeLabel(s.timeline.tick)}</span><p class="scene-caption" id="scene-caption" role="status">${sceneCaption(s.timeline.tick)}</p><span class="trace-model-note" id="prevention-result"><span>${s.timeline.intervention===null?'':traceResult(before.size,trace.size)}</span></span></div></div></section>`;
+      <div class="tracing-play-row">${row}</div></section>`;
   }
   if (s.route === 'P06') {
     // 실험 탭과 문제 글은 위 미션 카드(mission-card.ts)에 있다.

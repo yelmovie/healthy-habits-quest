@@ -93,9 +93,7 @@ export function nextInstruction(s: State, v: View): string {
     case 'P03': return v.clue ? '이 단서와 이어지는 생활 상황을 눌러요.' : '연결할 단서를 골라요.';
     case 'P04': return !s.predictions.P04 && !Object.keys(s.impacts).length ? '먼저 내 예상을 골라요.' : '카드 속 일이 누구에게 생길지 그림을 골라요.';
     case 'P05':
-      // 저절로 움직이는 동안에는 아직 없는 단추를 누르라고 하지 않는다.
-      if (s.timeline.source !== 'book' && v.playing) return v.autoMode === 'rewind' ? '처음으로 되감고 있어요.' : '흔적이 옮겨 가는 모습을 살펴봐요.';
-      if (s.timeline.source !== 'book') return s.timeline.tick > 0 ? '「처음으로 되감기」를 눌러요.' : '처음 흔적이 있던 그림 하나를 눌러요.';
+      if (s.timeline.source !== 'book') return s.timeline.tick > 0 ? '주황 단추를 「처음」까지 밀어 시간을 되감아요.' : '처음부터 흔적이 있던 그림을 눌러요.';
       if (!s.predictions.P05 && !s.timeline.tried.length) return '먼저 내 예상을 골라요.'; // predict.ts canPredict와 같은 조건
       return s.timeline.tried.length === 0 ? '「A가 손 씻는 때」에서 하나를 눌러 봐요.' : '다른 때도 눌러 비교해요.';
     case 'P06': {

@@ -35,8 +35,8 @@ test('실험 안내는 현재 실험의 조작과 완료 뒤 이동을 구별한
   assert.match(nextInstruction(s, v), /창문을 눌러/);
   s.labs.done.push('air'); assert.match(nextInstruction(s, v), /다음 실험/);
   s.route = 'P05'; s.timeline.tick = 5;
-  assert.match(nextInstruction(s, v), /되감기/);
-  s.timeline.tick = 0; assert.match(nextInstruction(s, v), /처음 흔적/);
+  assert.match(nextInstruction(s, v), /「처음」까지 밀어/);
+  s.timeline.tick = 0; assert.match(nextInstruction(s, v), /처음부터 흔적/);
 });
 
 test('손 씻기 결과는 접촉 횟수 감소로 설명하지 않는다', () => {

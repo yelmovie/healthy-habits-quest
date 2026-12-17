@@ -27,7 +27,7 @@ const sizes = phase === 'before'
   ? [[1280, 800], [915, 412], [390, 844]]
   : [[1920, 1080], [1366, 768], [1280, 800], [1280, 720], [1024, 768], [1024, 600], [768, 1024], [830, 515], [915, 412], [740, 360], [800, 270], [390, 844], [360, 740]];
 const cases = Array.from({ length: 10 }, (_, i) => ({ route: `P${String(i + 1).padStart(2, '0')}` }));
-cases.push({ route: 'P05', intervention: 1.5 }, { route: 'P05', intervention: 4.5 }, { route: 'P05', intervention: 1.5, tick: 0 });
+cases.push({ route: 'P05', intervention: 1.5 }, { route: 'P05', intervention: 4.5 }, { route: 'P05', tick: 2 }, { route: 'P05', tick: 0 });
 for (const lab of ['droplet', 'air', 'water', 'saliva']) for (const value of [0, 1]) cases.push({ route: 'P06', lab, value });
 for (const action of ['coughEtiquette', 'ventilation', 'personalItems', 'portionFood']) cases.push({ route: 'P08', action });
 cases.push({ route: 'P08', action: 'washHands', pinned: true }, { route: 'P05', tried: [1.5, 4.5] });
@@ -106,7 +106,8 @@ const savedStates = await page.evaluate(async cases => {
           if (c.certificate) { s.final.applied = s.strategy.placements.map(placementKey); s.final.phase = 'certificate'; }
         }
         if (c.lab) s.labs.values[c.lab] = c.value;
-        if (c.intervention !== undefined) s.timeline = { tick: c.tick ?? 5, source: 'book', intervention: c.intervention, tried: [c.intervention] };
+        if (c.tick !== undefined) s.timeline = { tick: c.tick, source: '', intervention: null, tried: [] };
+        if (c.intervention !== undefined) s.timeline = { tick: 5, source: 'book', intervention: c.intervention, tried: [c.intervention] };
         if (c.tried) s.timeline = { tick: 5, source: 'book', intervention: c.tried.at(-1), tried: c.tried };
         derive(s); s.route = c.route; s.lastRoute = c.route;
         return s;
