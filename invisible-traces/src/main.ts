@@ -32,7 +32,8 @@ import {rewardSlotsHtml,bindRewardSound} from './reward-card-set';
 const root=document.querySelector<HTMLDivElement>('#app')!,modalRoot=document.querySelector<HTMLDivElement>('#modal-root')!,toastRoot=document.querySelector<HTMLDivElement>('#toast')!;
 const loaded=readSave();let state=loaded.state,protectedSave=!!loaded.error;let archive:State|null=null;let view:View=viewFresh();let epoch=0;let travelRequest=0,travellingStage=0;let toastTimer:ReturnType<typeof setTimeout>|null=null;let focusBefore:HTMLElement|null=null;let saveWarning=false;
 function hideToast(){toastRoot.className='';if(toastTimer)clearTimeout(toastTimer);toastTimer=null;}
-function notify(text:string,tone=''){toastRoot.replaceChildren(...text.split(/(「[^」]*」)/).map(part=>{if(!part.startsWith('「'))return part;const span=document.createElement('span');span.style.whiteSpace='nowrap';span.textContent=part;return span;}));toastRoot.className=`visible ${tone}`;narration.announce(text);if(toastTimer)clearTimeout(toastTimer);const finish=()=>{if(narration.isToastPlaying())toastTimer=setTimeout(finish,250);else toastRoot.className='';};toastTimer=setTimeout(finish,3700);}
+// 「…」와 바로 붙은 조사는 한 덩어리로 줄바꿈을 막는다(줄 첫머리에 조사만 남지 않게).
+function notify(text:string,tone=''){toastRoot.replaceChildren(...text.split(/(「[^」]*」\S*)/).map(part=>{if(!part.startsWith('「'))return part;const span=document.createElement('span');span.style.whiteSpace='nowrap';span.textContent=part;return span;}));toastRoot.className=`visible ${tone}`;narration.announce(text);if(toastTimer)clearTimeout(toastTimer);const finish=()=>{if(narration.isToastPlaying())toastTimer=setTimeout(finish,250);else toastRoot.className='';};toastTimer=setTimeout(finish,3700);}
 // 설정의 「효과음」은 효과음과 안내 목소리를, 「배경 음악」과 그 크기는 배경 음악만 맡는다. 머리글 소리 버튼은 둘을 함께 켜고 끈다.
 // 효과음 크기(기본 100%)는 효과음 갈래 전체(UI·전투·보상·발자국)에 곱한다.
 const researchAudio=createResearchAudio(()=>state.settings.sfx,import.meta.env.BASE_URL,()=>state.settings.sfxVolume/100);
