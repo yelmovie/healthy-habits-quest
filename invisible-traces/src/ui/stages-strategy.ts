@@ -2,9 +2,8 @@ import { labAssets } from '../data/lab-assets';
 import {DATA,SITES,ACTION_ICONS,EFFECTS} from '../data/game';
 import {planCost,planResult,placementKey,nextPlacement,validPlacement,type State} from '../simulation/model';
 import {missStep,HINT_KEYS} from './hint-ladder';
-import {learnerFigure,prop} from './stages-tracing';
 import {icon} from './icons';
-import {btn,chip,image,note,actionName,playbackControls,windowIllustration,CREDIT} from './render-parts';
+import {btn,chip,image,note,actionName,playbackControls,windowIllustration,learnerFigure,prop,CREDIT} from './render-parts';
 import type {View} from './render';
 
 // 받침이 있으면 '을', 없으면 '를'.

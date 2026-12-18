@@ -1,6 +1,5 @@
 /* 12번 최종검수: 학습 모형 안내와 같은 판단을 하는 터치 대체 입력. */
 .trace-model-notice { flex: none; margin: 0; padding: .45rem .7rem; border-radius: 12px; background: var(--purple-soft); color: var(--ink); font-size: 1rem; line-height: 1.45; }
-.tracing-p06 { grid-template-rows: auto auto minmax(0, 1fr) auto; }
 .observation-p02 .evidence-slot { min-height: 48px; }
 .observation-p03 .source-card small { white-space: normal; }
 .comparison-activity .strategy-comparison-live { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: .4rem; }
@@ -22,7 +21,6 @@
  .activity-layout .page-content > .comparison-activity { min-height: 580px; flex-shrink: 0; }
  .activity-layout .page-content > .strategy-apply:has(.wash-steps) { min-height: 650px; flex-shrink: 0; }
  .observation-p01 { min-height: 410px; flex-shrink: 0; }
- .tracing-p06 { min-height: 410px; flex-shrink: 0; }
 }
 @media (max-width: 640px) {
  .comparison-activity .strategy-tasks { grid-template-columns: minmax(0, 1fr); }
@@ -36,16 +34,12 @@
  .large-text .activity-layout .page-content > .comparison-activity { min-height: 700px; flex-shrink: 0; }
  .large-text .activity-layout .page-content > .strategy-apply:has(.wash-steps) { min-height: 700px; flex-shrink: 0; }
  .large-text .observation-p01 { min-height: 500px; flex-shrink: 0; }
- .large-text .tracing-p06 { min-height: 500px; flex-shrink: 0; }
 }
 
 /* 작은 화면에서도 안내가 그림이나 조작을 밀어 접지 않게 스크롤 높이를 확보한다. */
 @media (max-width: 640px) {
  .activity-layout .page-content > .observation-p01 { min-height: 620px; }
  .large-text .activity-layout .page-content > .observation-p01 { min-height: 820px; }
- .activity-layout .page-content > .tracing-p06 { min-height: 750px; grid-template-rows: auto auto minmax(360px, 1fr) auto; }
- .large-text .activity-layout .page-content > .tracing-p06 { min-height: 900px; }
- .tracing-p06 .tracing-water-options .water-card > small { white-space: normal; flex-wrap: wrap; }
  .activity-layout .page-content > .comparison-activity { min-height: 1250px; }
  .large-text .activity-layout .page-content > .comparison-activity { min-height: 1550px; }
  .strategy-apply:has(.wash-steps) { height: auto; grid-template-rows: auto auto auto; }
@@ -167,19 +161,6 @@
  .observation-p03 .obs-target-title, .observation-p04 .impact-domain > strong { padding-inline: 5px; }
  .observation-p03 .target-card .obs-relationship-art { background: transparent; }
 
- .tracing-p05 .tracing-stage { background: transparent; border: 0; box-shadow: none; padding: 8px; }
- .tracing-p05 .timeline-background { opacity: .8; border-radius: var(--radius); }
- .tracing-p05 .trace-node { height: 100%; }
- .tracing-p05 .trace-model-note { width: fit-content; padding: 3px 8px; border-radius: var(--radius-sm); background: var(--hud-paper); }
- .tracing-p05 .trace-model-note:has(span:empty) { display: none; }
- .tracing-p06 { grid-template-rows: auto minmax(0,1fr); }
- .tracing-p06 .tracing-lab-tabs { grid-template-columns: repeat(5,minmax(0,1fr)); }
- .tracing-p06 .tracing-device { grid-template-rows: auto minmax(0,1fr) auto; background: transparent; border: 0; box-shadow: none; backdrop-filter: none; }
- .tracing-p06 .tracing-device-synthesis, .tracing-p06 .tracing-device:not(:has(.tracing-device-heading)) { grid-template-rows: minmax(0, 1fr) auto; }
- .tracing-p06 .tracing-cough-view { background: color-mix(in srgb, var(--hud-paper) 45%, transparent); }
- .tracing-p06 .tracing-cough-person b { padding: 4px 8px; border-radius: var(--radius-sm); background: var(--hud-paper); }
- .tracing-device-result { width: fit-content; max-width: 100%; background: var(--hud-paper); }
-
  .condition-workspace:not(.has-prediction) { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
  .condition-workspace .condition-study { background: transparent; border: 0; box-shadow: none; padding: 0; }
  .condition-workspace .prediction-panel { align-self: center; background: var(--hud-paper); border: 0; box-shadow: none; }
@@ -207,7 +188,6 @@
  .activity-layout .actionbar > .btn svg { display: none; }
  .observation-p01 .site-bottom strong { display: none; }
  .observation-p01 .site-scene:not(.discovered) .site-bottom { display: none; }
- .tracing-p06 .tracing-lab-tabs { grid-template-columns: repeat(3,minmax(0,1fr)); }
  .strategy-planning .strategy-actions { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
 @media screen and (max-height:560px) and (min-width:701px) {
@@ -219,7 +199,6 @@
 @media screen and (max-width:640px) {
  .activity-layout .page-content > .observation-p01 { min-height: 0; }
  .large-text .activity-layout .page-content > .observation-p01 { min-height: 360px; }
- .activity-layout .page-content > .tracing-p06 { min-height: 590px; }
  .activity-layout .page-content > .comparison-activity { min-height: 790px; }
  .large-text .activity-layout .page-content > .comparison-activity { min-height: 970px; }
 }
@@ -239,11 +218,6 @@
  }
  .observation-p03 .source-cards { align-content: center; grid-template-rows: repeat(5,minmax(48px,auto)); }
  .observation-p04 .impact-effects { align-content: center; grid-template-rows: repeat(3,minmax(56px,auto)); }
- .tracing-p05 .tracing-stage { align-items: center; }
- .tracing-p05 .tracing-sequence { height: min(100%, 320px); }
- .tracing-p05 .tracing-sequence .trace-node { background: var(--hud-paper); }
- .tracing-p05 .tracing-sequence .trace-node.has-trace { background: var(--purple-soft); }
- .tracing-p05 .tracing-sequence .trace-node .trace-object { max-width: 130px; max-height: 130px; }
  .comparison-activity .strategy-comparison-live:has(.comparison-outcome) { grid-template-rows: auto minmax(0,1fr) auto; }
  .comparison-outcome, .strategy-energy {
   width: fit-content;
@@ -270,37 +244,4 @@
 @media screen {
  .observation-p02 .evidence-slot.filled { height: max-content; padding-block: 8px; }
  .observation-p02 .evidence-slot.filled b { width: 100%; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
- .tracing-p06 .tracing-device-art { min-height: 0; }
- .tracing-p06 .tracing-device-result > span { white-space: normal; }
-}
-@media screen and (max-height:430px) {
- .tracing-p06 .tracing-device:is(.tracing-device-droplet,.tracing-device-air) { grid-template-rows: minmax(0,1fr) auto; }
-}
-@media screen and (max-width:640px) {
- .activity-layout .page-content:has(.tracing-p05) { overflow-y: auto; }
- .activity-layout .page-content > .tracing-p05 { min-height: 560px; flex-shrink: 0; }
- .large-text .activity-layout .page-content > .tracing-p05 { min-height: 660px; }
- .tracing-p05 .tracing-sequence {
-  height: 100%;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  grid-template-rows: repeat(3,minmax(0,1fr));
-  gap: 6px;
- }
- .tracing-p05 .tracing-sequence > .trace-stop:nth-child(n) { grid-area: auto; }
- .tracing-p05 .tracing-sequence > .trace-stop::before { display: none; }
- .tracing-p05 .tracing-sequence .trace-node {
-  grid-template-rows: minmax(0,1fr) auto auto auto;
-  padding: 4px;
-  gap: 3px;
- }
- .activity-layout .page-content > .tracing-p06 { grid-template-rows: auto minmax(0,1fr); }
- .tracing-p06 .tracing-device .tracing-cough-people { grid-template-columns: minmax(0,1fr) minmax(22px,.24fr) minmax(0,1fr); }
- .tracing-p06 .tracing-device .tracing-cough-person b { max-width: 100%; overflow-wrap: anywhere; }
- .tracing-p06 .tracing-water-options .water-card { grid-template-rows: auto auto; align-content: center; }
- .tracing-p06 .tracing-water-options .water-card :is(strong,small) { max-width: 100%; overflow-wrap: anywhere; }
-}
-
-@media screen and (max-width:375px) {
- .activity-layout .page-content > .tracing-p05 { min-height: 630px; }
- .large-text .activity-layout .page-content > .tracing-p05 { min-height: 700px; }
 }

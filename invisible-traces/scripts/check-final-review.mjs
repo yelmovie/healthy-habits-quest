@@ -27,7 +27,7 @@ async function run(name,seed,fn,{size=[1024,768],large=false,failedVideo=false}=
  finally{await context.close();}
  console.log(JSON.stringify(results.at(-1)));
 }
-function stage(n,route){const s=fixtureFor(n,settings);s.route=route;s.lastRoute=route;if(route==='P06'){s.timeline.source='book';s.timeline.intervention=1.5;s.timeline.tried=[4.5,1.5];derive(s);}return s;}
+function stage(n,route){const s=fixtureFor(n,settings);s.route=route;s.lastRoute=route;if(route==='P06'){s.cards.matched=['cough','closed','ball','cup','food'];derive(s);}return s;}
 function finalSeed(){const s=stage(5,'P10');s.strategy={asked:[],placements:[{site:'classroom',actionId:'ventilation'},{site:'cafeteria',actionId:'portionFood'},{site:'gym',actionId:'washHands'}],simulated:true};s.final.applied=s.strategy.placements.slice(0,2).map(placementKey);s.final.hands=['palm','back'];s.final.phase='apply';return derive(s);}
 async function finish({page}){await openGate(page,true);await page.locator('[data-action="hand-zone"][data-id="fingers"]').focus();await page.keyboard.press('Enter');await page.locator('.ending-card').waitFor();}
 async function certificateStays({page,save,shot}){await page.locator('[data-cert-paper]').waitFor();await page.waitForTimeout(1900);assert.equal(await page.locator('.story-film-dialog').count(),0);assert.equal((await save()).final.phase,'certificate');assert.equal((await save()).evidence.length,5);assert.ok((await save()).completed.includes('P10'));await shot();}
@@ -54,14 +54,15 @@ try{
   await tap('[data-action="select-clue"][data-id="CL01"]');await tap('[data-action="link-target"][data-id="contact"]');assert.equal((await save()).relations.CL01,undefined);
   await tap('[data-action="link-target"][data-id="shared-environment"]');assert.equal((await save()).relations.CL01,'shared-environment');await shot();
  });
- await run('p06-overlap-and-clear-water',stage(3,'P06'),async({page,save,tap,shot})=>{
+ // 옛 미션 3 점검(겹치는 경로 탭·맑은 물 고르기)은 2026-12-18 활동이 카드 놀이로 바뀌어 카드 내기 점검으로 바꿨다.
+ await run('p06-deck-first-and-wrong-card',stage(3,'P06'),async({page,save,tap,shot})=>{
   await tap('[data-action="model-info"]');
   await page.getByText('그림을 읽는 약속').click();
-  assert.match(await page.locator('.activity-guide .modal').innerText(),/비말과 공기 중 작은 입자는 함께/);
+  assert.match(await page.locator('.activity-guide .modal').innerText(),/흔적의 길이 둘 이상/);
   await tap('[data-modal="close"]');
-  assert.equal(await page.locator('.lab-tabs [data-id="contact"]').count(),0);
-  await tap('.lab-tabs [data-id="water"]');await tap('[data-action="water"][data-id="2"]');assert.match(await page.locator('.tracing-device-result').innerText(),/투명해도 안전한지/);assert.ok(!(await save()).labs.done.includes('water'));
-  await tap('[data-action="water"][data-id="1"]');assert.ok((await save()).labs.done.includes('water'));await shot();
+  await tap('[data-action="card-play"][data-id="personalItems"]');assert.deepEqual((await save()).cards.played,[]);
+  await tap('[data-action="deck-flip"]');await tap('[data-action="card-play"][data-id="washHands"]');assert.match(await page.locator('#toast').innerText(),/흔적은 어디에서 어디로/);assert.deepEqual((await save()).cards.played,[]);
+  await tap('[data-action="card-play"][data-id="personalItems"]');assert.deepEqual((await save()).cards.played,['recorder:personalItems']);await shot();
  });
  for(const prediction of ['fewer','same','unsure'])await run(`p08-prediction-${prediction}`,stage(4,'P07'),async({page,save,tap,shot})=>{
   await tap('[data-action="experiment-action"][data-id="washHands"]');await tap(`[data-action="predict"][data-id="${prediction}"]`);

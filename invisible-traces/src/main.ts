@@ -9,17 +9,17 @@ import {mountCertificateWax} from './certificate-wax.js';
 import './ui/styles';
 let disposeNpc: (()=>void) | undefined;
 import {learningGuide,missionBrief} from './ui/learning-guidance';
-import {DATA,PAGES,STAGES,LABS,SITES} from './data/game';
-import {fresh,derive,canEnter,tryIntervention,fixtureFor,nextPlacement,addPlacement,placementKey,applyPlacement,planResult,EARLY_WASH,noteStart,noteMiss,type State,type Route} from './simulation/model';
+import {DATA,PAGES,STAGES,SITES} from './data/game';
+import {fresh,derive,canEnter,fixtureFor,nextPlacement,addPlacement,placementKey,applyPlacement,planResult,cardRound,playKey,noteStart,noteMiss,type State,type Route} from './simulation/model';
 import {confirmResetHtml,teacherHtml,settingsHtml,questionsHtml,VOLUME_KEY} from './ui/modal-content';
-import {PREDICTS,canPredict,concludeHint} from './ui/predict';
+import {PREDICTS,canPredict} from './ui/predict';
 import {playbackSpeed,type PlaybackKind} from './simulation/playback';
 import {createPlayback} from './playback-runner';
 import {activityFocus} from './ui/activity-focus';
 import {setStageBackdrop,bindImageRetry} from './ui/page-chrome';
 import {installHistory} from './history-nav';
 import {createMapMount} from './map-mount';
-import {RELATION_SEEN,APPLY_SEEN,P02_DONE,SYNTHESIS_WASH,SEALED_NOTE,earlyWashText,WASH_CONCEPT,planDoneText} from './data/feedback-lines';
+import {RELATION_SEEN,APPLY_SEEN,P02_DONE,SEALED_NOTE,planDoneText} from './data/feedback-lines';
 import {nudgeHit,clickSuppressed,addRub,clearRub,installRub,installDragDrop,installSwipe} from './ui/pointer-input';
 import {readSave,writeSave,resetSave,saveError} from './state/storage';
 import {icon} from './ui/icons';
@@ -27,10 +27,10 @@ import {header,home,map,shell,pageContent,records,viewFresh,soundOn,type View} f
 import {scanAt,placeSignals} from './ui/stages-observation';
 import {differenceZone,strategySceneHint} from './ui/stages-strategy';
 import {transferScene,transferCheck,TRANSFER_EMPTY,type TransferPick} from './ui/transfer-scene';
-import {setMissListener,miss,clearMisses,HINT_KEYS,scanHint,cluesHint as cluesLadder,relationHint,impactHint,sourceHint,washHint,zoneHint,explainHint,siteHint,planHint} from './ui/hint-ladder';
+import {setMissListener,miss,clearMisses,HINT_KEYS,scanHint,cluesHint as cluesLadder,relationHint,impactHint,pairHint,playHint,zoneHint,explainHint,siteHint,planHint} from './ui/hint-ladder';
 import {rewardSlotsHtml,bindRewardSound} from './reward-card-set';
 const root=document.querySelector<HTMLDivElement>('#app')!,modalRoot=document.querySelector<HTMLDivElement>('#modal-root')!,toastRoot=document.querySelector<HTMLDivElement>('#toast')!;
-const loaded=readSave();let state=loaded.state,protectedSave=!!loaded.error;let archive:State|null=null;let view:View={...viewFresh(),lab:state.labs.active};let epoch=0;let travelRequest=0,travellingStage=0;let toastTimer:ReturnType<typeof setTimeout>|null=null;let focusBefore:HTMLElement|null=null;let saveWarning=false;
+const loaded=readSave();let state=loaded.state,protectedSave=!!loaded.error;let archive:State|null=null;let view:View=viewFresh();let epoch=0;let travelRequest=0,travellingStage=0;let toastTimer:ReturnType<typeof setTimeout>|null=null;let focusBefore:HTMLElement|null=null;let saveWarning=false;
 function hideToast(){toastRoot.className='';if(toastTimer)clearTimeout(toastTimer);toastTimer=null;}
 function notify(text:string,tone=''){toastRoot.replaceChildren(...text.split(/(「[^」]*」)/).map(part=>{if(!part.startsWith('「'))return part;const span=document.createElement('span');span.style.whiteSpace='nowrap';span.textContent=part;return span;}));toastRoot.className=`visible ${tone}`;narration.announce(text);if(toastTimer)clearTimeout(toastTimer);const finish=()=>{if(narration.isToastPlaying())toastTimer=setTimeout(finish,250);else toastRoot.className='';};toastTimer=setTimeout(finish,3700);}
 // 설정의 「효과음」은 효과음과 안내 목소리를, 「배경 음악」과 그 크기는 배경 음악만 맡는다. 머리글 소리 버튼은 둘을 함께 켜고 끈다.
@@ -63,7 +63,7 @@ function cancelPendingOutro(){if(pendingOutro)clearTimeout(pendingOutro);pending
 function showCertificate(){cancelPendingOutro();hideToast();update(s=>s.final.phase='certificate');sound('success');}
 function queueMapEncounter(previous:Set<string>){if(!archive)for(const [i,stage] of STAGES.entries())if(state.completed.includes(stage.pages[1])&&!previous.has(stage.pages[1]))mapView.queueEncounter(i);}
 const playback=createPlayback({root,state:()=>state,view:()=>view,sealed,persist,render,queueMapEncounter});
-const {stop,play,paintTimeline,paintComparison,paintPlaybackControls,showPlay}=playback;
+const {stop,play,paintComparison,paintPlaybackControls,showPlay}=playback;
 function update(fn:(s:State)=>void,redraw=true){const before=new Set(state.evidence),pages=new Set(state.completed);fn(state);derive(state);persist();const newEvidence=state.evidence.filter(e=>!before.has(e)),evidence=newEvidence.length>0;
  if(!archive){mapView.queueRestore(...newEvidence.map(e=>Number(e.slice(1))-1));if(state.completed.includes('P10')&&!pages.has('P10')){mapView.queueRestore(5);cancelPendingOutro();pendingOutro=setTimeout(()=>{pendingOutro=null;if(!archive&&state.route==='P10'&&['restored','ending'].includes(state.final.phase))playFilm('outro');},1600);}}
  if(archive&&!view.teacher){const solo=state.completed.filter(p=>!pages.has(p)&&(state.achievement.log[p]?.hints??9)<=2&&!archive!.achievement.again.includes(p));if(solo.length){archive.achievement.again.push(...solo);writeSave(archive);}}
@@ -83,7 +83,7 @@ function playFilm(kind:'intro'|'outro',after?:()=>void){if(kind==='outro')cancel
  return opened;}
 // 조사 수첩: 아직 마치지 않은 활동에 들어갈 때 한 번(이번 접속 동안) 왜·무엇을 하는지 카드로 알린다. 시연·다시 실험·뒤로 가기에서는 띄우지 않는다.
 const briefed=new Set<string>();let afterBrief:(()=>void)|null=null;
-function navigate(route:Route,fromHistory=false){if(!canEnter(state,route)){notify('앞선 조사 기록을 먼저 완성해 주세요.');return;}const brief=route!==state.route&&!fromHistory&&!archive&&/^P\d\d$/.test(route)&&!state.completed.includes(route)&&!briefed.has(route);if(!fromHistory)hist.sync(route);if(route!==state.route){cancelPendingOutro();cancelPendingApply();clearMisses();}narration.stop();stop();if(route!==state.route)hideToast();state.route=route;if(route!=='C00'&&route!=='C01'){state.lastRoute=route;noteStart(state,route);}view.clue='';view.effect='';view.replacement='';view.action='';view.focus='';view.lab=state.labs.active;view.labPreview=null;view.demoStep=0;playback.reset();derive(state);persist();render();if(brief){briefed.add(route);modal(missionBrief(state),false,'mission-brief-modal');}}
+function navigate(route:Route,fromHistory=false){if(!canEnter(state,route)){notify('앞선 조사 기록을 먼저 완성해 주세요.');return;}const brief=route!==state.route&&!fromHistory&&!archive&&/^P\d\d$/.test(route)&&!state.completed.includes(route)&&!briefed.has(route);if(!fromHistory)hist.sync(route);if(route!==state.route){cancelPendingOutro();cancelPendingApply();clearMisses();}narration.stop();stop();if(route!==state.route)hideToast();state.route=route;if(route!=='C00'&&route!=='C01'){state.lastRoute=route;noteStart(state,route);}view.clue='';view.effect='';view.replacement='';view.action='';view.focus='';view.card='';view.demoStep=0;playback.reset();derive(state);persist();render();if(brief){briefed.add(route);modal(missionBrief(state),false,'mission-brief-modal');}}
 function render(keepTimer=false){
  const focus=activityFocus(state,view);
  const oldActivity=root.querySelector<HTMLElement>('.activity-layout');
@@ -91,8 +91,6 @@ function render(keepTimer=false){
  disposeNpc?.();if(!keepTimer){stop();playback.reset();}epoch++;travelRequest++;travellingStage=0;mapView.destroy();document.body.classList.toggle('reduced',state.settings.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches);document.body.classList.toggle('large-text',state.settings.large);document.body.classList.toggle('on-map',state.route==='C01');document.body.classList.toggle('on-home',state.route==='C00');document.body.classList.toggle('on-activity',state.route.startsWith('P'));
  music.scene(state.route==='P10'&&['restored','ending','certificate'].includes(state.final.phase)?'final':'main');music.focus(state.route.startsWith('P'));
  setStageBackdrop(state.route);
- if(state.route==='P06'&&state.completed.includes('P05')&&!state.labs.done.includes('contact')){state.labs.done.push('contact');derive(state);persist();}
- if(state.route==='P06'&&view.lab==='contact'){view.lab=LABS.find(l=>l.id!=='contact'&&!state.labs.done.includes(l.id))?.id??'synthesis';}
  if(state.route==='P07'&&!state.experiment.baselineSeen){state.experiment.baselineSeen=true;persist();}
  // P09에서 방금 본 계획을 다시 보여 주는 확인 화면은 건너뛰고 바로 실천한다.
  if(state.route==='P10'&&state.final.phase==='report'&&state.completed.includes('P09')){state.final.phase='apply';persist();}
@@ -134,7 +132,7 @@ function settings(){modal(settingsHtml(state,!!archive&&state.route==='C01'),fal
  modalRoot.querySelector('.science-settings-body')?.scrollTo(0,0);}
 
 function sealed():boolean{const route=state.route;if(route==='P10')return false;const i=PAGES.findIndex(p=>p.id===route);return i>=0&&state.evidence.includes(`E${Math.floor(i/2)+1}`);}
-root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.target as HTMLElement).closest<HTMLElement>('[data-action]');if(!target||target.hasAttribute('disabled'))return;const a=target.dataset.action!,id=target.dataset.id??'';act(a,id);sound(['simulate','observe','scan'].includes(a)?'scan':['select-clue','select-effect','strategy-action','clue','questions','zone-predict'].includes(a)?'pick':'tap');
+root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.target as HTMLElement).closest<HTMLElement>('[data-action]');if(!target||target.hasAttribute('disabled'))return;const a=target.dataset.action!,id=target.dataset.id??'';act(a,id);sound(['simulate','observe','scan'].includes(a)?'scan':['select-clue','select-effect','strategy-action','clue','questions','zone-predict','card-flip','deck-flip'].includes(a)?'pick':'tap');
  if(['home','back','map','records','settings','sound','teacher','start','new-start','continue','new-game','next','exit-replay','stage','print','certificate','film','cert-png'].includes(a)){
  switch(a){case 'home':navigate('C00');return;case 'back':history.back();return;case 'map':navigate('C01');return;case 'records':modal(records(state,archive??state));return;case 'settings':settings();return;case 'teacher':teacher();return;case 'new-game':confirmReset();return;case 'new-start':confirmReset(true);return;
  case 'continue':navigate(state.found.length?state.lastRoute:'C01');return;
@@ -152,11 +150,11 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
  if(a==='questions'){questions();return;}
  if(a==='model-info'){modal(learningGuide(state,view),true,'activity-guide');return;}
  // 같은 활동 안에서 보는 화면(탭·장소·실험·카드)을 바꾸면 앞 화면의 오답 안내는 지운다.
- if(['focus','site-preview','site','lab','select-clue','select-effect'].includes(a))hideToast();
+ if(['focus','site-preview','site','select-clue','select-effect'].includes(a))hideToast();
  if(a==='focus'){view.focus=id;render();return;}
  if(a==='zone-predict'){if(canPredict(state)&&PREDICTS[state.route].options.some(([o])=>o===id))update(s=>s.predictions[s.route]=id);return;}
  if(a==='site-preview'){view.site=id;render();return;}
- if(sealed()&&!['site','lab','timeline-play','comparison-play','re-experiment','select-clue','select-effect','reflect'].includes(a)){notify(SEALED_NOTE);return;}
+ if(sealed()&&!['site','comparison-play','re-experiment','select-clue','select-effect','reflect'].includes(a)){notify(SEALED_NOTE);return;}
  switch(a){
  case 'discover':{// 돋보기로 찾은 그 손짓의 클릭이 바로 현장 이동으로 이어지지 않게 한다(그 그림만, 잠깐).
  if(scanGrace.id===id&&Date.now()<scanGrace.until)return;if(state.found.includes(id)&&state.completed.includes('P01')){view.site=id;navigate('P02');return;}if(state.found.includes(id))return;const me=e as MouseEvent,vis=target.querySelector<HTMLElement>('.obs-site-visual');if(me.detail!==0&&vis&&!scanAt(vis,id,me.clientX,me.clientY)){const step=miss(HINT_KEYS.scan(id));wrong(scanHint(step));if(step===3)render();return;}discover(id);return;}
@@ -179,16 +177,11 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
  case 'link-target':if(!view.clue){notify('먼저 연결할 단서를 골라주세요.');return;}linkRelation(view.clue,id);return;
  case 'select-effect':view.effect=id;view.focus='domains';render();return;
  case 'impact-domain':linkImpact(id);return;
- case 'source':if(id==='book'){clearMisses(HINT_KEYS.source);sound('place');update(s=>{s.timeline.source=id;s.timeline.tick=5;});return;}{const step=miss(HINT_KEYS.source);update(s=>{s.timeline.source=id;s.timeline.tick=5;});wrong(sourceHint(step,id));}return;
- case 'intervene':{const was=state.completed.includes('P05');sound('water');update(s=>tryIntervention(s,Number(id)));if(!was&&state.completed.includes('P05')){view.conclude=true;render();}washFeedback(Number(id));}return;
- case 'conclude':if(id==='early'){view.conclude=false;clearMisses('P05:c');sound('success');notify(WASH_CONCEPT,'success');}else wrong(concludeHint(miss('P05:c'),id));render();return;
- case 'timeline-play':play('timeline');return;
+ case 'card-flip':view.card=view.card===id?'':id;hideToast();render();flipped('.habit-card.flipped');return;
+ case 'card-match':cardMatch(id);return;
+ case 'deck-flip':{const round=cardRound(state);view.card=round?.id??'';hideToast();render();flipped('.table-card');if(round)narration.announce(round.text);return;} // 앞 알림을 걷고 상황 문장부터 읽는다
+ case 'card-play':cardPlay(id);return;
  case 'comparison-play':play('comparison');return;
- case 'lab':view.lab=id;view.labPreview=null;view.demoStep=0;state.labs.active=id;persist();render();return;
- case 'contact-record':update(s=>{if(!s.labs.done.includes('contact'))s.labs.done.push('contact');});return;
- case 'lab-set':setLab(id,Number(target.dataset.value));return;
- case 'water':setLab('water',Number(id));return;
- case 'synthesis':if(id==='washHands'){noteMiss(state,'P06',1);persist();wrong(SYNTHESIS_WASH);return;}sound(id==='ventilation'&&!state.labs.synthesis.includes(id)?'slide':'reveal');update(s=>{if(s.labs.synthesis.includes(id))s.labs.synthesis=s.labs.synthesis.filter(x=>x!==id);else s.labs.synthesis.push(id);});return;
  case 'experiment-action':update(s=>{s.experiment.action=id;s.experiment.prediction='';s.experiment.tick=0;s.experiment.pinned='';s.experiment.explanation='';s.experiment.reflection='';});root.querySelector('.prediction-panel')?.scrollIntoView({block:'nearest'});return;
  case 'predict':if(!state.experiment.action)return;update(s=>{s.experiment.prediction=id;s.experiment.tick=0;},false);navigate('P08');if(root.inert)afterBrief=()=>play('comparison');else play('comparison');return;
  case 'reflect':if(state.experiment.pinned&&['matched','different','unsure'].includes(id))update(s=>s.experiment.reflection=id);return;
@@ -214,11 +207,14 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
 });
 // 단서와 생활 상황은 근거가 맞을 때만 잇는다. 틀린 연결에 완료 표시가 붙어 오개념이 남지 않게 한다.
 function linkRelation(clue:string,target:string){if(!DATA.p03.acceptedBranches.some(b=>b.requiresAll.some(([from,to])=>from===clue&&to===target))){view.clue=clue;wrong(relationHint(miss(HINT_KEYS.relation(clue)),clue,target));render();return;}clearMisses(HINT_KEYS.relation(clue));sound('place');nudge('ok');update(s=>{s.relations[clue]=target;view.clue='';view.focus='';});if(RELATION_SEEN[clue])notify(RELATION_SEEN[clue],'success');}
-// 손 씻는 때를 넣을 때마다 방금 본 것을 한 문장으로 되짚는다. 늦은 때만 거듭 고르면 단계에 따라 이른 때를 가리킨다.
-function washFeedback(tick:number){
- if(tick===EARLY_WASH){clearMisses(HINT_KEYS.wash);notify(earlyWashText(state.completed.includes('P05')&&!view.conclude),'success');return;}
- const step=state.timeline.tried.includes(EARLY_WASH)?1:miss(HINT_KEYS.wash);notify(washHint(step));if(step===3)render();
-}
+// 미션 3 카드 놀이: 틀리면 단계 안내(짝은 말하지 않는다), 맞으면 왜 짝인지 한 문장으로 되짚는다. 방금 뒤집은 카드만 뒤집히는 움직임을 낸다.
+const flipped=(card:string)=>root.querySelector(card)?.classList.add('just-flipped');
+function cardMatch(id:string){const habit=view.card,pair=DATA.p05.pairs.find(p=>p.id===id);if(!pair||state.cards.matched.includes(id))return;if(!habit){notify('습관 카드를 한 장 눌러 뒤집어요.');return;}
+ if(pair.habit!==habit){const step=miss(HINT_KEYS.pair(habit));wrong(pairHint(step,habit,id,state.cards.matched));if(step===3)render();return;}
+ clearMisses(HINT_KEYS.pair(habit));sound('place');nudge('ok');view.card='';update(s=>{s.cards.matched.push(id);});notify(pair.seen,'success');}
+function cardPlay(habit:string){const round=cardRound(state);if(!round)return;if(view.card!==round.id){notify('카드 더미를 눌러 새 카드를 뒤집어요.');return;}const key=playKey(round.id,habit);if(state.cards.played.includes(key))return;
+ if(!round.habits.includes(habit)){const step=miss(HINT_KEYS.play(round.id));wrong(playHint(step,round.id,habit));if(step===3)render();return;}
+ sound('place');nudge('ok');update(s=>{s.cards.played.push(key);});if(cardRound(state)?.id!==round.id){clearMisses(HINT_KEYS.play(round.id));notify(round.seen,'success');}}
 function discover(id:string){if(state.found.includes(id))return;hideToast();clearMisses(HINT_KEYS.scan(id));sound('reveal');update(s=>{if(!s.found.includes(id))s.found.push(id);});root.querySelector(`[data-scan="${id}"] .signal-spot`)?.classList.add('just-found');}
 let scanPressed=false,scanGrace={id:'',until:0};
 root.addEventListener('pointerdown',e=>{if((e.target as HTMLElement).closest('.obs-site-visual'))scanPressed=true;});
@@ -228,7 +224,6 @@ root.addEventListener('pointermove',e=>{if(state.route!=='P01'||sealed())return;
 function inspectSite(id:string){view.site=id;view.clue='';view.replacement='';view.focus='clues';render();}
 function cluesHint(){if(state.route==='P02'&&state.clues.length===5&&!state.completed.includes('P02'))wrong(cluesLadder(miss(HINT_KEYS.clues),state.clues));}
 function linkImpact(id:string){if(!view.effect)view.effect=DATA.p04.links.find(x=>!Object.values(state.impacts).includes(x.id))?.id??'';if(!view.effect){notify('먼저 영향 카드를 골라주세요.');return;}if(DATA.p04.links.find(x=>x.id===view.effect)?.domain!==id){const step=miss(HINT_KEYS.impact(view.effect));wrong(impactHint(step,view.effect,id));if(step===3)render();return;}clearMisses(HINT_KEYS.impact(view.effect));sound('place');nudge('ok');update(s=>{s.impacts[id]=view.effect;view.effect='';view.focus='';});}
-function setLab(id:string,value:number){view.labPreview=null;sound(id==='air'&&value===1?'slide':value===1?'reveal':id==='water'?'miss':'tap');update(s=>{s.labs.values[id]=value;if(id==='water'&&value!==1)noteMiss(s,'P06',1);if(value===1&&!s.labs.done.includes(id))s.labs.done.push(id);});}
 function place(actionId:string,site:string){let result='';update(s=>{result=addPlacement(s,{actionId,site});if(result==='ok')view.action='';});if(result==='ok'){clearMisses(HINT_KEYS.site(actionId));sound('place');nudge('ok');}if(result==='budget')wrong('에너지가 부족해요. 기존 행동을 빼거나 바꿔보세요.');if(result==='wrong-site'){const step=miss(HINT_KEYS.site(actionId));wrong(siteHint(step,strategySceneHint(site)));if(step===3)render();}if(result==='duplicate')notify('이미 이 장소에 배치한 행동이에요.');}
 // 작전 실행 뒤: 흔적이 남은 장소가 있으면 단계에 따라 이유를 좁혀 주고, 완성하면 계획에서 고른 것을 되짚는다.
 function planFeedback(){
@@ -281,8 +276,8 @@ function questions(){
  const remaining=root.querySelector('[data-action="questions"] b');if(remaining)remaining.textContent=String(3-state.strategy.asked.length);
  modal(questionsHtml(state,sealed()));
 }
-root.addEventListener('input',e=>{const el=e.target as HTMLInputElement;if(el.dataset.range==='timeline'){if(playback.running()){stop();showPlay('timeline-play','재생');paintPlaybackControls();}state.timeline.tick=Number(el.value);paintTimeline();}if(el.dataset.range==='comparison'){if(playback.running()){stop();showPlay('comparison-play','비교 재생');paintPlaybackControls();}state.experiment.tick=Number(el.value);paintComparison();}if(el.dataset.range==='window'&&!sealed()){root.querySelector('.window-demo')?.classList.toggle('open',el.value==='1');}});
-root.addEventListener('change',e=>{const el=e.target as HTMLInputElement|HTMLSelectElement;if(el.dataset.select==='observation-site'){hideToast();inspectSite(el.value);return;}if(el.dataset.select==='playback-speed'){view.speed=playbackSpeed(Number(el.value));playback.reschedule();return;}if(el.dataset.range==='timeline'){persist();render();}if(el.dataset.range==='comparison'){persist();render();}if((el.dataset.range==='window'||el.dataset.select==='explanation')&&sealed()){notify(SEALED_NOTE);render();return;}if(el.dataset.range==='window'){sound();setLab('air',Number(el.value));}if(el.dataset.select==='explanation'){const a=DATA.p07.actionPool.find(x=>x.id===state.experiment.action);if(a&&el.value!==a.metric){notify('이 행동과 직접 관련된 변화인지 두 장면을 다시 살펴봐요.');}update(s=>s.experiment.explanation=el.value);}});
+root.addEventListener('input',e=>{const el=e.target as HTMLInputElement;if(el.dataset.range==='comparison'){if(playback.running()){stop();showPlay('comparison-play','비교 재생');paintPlaybackControls();}state.experiment.tick=Number(el.value);paintComparison();}});
+root.addEventListener('change',e=>{const el=e.target as HTMLInputElement|HTMLSelectElement;if(el.dataset.select==='observation-site'){hideToast();inspectSite(el.value);return;}if(el.dataset.select==='playback-speed'){view.speed=playbackSpeed(Number(el.value));playback.reschedule();return;}if(el.dataset.range==='comparison'){persist();render();}if(el.dataset.select==='explanation'&&sealed()){notify(SEALED_NOTE);render();return;}if(el.dataset.select==='explanation'){const a=DATA.p07.actionPool.find(x=>x.id===state.experiment.action);if(a&&el.value!==a.metric){notify('이 행동과 직접 관련된 변화인지 두 장면을 다시 살펴봐요.');}update(s=>s.experiment.explanation=el.value);}});
 modalRoot.addEventListener('click',e=>{const b=(e.target as HTMLElement).closest<HTMLElement>('[data-modal]');if(!b||b.hasAttribute('disabled'))return;sound();switch(b.dataset.modal){case 'print-achievement':document.body.classList.add('print-achievement');addEventListener('afterprint',()=>document.body.classList.remove('print-achievement'),{once:true});window.print();return;case 'exit-replay':closeModal();exitReplay();return;case 'teacher':teacher(true);return;case 'settings':settings();modalRoot.querySelector<HTMLButtonElement>('[data-modal="teacher"]')?.focus();return;case 'records':modal(records(state,archive??state));return;
 case 'transfer-open':transferPick={...TRANSFER_EMPTY};transferId=b.dataset.id||'playground';modal(transferScene(transferPick,false,transferId));return;
 case 'transfer':{const kind=b.dataset.kind as keyof TransferPick,id=b.dataset.id!;transferPick[kind]=id;modal(transferScene(transferPick,false,transferId));modalRoot.querySelector<HTMLElement>(`[data-kind="${kind}"][data-id="${id}"]`)?.focus();return;}
@@ -294,9 +289,9 @@ modalRoot.addEventListener('change',e=>{const input=e.target as HTMLInputElement
 // 배경 음악·효과음 크기: 막대를 움직이는 동안 바로 반영하고, 손을 떼면(change) 저장한다. 효과음 크기는 다음 효과음부터 그 비율로 난다.
 modalRoot.addEventListener('input',e=>{const input=e.target as HTMLInputElement;if(!('settingVolume' in input.dataset))return;const key=VOLUME_KEY[input.dataset.settingVolume==='sfx'?'sfx':'music'],value=Math.max(0,Math.min(100,Number(input.value)||0));state.settings[key]=value;const output=input.parentElement?.querySelector('output');if(output)output.textContent=`${value}%`;if(key==='musicVolume')music.sync();else researchAudio.sync();});
 document.addEventListener('keydown',e=>{if(!modalRoot.firstChild)return;if(e.key==='Escape'){closeModal();return;}if(e.key==='Tab'){const focusable=Array.from(modalRoot.querySelectorAll<HTMLElement>('button,input,select,[tabindex="0"]')).filter(x=>!x.hasAttribute('disabled'));const first=focusable[0],last=focusable.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}});
-function dropOn(d:{kind:string;id:string},el:HTMLElement){act(el.dataset.action??'',el.dataset.id??'');sound();if(d.kind==='relation')linkRelation(d.id,el.dataset.id!);if(d.kind==='impact'){view.effect=d.id;linkImpact(el.dataset.id!);}if(d.kind==='strategy')place(d.id,el.dataset.id!);if(d.kind==='serving')setLab('saliva',1);if(d.kind==='final-serve')applyWithReveal(d.id);}
+function dropOn(d:{kind:string;id:string},el:HTMLElement){act(el.dataset.action??'',el.dataset.id??'');sound();if(d.kind==='relation')linkRelation(d.id,el.dataset.id!);if(d.kind==='impact'){view.effect=d.id;linkImpact(el.dataset.id!);}if(d.kind==='strategy')place(d.id,el.dataset.id!);if(d.kind==='final-serve')applyWithReveal(d.id);}
 installDragDrop(root,{sealed,drop:dropOn});
-const swipe=installSwipe(root,{epoch:()=>epoch,sealed,swipe:(kind,key)=>{if(kind==='final-window')applyWithReveal(key);else{sound();setLab('air',1);}}});
+const swipe=installSwipe(root,{epoch:()=>epoch,sealed,swipe:(kind,key)=>{if(kind==='final-window')applyWithReveal(key);}});
 function viewport(){document.documentElement.style.setProperty('--app-height',`${visualViewport?.height??innerHeight}px`);swipe.cancel();if(state.route==='P01')placeSignals(root);}
 window.addEventListener('resize',viewport);visualViewport?.addEventListener('resize',viewport);document.addEventListener('visibilitychange',()=>{if(document.hidden){const was=playback.running();stop();persist();if(was)render();}});
 if(import.meta.env.PROD&&'serviceWorker' in navigator)addEventListener('load',()=>void navigator.serviceWorker.register('./sw.js').catch(()=>{/* 오프라인 캐시 없이도 앱은 동작한다. */}));

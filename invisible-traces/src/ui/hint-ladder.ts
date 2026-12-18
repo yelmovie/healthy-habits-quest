@@ -31,10 +31,6 @@ export const IMPACT_PICKED: Record<string, string> = {
   others: '「친구·주변 사람」 그림은 함께하던 친구가 빠진 모둠이에요.',
   school: '「학급·학교생활」 그림은 반 전체의 일정이 바뀌는 장면이에요.',
 };
-export const SOURCE_PICKED: Record<string, string> = {
-  studentA: '「학생 A의 손」은 사건 1에 흔적이 생겼어요.', ball: '「공」은 사건 2에 흔적이 생겼어요.',
-  studentB: '「학생 B의 손」은 사건 3에 흔적이 생겼어요.', door: '「문손잡이」는 사건 4에 흔적이 생겼어요.', studentC: '「학생 C의 손」은 사건 5에 흔적이 생겼어요.',
-};
 export const ZONE_PICKED: Record<string, string> = { left: '「왼쪽」 칸에는 B에서 바꾼 행동이 없어요.', center: '「가운데」 칸에는 B에서 바꾼 행동이 없어요.', right: '「오른쪽」 칸에는 B에서 바꾼 행동이 없어요.' };
 export const EXPLAIN_PICKED: Record<string, string> = {
   'hand-object-contact': '손에서 물건으로 가는 흔적은 손을 씻을 때 달라져요.', 'uncovered-cough-range': '기침할 때 퍼지는 흔적은 옷소매로 가릴 때 달라져요.',
@@ -44,7 +40,7 @@ export const EXPLAIN_PICKED: Record<string, string> = {
 
 export const HINT_KEYS = {
   scan: (site: string) => `P01:${site}`, clues: 'P02', relation: (clue: string) => `P03:${clue}`, impact: (effect: string) => `P04:${effect}`,
-  source: 'P05:source', wash: 'P05:wash', zone: 'P08:zone', explain: 'P08:explain', site: (action: string) => `P09:${action}`, plan: 'P09:plan',
+  pair: (habit: string) => `P05:${habit}`, play: (round: string) => `P06:${round}`, zone: 'P08:zone', explain: 'P08:explain', site: (action: string) => `P09:${action}`, plan: 'P09:plan',
 };
 
 /** P01: 3번째에는 신호가 없는 쪽 절반이 어두워진다(scanHalf). */
@@ -73,12 +69,15 @@ export const relationHint = (step: number, clue: string, target?: string) => wit
 const IMPACT_ASK: Record<string, string> = { IM01: '몸이 아픈 사람은 누구인가요?', IM02: '함께할 친구가 빠지면 누가 아쉬울까요?', IM03: '일정은 한 사람의 일일까요, 여럿이 함께하는 일일까요?' };
 export const impactHint = (step: number, effect: string, domain?: string) => withPicked(step, ['이 영향은 누구의 생활과 더 직접 이어질까요?', IMPACT_ASK[effect] ?? '카드의 일이 누구에게 일어나는지 다시 읽어요.', '밝게 남은 두 그림 가운데 하나예요.'], domain && IMPACT_PICKED[domain]);
 
-// 틀린 그림을 누른 첫 번째에는 그 그림 이야기 한 줄만 낸다(무엇을 할지는 시간 막대 안내가 맡는다).
-export const sourceHint = (step: number, node?: string) => step <= 1 && node && SOURCE_PICKED[node] ? SOURCE_PICKED[node] : pick(step, ['시간을 처음으로 되감아 가장 먼저 빛난 물체를 살펴보세요.', '시간 막대를 맨 왼쪽으로 옮기면 「흔적 있음」이 하나만 남아요.', '흐려진 물건에서는 흔적이 시작되지 않았어요.']);
-/** P05 세 번째: 지울 틀린 후보 하나(방금 고른 것 말고 맨 뒤 물건). */
-export const sourceRuledOut = (picked?: string) => DATA.p05.nodes.filter(n => n !== 'book' && n !== picked).at(-1)!;
-/** P05: 늦은 때만 눌러 볼 때. 어느 때가 답인지는 빛내지 않는다. */
-export const washHint = (step: number) => pick(step, ['이미 옮겨진 흔적은 남아요.', '이미 옮겨진 흔적은 남아요. 흔적이 다른 물건으로 가기 전에 씻으면 어떻게 될까요?', '아직 눌러 보지 않은 때가 있어요. 눌러서 남은 흔적 수를 비교해요.']);
+// ── 미션 3 카드 놀이. 1번째 고른 카드 이야기 → 2번째 그 카드에 맞춘 질문 → 3번째 틀린 카드 한 장을 흐리게. 짝은 말하지 않는다.
+const HABIT_IDS = DATA.p07.actionPool.map(a => a.id);
+type Habit = keyof typeof DATA.p05.habitAsk;
+/** P05 3번째에 흐리게 지우는 틀린 교실 카드 하나(맨 뒤). 틀린 카드가 하나만 남았으면 지우지 않는다(지우면 답이 드러난다). */
+export function pairRuledOut(habit: string, matched: string[]): string { const wrong = DATA.p05.pairs.filter(p => p.habit !== habit && !matched.includes(p.id)); return wrong.length > 1 ? wrong.at(-1)!.id : ''; }
+export const pairHint = (step: number, habit: string, picked: string, matched: string[]) => withPicked(pairRuledOut(habit, matched) ? step : Math.min(step, 2), ['이 습관이 끊는 길을 생각하며 다시 골라 봐요.', DATA.p05.habitAsk[habit as Habit] ?? '', '흐려진 카드는 짝꿍이 아니에요. 남은 카드에서 골라요.'], DATA.p05.pairs.find(p => p.id === picked)?.path);
+/** P06 3번째에 흐리게 지우는 틀린 습관 카드 하나(손에는 틀린 카드가 늘 셋 이상 있다). */
+export const playRuledOut = (answers: string[]) => HABIT_IDS.filter(h => !answers.includes(h)).at(-1)!;
+export const playHint = (step: number, round: string, habit: string) => withPicked(step, ['이 상황에서 흔적은 어디에서 어디로 갈까요?', DATA.p06.rounds.find(r => r.id === round)?.ask ?? '', '흐려진 카드는 낼 카드가 아니에요. 남은 카드에서 골라요.'], DATA.p06.habitDoes[habit as Habit]);
 
 export const zoneHint = (step: number, action: string, zone?: string) => withPicked(step, ['A와 B의 같은 부분을 다시 비교해 보세요.', `B에서 바꾼 행동은 「${action}」예요. 그 행동을 하는 그림이 있는 칸을 찾아요.`, '남은 두 칸 중에서 A와 그림이 다른 칸이에요.'], zone && ZONE_PICKED[zone]);
 export const explainHint = (step: number, metric?: string) => withPicked(step, ['이 행동과 직접 관련된 변화인지 두 장면을 다시 살펴봐요.', 'A에는 있고 B에는 없는 보랏빛을 찾아봐요. 그 보랏빛은 어디에서 어디로 가고 있었나요?', '남은 두 보기 가운데 하나예요. 그림에 나온 물건의 이름이 들어 있어요.'], metric && EXPLAIN_PICKED[metric]);

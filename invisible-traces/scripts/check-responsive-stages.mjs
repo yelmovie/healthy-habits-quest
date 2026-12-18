@@ -27,10 +27,10 @@ const sizes = phase === 'before'
   ? [[1280, 800], [915, 412], [390, 844]]
   : [[1920, 1080], [1366, 768], [1280, 800], [1280, 720], [1024, 768], [1024, 600], [768, 1024], [830, 515], [915, 412], [740, 360], [800, 270], [390, 844], [360, 740]];
 const cases = Array.from({ length: 10 }, (_, i) => ({ route: `P${String(i + 1).padStart(2, '0')}` }));
-cases.push({ route: 'P05', intervention: 1.5 }, { route: 'P05', intervention: 4.5 }, { route: 'P05', tick: 2 }, { route: 'P05', tick: 0 });
-for (const lab of ['droplet', 'air', 'water', 'saliva']) for (const value of [0, 1]) cases.push({ route: 'P06', lab, value });
+// 미션 3 카드 놀이(2026-12-18): 기본 P05는 시작, 기본 P06은 다 낸 화면이다. 그 사이 상태를 더한다(뒤집은 카드는 저장되지 않아 덮인 모습으로 본다).
+cases.push({ route: 'P05', matched: ['cough', 'ball'] }, { route: 'P05', matched: ['cough', 'closed', 'ball', 'cup', 'food'] }, { route: 'P06', played: [] }, { route: 'P06', played: ['recorder:personalItems'] });
 for (const action of ['coughEtiquette', 'ventilation', 'personalItems', 'portionFood']) cases.push({ route: 'P08', action });
-cases.push({ route: 'P08', action: 'washHands', pinned: true }, { route: 'P05', tried: [1.5, 4.5] });
+cases.push({ route: 'P08', action: 'washHands', pinned: true });
 cases.push({ route: 'P10', apply: 'ventilation' }, { route: 'P10', apply: 'portionFood' }, { route: 'P10', apply: 'washHands' }, { route: 'P10', certificate: true });
 
 function audit() {
@@ -105,10 +105,8 @@ const savedStates = await page.evaluate(async cases => {
           if (c.apply) { s.final.phase = 'apply'; for (const p of s.strategy.placements) { if (p.actionId === c.apply) break; s.final.applied.push(placementKey(p)); } }
           if (c.certificate) { s.final.applied = s.strategy.placements.map(placementKey); s.final.phase = 'certificate'; }
         }
-        if (c.lab) s.labs.values[c.lab] = c.value;
-        if (c.tick !== undefined) s.timeline = { tick: c.tick, source: '', intervention: null, tried: [] };
-        if (c.intervention !== undefined) s.timeline = { tick: 5, source: 'book', intervention: c.intervention, tried: [c.intervention] };
-        if (c.tried) s.timeline = { tick: 5, source: 'book', intervention: c.tried.at(-1), tried: c.tried };
+        if (c.matched) s.cards.matched = c.matched;
+        if (c.played) s.cards.played = c.played;
         derive(s); s.route = c.route; s.lastRoute = c.route;
         return s;
   }));
@@ -124,7 +122,6 @@ try {
       await page.evaluate(s => localStorage.setItem('invisible-traces-science-save-v1', JSON.stringify(s)), savedStates[large ? 1 : 0][caseIndex]);
       await page.reload();
       await page.locator('.page-content').waitFor();
-      if (c.lab) await page.locator(`[data-action="lab"][data-id="${c.lab}"]`).click();
       await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map(img => img.decode().catch(() => {}))); });
       const topIssues = await page.evaluate(audit);
       await page.evaluate(() => {
@@ -136,9 +133,9 @@ try {
       const bottomIssues = await page.evaluate(audit);
       const issues = [...new Map([...topIssues, ...bottomIssues].map(i => [JSON.stringify(i), i])).values()];
       await page.evaluate(() => { document.querySelector('.page-content').scrollTop = 0; window.scrollTo(0, 0); });
-      const name = `${c.route}${c.lab ? `-${c.lab}-${c.value}` : ''}${c.action ? `-${c.action}` : ''}${c.apply ? `-${c.apply}` : ''}${c.certificate ? '-certificate' : ''}${c.pinned ? '-pinned' : ''}${c.tried ? '-compared' : ''}${c.intervention !== undefined ? `-shield-${c.intervention}-${c.tick ?? 5}` : ''}`;
+      const name = `${c.route}${c.matched ? `-matched-${c.matched.length}` : ''}${c.played ? `-played-${c.played.length}` : ''}${c.action ? `-${c.action}` : ''}${c.apply ? `-${c.apply}` : ''}${c.certificate ? '-certificate' : ''}${c.pinned ? '-pinned' : ''}`;
       results.push({ width, height, large, name, issues });
-      if (!large && (width === 1280 || width === 1024 || width === 390) && (!c.lab || c.value === 1)) await page.screenshot({ path: path.join(out, `${width}x${height}-${name}.png`), fullPage: true });
+      if (!large && (width === 1280 || width === 1024 || width === 390)) await page.screenshot({ path: path.join(out, `${width}x${height}-${name}.png`), fullPage: true });
     }
     console.log(`${phase} ${width}x${height} done; ${results.reduce((n, r) => n + r.issues.length, 0)} issues so far`);
   }

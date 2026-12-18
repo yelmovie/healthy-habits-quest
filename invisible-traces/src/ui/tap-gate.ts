@@ -1,15 +1,15 @@
 // 막 눌러 통과 막기(2026-12-12). 실패·벌점·기다림 없이, 채점하는 보기를 "직접 살펴본 뒤"에만 연다.
 // (1) 짧은 간격 연타: 1.6초 안 네 번째 누름부터 채점 보기는 무시한다.
 // (2) 틀리면 보기가 닫히고, 돋보기(또는 그 화면의 시간 막대)를 손으로 끝까지 움직여야 다시 열린다. 자동재생·한 번 누르기로는 열리지 않는다.
-// (3) 고르기만 하면 넘어가는 화면(P04·P07·P08·P10·P05 결론)은 처음부터 닫혀 있다.
+// (3) 고르기만 하면 넘어가는 화면(P04·P07·P08·P10)은 처음부터 닫혀 있다.
 // (4) 2026-12-16: 돋보기 막대 대신 그림을 손으로 직접 문질러 안개 다섯 칸을 걷는다(막대는 키보드용으로 남긴다). 시간 막대 화면은 손 그림이 미는 법을 보여 준다.
-// (5) 2026-12-17: P05 시작한 곳 찾기는 시간을 「처음」까지 되감은 동안에만 고른다. 틀리면 시간이 「지금」으로 돌아와 같은 동작을 다시 한다(main.ts).
+// (5) 2026-12-18: 미션 3 카드 놀이는 짝 고르기(card-match)와 카드 내기(card-play)만 채점한다. 카드 뒤집기는 막지 않는다.
 // 상태는 저장하지 않는다(활동을 나갔다 오면 처음부터). main.ts는 이 파일을 모른다: 누름은 캡처 단계에서 먼저 받는다.
 import { SAVE_KEY } from '../state/storage';
-const GATED = new Set(['link-target', 'impact-domain', 'source', 'conclude', 'water', 'synthesis', 'lab-set', 'experiment-action', 'predict', 'difference', 'explain', 'begin-apply', 'apply']);
+const GATED = new Set(['link-target', 'impact-domain', 'card-match', 'card-play', 'experiment-action', 'predict', 'difference', 'explain', 'begin-apply', 'apply']);
 /** 닫혀 있을 때만 막는다(손 씻기는 같은 곳을 이어서 눌러야 해서 연타 무시에서 뺀다). */
 const SHUT_ONLY = new Set(['hand-zone']);
-const START_SHUT = new Set(['P04', 'P07', 'P08', 'P10', 'P05:c']);
+const START_SHUT = new Set(['P04', 'P07', 'P08', 'P10']);
 /** 시간 막대가 보이는 화면은 돋보기 대신 그 막대를 직접 움직인다. */
 const TIME_BAR = new Set(['P08']);
 const TEXT = { look: '그림을 쓱쓱 문질러 살펴봐요', time: '시간 막대를 양 끝까지 밀어 봐요' };
@@ -32,7 +32,7 @@ export function enterGate(next: string) {
 }
 /** 틀렸을 때(힌트 사다리의 키). 예측처럼 채점하지 않는 것과 이미 막힌 활동(P01·P02·P09)은 닫지 않는다. */
 export function closeGate(missKey: string) {
-  if (!/^P0[3468]|^P05:c$/.test(missKey)) return;
+  if (!/^P0[34568]/.test(missKey)) return;
   shut = true; marks.clear(); last = NaN; touched = false; paint();
 }
 /** 막대 위치(0~1)를 받아 다섯 구간(양 끝 8%와 가운데 세 구간)을 이어서 모두 지나면 연다. 눌러서 20% 넘게 건너뛰면 처음부터 다시 센다(끌어서 지나가야 한다. 여기저기 눌러서는 끝에서 끝까지 다섯 번을 잇달아 맞혀야 해 열리지 않는다). */
@@ -57,12 +57,6 @@ export function wipe(v: number, moved: number): boolean {
   if (marks.size < 5) return false;
   shut = false; marks.clear();
   return true;
-}
-
-/** P05 시간 되감기: 한 번에 한 사건까지만 따라간다(멀리 눌러도 그쪽으로 한 걸음이라, 흔적이 하나씩 사라지는 것을 지나치지 않고 끌기가 서툴러도 된다). 「처음」 가까이에서는 끝에 붙는다. */
-export function rewindTo(from: number, want: number): number {
-  const v = Math.max(from - 1, Math.min(from + 1, want));
-  return v < .5 ? 0 : v;
 }
 
 /** P01 돋보기(12-12 오후): 신호는 바로 앞 읽기에서 돋보기가 이미 그 그림의 가까운 자리(밝아진 곳)에 있었을 때만 잡힌다.
@@ -98,7 +92,7 @@ function blip(done: boolean) {
 function paint() {
   if (typeof document === 'undefined') return;
   const layout = document.querySelector<HTMLElement>('#app .activity-layout'), route = layout?.dataset.page ?? '';
-  enterGate(route === 'P05' && layout!.querySelector('[data-action="conclude"]') ? 'P05:c' : route);
+  enterGate(route);
   // 활동을 마쳤으면(다음 단추가 나왔으면) 닫아 둘 보기가 없다.
   if (shut && layout?.querySelector('.actionbar [data-action="next"]')) shut = false;
   // 아래 줄이 없는 화면(P10 마무리·인증서)에는 닫아 둘 보기가 없어 표시하지 않는다.
@@ -145,11 +139,9 @@ function install() {
   document.addEventListener('click', e => {
     const el = (e.target as HTMLElement).closest?.<HTMLElement>('#app [data-action]');
     if (!el || el.hasAttribute('disabled')) return;
-    const action = el.dataset.action!, id = el.dataset.id;
+    const action = el.dataset.action!;
     const only = SHUT_ONLY.has(action);
     if (!only && !GATED.has(action)) return;
-    const rail = action === 'source' ? document.querySelector<HTMLInputElement>('#app [data-range="timeline"]') : null;
-    if (rail && Number(rail.value) > 0) { e.stopPropagation(); nudge(rail.parentElement!); rail.scrollIntoView({ block: 'nearest' }); return; }
     // 문지르던 손을 떼며 생긴 누름은 답으로 받지 않는다.
     if (Date.now() - openedAt < 400) { e.stopPropagation(); return; }
     if (shut || !only && tooFast(Date.now())) {
@@ -157,12 +149,9 @@ function install() {
       if (shut && bar) { nudge(bar); if (TIME_BAR.has(key)) timeBar()?.scrollIntoView({ block: 'nearest' }); } // 낮은 화면: 움직일 시간 막대가 아래에 가려 있으면 보여 준다
       return;
     }
-    // P06의 틀린 고르기는 힌트 사다리를 거치지 않아 여기서 닫는다(main.ts가 안내를 낸 뒤).
-    if (key === 'P06' && (action === 'synthesis' && id === 'washHands' || action === 'water' && id === '2')) setTimeout(() => closeGate('P06'));
   }, true);
   document.addEventListener('input', e => {
     const el = e.target as HTMLInputElement;
-    if (el.dataset.range === 'timeline') { el.dataset.at = el.value = String(rewindTo(Number(el.dataset.at ?? el.defaultValue), Number(el.value))); document.querySelector('#toast.miss')?.removeAttribute('class'); return; }
     if (!shut || el.type !== 'range') return;
     const look = !!bar?.contains(el);
     if (!look && !(TIME_BAR.has(key) && el.dataset.range === 'comparison')) return;

@@ -8,7 +8,6 @@
 .gate-pips i.on { background: var(--purple); }
 body.gate-shut .activity-status { display: none; }
 /* 닫혀 있는 동안에는 누를 곳 표시(주황 손·깜빡임)를 살펴볼 도구 쪽으로만 둔다. */
-body.gate-shut .cue-hand, body.gate-shut .lab-touch-mark { display: none; }
 body.gate-shut :is(.cue, .obs-next, .lab-picture-control) { outline: 0; animation: none; }
 body.gate-shut .mission-card .predict-choices { opacity: .45; }
 body.gate-shut :is([data-action="conclude"], [data-action="explain"], [data-action="predict"]) { opacity: .5; }

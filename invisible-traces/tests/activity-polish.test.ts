@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DATA } from '../src/data/game';
 import { derive, fixtureFor, planResult, sanitize } from '../src/simulation/model';
 import { BRIEFS } from '../src/ui/learning-guidance';
-import { RELATION_PICKED, IMPACT_PICKED, SOURCE_PICKED, ZONE_PICKED, EXPLAIN_PICKED, miss, missStep, clearMisses, cluesHint, relationHint, relationRuledOut, relationTarget, impactHint, sourceHint, sourceRuledOut, washHint, zoneHint, explainHint, planHint, scanHint } from '../src/ui/hint-ladder';
+import { RELATION_PICKED, IMPACT_PICKED, ZONE_PICKED, EXPLAIN_PICKED, miss, missStep, clearMisses, cluesHint, relationHint, relationRuledOut, relationTarget, impactHint, pairHint, pairRuledOut, playHint, playRuledOut, zoneHint, explainHint, planHint, scanHint } from '../src/ui/hint-ladder';
 
 const plan = (classroom: string) => [{ actionId: classroom, site: 'classroom' }, { actionId: 'portionFood', site: 'cafeteria' }, { actionId: 'washHands', site: 'gym' }];
 
@@ -36,14 +36,23 @@ test('오답 안내는 단계마다 달라지고 어느 단계도 정답을 말�
     assert.notEqual(relationRuledOut(clue), relationTarget(clue));
   }
   for (const link of DATA.p04.links) assert.doesNotMatch(texts([1, 2, 3].map(step => impactHint(step, link.id))), /친구·주변 사람|학급·학교생활/);
-  assert.doesNotMatch(texts([1, 2, 3].map(step => sourceHint(step))), /책/);
-  assert.doesNotMatch(texts([1, 2, 3].map(washHint)), /공을 만지기 전/);
+  // 미션 3 카드: 어느 단계의 안내도 짝꿍 교실 카드의 이름이나 맞는 습관의 이름을 말하지 않는다.
+  for (const pair of DATA.p05.pairs) for (const other of DATA.p05.pairs.filter(x => x.id !== pair.id))
+    assert.ok(!texts([1, 2, 3].map(step => pairHint(step, pair.habit, other.id, []))).includes(pair.name), `${pair.habit} ← ${other.id}`);
+  const habitName = (id: string) => DATA.p07.actionPool.find(a => a.id === id)!.name;
+  for (const round of DATA.p06.rounds) for (const a of DATA.p07.actionPool.filter(a => !round.habits.includes(a.id)))
+    for (const right of round.habits) assert.ok(!texts([1, 2, 3].map(step => playHint(step, round.id, a.id))).includes(habitName(right)), `${round.id} ← ${a.id}`);
   assert.doesNotMatch(texts([1, 2, 3].map(step => zoneHint(step, '손 씻기'))), /왼쪽|가운데|오른쪽/);
   texts([1, 2, 3].map(step => explainHint(step))); texts([1, 2, 3].map(scanHint));
   // 정답 칸을 빛낸다고 말하는 힌트는 없다(틀린 후보를 흐리게 지울 뿐).
-  assert.doesNotMatch([scanHint(3), washHint(3), sourceHint(3)].join(' '), /빛나|빛이|보랏빛이 옅게/);
-  // P05 세 번째 도움은 틀린 물건 하나만 지운다(책도, 방금 고른 것도 아님).
-  for (const node of ['', 'studentA', 'studentC']) { const out = sourceRuledOut(node); assert.notEqual(out, 'book'); assert.notEqual(out, node); }
+  assert.doesNotMatch([scanHint(3), pairHint(3, 'washHands', 'cough', []), playHint(3, 'recorder', 'washHands')].join(' '), /빛나|빛이|보랏빛이 옅게/);
+  // 카드 세 번째 도움은 틀린 카드 하나만 지운다(짝꿍도, 이미 맞힌 카드도 아님). 틀린 카드가 하나 남으면 지우지 않는다.
+  for (const pair of DATA.p05.pairs) {
+    const matched = DATA.p05.pairs.filter(x => x.id !== pair.id).slice(0, 2).map(x => x.id), out = pairRuledOut(pair.habit, matched);
+    assert.ok(out && out !== pair.id && !matched.includes(out), pair.id);
+    assert.equal(pairRuledOut(pair.habit, DATA.p05.pairs.filter(x => x.id !== pair.id).slice(0, 3).map(x => x.id)), '', '둘만 남으면 지우지 않는다');
+  }
+  for (const round of DATA.p06.rounds) assert.ok(!round.habits.includes(playRuledOut(round.habits)), round.id);
   // P09: 1·2단계는 행동 이름을 말하지 않고, 3단계는 맞는 행동 이름 대신 안 맞는 카드 하나를 지운다.
   for (const site of ['classroom', 'cafeteria', 'gym']) {
     const [first, second] = [1, 2].map(step => planHint(step, [site]));
@@ -56,7 +65,7 @@ test('오답 안내는 단계마다 달라지고 어느 단계도 정답을 말�
 
 test('활동마다 상황 한 줄이 있고 결과를 미리 말하지 않는다', () => {
   for (const page of DATA.pages) assert.ok(BRIEFS[page.id]?.length > 10, page.id);
-  assert.doesNotMatch(BRIEFS.P05, /책/, '시작한 곳은 학생이 찾는다');
+  for (const id of ['P05', 'P06']) assert.doesNotMatch(BRIEFS[id], /손 씻기|기침 예절|환기|개인 물품|덜어 먹기/, '짝은 학생이 찾는다');
   assert.doesNotMatch(Object.values(BRIEFS).join(' '), /줄어들어요|줄었어요/);
 });
 
@@ -79,7 +88,7 @@ test('1번째 오답 안내는 고른 보기마다 다르고, 맞는 보기의 �
   }
   const domainNames: Record<string, string> = { self: '「나」', others: '친구·주변 사람', school: '학급·학교생활' };
   for (const link of DATA.p04.links) for (const d of Object.keys(IMPACT_PICKED).filter(d => d !== link.domain)) assert.ok(!impactHint(1, link.id, d).includes(domainNames[link.domain]));
-  for (const node of Object.keys(SOURCE_PICKED)) assert.doesNotMatch(sourceHint(1, node), /책/);
+  for (const pair of DATA.p05.pairs) { const lines = DATA.p05.pairs.filter(x => x.id !== pair.id).map(x => pairHint(1, pair.habit, x.id, [])); assert.equal(new Set(lines).size, lines.length, pair.id); }
   for (const a of DATA.p07.actionPool) for (const z of Object.keys(ZONE_PICKED).filter(z => z !== differenceZone(a.id))) assert.ok(!zoneHint(1, a.name, z).includes({ left: '왼쪽', center: '가운데', right: '오른쪽' }[differenceZone(a.id)]!));
   for (const a of DATA.p07.actionPool) for (const m of Object.keys(EXPLAIN_PICKED).filter(m => m !== a.metric)) assert.ok(explainHint(1, m).length > explainHint(1).length);
 });
@@ -104,23 +113,11 @@ test('새 장면 문제는 구역마다 하나씩, 답은 보기 안에 있고 �
 test('예상 보기는 저장 검사와 화면이 같은 값을 쓰고, 시작한 뒤에는 고를 수 없다', async () => {
   const { PREDICTS, canPredict } = await import('../src/ui/predict');
   const s = fixtureFor(3, {}); s.route = 'P05';
-  assert.ok(!canPredict(s), '시작한 곳을 찾기 전에는 손 씻기 예상을 묻지 않는다');
-  s.timeline.source = 'book'; assert.ok(canPredict(s));
+  assert.ok(!canPredict(s) && !PREDICTS.P05, '카드 놀이는 예상을 묻지 않는다');
   for (const [route, p] of Object.entries(PREDICTS)) {
     const saved = sanitize({ ...JSON.parse(JSON.stringify(s)), predictions: Object.fromEntries(p.options.map(([id]) => [route, id]).slice(-1)) });
     assert.equal(saved.predictions[route], p.options.at(-1)![0], route);
   }
-  assert.deepEqual(sanitize({ ...JSON.parse(JSON.stringify(s)), predictions: { P05: 'nonsense', P99: 'x' } }).predictions, {});
-  s.timeline.source = 'book'; s.timeline.tried = [4.5]; assert.ok(!canPredict(s), '손 씻는 때를 넣어 본 뒤에는 예상을 받지 않는다');
+  assert.deepEqual(sanitize({ ...JSON.parse(JSON.stringify(s)), predictions: { P04: 'nonsense', P05: 'early', P99: 'x' } }).predictions, {});
 });
 
-test('P05 결론 고르기: 틀린 보기마다 다른 안내, 3번째는 틀린 보기 하나만 흐리게, 정답 이름은 말하지 않는다', async () => {
-  const { PREDICTS, concludeHint, CONCLUDE_OUT } = await import('../src/ui/predict');
-  const wrongIds = PREDICTS.P05.options.map(([id]) => id).filter(id => id !== 'early');
-  const first = wrongIds.map(id => concludeHint(1, id));
-  assert.equal(new Set(first).size, wrongIds.length, '보기마다 다른 1번째 안내');
-  assert.ok(first.every(Boolean));
-  assert.ok(wrongIds.includes(CONCLUDE_OUT), '지우는 보기는 틀린 보기');
-  const early = PREDICTS.P05.options.find(([id]) => id === 'early')![1];
-  for (const id of wrongIds) for (const step of [1, 2, 3]) assert.ok(!concludeHint(step, id).includes(early), `정답 「${early}」를 말함: ${step}`);
-});

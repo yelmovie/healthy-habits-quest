@@ -24,11 +24,12 @@ const sizes = phase === 'target' ? [[1024,600],[915,412],[740,360],[800,270]] : 
   ? [[1280, 800], [1024, 600], [915, 412], [390, 844]]
   : [[1920, 1080], [1366, 768], [1280, 800], [1024, 768], [1024, 600], [915, 412], [740, 360], [800, 270], [390, 844], [360, 740]];
 const cases = Array.from({ length: 10 }, (_, i) => ({ route: `P${String(i + 1).padStart(2, '0')}` }));
-for (const lab of ['droplet', 'air', 'water', 'saliva']) for (const value of [0, 1]) cases.push({ route: 'P06', lab, value });
+// 미션 3 카드 놀이(2026-12-18): 기본 P05는 시작, 기본 P06은 다 낸 화면이다. 그 사이 상태를 더한다(뒤집은 카드는 저장되지 않아 덮인 모습으로 본다).
+cases.push({ route: 'P05', matched: ['cough', 'ball'] }, { route: 'P05', matched: ['cough', 'closed', 'ball', 'cup', 'food'] }, { route: 'P06', played: [] }, { route: 'P06', played: ['recorder:personalItems'] });
 for (const action of ['coughEtiquette', 'ventilation', 'personalItems', 'portionFood']) cases.push({ route: 'P08', action });
 cases.push({ route: 'P10', apply: 'ventilation' }, { route: 'P10', apply: 'portionFood' }, { route: 'P10', apply: 'washHands' }, { route: 'P10', certificate: true });
 
-cases.push({route:'P06',lab:'synthesis'},{route:'P02',focus:'tray'},{route:'P03',focus:'targets',choice:'CL02'},{route:'P04',focus:'domains',choice:'IM02'},{route:'P09',focus:'cafeteria'},{route:'P09',focus:'gym'});
+cases.push({route:'P02',focus:'tray'},{route:'P03',focus:'targets',choice:'CL02'},{route:'P04',focus:'domains',choice:'IM02'},{route:'P09',focus:'cafeteria'},{route:'P09',focus:'gym'});
 
 function audit() {
   const issues = [];
@@ -107,20 +108,20 @@ try {
           if (c.apply) { s.final.phase = 'apply'; for (const p of s.strategy.placements) { if (p.actionId === c.apply) break; s.final.applied.push(placementKey(p)); } }
           if (c.certificate) { s.final.applied = s.strategy.placements.map(placementKey); s.final.phase = 'certificate'; }
         }
-        if (c.lab && c.value!==undefined) s.labs.values[c.lab] = c.value;
+        if (c.matched) s.cards.matched = c.matched;
+        if (c.played) s.cards.played = c.played;
         derive(s); s.route = c.route; s.lastRoute = c.route;
         localStorage.setItem('invisible-traces-science-save-v1', JSON.stringify(s));
       }, { c, large });
       await page.reload();
       await page.locator('.page-content').waitFor();
-      if (c.lab) await page.locator(`[data-action="lab"][data-id="${c.lab}"]`).first().click();
       if(c.choice)await page.locator(`[data-action="${c.route==='P03'?'select-clue':'select-effect'}"][data-id="${c.choice}"]`).click();
       if(c.focus&&await page.locator(`[data-action=focus][data-id="${c.focus}"]`).isVisible())await page.locator(`[data-action=focus][data-id="${c.focus}"]`).click();
       await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map(img => img.decode().catch(() => {}))); });
       const issues = await page.evaluate(audit);
-      const name = `${c.route}${c.lab ? `-${c.lab}-${c.value}` : ''}${c.action ? `-${c.action}` : ''}${c.apply ? `-${c.apply}` : ''}${c.certificate ? '-certificate' : ''}${c.focus ? '-'+c.focus : ''}`;
+      const name = `${c.route}${c.matched ? `-matched-${c.matched.length}` : ''}${c.played ? `-played-${c.played.length}` : ''}${c.action ? `-${c.action}` : ''}${c.apply ? `-${c.apply}` : ''}${c.certificate ? '-certificate' : ''}${c.focus ? '-'+c.focus : ''}`;
       results.push({ width, height, large, name, issues });
-      if ((!large || width === 800) && (width === 1280 || width === 390 || width === 915 || width === 800) && (!c.lab || c.value === 1)) await page.screenshot({ path: path.join(out, `${width}${large?"-large":""}-${name}.png`), fullPage: true });
+      if ((!large || width === 800) && (width === 1280 || width === 390 || width === 915 || width === 800)) await page.screenshot({ path: path.join(out, `${width}${large?"-large":""}-${name}.png`), fullPage: true });
     }
     console.log(`${phase} ${width}x${height} done; ${results.reduce((n, r) => n + r.issues.length, 0)} issues so far`);
   }

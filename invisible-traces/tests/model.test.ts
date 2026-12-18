@@ -1,27 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DATA, LABS } from '../src/data/game';
-import { fresh, derive, contactAt, addPlacement, planResult, planCost, sanitize, canEnter, fixtureFor, applyPlacement, placementKey, nextPlacement, MUSIC_VOLUME, SFX_VOLUME, type State } from '../src/simulation/model';
+import { DATA } from '../src/data/game';
+import { fresh, derive, addPlacement, planResult, planCost, sanitize, canEnter, fixtureFor, applyPlacement, placementKey, nextPlacement, MUSIC_VOLUME, SFX_VOLUME, type State } from '../src/simulation/model';
 
 const solvedPlan = () => [{ actionId: 'ventilation', site: 'classroom' }, { actionId: 'portionFood', site: 'cafeteria' }, { actionId: 'washHands', site: 'gym' }];
 const roundTrip = (s: State) => sanitize(JSON.parse(JSON.stringify(s)));
-
-test('되감기 모형: 손을 일찍 씻으면 이후 연결이 끊기고, 늦게 씻으면 이미 옮겨진 흔적은 남는다', () => {
-  assert.deepEqual([...contactAt(0)], ['book']);
-  const none = contactAt(5);
-  for (const node of DATA.p05.nodes) assert.ok(none.has(node), `${node} 흔적이 이어져야 해요`);
-  const early = contactAt(5, 1.5);
-  assert.deepEqual([...early].sort(), ['book']);
-  const late = contactAt(5, 2.5);
-  assert.ok(!late.has('studentA'), '씻은 손의 흔적만 지워져요');
-  assert.ok(late.has('ball') && late.has('door'), '이미 물체에 옮겨진 흔적은 남아요');
-});
-
-test('되감기 모형: 시간을 거꾸로 돌려도 같은 시각은 같은 결과다', () => {
-  for (const tick of [0, 1, 1.5, 2.4, 3, 4.9, 5]) assert.deepEqual([...contactAt(tick, 2.5)], [...contactAt(tick, 2.5)]);
-  assert.ok(!contactAt(0.9).has('studentA'));
-  assert.ok(contactAt(1).has('studentA'));
-});
 
 test('작전 예산: 에너지 5를 넘거나 맞지 않는 장소·중복 배치는 거절한다', () => {
   const s = fresh();
@@ -97,8 +80,7 @@ test('저장 복구: 손상되거나 조작된 값은 버리고 허용된 값만
   assert.equal(out.clues.length, 5);
   assert.ok(!out.clues.includes('CL99'));
   assert.deepEqual(out.relations, { CL02: 'contact' });
-  assert.equal(out.timeline.tick, 5);
-  assert.equal(out.timeline.intervention, null);
+  assert.deepEqual(out.cards, { matched: [], played: [] }, '옛 되감기 기록(시작한 곳만 찾음)은 카드 기록으로 넘어오지 않아요');
   assert.deepEqual(out.strategy.placements, [{ actionId: 'ventilation', site: 'classroom' }]);
   assert.equal(out.route, 'C01', '열리지 않은 장으로 바로 들어가지 않아요');
   assert.equal(out.settings.music, true);
@@ -168,7 +150,7 @@ test('시연 자료: 각 미션 시연은 앞 미션 기록을 모두 갖고 시
     assert.equal(s.evidence.length, stage - 1, `미션 ${stage}`);
     assert.ok(canEnter(s, s.route));
   }
-  assert.equal(LABS.length, 5);
+  assert.equal(DATA.p05.pairs.length, 5);
 });
 
 test('콘텐츠: 성취기준·장 구성·필수 단서가 비어 있지 않다', () => {

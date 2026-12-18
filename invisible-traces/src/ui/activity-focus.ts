@@ -11,14 +11,15 @@ export function activityFocus(state:State,view:View): string[] {
  const field=select?`[data-select="${select}"]`:range?`[data-range="${range}"]`:'';
  if(action==='experiment-action'&&state.experiment.action)return ['[data-action="predict"]'];
  if(action==='difference'&&state.experiment.pinned)return ['[data-action="explain"]'];
- if(action==='lab'&&focused.closest('.actionbar'))return ['.lab-device button','.lab-tab.selected'];
  if(action==='explain'&&state.experiment.explanation)return ['[data-action="reflect"]'];
- if(action==='source'&&state.timeline.source==='book')return ['[data-action="intervene"]'];
  if(state.route==='P03'&&action==='link-target'&&!view.clue)return ['.source-card:not(.linked)','.source-card','.actionbar [data-action="next"]'];
  const next:Partial<Record<Route,string[]>>={
   P02:view.replacement?['.evidence-slot.filled']:['[data-action="clue"]'],
   P03:['.target-card','.source-card:not(.linked)'],
   P04:['.impact-domain','.impact-effect'],
+  // 짝을 맞힌 교실 카드와 낸 카드는 눌리지 않게 되므로 다음에 누를 카드로 옮긴다.
+  P05:['.habit-card'],
+  P06:['.card-deck:not([disabled])','.habit-card:not([disabled])'],
  };
  return [same,field,...(next[state.route]??[])].filter(Boolean);
 }

@@ -1,11 +1,10 @@
-// 자동재생(관찰 재생): 시간 막대 재생(P05·P08)과 단계별 시연(돋보기·실험·실천). 타이머와 재생 상태는 여기만 가진다.
+// 자동재생(관찰 재생): 시간 막대 재생(P08)과 단계별 시연(돋보기·실천). 타이머와 재생 상태는 여기만 가진다.
 import {DATA} from './data/game';
-import {derive,contactAt,applyPlacement,placementKey,type State,type Route} from './simulation/model';
+import {derive,applyPlacement,placementKey,type State,type Route} from './simulation/model';
 import {demonstrationSteps,playbackDelay,type PlaybackKind,type DemoStep} from './simulation/playback';
 import {icon} from './ui/icons';
 import {comparisonBoard,comparisonTasks,type View} from './ui/render';
 import {nextInstruction} from './ui/learning-guidance';
-import {traceResult,preventedMark,sceneCaption} from './ui/stages-tracing';
 
 export interface PlaybackContext {
  root:HTMLElement;state:()=>State;view:()=>View;sealed:()=>boolean;persist:()=>void;render:(keepTimer?:boolean)=>void;queueMapEncounter:(previous:Set<string>)=>void;
@@ -16,7 +15,6 @@ export function createPlayback(ctx:PlaybackContext){
  let session:{kind:PlaybackKind;route:Route;steps:DemoStep[];index:number}|null=null;let token=0;
  function stop(){const view=ctx.view();if(timer)clearTimeout(timer);timer=null;view.playing=false;view.autoMode='';token++;}
  function paintInstruction(){const el=root.querySelector('.next-instruction');const text=nextInstruction(ctx.state(),ctx.view());if(el&&el.textContent!==text)el.textContent=text;}
- function paintTimeline(){const state=ctx.state();paintInstruction();const trace=contactAt(state.timeline.tick,state.timeline.intervention);const baseline=contactAt(state.timeline.tick);const result=root.querySelector('#prevention-result span');if(result&&state.timeline.intervention!==null)result.textContent=traceResult(baseline.size,trace.size);root.querySelectorAll<HTMLElement>('[data-node]').forEach(el=>{el.classList.toggle('has-trace',trace.has(el.dataset.node!));const protectedNode=baseline.has(el.dataset.node!)&&!trace.has(el.dataset.node!);el.classList.toggle('trace-protected',protectedNode);const label=el.querySelector('.prevented-trace');if(label)label.innerHTML=protectedNode?preventedMark(el.dataset.node!):'';});const caption=root.querySelector('#scene-caption');const line=sceneCaption(state.timeline.tick);if(caption&&caption.textContent!==line)caption.textContent=line;const range=root.querySelector<HTMLInputElement>('[data-range="timeline"]');if(range)range.value=String(state.timeline.tick);}
  function paintComparison(){
   const state=ctx.state();
   paintInstruction();
@@ -39,8 +37,6 @@ export function createPlayback(ctx:PlaybackContext){
   const state=ctx.state(),view=ctx.view();
   const previous=new Set(state.completed);
   if(step.type==='scan'){view.site=step.site;view.demoStep++;if(step.record&&!ctx.sealed()&&!state.found.includes(step.site))state.found.push(step.site);}
-  if(step.type==='contact')view.demoStep=step.node;
-  if(step.type==='lab'){view.labPreview=step.value;if(!ctx.sealed()){state.labs.values[step.lab]=step.value;if(step.value===1&&!state.labs.done.includes(step.lab))state.labs.done.push(step.lab);}}
   if(step.type==='apply'||step.type==='hand'){
    const current=state.strategy.placements.find(p=>!state.final.applied.includes(placementKey(p)));
    if(state.final.phase!=='apply'||!current||placementKey(current)!==step.key)return;
@@ -54,10 +50,10 @@ export function createPlayback(ctx:PlaybackContext){
   const mine=token;
   timer=setTimeout(()=>{
    timer=null;const state=ctx.state(),view=ctx.view();if(mine!==token||!view.playing||state.route!==current.route||root.inert||document.hidden){stop();paintPlaybackControls();return;}
-   if(current.kind==='timeline'||current.kind==='comparison'){
-    const target=current.kind==='timeline'?state.timeline:state.experiment;
+   if(current.kind==='comparison'){
+    const target=state.experiment;
     target.tick=Math.min(5,Math.round((target.tick+.12*view.speed)*1000)/1000);
-    if(current.kind==='timeline')paintTimeline();else paintComparison();
+    paintComparison();
     if(target.tick>=5){stop();session=null;ctx.persist();ctx.render(true);return;}
    }else{
     const step=current.steps[current.index++];if(step)performDemo(step);
@@ -65,28 +61,26 @@ export function createPlayback(ctx:PlaybackContext){
     ctx.render(true);
    }
    schedule();
-  },current.kind==='timeline'||current.kind==='comparison'?120:playbackDelay(ctx.view().speed));
+  },current.kind==='comparison'?120:playbackDelay(ctx.view().speed));
  }
  function play(which:PlaybackKind){
   const state=ctx.state(),view=ctx.view();
-  if(!['scan','timeline','lab','comparison','apply'].includes(which))return;
+  if(!['scan','comparison','apply'].includes(which))return;
   if(view.playing&&view.autoMode===which){stop();ctx.persist();ctx.render(true);return;}
   if(view.playing)stop();
-  if(which==='lab'&&['water','synthesis'].includes(view.lab))return;
   if(which==='apply'&&state.final.phase!=='apply')return;
   const resumable=session?.kind===which&&session.route===state.route;
   if(!resumable){
-   const steps=demonstrationSteps(state,which,view.lab);
-   if(which!=='timeline'&&which!=='comparison'&&!steps.length)return;
+   const steps=demonstrationSteps(state,which);
+   if(which!=='comparison'&&!steps.length)return;
    session={kind:which,route:state.route,steps,index:0};
-   if(which==='timeline'&&state.timeline.tick>=5)state.timeline.tick=0;
    if(which==='comparison'&&state.experiment.tick>=5)state.experiment.tick=0;
    view.demoStep=0;
   }
   view.playing=true;view.autoMode=which;ctx.render(true);schedule();
  }
  return {
-  stop,play,paintTimeline,paintComparison,paintPlaybackControls,showPlay,
+  stop,play,paintComparison,paintPlaybackControls,showPlay,
   /** 다른 화면으로 가면 이어 재생할 자리를 버린다. */
   reset(){session=null;},
   running:()=>timer!==null,

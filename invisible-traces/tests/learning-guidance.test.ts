@@ -5,9 +5,8 @@ import { fresh } from '../src/simulation/model';
 import type { View } from '../src/ui/render';
 import { BRIEFS, WHYS, learningGuide, missionBrief, nextInstruction } from '../src/ui/learning-guidance';
 import { comparisonBoard, comparisonTasks, strategyPages } from '../src/ui/stages-strategy';
-import { tracingPages } from '../src/ui/stages-tracing';
 
-const viewFresh = (): View => ({ lab: 'contact', clue: '', effect: '', replacement: '', action: '' } as View);
+const viewFresh = (): View => ({ card: '', clue: '', effect: '', replacement: '', action: '' } as View);
 
 test('학습 10장에 성취기준, 목표, 관찰 증거와 설명 질문이 있다', () => {
   for (const page of DATA.pages) {
@@ -30,13 +29,17 @@ test('단서와 영향 연결은 선택 전후에 맞는 다음 조작을 알려
   assert.match(nextInstruction(s, v), /그림을 골라요/);
 });
 
-test('실험 안내는 현재 실험의 조작과 완료 뒤 이동을 구별한다', () => {
-  const s = fresh(), v = viewFresh(); s.route = 'P06'; v.lab = 'air';
-  assert.match(nextInstruction(s, v), /창문을 눌러/);
-  s.labs.done.push('air'); assert.match(nextInstruction(s, v), /다음 실험/);
-  s.route = 'P05'; s.timeline.tick = 5;
-  assert.match(nextInstruction(s, v), /「처음」까지 밀어/);
-  s.timeline.tick = 0; assert.match(nextInstruction(s, v), /처음부터 흔적/);
+test('카드 놀이 안내는 지금 누를 것을 한 가지씩 말한다', () => {
+  const s = fresh(), v = viewFresh(); s.route = 'P05';
+  assert.match(nextInstruction(s, v), /습관 카드를 한 장 눌러 뒤집어요/);
+  v.card = 'washHands'; assert.match(nextInstruction(s, v), /짝꿍인 교실 카드를 눌러요/);
+  s.route = 'P06'; v.card = '';
+  assert.match(nextInstruction(s, v), /카드 더미를 눌러/);
+  v.card = DATA.p06.rounds[0].id; assert.match(nextInstruction(s, v), /알맞은 한 장/);
+  const last = DATA.p06.rounds.at(-1)!;
+  s.cards.played = DATA.p06.rounds.slice(0, -1).flatMap(r => r.habits.map(h => `${r.id}:${h}`)); v.card = last.id;
+  assert.match(nextInstruction(s, v), /두 장이 필요해요/);
+  s.cards.played.push(`${last.id}:${last.habits[0]}`); assert.match(nextInstruction(s, v), /한 장 더 내요/);
 });
 
 test('손 씻기 결과는 접촉 횟수 감소로 설명하지 않는다', () => {
@@ -45,12 +48,6 @@ test('손 씻기 결과는 접촉 횟수 감소로 설명하지 않는다', () =
   s.experiment.pinned = DATA.p07.actionPool.find(a => a.id === s.experiment.action)!.differenceEvent;
   assert.doesNotMatch(comparisonTasks(s), /손 → 물건의 접촉 감소/);
   assert.match(comparisonTasks(s), /손에서 물건으로 가는 흔적이 줄었어요/);
-});
-
-test('시간 추적의 질문 문구가 기존 음성과 일치한다', () => {
-  const s = fresh(); s.route = 'P05';
-  const text = tracingPages(s, viewFresh()).replace(/<[^>]+>/g, '');
-  assert.ok(text.includes('흔적이 시작된 곳을 고르고, 손 씻을 때를 바꿔요.'));
 });
 
 test('예측과 비교의 장소를 유지하고 두 하루에 같은 배경을 쓴다', () => {

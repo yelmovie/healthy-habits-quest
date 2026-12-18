@@ -4,7 +4,7 @@ import {DATA} from '../src/data/game';
 import {fresh,fixtureFor,derive,sanitize,addPlacement} from '../src/simulation/model';
 import {observationPages} from '../src/ui/stages-observation';
 import type {View} from '../src/ui/render';
-const viewFresh=():View=>({site:'classroom',lab:'contact',clue:'',effect:'',replacement:'',action:''} as View);
+const viewFresh=():View=>({site:'classroom',card:'',clue:'',effect:'',replacement:'',action:''} as View);
 import {comparisonBoard,differenceZone,strategySceneHint} from '../src/ui/stages-strategy';
 
 test('가득 찬 단서함은 선택한 단서를 같은 모양으로 표시한다',()=>{

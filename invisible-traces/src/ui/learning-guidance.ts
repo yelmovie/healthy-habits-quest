@@ -1,6 +1,6 @@
 import { icon } from './icons';
 import { DATA, PAGES, asset } from '../data/game';
-import { branches, nextPlacement, type State } from '../simulation/model';
+import { branches, nextPlacement, cardRound, playKey, type State } from '../simulation/model';
 import type { View } from './render';
 
 // 단서 5개가 찬 뒤의 오답 안내. 어느 단서가 틀렸는지는 알려 주지 않고, 그 흔적이 앞뒤 장소에서도 이어지는지 찾게 한다.
@@ -14,8 +14,8 @@ export const BRIEFS: Record<string, string> = {
   P02: '흔적은 왜 생겼을까요? 그 자리에서 있었던 일 가운데 흔적과 이어지는 단서를 모아요.',
   P03: '모은 단서는 어떤 생활 모습일까요? 닮은 장면끼리 이어요.',
   P04: '흔적을 따라 감염병이 퍼지면 생활이 어떻게 달라질까요?',
-  P05: '흔적이 손과 물건을 따라 옮겨 갔어요. 시작한 곳을 찾고, 학생 A가 손 씻는 때를 바꿔 봐요.',
-  P06: '병원체가 옮겨 가는 길은 손 말고도 있어요. 네 가지 길을 하나씩 실험해요.',
+  P05: '교실에서 생긴 일 다섯 가지예요. 습관 카드를 뒤집어 흔적의 길을 끊는 짝꿍을 찾아요.',
+  P06: '이번에는 처음 보는 교실 카드가 나와요. 내 습관 카드에서 알맞은 카드를 골라 내요.',
   P07: '점심시간에 행동 하나만 바꾸면 흔적이 달라질까요? 먼저 예상해요.',
   P08: '행동 하나만 다른 두 하루예요. 어디가 어떻게 달라졌는지 찾아요.',
   P09: '세 장소에서 흔적이 이어지지 않게 에너지 5로 계획을 세워요.',
@@ -32,10 +32,10 @@ export const WHYS: Record<string, readonly [why: string, how: string]> = {
     '단서를 하나 고르고, 같은 일이 그려진 생활 장면에 이어요.'],
   P04: ['어떤 일이 생기는지 알아야 예방이 왜 중요한지 알 수 있어요.',
     '카드에 적힌 일이 누구에게 생기는지 그림에서 골라요.'],
-  P05: ['처음 있던 곳과 옮겨 간 순서를 알면 어디에서 끊을 수 있는지 보여요.',
-    '① 시간을 거꾸로 돌려 흔적이 시작된 곳을 찾아요. ② 학생 A가 손 씻는 때를 바꿔 남는 흔적을 비교해요.'],
-  P06: ['옮겨 가는 길이 다르면 막는 방법도 다를까요?',
-    '실험을 하나씩 열고, 그림을 눌러 바꾸기 전과 후를 비교해요.'],
+  P05: ['흔적이 옮겨 가는 길이 다르면 끊는 습관도 다를까요?',
+    '습관 카드를 눌러 뒤집고, 짝꿍인 교실 카드를 눌러요.'],
+  P06: ['처음 보는 상황에서도 고를 수 있어야 내 습관이 돼요.',
+    '카드 더미를 눌러 새 카드를 뒤집고, 내 카드에서 알맞은 습관을 골라 내요.'],
   P07: ['여러 가지를 한꺼번에 바꾸면 무엇 때문에 달라졌는지 알 수 있을까요?',
     '그림에서 바꿀 행동 하나를 고르고, 어떻게 될지 먼저 예상해요.'],
   P08: ['다른 점이 행동 하나뿐이라, 달라진 곳이 내 생각의 증거가 돼요.',
@@ -59,6 +59,7 @@ export function missionBrief(s: State): string {
   <p class="brief-why"><b>왜 해요?</b>${WHYS[s.route][0]}</p>
   <div class="modal-actions"><button class="btn primary" data-modal="close">조사 시작</button></div></div>`;
 }
+const roundsDone = (s: State) => { const r = cardRound(s); return r ? DATA.p06.rounds.indexOf(r) : DATA.p06.rounds.length; };
 /** 아래 막대의 진행 표시. 최소 목표와 지금까지 한 개수를 한 분수로 섞지 않는다(「관계 3/2」 방지). */
 export function progressLabel(s: State): string {
   switch (s.route) {
@@ -66,6 +67,8 @@ export function progressLabel(s: State): string {
     case 'P02': return `단서 ${s.clues.length} / 5 · ${clueCheckLabel(s)}`;
     case 'P03': return `이은 단서 ${Object.keys(s.relations).length}개 · 완성한 관계 ${branches(s)}가지 · 목표 ${DATA.p03.minExplainedBranches}가지 이상`;
     case 'P04': return `연결 ${Object.keys(s.impacts).length} / 3`;
+    case 'P05': return `짝꿍 ${s.cards.matched.length} / ${DATA.p05.pairs.length}`;
+    case 'P06': return `낸 카드 ${roundsDone(s)} / ${DATA.p06.rounds.length}`;
     case 'P10': return `실천 ${s.final.applied.length} / ${s.strategy.placements.length}`;
     default: return '';
   }
@@ -77,6 +80,8 @@ export function progressPips(s: State): [number, number] | null {
     case 'P01': return [s.found.length, DATA.p01.requiredSites.length];
     case 'P03': return [Object.keys(s.relations).length, s.clues.length];
     case 'P04': return [Object.keys(s.impacts).length, 3];
+    case 'P05': return [s.cards.matched.length, DATA.p05.pairs.length];
+    case 'P06': return [roundsDone(s), DATA.p06.rounds.length];
     case 'P10': return [s.final.applied.length, s.strategy.placements.length];
     default: return null;
   }
@@ -84,7 +89,7 @@ export function progressPips(s: State): [number, number] | null {
 
 // Keep the instruction tied to the learner's state without identifying an answer.
 export function nextInstruction(s: State, v: View): string {
-  if (s.completed.includes(s.route) && s.route !== 'P10') return v.conclude && s.route === 'P05' ? '씻어 본 결과를 보고 답을 골라요.' : '아래 단추를 눌러요.';
+  if (s.completed.includes(s.route) && s.route !== 'P10') return '아래 단추를 눌러요.';
   switch (s.route) {
     // 예상이 있는 화면(P01·P04·P09)은 시작하기 전에 먼저 예상을 묻는다(predict.ts canPredict와 같은 조건).
     case 'P01': return !s.predictions.P01 && !s.found.length ? '먼저 내 예상을 골라요.' : '돋보기를 움직여 숨은 신호를 찾아요.';
@@ -92,21 +97,12 @@ export function nextInstruction(s: State, v: View): string {
       : s.clues.length === 5 ? '사건과 이어지는 단서인지 앞뒤 장소에서 비교해요.' : '돋보기를 눌러 단서 5개를 모아요.';
     case 'P03': return v.clue ? '이 단서와 이어지는 생활 상황을 눌러요.' : '연결할 단서를 골라요.';
     case 'P04': return !s.predictions.P04 && !Object.keys(s.impacts).length ? '먼저 내 예상을 골라요.' : '카드 속 일이 누구에게 생길지 그림을 골라요.';
-    case 'P05':
-      if (s.timeline.source !== 'book') return s.timeline.tick > 0 ? '주황 단추를 「처음」까지 밀어 시간을 되감아요.' : '처음부터 흔적이 있던 그림을 눌러요.';
-      if (!s.predictions.P05 && !s.timeline.tried.length) return '먼저 내 예상을 골라요.'; // predict.ts canPredict와 같은 조건
-      return s.timeline.tried.length === 0 ? '「A가 손 씻는 때」에서 하나를 눌러 봐요.' : '다른 때도 눌러 비교해요.';
+    case 'P05': return v.card ? '짝꿍인 교실 카드를 눌러요.' : '습관 카드를 한 장 눌러 뒤집어요.';
     case 'P06': {
-      // 「모아 보기」: 바꾼 개수만 알려 준다(어느 그림인지는 말하지 않는다).
-      if (v.lab === 'synthesis') return s.labs.synthesis.length < 2 ? `바꿀 그림을 눌러요. (${s.labs.synthesis.length} / 2)` : '아직 안 한 실험을 위에서 골라 눌러요.';
-      if (s.labs.done.includes(v.lab) || v.lab === 'contact') return '다음 실험 단추를 눌러요.';
-      const instructions: Record<string, string> = {
-        droplet: '기침하는 친구를 눌러 봐요.',
-        air: '창문을 눌러 열어 봐요.',
-        water: '두 컵을 살펴보고 마실 물을 눌러요.',
-        saliva: '덜기 도구를 내 접시로 끌어요. 접시를 눌러도 돼요.',
-      };
-      return instructions[v.lab] ?? '살펴볼 실험을 골라요.';
+      const r = cardRound(s);
+      if (!r || v.card !== r.id) return '카드 더미를 눌러 새 카드를 뒤집어요.';
+      if (r.habits.length < 2) return '내 카드에서 알맞은 한 장을 눌러 내요.';
+      return r.habits.some(h => s.cards.played.includes(playKey(r.id, h))) ? '한 장 더 내요.' : '이 카드는 두 장이 필요해요. 한 장씩 눌러 내요.';
     }
     case 'P07': return s.experiment.action ? '내 예상을 골라요.' : '그림에서 바꿀 곳 하나를 눌러요.';
     case 'P08': {
@@ -138,8 +134,9 @@ export function recheckInstruction(s: State, v: View): string {
   switch(s.route) {
     case 'P02': return '같은 흔적이 앞 장소와 다음 장소에서도 이어지는지 단서를 다시 눌러 비교해요.';
     case 'P03': case 'P04': return '카드를 다시 읽고, 고른 그림에 같은 일이 있는지 살펴봐요.';
-    case 'P05': case 'P08': return '시간 막대를 움직여 흔적이 나타난 곳과 사라진 곳을 비교해요.';
-    case 'P06': return '무엇을 바꿨는지, 흔적이 어디까지 남았는지 처음과 결과를 비교해요.';
+    case 'P05': return '교실 카드의 그림에서 흔적이 어디에서 어디로 가는지 살펴봐요.';
+    case 'P06': return '상황 카드에서 손, 입, 방 안 공기 가운데 무엇이 이어지는지 찾아요.';
+    case 'P08': return '시간 막대를 움직여 흔적이 나타난 곳과 사라진 곳을 비교해요.';
     case 'P07': return '내가 바꾼 행동이 어느 장면에 영향을 줄지 생각해요.';
     case 'P09': return '작전 실행 뒤 흔적이 남은 장소 그림을 다시 봐요.';
     default: return nextInstruction(s,v);
@@ -150,7 +147,7 @@ export function learningGuide(s: State, v?: View): string {
   const page = PAGES.find(p => p.id === s.route);
   if (!page) return '';
   const modelNote = s.route === 'P06'
-    ? '<p>접촉은 앞 실험에서 살펴봤어요. 비말과 공기 중 작은 입자는 함께 퍼질 수 있고, 병마다 전파 방식이 달라요.</p>' : '';
+    ? '<p>한 상황에 흔적의 길이 둘 이상 있을 수도 있어요. 병마다 옮겨 가는 방식도 달라요.</p>' : '';
   const concept = s.route === 'P03' ? '창문 닫힘은 경로가 아니라 공기 흐름에 영향을 주는 조건이에요.' : page.concept.description;
   const reviewed = s.completed.includes(s.route);
   return `<header class="guide-head"><h2>관찰 힌트</h2></header>

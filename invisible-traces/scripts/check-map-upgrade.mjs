@@ -5,6 +5,7 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureFor, derive, placementKey } from '../src/simulation/model.ts';
+import { PACE } from './gate-helper.mjs';
 
 const out = path.resolve(process.env.OUT || '.tmp/map-upgrade-20261130');
 fs.mkdirSync(out, { recursive: true });
@@ -138,16 +139,12 @@ try {
   // 2-2) 미션 3을 방금 마치고 지도로 돌아오는 순간: 본관 안개가 걷히고, 소품이 솟고, 돋보기가 열리고, 악당이 나타난다.
   await open({ ...mid, route: 'P05', lastRoute: 'P05' });
   await page.locator('.activity-layout[data-page="P05"]').waitFor();
-  await press('[data-action="source"][data-id="book"]');
-  await press('[data-action="intervene"][data-id="1.5"]');
-  await press('[data-action="intervene"][data-id="4.5"]');
-  await press('[data-action="conclude"][data-id="early"]');
+  // 미션 3 카드 놀이(2026-12-18): 틀리지 않고 다섯 짝을 맞추고 네 상황에 카드를 낸다. 채점하는 누름 뒤에는 한 박자 쉰다(1.6초 안 네 번째 누름은 무시된다).
+  const grade = async sel => { await press(sel); await page.waitForTimeout(PACE); };
+  for (const [habit, scene] of [['coughEtiquette', 'cough'], ['ventilation', 'closed'], ['washHands', 'ball'], ['personalItems', 'cup'], ['portionFood', 'food']]) { await press(`[data-action="card-flip"][data-id="${habit}"]`); await grade(`[data-action="card-match"][data-id="${scene}"]`); }
   await page.locator('.actionbar [data-action="next"]:not([disabled])').click();
   await page.locator('.activity-layout[data-page="P06"]').waitFor();
-  for (const lab of ['droplet', 'air', 'saliva']) { await press(`.lab-tabs [data-action="lab"][data-id="${lab}"]`); await press(`.tracing-device [data-action="lab-set"][data-id="${lab}"][data-value="1"]`); }
-  await press('.lab-tabs [data-action="lab"][data-id="water"]'); await press('[data-action="water"][data-id="1"]');
-  await press('.lab-tabs [data-action="lab"][data-id="synthesis"]');
-  for (const id of ['coughEtiquette', 'ventilation']) await press(`[data-action="synthesis"][data-id="${id}"]`);
+  for (const habits of [['personalItems'], ['portionFood'], ['washHands'], ['coughEtiquette', 'ventilation']]) { await press('[data-action="deck-flip"]'); for (const habit of habits) await grade(`[data-action="card-play"][data-id="${habit}"]`); }
   await page.waitForFunction(k => JSON.parse(localStorage.getItem(k)).evidence.includes('E3'), KEY);
   await press('[data-action="map"]');
   await page.locator('.map-page.ready').waitFor();

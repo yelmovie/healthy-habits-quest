@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {tooFast,enterGate,closeGate,gateShut,sweep,wipe,rewindTo,scanStep,scanHeld} from '../src/ui/tap-gate';
+import {tooFast,enterGate,closeGate,gateShut,sweep,wipe,scanStep,scanHeld} from '../src/ui/tap-gate';
 import {miss,clearMisses,HINT_KEYS} from '../src/ui/hint-ladder';
 
 test('짧은 간격 연타: 1.6초 안 네 번째 누름부터 무시하고, 쉬면 다시 받는다',()=>{
@@ -11,19 +11,12 @@ test('짧은 간격 연타: 1.6초 안 네 번째 누름부터 무시하고, 쉬
 });
 
 test('고르기만 하면 넘어가는 화면은 처음부터 닫혀 있고, 나머지는 틀렸을 때만 닫힌다',()=>{
- for(const [key,shut] of [['P04',true],['P07',true],['P08',true],['P10',true],['P05:c',true],['P03',false],['P05',false],['P06',false],['P09',false]] as const){enterGate('');enterGate(key);assert.equal(gateShut(),shut,key);}
+ for(const [key,shut] of [['P04',true],['P07',true],['P08',true],['P10',true],['P03',false],['P05',false],['P06',false],['P09',false]] as const){enterGate('');enterGate(key);assert.equal(gateShut(),shut,key);}
  enterGate('');enterGate('P03');miss(HINT_KEYS.relation('CL01'));assert.equal(gateShut(),true,'P03 틀리면 닫힘');
- enterGate('');enterGate('P05');miss(HINT_KEYS.wash);assert.equal(gateShut(),false,'손 씻는 때 눌러 보기는 실험이라 닫지 않는다');
- miss(HINT_KEYS.source);assert.equal(gateShut(),false,'시작한 곳은 시간을 「처음」까지 되감은 동안에만 골라, 따로 닫지 않는다');
+ enterGate('');enterGate('P05');miss(HINT_KEYS.pair('washHands'));assert.equal(gateShut(),true,'카드 짝을 틀리면 닫힘');
+ enterGate('');enterGate('P06');miss(HINT_KEYS.play('recorder'));assert.equal(gateShut(),true,'틀린 습관 카드를 내면 닫힘');
  enterGate('');enterGate('P09');miss(HINT_KEYS.plan);miss(HINT_KEYS.site('washHands'));assert.equal(gateShut(),false,'이미 막힌 활동은 건드리지 않는다');
  clearMisses();
-});
-
-test('P05 시간 되감기: 멀리 눌러도 한 사건씩만 움직이고, 처음 가까이에서는 끝에 붙는다',()=>{
- assert.equal(rewindTo(5,0),4,'왼쪽 끝을 한 번 눌러도 한 걸음');
- let at=5;for(let i=0;i<4;i++){at=rewindTo(at,0);assert.ok(at>0);}assert.equal(rewindTo(at,0),0,'다섯 걸음이면 처음');
- assert.equal(rewindTo(3,2.7),2.7,'끌 때는 손을 그대로 따라간다');assert.equal(rewindTo(.8,.4),0);assert.equal(rewindTo(0,5),1);
- for(let i=0,v=5;i<100;i++){v=rewindTo(v,2.5);assert.ok(v>0,'막대 가운데만 두드려서는 처음에 닿지 않는다');}
 });
 
 test('직접 끝에서 끝까지 움직여야 열린다: 한 번 눌러 건너뛴 자리로는 열리지 않는다',()=>{

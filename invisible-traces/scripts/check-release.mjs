@@ -192,10 +192,9 @@ function measure() {
   page.on('pageerror', e => result.errors.push(e.message));
   await page.goto(DEV + '/');
   await seed(page, 'P06');
-  await page.locator('[data-action="lab"][data-id="droplet"]').click();
-  await page.waitForTimeout(200);
+  // 옛 미션 3 실험 탭 누르기는 2026-12-18 활동이 카드 놀이로 바뀌어 뺐다. 새로고침 뒤에도 다 낸 카드 화면이 그대로인지 본다.
   await page.reload(); await page.waitForTimeout(600);
-  const afterReload = await page.evaluate(() => ({ title: document.querySelector('h1')?.textContent?.trim(), tab: document.querySelector('[data-action="lab"][aria-pressed="true"],[data-action="lab"][aria-selected="true"],[data-action="lab"].active')?.getAttribute('data-id') ?? null }));
+  const afterReload = await page.evaluate(() => ({ title: document.querySelector('h1')?.textContent?.trim(), cardsDone: !!document.querySelector('.cards-activity.card-play.is-done') }));
   // 손상 저장
   await page.evaluate(k => localStorage.setItem(k, '{broken'), KEY);
   await page.reload(); await page.waitForTimeout(600);

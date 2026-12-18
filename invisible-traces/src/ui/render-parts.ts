@@ -16,6 +16,13 @@ export const note = (text: string) =>
   `<div class="note">${icon('info', 19)}<span>${text}</span></div>`;
 export const actionName = (id: string) => DATA.p07.actionPool.find(a => a.id === id)?.name ?? id;
 
+/** 낱장 소품 그림(빈 접시·덜기 도구·내 물병). */
+export const prop = (name: 'plate' | 'tongs' | 'bottle', cls = '') => `<img class="${cls}" src="${labAssets[name].src}" alt="" draggable="false">`;
+export function learnerFigure(covered = false, coughing = false): string {
+  const art = covered ? labAssets.coughCovered : coughing ? labAssets.coughUncovered : labAssets.coughBefore;
+  return `<img class="tracing-learner" src="${art.src}" width="${art.width}" height="${art.height}" alt="" aria-hidden="true" data-cough-state="${covered ? 'covered' : 'uncovered'}" decoding="async" draggable="false">`;
+}
+
 export function windowIllustration(open: boolean): string {
   const art = open ? labAssets.windowOpen : labAssets.windowClosed;
   return `<img class="window-illustration" src="${art.src}" width="${art.width}" height="${art.height}" alt="${open ? '왼쪽 창짝을 오른쪽으로 밀어 연 창문' : '닫힌 창문'}" draggable="false"><span class="air-streams" aria-hidden="true"><img src="${labAssets.wind.src}" alt="" draggable="false"></span>`;

@@ -2,18 +2,18 @@ import {achievementPanel} from './achievement';
 import {conceptRecall} from './concept-recall';
 import {nextInstruction,progressLabel,progressPips} from './learning-guidance';
 import {openScenarios} from './transfer-scene';
-import {predictBar} from './predict';
 import {missionCard} from './mission-card';
-import {DATA,STAGES,PAGES,LABS,SITES,CLUE_NAMES,asset} from '../data/game';
+import {DATA,STAGES,PAGES,SITES,CLUE_NAMES,asset} from '../data/game';
 import {branches,type State} from '../simulation/model';
 import {icon} from './icons';
 import {PLACES,type Point} from '../game/school-map';
-export interface View {site:string;clue:string;effect:string;lab:string;action:string;mapSpot:Point|null;mapOverview:boolean;teacher:boolean;playing:boolean;replacement:string;focus:string;speed:number;autoMode:string;demoStep:number;labPreview:number|null;conclude:boolean;}
-export const viewFresh=():View=>({site:'classroom',clue:'',effect:'',lab:'contact',action:'',mapSpot:null,mapOverview:false,teacher:false,playing:false,replacement:'',focus:'',speed:1,autoMode:'',demoStep:0,labPreview:null,conclude:false});
+/** card: 미션 3 카드 놀이에서 지금 앞면인 카드(P05는 뒤집은 습관 카드, P06은 놓인 상황 카드). */
+export interface View {site:string;clue:string;effect:string;card:string;action:string;mapSpot:Point|null;mapOverview:boolean;teacher:boolean;playing:boolean;replacement:string;focus:string;speed:number;autoMode:string;demoStep:number;}
+export const viewFresh=():View=>({site:'classroom',clue:'',effect:'',card:'',action:'',mapSpot:null,mapOverview:false,teacher:false,playing:false,replacement:'',focus:'',speed:1,autoMode:'',demoStep:0});
 import {btn,chip,image,actionName,CREDIT} from './render-parts';
 export {btn} from './render-parts';
 import {observationPages} from './stages-observation';
-import {tracingPages,nextLab} from './stages-tracing';
+import {cardPages} from './stages-cards';
 import {strategyPages} from './stages-strategy';
 export {comparisonBoard,comparisonTasks} from './stages-strategy';
 /** 머리글 소리 버튼은 배경 음악과 효과음(목소리 포함)을 함께 켜고 끈다. 둘 중 하나라도 켜져 있으면 켜짐이다. */
@@ -47,32 +47,30 @@ const art=(name:string,cls='')=>`<img class="${cls}" src="${asset('map-ui/'+name
 export function map(s:State,v:View){const {open,done,next}=mapStatus(s,v);const nextPlace=PLACES[next];
  // 장소 표시: 큰 메달 하나와 이름판. 상태는 메달의 빛(다음), 체크 배지(완료), 자물쇠 배지와 흐림(잠김)으로만 보여 준다.
  const label=(place:(typeof PLACES)[number],i:number)=>{const state=done[i]?'done':i===next?'next':open[i]?'open':'locked';return `<button class="map-place ${state}" data-action="stage" data-id="${i+1}" ${open[i]?'':'disabled'} aria-label="미션 ${i+1} ${place.name}, ${STAGES[i].name}, ${done[i]?'기록 완료, 다시 실험':open[i]?'조사 가능':'잠김'}"><span class="map-medal">${art('medal-'+i,'map-medal-art')}${state==='done'?art('badge-check','map-medal-badge'):state==='locked'?art('badge-lock','map-medal-badge'):''}</span><b class="map-place-name" style="background-image:url('${asset('map-ui/plate')}')">${place.name}</b></button>`;};
- // 탐정 도구: 손전등은 첫 미션, 돋보기는 「흔적의 이동」 미션(3번)을 마치면 열린다. 잠긴 동안은 자물쇠 배지가 붙는다.
+ // 탐정 도구: 손전등은 첫 미션, 돋보기는 미션 3(교실 카드)을 마치면 열린다. 잠긴 동안은 자물쇠 배지가 붙는다.
  const ability=(action:string,image:string,name:string,unlocked:boolean,when:string)=>`<button class="map-ability" data-action="${action}" aria-disabled="${!unlocked}" aria-label="${name}${unlocked?'':`, ${when} 열려요`}" title="${name}">${art(image,'map-ability-art')}${unlocked?'':art('badge-lock','map-ability-lock')}</button>`;
  const abilities=`<section class="map-abilities" aria-label="탐정 도구">${ability('map-light','btn-light','형광 손전등으로 손자국 비추기',done[0],'첫 미션을 마치면')}${ability('map-lens','btn-lens','돋보기로 발자국 따라가기',done[2],'미션 3을 마치면')}</section>`;
  return `<main class="map-page"><div id="pixel-map" role="application" aria-label="학교를 비스듬히 내려다보는 픽셀 지도. 장소 이름표나 길을 누르면 걸어가요. 방향키로도 걷고 Enter로 들어가요." style="background-image:url(${asset('school')})"></div><div class="map-places">${PLACES.map(label).join('')}</div><p class="map-status" role="status"></p>${abilities}<aside class="map-next" aria-label="지도 보기와 다음 조사"><div class="map-view-tools">${btn(icon('hand',24),'map-hand','small map-icon-tool','aria-label="손으로 지도 움직이기" title="손으로 지도 움직이기" aria-pressed="false"')}${btn(icon('map',24),'map-view','small map-icon-tool',`aria-label="${v.mapOverview?'이전 지도 보기로 돌아가기':'지도 한눈에 보기'}" title="${v.mapOverview?'이전 지도 보기로 돌아가기':'지도 한눈에 보기'}" aria-pressed="${v.mapOverview}"`)}</div>${next>=0?`${btn(`${nextPlace.to} 가기 ${icon('arrow',20)}`,'stage','primary map-next-cue',`data-id="${next+1}"`)}`:`${btn(`연구 기록 보기 ${icon('arrow',20)}`,'records','primary')}`}</aside></main>`;}
 // 다 마친 활동의 주 버튼: 「다음」 대신 다음에 할 일을 말한다.
-const NEXT_LABEL:Record<string,string>={P01:'현장 조사하기',P02:'단서 분석하기',P03:'영향 살펴보기',P04:'시간 되감기',P05:'경로 실험하기',P06:'조건 실험하기',P07:'두 하루 비교하기',P08:'작전 세우기',P09:'계획 실천하기'};
+const NEXT_LABEL:Record<string,string>={P01:'현장 조사하기',P02:'단서 분석하기',P03:'영향 살펴보기',P04:'카드 짝 맞추기',P05:'카드 내기',P06:'조건 실험하기',P07:'두 하루 비교하기',P08:'작전 세우기',P09:'계획 실천하기'};
 export function shell(s:State,v:View,content:string){
  const done=s.completed.includes(s.route);
  const following=PAGES.find(p=>p.id===s.route)?.next;
- const lab=s.route==='P06'&&s.labs.done.includes(v.lab)?nextLab(s):undefined;
  let advance='';
- if(s.route!=='P10'&&done&&!(v.conclude&&s.route==='P05'))advance=btn(`${following==='C01'?'조사 지도':NEXT_LABEL[s.route]??'조사 이어 가기'} ${icon('arrow',20)}`,'next','primary next-target');
- else if(lab&&lab!==v.lab)advance=btn(`${lab==='synthesis'?'모아 보기':`${LABS.find(x=>x.id===lab)?.name??''} 실험하기`} ${icon('arrow',20)}`,'lab','primary next-target',`data-id="${lab}"`);
+ if(s.route!=='P10'&&done)advance=btn(`${following==='C01'?'조사 지도':NEXT_LABEL[s.route]??'조사 이어 가기'} ${icon('arrow',20)}`,'next','primary next-target');
  else if(s.route==='P09'&&s.strategy.placements.length&&!v.action&&!s.strategy.simulated)advance=btn(`${icon('play',20)}작전 실행`,'simulate','primary');
  // 진행은 글 대신 점으로 보여 준다(글은 화면 낭독기용 이름으로만 남긴다).
  const pips=progressPips(s);
  const instruction=nextInstruction(s,v);
- // 미션 3(P05·P06)은 문제와 할 일을 화면 맨 위 카드에 둔다. 그때 아래 막대에는 할 일을 다시 쓰지 않는다.
+ // 문제와 할 일은 화면 맨 위 카드에 둔다. 그때 아래 막대에는 할 일을 다시 쓰지 않는다.
  const card=missionCard(s,v);
  const task=content.replace(/<p class="mission-question">[\s\S]*?<\/p>/,'');
- return `<main class="play-layout activity-layout" data-page="${s.route}" data-focus="${v.focus}"><section class="play-main"><div id="page-content" class="page-content">${card||predictBar(s,v.conclude)}${task}</div><footer class="actionbar"><button class="icon-btn activity-info" data-action="model-info" aria-label="힌트와 학습 모형 안내">${icon('info',22)}</button><div class="activity-status" role="status">${card?'':`<b class="next-instruction">${instruction}</b>`}${pips?`<span class="activity-progress progress-pips" role="img" aria-label="${progressLabel(s)}">${'<i class="on"></i>'.repeat(pips[0])}${'<i></i>'.repeat(Math.max(0,pips[1]-pips[0]))}</span>`:''}</div>${advance}</footer></section></main>`;
+ return `<main class="play-layout activity-layout" data-page="${s.route}" data-focus="${v.focus}"><section class="play-main"><div id="page-content" class="page-content">${card}${task}</div><footer class="actionbar"><button class="icon-btn activity-info" data-action="model-info" aria-label="힌트와 학습 모형 안내">${icon('info',22)}</button><div class="activity-status" role="status">${card?'':`<b class="next-instruction">${instruction}</b>`}${pips?`<span class="activity-progress progress-pips" role="img" aria-label="${progressLabel(s)}">${'<i class="on"></i>'.repeat(pips[0])}${'<i></i>'.repeat(Math.max(0,pips[1]-pips[0]))}</span>`:''}</div>${advance}</footer></section></main>`;
 }
 export function pageContent(s:State,v:View):string {
  const page=Number(s.route.slice(1));
  if(page<=4)return observationPages(s,v);
- if(page<=6)return tracingPages(s,v);
+ if(page<=6)return cardPages(s,v);
  return strategyPages(s,v);
 }
-export function records(s:State,mine:State=s){return `<h2>연구 기록</h2>${conceptRecall(s)}<div class="record-list">${DATA.evidence.map(e=>`<div class="record-entry ${s.evidence.includes(e.id)?'ready':''}"><span class="record-icon">${icon(s.evidence.includes(e.id)?'check':'lock',22)}</span><div><b>${e.name}</b><p>${s.evidence.includes(e.id)?e.id==='E1'?s.clues.map(id=>CLUE_NAMES[id]).join(' · '):e.id==='E2'?`설명한 관계 ${branches(s)}가지 · 생활 영향 3영역`:e.id==='E3'?'흔적의 이동과 다섯 생활 상황을 조사했어요.':e.id==='E4'?`${actionName(s.experiment.action)} 전후의 차이를 설명했어요.`:s.strategy.placements.map(p=>`${SITES.find(x=>x.id===p.site)?.name}: ${actionName(p.actionId)}`).join(' · '):'앞으로 탐구하며 채워갈 기록이에요.'}</p></div></div>`).join('')}</div>${achievementPanel(mine)}${openScenarios(s.evidence).length?`<div class="transfer-list"><b>새 장면에 써 보기</b><div class="modal-actions">${openScenarios(s.evidence).map((x,i)=>`<button class="btn ${i?'secondary':'primary'}" data-modal="transfer-open" data-id="${x.id}">${x.name}</button>`).join('')}</div></div>`:''}`;}
+export function records(s:State,mine:State=s){return `<h2>연구 기록</h2>${conceptRecall(s)}<div class="record-list">${DATA.evidence.map(e=>`<div class="record-entry ${s.evidence.includes(e.id)?'ready':''}"><span class="record-icon">${icon(s.evidence.includes(e.id)?'check':'lock',22)}</span><div><b>${e.name}</b><p>${s.evidence.includes(e.id)?e.id==='E1'?s.clues.map(id=>CLUE_NAMES[id]).join(' · '):e.id==='E2'?`설명한 관계 ${branches(s)}가지 · 생활 영향 3영역`:e.id==='E3'?'교실 카드의 짝을 맞히고, 새 상황에 습관 카드를 냈어요.':e.id==='E4'?`${actionName(s.experiment.action)} 전후의 차이를 설명했어요.`:s.strategy.placements.map(p=>`${SITES.find(x=>x.id===p.site)?.name}: ${actionName(p.actionId)}`).join(' · '):'앞으로 탐구하며 채워갈 기록이에요.'}</p></div></div>`).join('')}</div>${achievementPanel(mine)}${openScenarios(s.evidence).length?`<div class="transfer-list"><b>새 장면에 써 보기</b><div class="modal-actions">${openScenarios(s.evidence).map((x,i)=>`<button class="btn ${i?'secondary':'primary'}" data-modal="transfer-open" data-id="${x.id}">${x.name}</button>`).join('')}</div></div>`:''}`;}

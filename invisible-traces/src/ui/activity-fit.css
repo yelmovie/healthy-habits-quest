@@ -81,8 +81,3 @@ body.on-activity { height: var(--app-h); min-height: 0; overflow: hidden; }
  .large-text .activity-layout .page-content { overflow-y: auto; }
  .large-text .activity-layout .page-content > :is(.observation-page,.strategy-activity) { min-height: 380px; flex-shrink: 0; }
 }
-@media (max-height: 380px) and (min-width: 641px) and (max-width: 800px) {
- .large-text .tracing-sequence { column-gap: .2rem; }
- .large-text .tracing-stage { padding: .35rem; }
- .large-text .tracing-sequence .trace-node > b { max-width: 100%; overflow-wrap: anywhere; }
-}

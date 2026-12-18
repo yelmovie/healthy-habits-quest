@@ -143,54 +143,50 @@ try {
   for (const d of ['self', 'others', 'school']) await click(`[data-action="impact-domain"][data-id="${d}"]`);
   await seen('P04'); await note('P04-done', true); await next('P05');
 
-  // P05: 시작한 곳을 세 번 틀리고, 늦은 때만 세 번 고른 뒤 이른 때를 고른다.
-  // 손 씻는 때 예상은 시작한 곳을 찾은 뒤에 묻는다(찾기 전에는 무엇을 묻는지 알 수 없다).
-  if (await page.locator('.predict-bar.asking').count()) problems.push('P05: 시작한 곳을 찾기 전에 손 씻기 예상을 물음');
+  // 미션 3 카드 놀이(2026-12-18). P05: 습관 카드 한 장에 틀린 교실 카드를 세 번 고른 뒤 다섯 짝을 맞춘다.
+  // 옛 미션 3 점검(되감기·손 씻는 때 예상과 안내·결론 고르기)은 2026-12-18 활동이 카드 놀이로 바뀌어 뺐다.
   await note('P05-enter', true);
+  await click('[data-action="card-match"][data-id="cough"]');
+  if ((await save()).cards.matched.length) problems.push('P05: 습관 카드를 뒤집기 전에 교실 카드가 짝지어짐');
+  await click('[data-action="card-flip"][data-id="coughEtiquette"]');
   const p05 = [];
-  for (const wrong of ['ball', 'door', 'studentB']) { await click(`[data-action="source"][data-id="${wrong}"]`); p05.push(await note(`P05-source-${wrong}`)); }
-  ladder('P05 시작한 곳', p05);
-  // 세 번째 도움은 틀린 물건 하나만 흐리게 지운다. 처음(정답이 홀로 빛나는 때)으로 대신 되감지 않는다.
-  if ((await save()).timeline.tick === 0) problems.push('P05: 세 번 틀리면 처음으로 되감아 정답을 보여 줌');
-  if (await page.locator('[data-action="source"].obs-ruled-out').count() !== 1) problems.push('P05: 세 번 틀려도 틀린 물건 하나를 지우지 않음');
-  await click('[data-action="source"][data-id="book"]');
-  await predict('P05', 'late');
-  const late = [];
-  for (const tick of ['4.5', '3.5', '2.5']) { await click(`[data-action="intervene"][data-id="${tick}"]`); late.push(await note(`P05-late-${tick}`, tick !== '3.5')); }
-  ladder('P05 손 씻는 때', late);
-  // 정답(가장 이른 때)을 빛내지 않는다. 남은 때가 있다는 말만 한다.
-  if (await page.locator('[data-action="intervene"].next-target').count()) problems.push('P05: 늦은 때만 세 번 고르면 이른 때를 빛내 정답을 알려 줌');
-  if (!/아직 눌러 보지 않은 때/.test(late.at(-1) || '')) problems.push('P05: 세 번째 도움이 남은 때를 찾게 하지 않음');
+  for (const wrong of ['closed', 'ball', 'cup']) { await click(`[data-action="card-match"][data-id="${wrong}"]`); p05.push(await note(`P05-wrong-${wrong}`, wrong !== 'ball')); }
+  ladder('P05 짝 맞추기', p05);
+  // 세 번째 도움은 틀린 교실 카드 한 장만 흐리게 지운다. 짝꿍 카드를 지우거나 대신 맞춰 주지 않는다.
+  if (await page.locator('.scene-card.obs-ruled-out').count() !== 1) problems.push('P05: 세 번 틀려도 틀린 교실 카드 한 장을 지우지 않음');
+  if (await page.locator('.scene-card.obs-ruled-out[data-id="cough"]').count() || (await save()).cards.matched.length) problems.push('P05: 세 번 틀리면 짝꿍 카드를 지우거나 대신 맞춰 줌');
+  await click('[data-action="card-match"][data-id="cough"]');
+  if (!await note('P05-match-cough', true)) problems.push('P05: 짝을 맞힌 뒤 왜 짝인지 되짚지 않음');
+  await click('[data-action="card-flip"][data-id="ventilation"]'); await click('[data-action="card-match"][data-id="closed"]');
   await reloadOn('P05');
-  await click('[data-action="intervene"][data-id="1.5"]');
-  if (!/책에만/.test(await note('P05-done', true))) problems.push('P05: 이른 손 씻기 뒤 본 것을 되짚지 않음');
-  // 결론은 학생이 고른다: 맞히기 전에는 다음 버튼이 없고, 틀린 보기마다 안내가 달라지며 3번째는 틀린 보기 하나만 흐리게 지운다.
-  if (await page.locator('.actionbar [data-action="next"]').count()) problems.push('P05: 결론을 고르기 전에 다음 버튼이 나옴');
-  const conc = [];
-  for (const id of ['late', 'same', 'late']) { await click(`[data-action="conclude"][data-id="${id}"]`); conc.push(await note(`P05-conclude-${id}`, id === 'same')); }
-  ladder('P05 결론', conc);
-  if (await page.locator('[data-action="conclude"].obs-ruled-out').count() !== 1) problems.push('P05: 결론을 세 번 틀려도 틀린 보기 하나를 지우지 않음');
-  await click('[data-action="conclude"][data-id="early"]');
-  if (!/씻는 때에 따라/.test(await note('P05-concluded', true))) problems.push('P05: 결론을 맞힌 뒤 개념 문장이 없음');
-  await seen('P05'); saves.mid = await save();
+  if ((await save()).cards.matched.join() !== 'cough,closed' || await page.locator('.scene-card.paired').count() !== 2) problems.push('P05: 새로고침 뒤 맞춘 짝이 그대로가 아님');
+  if (await page.locator('.actionbar [data-action="next"]').count()) problems.push('P05: 다섯 짝을 다 맞추기 전에 다음 버튼이 나옴');
+  for (const [habit, scene] of [['washHands', 'ball'], ['personalItems', 'cup'], ['portionFood', 'food']]) { await click(`[data-action="card-flip"][data-id="${habit}"]`); await click(`[data-action="card-match"][data-id="${scene}"]`); }
+  if (!await page.locator('.cards-activity.is-done .cards-learned').count()) problems.push('P05: 다 맞춘 뒤 알아본 개념 한 줄이 없음');
+  await note('P05-done', true); saves.mid = await save();
   await next('P06');
 
-  // P06: 네 실험과 모아 보기.
-  await note('P06-droplet-before', true);
-  await click('.tracing-device [data-action="lab-set"][data-id="droplet"][data-value="1"]'); await page.waitForTimeout(600); await note('P06-droplet-after', true);
-  await click('.lab-tabs [data-action="lab"][data-id="air"]'); await note('P06-air-before', true);
-  await click('.tracing-device [data-action="lab-set"][data-id="air"][data-value="1"]'); await page.waitForTimeout(1300); await note('P06-air-after', true);
-  await click('.lab-tabs [data-action="lab"][data-id="water"]');
-  await click('[data-action="water"][data-id="2"]'); await note('P06-water-wrong', true);
-  await click('[data-action="water"][data-id="1"]'); await note('P06-water-right');
-  await click('.lab-tabs [data-action="lab"][data-id="saliva"]'); await note('P06-saliva-before', true);
-  { const tool = await page.locator('.serving-tool').boundingBox(); await page.mouse.move(tool.x + tool.width / 2, tool.y + tool.height / 2); await page.mouse.down(); await page.mouse.move(tool.x + tool.width / 2, 30, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(200);
-    if ((await save()).labs.values.saliva) problems.push('P06: 덜기 도구를 끌다 밖에서 놓았는데 덜어짐'); }
-  await page.locator('.tracing-device [data-action="lab-set"][data-id="saliva"][data-value="1"]').focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
-  if (!(await save()).labs.values.saliva) problems.push('P06: 키보드로 내 접시를 누를 수 없음'); await note('P06-saliva-after', true);
-  await click('.lab-tabs [data-action="lab"][data-id="synthesis"]');
-  await click('[data-action="synthesis"][data-id="washHands"]'); await note('P06-synthesis-wrong', true);
-  await click('[data-action="synthesis"][data-id="coughEtiquette"]'); await click('[data-action="synthesis"][data-id="ventilation"]');
+  // P06: 더미를 뒤집기 전에는 카드를 받지 않는다. 첫 상황에 틀린 카드를 세 번 낸 뒤 네 상황을 모두 푼다.
+  // 옛 미션 3 점검(실험 탭·맑은 물 고르기·덜기 도구 끌기·모아 보기)은 2026-12-18 활동이 카드 놀이로 바뀌어 뺐다.
+  await note('P06-enter', true);
+  await click('[data-action="card-play"][data-id="personalItems"]');
+  if ((await save()).cards.played.length) problems.push('P06: 더미를 뒤집기 전에 낸 카드를 받음');
+  await click('[data-action="deck-flip"]'); await note('P06-recorder', true);
+  const p06 = [];
+  for (const wrong of ['washHands', 'coughEtiquette', 'ventilation']) { await click(`[data-action="card-play"][data-id="${wrong}"]`); p06.push(await note(`P06-wrong-${wrong}`, wrong !== 'coughEtiquette')); }
+  ladder('P06 카드 내기', p06);
+  if (await page.locator('.habit-card.obs-ruled-out').count() !== 1) problems.push('P06: 세 번 틀려도 틀린 습관 카드 한 장을 지우지 않음');
+  if (await page.locator('.habit-card.obs-ruled-out[data-id="personalItems"]').count() || (await save()).cards.played.length) problems.push('P06: 세 번 틀리면 낼 카드를 지우거나 대신 내 줌');
+  await click('[data-action="card-play"][data-id="personalItems"]');
+  if (!await note('P06-recorder-done', true)) problems.push('P06: 맞게 낸 뒤 왜 그 카드인지 되짚지 않음');
+  await click('[data-action="deck-flip"]'); await page.waitForTimeout(PACE);
+  await page.locator('[data-action="card-play"][data-id="portionFood"]').focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
+  if (!(await save()).cards.played.includes('party:portionFood')) problems.push('P06: 키보드로 습관 카드를 낼 수 없음');
+  await click('[data-action="deck-flip"]'); await click('[data-action="card-play"][data-id="washHands"]');
+  await click('[data-action="deck-flip"]'); await note('P06-closed-cough', true);
+  await click('[data-action="card-play"][data-id="coughEtiquette"]');
+  if ((await save()).completed.includes('P06')) problems.push('P06: 마지막 상황은 두 장을 내야 하는데 한 장으로 끝남');
+  await click('[data-action="card-play"][data-id="ventilation"]');
   await note('P06-done', true); await next('P07');
 
   // P07·P08: 기침 예절을 고르고, 다른 칸·다른 결과를 세 번씩 고른다.

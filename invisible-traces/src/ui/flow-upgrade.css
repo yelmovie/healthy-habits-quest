@@ -6,17 +6,10 @@
 .observation-p01 .site-scene.discovered .scanner-orb { top: 32%; width: 56px; height: 56px; }
 
 /* P05 — 교실 그림 위에 놓인 투명 사물 카드와 비교 결과 */
-.tracing-p05 .timeline-background { opacity: .85; }
-.tracing-p05 .trace-node { background: rgba(255,255,255,.92); border-radius: 20px; }
-.tracing-p05 .trace-node .trace-object img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(16,62,67,.18)); }
-.tracing-p05 .trace-node.has-trace .trace-object img { filter: drop-shadow(0 0 10px rgba(117,86,212,.9)) drop-shadow(0 0 3px rgba(117,86,212,.9)); }
 
 /* P06 — 종합 장면의 창문 그림, 접시 모양 */
-.tracing-synthesis-window img { width: 88%; max-width: 220px; height: auto; max-height: 60%; object-fit: contain; }
-.tracing-synthesis-window.open { background: var(--teal-soft); color: var(--teal-strong); }
 .tracing-empty-plate { width: min(80%, 230px); height: auto; max-height: none; aspect-ratio: 1.45 / 1; }
 .tracing-lab-play .btn.primary { min-height: 52px; padding-inline: 1.3rem; font-size: 1.05rem; }
-.water-card img.tracing-water-art { width: auto; max-width: 92%; height: 100%; max-height: 210px; min-height: 0; object-fit: contain; }
 
 /* P08 — B 그림 위 깃발, 결과 카드 */
 .comparison-activity .strategy-tasks { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
@@ -64,12 +57,8 @@
 .hand-zone.done .rub-meter::after { width: 100%; }
 
 /* P05 사물 그림 칸: 흔적이 있으면 보라 빛, 차단되면 청록 */
-.tracing-p05 .tracing-sequence .trace-node .trace-object { background: rgba(226,242,251,.75); padding: 10%; }
-.tracing-p05 .tracing-sequence .trace-node.has-trace .trace-object { background: rgba(239,234,253,.95); box-shadow: inset 0 0 0 3px rgba(117,86,212,.55); }
-.tracing-p05 .tracing-sequence .trace-node.trace-protected .trace-object { background: rgba(216,242,239,.95); box-shadow: inset 0 0 0 3px rgba(18,160,151,.55); }
 
 /* P06 탭은 비말·공기·물·타액·종합 다섯 개 (세로 폰은 기존 3열 유지) */
-@media not ((max-width: 640px) and (min-height: 521px)) { .tracing-lab-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .observation-p04 .obs-impact-scene.obs-impact-art { padding: 0; background: var(--sky); }
 .observation-p04 .obs-impact-art .obs-impact-image { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .observation-p04 .impact-domain.obs-impact-linked .obs-impact-art { box-shadow: inset 0 0 0 3px var(--teal); }
@@ -78,7 +67,6 @@
 .observation-p04 .domain-1 .obs-impact-image { object-position: 85% 50%; }
 .observation-p04 .domain-2 .obs-impact-image { object-position: 40% 35%; }
 /* 종합: 환기를 고르면 실내에 머무는 흔적이 옅어진다(기침 예절은 퍼지는 범위를 줄인다). */
-.tracing-synthesis-scene:has(.tracing-synthesis-window.open) .tracing-cough-path i { opacity: .35; transform: translateX(14px); }
 
 /* The art fills the activity. Reading surfaces supply their own contrast. */
 body.on-activity.has-stage-bg { background: var(--stage-bg) center / cover no-repeat, var(--bg); }
@@ -87,20 +75,11 @@ body.on-activity.has-stage-bg { background: var(--stage-bg) center / cover no-re
 
 /* P05 작은 화면: 드롭다운 대신 손 씻는 때 버튼 4개를 2×2로 보여 준다(넣어 본 결과가 버튼에 남아야 비교된다). */
 .tracing-intervention-select { display: none; }
-.tracing-p05 .trace-node .trace-object { overflow: hidden; }
-.tracing-p05 .trace-node .trace-object img { min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; }
 body.on-activity.has-stage-bg .page-content { background: transparent; }
 .tracing-lab-play { display: flex; justify-content: flex-end; }
 
 /* P05 사물 그림은 칸 크기를 밀어내지 않도록 칸 안에 띄운다. */
-.tracing-p05 .trace-node .trace-object { position: relative; }
-.tracing-p05 .trace-node .trace-object img { position: absolute; inset: 10%; width: 80%; height: 80%; max-width: none; max-height: none; }
 /* 아주 낮은 가로 화면은 모자라는 높이를 스크롤로 확보한다. */
-@media (max-height: 430px) {
-  .activity-layout .page-content:has(.tracing-p05) { overflow-y: auto; }
-  .tracing-p05 { min-height: 440px; flex-shrink: 0; }
-  .large-text .tracing-p05 { min-height: 520px; }
-}
 
 /* 세로 폰 P08: 결과 카드가 비교 그림을 누르지 않게 활동 영역을 스크롤로 늘린다. */
 @media (max-width: 640px) and (min-height: 521px) {
@@ -109,20 +88,7 @@ body.on-activity.has-stage-bg .page-content { background: transparent; }
   .large-text .comparison-activity { min-height: 900px; }
 }
 /* 세로 폰 P05: 2×2 버튼만큼 늘어난 높이를 스크롤 영역에 더한다. 큰 글자 1024×768은 방패 설명을 줄인다. */
-@media (max-width: 640px) and (min-height: 521px) {
-  .tracing-p05 { min-height: 820px; }
-  .large-text .tracing-p05 { min-height: 940px; }
-
-}
 /* P05 오른쪽 칸이 글자보다 작아지는 높이: 칸 안이 아니라 활동 영역 전체를 늘려 스크롤한다(방패·결과 문장이 잘리거나 위 띠에 덮이지 않게). */
-@media (max-height: 800px) and (min-width: 641px) {
-  .large-text .activity-layout .page-content:has(.tracing-p05) { overflow-y: auto; }
-  .large-text .tracing-p05 { min-height: 760px; flex-shrink: 0; }
-}
-@media (max-height: 560px) and (min-width: 641px) {
-  .activity-layout .page-content:has(.tracing-p05) { overflow-y: auto; }
-  .tracing-p05 { min-height: 440px; flex-shrink: 0; }
-}
 
 /* P01 돋보기 탐색: 숨은 보라 빛은 희미하게 깜빡이고, 돋보기가 닿으면 환하게 드러난다. */
 .observation-p01 .obs-site-visual { touch-action: none; cursor: crosshair; }

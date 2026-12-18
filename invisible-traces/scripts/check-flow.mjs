@@ -101,30 +101,40 @@ try {
   }
   await shot('P04'); await next('P05');
 
-  await click('[data-action="source"][data-id="book"]', 'P05 book');
-  await click('[data-action="intervene"][data-id="1.5"]', 'P05 early wash');
-  if ((await save()).completed.includes('P05')) throw new Error('P05 finished after a single wash timing');
-  await click('[data-action="intervene"][data-id="4.5"]', 'P05 late wash');
-  await click('[data-action="conclude"][data-id="early"]', 'P05 conclusion');
+  // 미션 3 카드 놀이(2026-12-18). P05: 습관 카드를 뒤집고 짝꿍인 교실 카드를 누른다. 짝은 content.json 에서 읽는다.
+  const cardData = JSON.parse(fs.readFileSync(new URL('../src/data/content.json', import.meta.url), 'utf8'));
+  await click('[data-action="card-match"][data-id="cough"]', 'P05 scene before flip');
+  if ((await save()).cards.matched.length) throw new Error('P05 matched a classroom card before any habit card was flipped');
+  let wrongDone = false;
+  for (const pair of cardData.p05.pairs) {
+    await click(`[data-action="card-flip"][data-id="${pair.habit}"]`, `P05 flip ${pair.habit}`);
+    if (!wrongDone) {
+      const other = cardData.p05.pairs.find(x => x.id !== pair.id).id;
+      await click(`[data-action="card-match"][data-id="${other}"]`, `P05 wrong ${other}`);
+      if ((await save()).cards.matched.length) throw new Error('P05 accepted a wrong pair');
+      wrongDone = true;
+    }
+    await click(`[data-action="card-match"][data-id="${pair.id}"]`, `P05 match ${pair.id}`);
+    if (!(await save()).cards.matched.includes(pair.id)) throw new Error(`P05 failed to match ${pair.id}`);
+  }
   await shot('P05'); await next('P06');
 
-  for (const lab of ['droplet', 'air', 'saliva']) {
-    await click(`.lab-tabs [data-action="lab"][data-id="${lab}"]`, `P06 tab ${lab}`);
-    // 기침하는 인물, 창문, 개인 접시 그림을 각각 누른다.
-    const picture = `.tracing-device [data-action="lab-set"][data-id="${lab}"]`;
-    if (lab === 'air' && !touch) {
-      // Keyboard activation must work on the same window and preserve focus after the image changes.
-      await page.locator(picture).focus(); await page.keyboard.press('Enter'); steps.push('P06 window Enter'); await page.waitForTimeout(PACE);
-      if (!await page.locator(`${picture}[data-value="0"]`).evaluate(el => el === document.activeElement)) throw new Error('P06 window lost keyboard focus');
-      await page.keyboard.press('Space'); steps.push('P06 window Space'); await page.waitForTimeout(PACE * 2);
-      if ((await save()).labs.values.air !== 0) throw new Error('P06 window could not be closed from the same picture');
+  // P06: 더미를 뒤집고 내 습관 카드를 낸다. 더미를 뒤집기 전과 틀린 카드는 받지 않는다. 마지막 장은 두 장을 내야 끝난다.
+  await click('[data-action="card-play"][data-id="washHands"]', 'P06 play before flip');
+  if ((await save()).cards.played.length) throw new Error('P06 accepted a card before the deck was flipped');
+  for (const [i, round] of cardData.p06.rounds.entries()) {
+    await click('[data-action="deck-flip"]', `P06 flip ${round.id}`);
+    if (i === 0) {
+      const wrong = ['washHands', 'ventilation'].find(h => !round.habits.includes(h));
+      await click(`[data-action="card-play"][data-id="${wrong}"]`, `P06 wrong ${wrong}`);
+      if ((await save()).cards.played.length) throw new Error('P06 accepted a wrong habit card');
     }
-    await click(`${picture}[data-value="1"]`, `P06 ${lab}`);
+    for (const [n, habit] of round.habits.entries()) {
+      await click(`[data-action="card-play"][data-id="${habit}"]`, `P06 ${round.id} ${habit}`);
+      if (n < round.habits.length - 1 && (await save()).completed.includes('P06')) throw new Error('P06 finished before the second card of the last round');
+    }
   }
-  await click('.lab-tabs [data-action="lab"][data-id="water"]', 'P06 tab water');
-  await click('[data-action="water"][data-id="1"]', 'P06 water');
-  await click('.lab-tabs [data-action="lab"][data-id="synthesis"]', 'P06 tab synthesis');
-  for (const id of ['coughEtiquette', 'ventilation']) await click(`[data-action="synthesis"][data-id="${id}"]`, `P06 ${id}`);
+  if (!(await save()).completed.includes('P06')) throw new Error('P06 did not finish after every round');
   await shot('P06'); await next('P07');
 
   await click('[data-action="experiment-action"][data-id="washHands"]', 'P07 wash hands');

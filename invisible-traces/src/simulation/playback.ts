@@ -1,11 +1,9 @@
-import { DATA, SITES } from '../data/game';
+import { SITES } from '../data/game';
 import { nextPlacement, placementKey, type State } from './model';
 
-export type PlaybackKind = 'scan' | 'timeline' | 'lab' | 'comparison' | 'apply';
+export type PlaybackKind = 'scan' | 'comparison' | 'apply';
 export type DemoStep =
   | { type: 'scan'; site: string; record: boolean }
-  | { type: 'contact'; node: number }
-  | { type: 'lab'; lab: string; value: 0 | 1 }
   | { type: 'hand'; zone: string; key: string }
   | { type: 'apply'; key: string };
 
@@ -14,16 +12,11 @@ export const playbackDelay = (speed: number) => 1000 / playbackSpeed(speed);
 
 // Automatic steps demonstrate observations or carry out an already chosen plan.
 // Evidence selection, predictions, explanations and strategy choices stay with the learner.
-export function demonstrationSteps(s: State, kind: PlaybackKind, lab = ''): DemoStep[] {
+export function demonstrationSteps(s: State, kind: PlaybackKind): DemoStep[] {
   if (kind === 'scan') return SITES.flatMap(site => [
     { type: 'scan', site: site.id, record: false } as DemoStep,
     { type: 'scan', site: site.id, record: true } as DemoStep,
   ]);
-  if (kind === 'lab') {
-    if (lab === 'contact') return DATA.p05.nodes.map((_, node) => ({ type: 'contact', node }));
-    if (['droplet', 'air', 'saliva'].includes(lab)) return [{ type: 'lab', lab, value: 0 }, { type: 'lab', lab, value: 1 }];
-    return [];
-  }
   if (kind === 'apply' && s.final.phase === 'apply') {
     const p = nextPlacement(s);
     if (!p) return [];

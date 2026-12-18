@@ -1,15 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DATA } from '../src/data/game';
-import { derive, fixtureFor, fresh, sanitize, tryIntervention } from '../src/simulation/model';
+import { derive, fixtureFor, fresh, sanitize } from '../src/simulation/model';
 import { PLACES, TRACE_NOTICE, traceReason } from '../src/game/school-map';
 import type { View } from '../src/ui/render';
 import { CLUE_RECHECK, clueCheckLabel, nextInstruction, progressLabel } from '../src/ui/learning-guidance';
 import { observationPages } from '../src/ui/stages-observation';
-import { tracingPages, traceResult } from '../src/ui/stages-tracing';
 import { TRANSFER_EMPTY, transferCheck, transferScene } from '../src/ui/transfer-scene';
 
-const view = (): View => ({ site: 'classroom', lab: 'contact', clue: '', effect: '', replacement: '', action: '' } as View);
+const view = (): View => ({ site: 'classroom', card: '', clue: '', effect: '', replacement: '', action: '' } as View);
 const text = (html: string) => html.replace(/<[^>]+>/g, '');
 
 test('단서 5개와 사건 연결 확인을 따로 표시하고, 오답 안내는 답을 알려 주지 않는다', () => {
@@ -38,22 +37,6 @@ test('관계 진행 표시는 최소 목표와 연결한 개수를 구별한다(
   assert.equal(DATA.p03.acceptedBranches.length, 3);
   assert.equal(progressLabel(s), '이은 단서 5개 · 완성한 관계 3가지 · 목표 2가지 이상');
   assert.doesNotMatch(progressLabel(s), /3\s*\/\s*2/);
-});
-
-test('손 씻는 때 비교는 두 번 유지하고, 숫자 옆에 모형 속 흔적임을 쓴다', () => {
-  const s = fixtureFor(3, {}); s.route = 'P05'; s.timeline.source = 'book';
-  tryIntervention(s, 4.5); derive(s);
-  assert.ok(!s.completed.includes('P05'), '한 번만 넣으면 완료되지 않는다');
-  let page = text(tracingPages(s, view()));
-  assert.ok(page.includes(traceResult(6, 5)));
-  assert.match(page, /모형 속 흔적 6곳 → 5곳 \(실제 감염자 수가 아니에요\)/);
-  assert.match(page, /모형 흔적 5곳/);
-  tryIntervention(s, 1.5); derive(s);
-  assert.ok(s.completed.includes('P05'));
-  page = text(tracingPages(s, view()));
-  assert.match(page, /모형 속 흔적 6곳 → 1곳/);
-  // 중간 저장을 다시 읽어도 비교 기록이 그대로다.
-  assert.deepEqual(sanitize(JSON.parse(JSON.stringify(s))).timeline.tried, [4.5, 1.5]);
 });
 
 test('지도 손전등은 방마다 다른 이유를 대고, 감염 확정이 아니라는 모형 안내를 붙인다', () => {

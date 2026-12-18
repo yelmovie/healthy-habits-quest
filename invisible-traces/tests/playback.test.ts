@@ -4,10 +4,8 @@ import { demonstrationSteps, playbackDelay, playbackSpeed } from '../src/simulat
 import { fixtureFor, placementKey } from '../src/simulation/model';
 
 const ready = () => fixtureFor(5, { sound: false, reduced: true, large: false });
-test('automatic demonstrations do not answer water, synthesis, evidence or comparison questions', () => {
+test('automatic demonstrations do not answer evidence or comparison questions', () => {
   const s = ready(), before = structuredClone(s);
-  assert.deepEqual(demonstrationSteps(s, 'lab', 'water'), []);
-  assert.deepEqual(demonstrationSteps(s, 'lab', 'synthesis'), []);
   assert.deepEqual(demonstrationSteps(s, 'comparison'), []);
   assert.equal(demonstrationSteps(s, 'scan').length, 6);
   assert.deepEqual(s, before);
