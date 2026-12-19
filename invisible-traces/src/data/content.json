@@ -204,7 +204,7 @@
       "render": "2d",
       "interaction": "select-evidence",
       "success": "5칸 안에 핵심 단서 5개 확보",
-      "next": "P03",
+      "next": "C01",
       "standards": [
         "4과08-01",
         "4과08-02"
@@ -247,7 +247,7 @@
       "render": "2d",
       "interaction": "link-impact",
       "success": "나·주변·학교 세 영역에 근거 연결",
-      "next": "P05",
+      "next": "C01",
       "standards": [
         "4과08-01"
       ],
@@ -289,7 +289,7 @@
       "render": "2d",
       "interaction": "card-play",
       "success": "처음 보는 교실 상황 네 장에 알맞은 습관 카드 내기",
-      "next": "P07",
+      "next": "C01",
       "standards": [
         "4과08-02"
       ],
@@ -306,7 +306,7 @@
     {
       "id": "P07",
       "stage": "S4",
-      "name": "행동 조건 실험실",
+      "name": "급식실 준비 달리기",
       "render": "2d",
       "interaction": "one-variable",
       "success": "한 행동 선택·예측 후 같은 기준의 A/B 스냅샷 생성",
@@ -327,11 +327,11 @@
     {
       "id": "P08",
       "stage": "S4",
-      "name": "두 개의 하루",
+      "name": "급식실 두 번 달리기",
       "render": "2d",
       "interaction": "synchronized-comparison",
       "success": "변화 지점 1개와 원인·결과 1개 연결",
-      "next": "P09",
+      "next": "C01",
       "standards": [
         "4과08-02"
       ],
@@ -348,7 +348,7 @@
     {
       "id": "P09",
       "stage": "S5",
-      "name": "연결 차단 작전",
+      "name": "운동장 흔적 벽 작전",
       "render": "2d",
       "interaction": "strategy",
       "success": "질문권 3·예산 5 안에서 세 핵심 상황의 대응 계획 완성",
@@ -369,7 +369,7 @@
     {
       "id": "P10",
       "stage": "S5",
-      "name": "나의 계획을 직접 실천",
+      "name": "운동장 실천 달리기",
       "render": "2d",
       "interaction": "apply-plan",
       "success": "P09 행동 적용과 마지막 학교 회복",

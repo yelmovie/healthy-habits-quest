@@ -1,0 +1,105 @@
+// 미션 4·5 달리기 놀이를 키보드로 끝까지 해 보는 봇. check-runner.mjs(세부 점검)와 check-flow.mjs(전체 완주)가 함께 쓴다.
+// 위치는 캔버스의 data-x(주인공 x), data-held(들고 있는 방울), data-air(공중)로 읽는다.
+const METRIC = { washHands: 'hand-object-contact', coughEtiquette: 'uncovered-cough-range', ventilation: 'air-flow-warning', personalItems: 'shared-cup-contact', portionFood: 'shared-food-utensil-contact' };
+
+export function runnerBot(page, save) {
+const x = () => page.evaluate(() => Number(document.querySelector('.runner-canvas')?.dataset.x ?? -1));
+const held = () => page.evaluate(() => document.querySelector('.runner-canvas')?.dataset.held || '');
+const stage = route => page.waitForSelector(`[data-runner="${route}"] canvas[data-x]`);
+/** 오른쪽·왼쪽을 오가며 달리고 주기적으로 뛴다. done()이 참이면 멈춘다. */
+async function roam(done, seconds = 90) {
+  let dir = 'ArrowRight', lastX = -1, still = 0; const end = Date.now() + seconds * 1000;
+  await page.keyboard.down(dir);
+  while (Date.now() < end) {
+    if (await done()) { await page.keyboard.up(dir); return; }
+    await page.keyboard.down(' '); await page.waitForTimeout(260); await page.keyboard.up(' '); await page.waitForTimeout(330);
+    const now = await x(); still = Math.abs(now - lastX) < 4 ? still + 1 : 0; lastX = now;
+    if (still > 2) { await page.keyboard.up(dir); dir = dir === 'ArrowRight' ? 'ArrowLeft' : 'ArrowRight'; await page.keyboard.down(dir); still = 0; }
+  }
+  await page.keyboard.up(dir); throw new Error(`시간 안에 끝내지 못함: ${await x()}`);
+}
+/** 정해 둔 자리에서만 뛰며 target까지 달린다(화면 안에서 매 장면 위치를 읽어 정확히 누른다). back이 있으면 먼저 그 자리까지 돌아간다. */
+const runTo = (target, jumps, back = 0) => page.evaluate(({ target, jumps, back }) => new Promise(done => {
+  const key = (type, k) => dispatchEvent(new KeyboardEvent(type, { key: k, bubbles: true })), left = [...jumps], end = performance.now() + 25000;
+  let going = back ? 'ArrowLeft' : 'ArrowRight', up = 0, lastX = -1, stuck = 0; key('keydown', going);
+  const tick = () => {
+    const x = Number(document.querySelector('.runner-canvas')?.dataset.x ?? 1e9), now = performance.now();
+    if (going === 'ArrowLeft' && x <= back) { key('keyup', going); going = 'ArrowRight'; key('keydown', going); }
+    if (up && now >= up) { key('keyup', ' '); up = 0; }
+    if (going === 'ArrowRight' && left.length && x >= left[0] && !up) { left.shift(); key('keydown', ' '); up = now + 300; }
+    stuck = going === 'ArrowRight' && x === lastX ? stuck + 1 : 0; lastX = x; // 벽에 막혀 더 못 가면 도착으로 본다
+    if (going === 'ArrowRight' && (x >= target || stuck > 30) || now > end) { key('keyup', going); key('keyup', ' '); done(x); } else requestAnimationFrame(tick);
+  };
+  tick();
+}), { target, jumps, back });
+/** 구역 하나: 벽이 사라질 때까지(계획 수가 늘 때까지) 돌아가서 다시 해 본다. */
+async function section(base, jumps, want) {
+  for (let n = 0; n < 5; n++) { await runTo(base + 975, jumps.map(j => base + j), base + 235); await page.waitForTimeout(1600); if ((await save()).strategy.placements.length >= want) return; }
+  throw new Error(`P09: ${want}번째 벽이 안 사라짐 (들고 있던 것: ${await held()})`);
+}
+return { x, held, stage, roam, runTo, section };
+}
+
+/** 터치 조작: 방향 단추를 누르고 있으면 달리고, 놀이 화면을 톡 치거나 점프 단추를 누르면 뛴다. 단추 크기도 함께 돌려준다. */
+export async function touchCheck(page) {
+  const touch = await page.evaluate(async () => {
+  const canvas = document.querySelector('.runner-canvas'), right = document.querySelector('[data-run="right"]'), jump = document.querySelector('[data-run="jump"]');
+  const fire = (el, type) => el.dispatchEvent(new PointerEvent(type, { pointerId: 7, pointerType: 'touch', bubbles: true, cancelable: true, clientX: 600, clientY: 400 }));
+  const wait = ms => new Promise(r => setTimeout(r, ms)), x0 = Number(canvas.dataset.x);
+  fire(right, 'pointerdown'); await wait(400); fire(right, 'pointerup'); const moved = Number(canvas.dataset.x) - x0; await wait(100); const stopped = Number(canvas.dataset.x);
+  await wait(200); const still = Number(canvas.dataset.x) === stopped;
+  fire(canvas, 'pointerdown'); await wait(120); const tapJump = canvas.dataset.air === '1'; fire(canvas, 'pointerup'); await wait(900);
+  fire(jump, 'pointerdown'); await wait(120); const btnJump = canvas.dataset.air === '1'; fire(jump, 'pointerup'); await wait(900);
+  return { moved, still, tapJump, btnJump, sizes: [...document.querySelectorAll('.runner-btn')].map(b => Math.round(Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height))) };
+});
+  return touch;
+}
+
+/** 급식실(미션 4): 준비 달리기 → A·B 달리기 → 비교(틀린 칸 한 번) → 고르기 → 견주기. E4까지 기록한다. note(이름)은 화면마다 불린다. */
+export async function playCafeteria(page, save, note = async () => {}) {
+  const bot = runnerBot(page, save);
+  await bot.stage('P07'); await note('p07-start');
+  await bot.roam(async () => !(await page.locator('.runner-predict').isHidden()));
+  if (!(await save()).experiment.action) throw new Error('P07: 습관이 기록되지 않음');
+  await note('p07-predict'); await page.click('.runner-predict [data-id="fewer"]');
+  await bot.stage('P08'); await note('p08-a');
+  await bot.roam(async () => (await save()).experiment.tick >= 2.5); await note('p08-a-end');
+  await page.waitForFunction(() => document.querySelector('.runner-hud')?.textContent?.includes('B'));
+  await bot.stage('P08'); await bot.roam(async () => (await save()).experiment.tick >= 5); await page.waitForSelector('.run-result'); await note('p08-compare');
+  const action = (await save()).experiment.action;
+  // 일부러 틀린 칸을 먼저 누른다 → 기록되지 않아야 한다 → 맞는 칸
+  await page.waitForTimeout(700); await page.click('.run-row button.run-slot.trace'); const hint = await page.textContent('#toast');
+  if ((await save()).experiment.pinned) throw new Error('P08: 달라지지 않은 칸이 기록됨');
+  await page.waitForTimeout(700); await page.click('.run-row button.run-slot.safe');
+  await page.waitForSelector('[data-action="explain"]'); await page.waitForTimeout(700);
+  await page.click(`[data-action="explain"][data-id="${METRIC[action]}"]`); await page.waitForSelector('[data-action="reflect"]'); await page.waitForTimeout(700); await page.click('[data-action="reflect"][data-id="matched"]');
+  if (!(await save()).evidence.includes('E4')) throw new Error('P08: E4가 기록되지 않음');
+  await note('p08-done');
+  return { action, hint };
+}
+
+/** 운동장 흔적 벽(P09): 빈손·안 맞는 방울로 한 번씩 부딪혀 본 뒤, 세 벽을 알맞은 방울로 없앤다(E5). */
+export async function playFieldPlan(page, save, note = async () => {}) {
+  const bot = runnerBot(page, save);
+  await bot.stage('P09'); await note('p09-start');
+  await bot.runTo(975, []); await page.waitForTimeout(1300); // 걷기만 해서는 방울이 안 잡힌다 → 벽이 방울을 잡으라고 알려 준다
+  const emptyHint = await page.textContent('#toast');
+  if (await bot.held()) throw new Error('P09: 뛰지 않았는데 방울이 잡힘');
+  await bot.runTo(975, [745], 700); await page.waitForTimeout(1500); // 이 장소와 안 맞는 방울을 들고 부딪힌다
+  const wrongHint = await page.textContent('#toast'); await note('p09-wrong-wall');
+  if ((await save()).strategy.placements.length) throw new Error('P09: 안 맞는 방울인데 벽이 사라짐');
+  await bot.section(0, [475], 1); await note('p09-wall-1');
+  await bot.section(1050, [475], 2);
+  await bot.section(2100, [250], 3); await page.waitForTimeout(1200);
+  const s = await save(); if (!s.evidence.includes('E5')) throw new Error(`P09: E5가 기록되지 않음 ${JSON.stringify(s.strategy)}`);
+  await page.waitForSelector('.actionbar [data-action="next"]'); await note('p09-done');
+  return { emptyHint, wrongHint, placements: s.strategy.placements };
+}
+
+/** 운동장 실천 달리기(P10): 트램펄린 → 창문 손잡이, 발판 → 집게·접시, 손 씻기 세 단추. */
+export async function playFieldApply(page, save, note = async () => {}) {
+  const bot = runnerBot(page, save);
+  await bot.stage('P10'); await note('p10-start');
+  for (let n = 0; n < 5 && !(await save()).completed.includes('P10'); n++) { await bot.runTo(2300, [262, 1135], n ? 120 : 0); await page.waitForTimeout(800); }
+  if (!(await save()).completed.includes('P10')) throw new Error(`P10: 실천을 끝내지 못함 ${JSON.stringify((await save()).final)}`);
+}

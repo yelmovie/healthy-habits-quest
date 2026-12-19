@@ -113,12 +113,12 @@ test('직접 실천(P10): 계획 확인 → 장소마다 상황 한 줄, 다 하
   for (const why of Object.values(APPLY_WHY)) assert.doesNotMatch(why, /열어|열면|씻|가리|덜어|덜기|내 컵|따로/);
 });
 
-test('작전 세우기(P09): 행동 카드를 집으면 예상 보기를 접고 「놓기」 단계로 넘어간다', () => {
+test('작전 세우기(P09): 습관 방울을 잡으면 예상 보기를 접고 「벽 없애기」 단계로 넘어간다', () => {
   const s = fresh(), v = viewFresh(); s.route = 'P09';
   assert.match(missionCard(s, v), /predict-bar asking/);
   v.action = 'washHands';
   const html = missionCard(s, v);
   assert.doesNotMatch(html, /predict-bar asking/);
   assert.match(html, /data-phase="1"/);
-  assert.match(html, /놓을 장소/);
+  assert.match(html, /흔적 벽/);
 });

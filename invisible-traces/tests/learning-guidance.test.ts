@@ -50,12 +50,13 @@ test('손 씻기 결과는 접촉 횟수 감소로 설명하지 않는다', () =
   assert.match(comparisonTasks(s), /손에서 물건으로 가는 흔적이 줄었어요/);
 });
 
-test('예측과 비교의 장소를 유지하고 두 하루에 같은 배경을 쓴다', () => {
+test('미션 4는 달리기 놀이 틀을 쓰고, 비교는 A·B 두 줄을 같은 다섯 구간으로 놓는다', () => {
   const s = fresh(); s.route = 'P07';
-  assert.match(strategyPages(s, viewFresh()), /meal-20261110.webp/);
+  assert.match(strategyPages(s, viewFresh()), /data-runner="P07"[\s\S]*runner-predict[\s\S]*data-run="jump"/);
   for (const action of DATA.p07.actionPool) {
     s.experiment.action = action.id;
-    assert.equal((comparisonBoard(s).match(/class="compare-image" src="\/assets\/meal-20261110.webp"/g) ?? []).length, 2);
+    assert.equal((comparisonBoard(s).match(/class="run-row/g) ?? []).length, 2);
+    assert.equal((comparisonBoard(s).match(/class="run-slot /g) ?? []).length, 10);
   }
 });
 

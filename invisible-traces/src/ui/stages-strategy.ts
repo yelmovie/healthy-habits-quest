@@ -1,6 +1,7 @@
 import { labAssets } from '../data/lab-assets';
 import {DATA,SITES,ACTION_ICONS,EFFECTS} from '../data/game';
-import {planCost,planResult,placementKey,nextPlacement,validPlacement,type State} from '../simulation/model';
+import {planCost,nextPlacement,type State} from '../simulation/model';
+import {EVENT_LABELS} from '../game/runner-core';
 import {missStep,HINT_KEYS} from './hint-ladder';
 import {icon} from './icons';
 import {btn,chip,image,note,actionName,playbackControls,windowIllustration,learnerFigure,prop,CREDIT} from './render-parts';
@@ -15,47 +16,46 @@ const ACTION_ART:Record<string,string>={washHands:labAssets.handwashing.src,coug
 const COMPACT_ACTIONS:Record<string,string>={washHands:'손 씻기',ventilation:'환기',portionFood:'덜어 먹기',coughEtiquette:'기침 예절',personalItems:'내 물품'};
 const actionLabel=(id:string,label:string)=>`<span class="action-full">${label}</span><span class="action-compact">${COMPACT_ACTIONS[id]??label}</span>`;
 
-// 급식실 원본 그림에서 창문, 입, 손, 공용 그릇의 위치를 따라간다.
-const CONDITION_TARGETS: Record<string, { x: number; y: number; label: string }> = {
-  ventilation: { x: 39, y: 15, label: '창문' },
-  coughEtiquette: { x: 53, y: 42, label: '입과 코' },
-  washHands: { x: 14, y: 62, label: '손' },
-  portionFood: { x: 54, y: 87, label: '함께 먹는 음식' },
-  personalItems: { x: 86, y: 86, label: '컵' },
-};
-
-function conditionLab(s: State): string {
-  const action = DATA.p07.actionPool.find(a => a.id === s.experiment.action);
-  return `<div class="strategy-activity condition-activity"><div class="condition-workspace ${action?'has-prediction':''}">
-    <section class="condition-study" aria-label="점심시간 그림">
-      <div class="condition-picture"><div class="condition-scene-area">${image('meal-20261110','condition-photo')}
-        ${Object.entries(CONDITION_TARGETS).map(([id, target]) => {
-          const name = actionName(id);
-          const selected = action?.id === id;
-          return `<button type="button" class="condition-target condition-target-${id}" style="--target-x:${target.x}%;--target-y:${target.y}%" data-action="experiment-action" data-id="${id}" aria-label="${target.label}, ${name}" aria-pressed="${selected}">
-            <span class="condition-target-ring" aria-hidden="true">${id === 'personalItems' ? `<img class="condition-cup" src="${labAssets.waterGlass.src}" alt="" draggable="false">` : ''}</span>
-            <span class="condition-target-label">${icon(selected ? 'check' : ACTION_ICONS[id], 16)}${target.label}</span>
-          </button>`;
-        }).join('')}
-      </div></div>
-      <div class="condition-constants">${chip('lock','장소 · 친구 · 시간 · 순서는 같아요')}</div>
-    </section>
-    ${action?`<aside class="prediction-panel" aria-label="내 예상 고르기">
-      <div class="prediction-choices">${[['fewer','줄어들 것 같아요','down'],['same','비슷할 것 같아요','equal'],['unsure','아직 모르겠어요','question']].map(([id,label,mark])=>btn(`<span class="predict-mark" aria-hidden="true">${icon(mark,22)}</span>${label}`,'predict','small',`data-id="${id}"`)).join('')}</div>
-    </aside>`:''}
-  </div></div>`;
+// ── 달리기 놀이(2026-12-19): 미션 4·5는 옆으로 달리며 점프하는 놀이다. 캔버스는 ui/runner.ts가 그리고, 여기서는 틀과 기록 줄만 만든다.
+const EVENT_ACTION:Record<string,string>=Object.fromEntries(DATA.p07.actionPool.map(a=>[a.differenceEvent,a.id]));
+const slotBody=(event:string,note:string)=>`${icon(ACTION_ICONS[EVENT_ACTION[event]],18)}<small>${EVENT_LABELS[event]}</small><em>${note}</em>`;
+/** 달리는 동안 캔버스 위에 뜨는 기록 줄. held: 들고 있는 습관, seen: 이번 달리기에서 지나온 흔적 구간. main.ts가 일이 생길 때마다 다시 그린다. */
+export function runnerHud(s:State,held:string,seen:string[]):string{
+ const chip=(text:string,on:boolean)=>`<span class="run-chip ${on?'on':''}">${text}</span>`;
+ if(s.route==='P07')return chip(s.experiment.action?`바꿀 습관: <b>${actionName(s.experiment.action)}</b>`:'습관 방울 하나를 점프해서 잡아요',!!s.experiment.action);
+ if(s.route==='P08'){
+  const a=DATA.p07.actionPool.find(a=>a.id===s.experiment.action),runB=s.experiment.tick>=2.5;
+  return `${chip(runB?`<b>B</b> ${a?.name}만 바꿈`:'<b>A</b> 기본 하루',runB)}<span class="run-slots">${DATA.p07.events.map(e=>{const safe=runB&&e.id===a?.differenceEvent,on=seen.includes(e.id);return `<i class="run-slot ${on?safe?'safe':'trace':''}">${slotBody(e.id,on?safe?'막음':'흔적':'')}</i>`;}).join('')}</span>`;
+ }
+ if(s.route==='P09'){
+  const cost=planCost(s.strategy.placements);
+  return `<span class="run-chip strategy-energy"><b>${5-cost}<small>/ 5</small></b><span>에너지</span><span class="energy-cells" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i<5-cost?'available':''}"></i>`).join('')}</span></span>${chip(held?`들고 있는 습관: <b>${actionName(held)}</b>`:'벽 앞에서 습관 방울을 잡아요',!!held)}${btn(`${icon('people',18)}현장 질문 <b>${3-s.strategy.asked.length}</b>`,'questions','small')}`;
+ }
+ return chip(`실천 <b>${s.final.applied.length} / ${s.strategy.placements.length}</b>`,true);
 }
+const RUN_LABEL:Record<string,string>={P07:'급식실 준비 달리기. 점프해서 습관 방울 하나를 잡고 출발 깃발까지 가요.',P08:'급식실 달리기. 흔적 구간 다섯 곳을 지나 깃발까지 달려요.',P09:'운동장 작전 달리기. 알맞은 습관 방울을 잡고 흔적 벽에 부딪혀요.',P10:'운동장 실천 달리기. 빛나는 실천 단추를 차례로 밟아요.'};
+function runnerStage(s:State,v:View,overlay=''):string{
+ const pad=(run:string,label:string,mark:string)=>`<button type="button" class="runner-btn" data-run="${run}" aria-label="${label}">${mark}</button>`;
+ return `<div class="strategy-activity runner-activity"><div class="runner-stage" data-runner="${s.route}"><canvas class="runner-canvas" role="img" aria-label="${RUN_LABEL[s.route]}"></canvas>
+  <div class="runner-hud" role="status">${runnerHud(s,v.action,[])}</div><span class="runner-score" aria-label="모은 별">★ <b data-runner-stars>0</b></span>${overlay}
+  <div class="runner-pad"><span>${pad('left','왼쪽으로','◀')}${pad('right','오른쪽으로','▶')}</span>${pad('jump','점프','점프')}</div><p class="runner-keys" aria-hidden="true">← → 이동 · Space 점프</p></div></div>`;
+}
+const PREDICT_CHOICES=[['fewer','줄어들 것 같아요','down'],['same','비슷할 것 같아요','equal'],['unsure','아직 모르겠어요','question']];
+const predictOverlay=()=>`<aside class="runner-predict prediction-panel" hidden aria-label="내 예상 고르기"><b>이 습관 하나만 바꾸면 흔적은?</b><div class="prediction-choices">${PREDICT_CHOICES.map(([id,label,mark])=>btn(`<span class="predict-mark" aria-hidden="true">${icon(mark,22)}</span>${label}`,'predict','small',`data-id="${id}"`)).join('')}</div></aside>`;
+const runDone=(text:string,again='')=>`<div class="strategy-activity run-done"><p>${icon('check',22)} ${text}</p>${again}</div>`;
+/** P08 틀린 칸: 답 칸을 말하지 않고 견줄 곳을 좁혀 준다. */
+export const slotHint=(step:number,name:string)=>step===1?'A 줄과 B 줄을 칸마다 나란히 견줘 봐요.':step===2?`「${name}」와 이어지는 구간은 어디였을까요?`:'B 줄에서 흔적이 묻지 않은 칸을 찾아요.';
 
 export function strategyPages(s:State,v:View):string {
  switch(s.route){
- case 'P07': return conditionLab(s);
+ case 'P07': return s.evidence.includes('E4')?runDone(`바꾼 습관: <b>${actionName(s.experiment.action)}</b>`,btn(`${icon('undo',19)}<span>다른 습관으로 다시 달리기</span>`,'re-experiment','secondary')):runnerStage(s,v,predictOverlay());
  case 'P08': {
   const a=DATA.p07.actionPool.find(a=>a.id===s.experiment.action);
-  if(!a)return note('조건 실험실에서 행동을 먼저 골라주세요.');
-  const after=s.experiment.tick>=DATA.p07.events.find(e=>e.id===a.differenceEvent)!.time;
-  return `<div class="strategy-activity comparison-activity"><div class="comparison-live strategy-comparison-live" data-after="${after}">${comparisonBoard(s)}</div><div class="comparison-control-row">${playbackControls(v,'comparison')}<div class="time-controls strategy-time"><input id="comparison-range" type="range" aria-label="두 하루의 공통 시간" data-range="comparison" min="0" max="5" step="0.1" value="${s.experiment.tick}"></div></div><div class="comparison-tasks strategy-tasks" data-after="${after}">${comparisonTasks(s)}</div></div>`;
+  if(!a)return note('급식실 준비 달리기에서 습관 방울을 먼저 잡아 주세요.');
+  if(s.experiment.tick<5)return runnerStage(s,v);
+  return `<div class="strategy-activity run-result">${comparisonBoard(s)}<div class="comparison-tasks strategy-tasks">${comparisonTasks(s)}</div></div>`;
  }
- case 'P09': return strategyBoard(s,v);
+ case 'P09': return s.evidence.includes('E5')?runDone(s.strategy.placements.map(p=>`${SITES.find(x=>x.id===p.site)?.name}: <b>${actionName(p.actionId)}</b>`).join(' · ')):runnerStage(s,v);
  case 'P10': return finalPage(s,v);
  default:return '';
  }
@@ -84,7 +84,6 @@ const CHANGE_ZONE: Record<string, typeof DIFFERENCE_ZONES[number]['id']> = {
 };
 export const differenceZone = (id: string) => CHANGE_ZONE[id];
 // 세 번 틀리면 A와 똑같은 칸 하나를 빼서 두 칸만 남긴다.
-const ruledOutZone = (id: string) => missStep(HINT_KEYS.zone) >= 3 ? DIFFERENCE_ZONES.map(z => z.id).filter(z => z !== CHANGE_ZONE[id]).at(-1) : '';
 
 // 도식은 연결의 차이를 나타내며, 실제 입자 수·감염 확률을 표현하지 않는다.
 function experimentDrawing(action:string,changed:boolean,after:boolean){
@@ -109,24 +108,13 @@ function experimentDrawing(action:string,changed:boolean,after:boolean){
  return `<svg class="experiment-drawing" viewBox="0 0 420 170" role="img" aria-label="${active?actionName(action)+' 적용 뒤의 연결 모형':'기본 행동의 연결 모형'}"><rect x="12" y="8" width="396" height="154" rx="24" fill="#fffdf8" opacity=".96"/>${drawing}</svg>`;
 }
 
-function compareScene(s:State,changed:boolean){
- const a=DATA.p07.actionPool.find(a=>a.id===s.experiment.action)!;
- const after=s.experiment.tick>=DATA.p07.events.find(e=>e.id===a.differenceEvent)!.time;
- const labels=MODEL_LABELS[a.id];
- const marker=changed&&after
-  ? `<div class="experiment-zones"${s.experiment.pinned?' aria-hidden="true"':' role="group" aria-label="B 그림에서 비교할 영역"'}>${DIFFERENCE_ZONES.map(({id,label}) => s.experiment.pinned
-    ? `<span class="experiment-zone recorded">${id===differenceZone(a.id)?icon('check',24):''}</span>`
-    : id===ruledOutZone(a.id) ? '<span class="experiment-zone ruled-out" aria-hidden="true"></span>'
-    : `<button type="button" class="experiment-zone" data-action="difference" data-id="${id}" aria-label="B 그림 ${label}"><span aria-hidden="true">${icon('search',20)}</span></button>`).join('')}</div>`
-  : '';
- return `<div class="compare-scene experiment-scene ${changed&&after?'calmer':''}">${image('meal-20261110','compare-image')}<div class="experiment-playfield"><div class="experiment-picture">${experimentDrawing(a.id,changed,after)}${marker}</div></div><div class="experiment-object-labels"><span>${labels[0]}</span><span>${labels[1]}</span></div></div>`;
-}
-
+/** 두 번 달린 기록을 나란히 놓는다. 다른 구간은 같고, 바꾼 습관과 이어진 칸 하나만 다르다(모형의 흔적이며 실제 감염 수가 아니다). */
 export function comparisonBoard(s:State){
  const a=DATA.p07.actionPool.find(a=>a.id===s.experiment.action);if(!a)return '';
- const after=s.experiment.tick>=DATA.p07.events.find(e=>e.id===a.differenceEvent)!.time;
- const result=after&&s.experiment.explanation===a.metric?EFFECTS[a.id]:'';
- return `<div class="prediction-record">내 예상: <b>${PREDICTIONS[s.experiment.prediction]??'아직 고르지 않았어요'}</b></div><div class="comparison-board strategy-comparison"><section class="compare-half"><div class="compare-label"><b class="compare-letter">A</b><span>기본 하루</span></div>${compareScene(s,false)}</section><section class="compare-half modified ${s.experiment.pinned?'pinned':''}"><div class="compare-label"><b class="compare-letter">B</b><span>${a.name}</span></div>${compareScene(s,true)}</section></div>${result?`<p class="comparison-outcome">${result}</p>`:''}`;
+ const pinned=!!s.experiment.pinned,result=s.experiment.explanation===a.metric?EFFECTS[a.id]:'';
+ const row=(b:boolean)=>DATA.p07.events.map(e=>{const clean=b&&e.id===a.differenceEvent,body=slotBody(e.id,clean?'흔적 없음':'흔적');
+  return b&&!pinned?`<button type="button" class="run-slot ${clean?'safe':'trace'}" data-action="difference" data-id="${e.id}" aria-label="B ${EVENT_LABELS[e.id]}, ${clean?'흔적 없음':'흔적 묻음'}">${body}</button>`:`<span class="run-slot ${clean?'safe':'trace'} ${clean&&pinned?'recorded':''}">${body}</span>`;}).join('');
+ return `<div class="prediction-record">내 예상: <b>${PREDICTIONS[s.experiment.prediction]??'아직 고르지 않았어요'}</b></div><div class="run-compare"><section class="run-row"><div class="compare-label"><b class="compare-letter">A</b><span>기본 하루 · 모형 흔적 5곳</span></div><div class="run-slots">${row(false)}</div></section><section class="run-row modified ${pinned?'pinned':''}"><div class="compare-label"><b class="compare-letter">B</b><span>${a.name}만 바꿈 · 모형 흔적 4곳</span></div><div class="run-slots"${pinned?'':' role="group" aria-label="B 줄에서 달라진 칸 고르기"'}>${row(true)}</div></section></div>${result?`<p class="comparison-outcome">${result}</p>`:''}`;
 }
 
 const PREDICTIONS:Record<string,string>={fewer:'줄어들 것 같아요',same:'비슷할 것 같아요',unsure:'아직 모르겠어요'};
@@ -146,29 +134,6 @@ export function comparisonTasks(s:State){
 
 const SCENE_HINTS:Record<string,string>={classroom:'교실 그림에서 기침하는 친구와 닫힌 창문을 살펴봐요.',cafeteria:'자기 숟가락이 함께 먹는 음식에 닿는지 살펴봐요.',gym:'공을 만진 뒤 음식을 먹기 전의 손을 떠올려요.'};
 export const strategySceneHint=(site:string)=>SCENE_HINTS[site]??'그 장소에서 흔적이 이어지는 장면을 다시 살펴봐요.';
-
-function strategyBoard(s:State,v:View){
- const result=planResult(s.strategy.placements),cost=planCost(s.strategy.placements);
- const activeSite=SITES.find(x=>x.id===v.focus)?.id??SITES[0].id;
- // 3번째 힌트: 고른 카드를 놓을 수 없는 장소 하나만 흐리게 지운다(놓을 수 있는 곳은 빛내지 않는다).
- const ruledOut=v.action&&missStep(HINT_KEYS.site(v.action))>=3?SITES.filter(x=>!validPlacement({actionId:v.action,site:x.id})).at(-1)?.id??'':'';
- return `<div class="strategy-activity strategy-planning"><div class="strategy-toolbar"><div class="strategy-energy"><b>${5-cost}<small>/ 5</small></b><span>에너지</span><span class="energy-cells" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i class="${i<5-cost?'available':''}"></i>`).join('')}</span></div>${btn(`${icon('people',20)}현장 질문 <b>${3-s.strategy.asked.length}</b>`,'questions','small')}</div>
- <div class="strategy-place-tabs" aria-label="살펴볼 장소">${SITES.map(x=>btn(x.name,'focus',activeSite===x.id?'small selected':'small',`data-id="${x.id}" aria-pressed="${activeSite===x.id}"`)).join('')}</div>
- <div class="strategy-zones">${SITES.map(x=>{
-  const placed=s.strategy.placements.filter(p=>p.site===x.id);
-  const resolved=s.strategy.simulated&&result.resolved.includes(x.id);
-  return `<section class="strategy-zone-card ${x.id===activeSite?'focused':''}">
-    <button class="strategy-zone ${s.strategy.simulated?(resolved?'resolved':'remaining'):''} ${v.action?'placement-ready':''} ${x.id===ruledOut?'obs-ruled-out':''}" ${x.id===ruledOut?'disabled':''} data-action="place" data-id="${x.id}" data-drop="strategy">
-      <span class="strategy-zone-picture">${image(PLAN_SCENES[x.id]??x.image)}<span aria-hidden="true">${icon(v.action?'hand':x.icon,23)}</span></span>
-      <span class="strategy-zone-title"><strong>${x.name}</strong>${s.strategy.simulated?icon(resolved?'check':'search',21):''}</span>
-    </button>
-    <div class="strategy-placement-tags">${placed.map(p=>btn(`${icon(ACTION_ICONS[p.actionId],17)}<span>${actionName(p.actionId)}</span>${icon('close',15)}`,'remove-placement','tiny',`data-id="${placementKey(p)}" aria-label="${x.name} ${actionName(p.actionId)} 배치 취소"`)).join('')}</div>
-  </section>`;
- }).join('')}</div>
- <div class="strategy-actions">${DATA.p09.actions.map(a=>`<button class="action-card ${v.action===a.id?'selected':''} ${a.cost>5-cost&&v.action!==a.id?'over-budget':''}" data-action="strategy-action" data-id="${a.id}" draggable="true" data-drag="strategy" aria-pressed="${v.action===a.id}" aria-label="${a.label}, 에너지 ${a.cost}">
-   <img class="strategy-action-art" src="${ACTION_ART[a.id]}" alt="" draggable="false"><b>${actionLabel(a.id,a.label)}</b><small>${icon('bolt',16)}${a.cost}</small>
- </button>`).join('')}</div></div>`;
-}
 
 function finalWindow(open: boolean, key: string): string {
  return `<button type="button" class="window-demo illustrated-window final-window ${open?'open':''}" data-action="apply" data-gesture="final-window" data-id="${key}" aria-label="${open?'열린 창문':'창문 열기'}" ${open?'disabled':''}>
@@ -200,16 +165,7 @@ function finalPage(s:State,v:View){
   return `<div class="ending strategy-ending">${image('restored','ending-background')}<div class="ending-card"><h2>우리의 발견이 학교를 바꿨어요.</h2><p class="ending-share"><b>오늘의 약속</b><span>나는 ______할 때 ______할 거야.</span></p><div class="ending-actions">${btn(`${icon('file',20)} 조사 인증서`,'certificate','primary next-target')}${btn(`${icon('play',20)} 파이널 영상`,'film','text','data-id="outro"')}</div></div></div>`;
  }
  if(s.final.phase==='report')return `<div class="strategy-activity strategy-report"><div class="final-plan-cards">${s.strategy.placements.map((p,i)=>`<section class="final-plan-card"><div class="final-plan-picture">${image(SITES.find(x=>x.id===p.site)?.image??'classroom')}${experimentDrawing(p.actionId,true,true)}</div><div class="final-plan-caption"><b>${i+1}</b><span><small class="final-plan-place">${SITES.find(x=>x.id===p.site)?.name}</small><strong>${actionName(p.actionId)}</strong></span></div></section>`).join('')}</div>${btn(`직접 실천하기 ${icon('arrow',22)}`,'begin-apply','primary next-target')}</div>`;
- const p=nextPlacement(s);if(!p)return '';const key=placementKey(p),done=v.demoStep>0,site=SITES.find(x=>x.id===p.site);
- // 실천할 장소의 문제 장면을 옆에 두고(왜 하는지), 오른쪽에서 직접 해 본다. 손 씻기는 세 칸이 넓어서, 개인 물품은 컵이 나오는 장면 그림이 없어서 한 줄로만 알려 준다.
- const scene=['washHands','personalItems'].includes(p.actionId)?'':`<figure class="apply-scene">${image(PLAN_SCENES[p.site]??site?.image??'classroom','',`${site?.name} 장면`)}</figure>`;
- let device='';
- if(p.actionId==='ventilation')device=finalWindow(done,key);
- else if(p.actionId==='washHands')device=`<div class="handwashing-workspace wash-steps"><div class="hand-zones">${[['palm','손바닥'],['back','손등'],['fingers','손가락 사이']].map(([id,label],i)=>`<button data-action="hand-zone" data-id="${id}" data-key="${key}" class="hand-zone ${s.final.hands.includes(id)?'done':'next-target'}"><span class="hand-zone-number">${s.final.hands.includes(id)?icon('check',18):i+1}</span>${image(['wash-palm-20261116','wash-back-20261116','wash-fingers-20261116'][i],'hand-zone-art')}<b>${label}</b><span class="rub-meter" aria-hidden="true"></span></button>`).join('')}</div>${realHandwashingGuide()}</div>`;
- else if(p.actionId==='coughEtiquette')device=`<button type="button" class="apply-cough ${done?'is-covered':'next-target'}" data-action="apply" data-id="${key}" aria-label="${done?'옷소매로 입과 코를 가렸어요':'옷소매로 입과 코 가리기'}" ${done?'disabled':''}>${learnerFigure(done,true)}<img class="apply-spray" src="${labAssets.spray.src}" alt="" draggable="false"><b>${done?'옷소매로 가렸어요!':'기침이 나와요'}</b></button>`;
- else if(p.actionId==='personalItems')device=`<div class="serving-demo final-serving"><div class="shared-bowl"><img class="final-food-illustration" src="${labAssets.waterGlass.src}" alt="여럿이 함께 쓰던 컵" draggable="false"><b>함께 쓰던 컵</b></div><span class="final-serving-direction">${icon('arrow',40)}</span><button class="personal-plate ${done?'filled':'next-target'}" data-action="apply" data-id="${key}" ${done?'disabled':''}>${prop('bottle','final-food-illustration')}<b>${done?'내 물병을 써요!':'내 물병'}</b></button></div>`;
- else device=`<div class="serving-demo final-serving"><div class="shared-bowl" draggable="true" data-drag="final-serve" data-id="${key}">${image('serving-bowl-20261112','final-food-illustration','함께 먹는 음식과 덜기 도구')}<b>함께 먹는 음식과 덜기 도구</b></div><span class="final-serving-direction">${icon('arrow',40)}</span><button class="personal-plate ${done?'filled':'next-target'}" data-action="apply" data-id="${key}" data-drop="final-serve" ${done?'disabled':''}>${done?image('personal-plate-20261112','final-food-illustration','내 접시에 덜어 담은 음식'):prop('plate','final-food-illustration')}<b>${done?'내 접시에 덜었어요!':'내 접시'}</b></button></div>`;
- return `<div class="strategy-activity strategy-apply ${scene?'has-scene':''}"><div class="apply-heading"><h2>${site?.name} · ${actionName(p.actionId)}</h2></div><div class="apply-stage">${scene}<div class="apply-device">${device}</div></div></div>`;
+ return nextPlacement(s)?runnerStage(s,v):'';
 }
 
 function realHandwashingGuide(){

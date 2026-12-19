@@ -49,18 +49,16 @@ test('잘못 놓은 행동은 기존 계획을 보존하고 대상 장면의 단
  assert.match(strategySceneHint('gym'),/음식을 먹기 전의 손/);assert.doesNotMatch(strategySceneHint('gym'),/손 씻기|환기|덜어 먹기/);
 });
 
-test('비교 장면은 누르기 전 세 영역을 같은 모양과 위치 이름으로 표시한다', () => {
+test('두 달리기 비교: 누르기 전 B 줄 다섯 칸이 모두 같은 단추이고, 바꾼 습관과 이어진 칸 하나만 흔적이 없다', () => {
  const s=fixtureFor(4,{});s.route='P08';s.experiment.tick=5;
  for (const action of DATA.p07.actionPool) {
   s.experiment.action=action.id;s.experiment.pinned='';
   const html=comparisonBoard(s);
-  assert.deepEqual([...html.matchAll(/class="experiment-zone" data-action="difference" data-id="([^"]+)"/g)].map(m=>m[1]), ['left','center','right']);
-  assert.doesNotMatch(html,/experiment-zone recorded/);
-  if(action.id==='washHands'){
-   assert.match(html,/hand-palm-20261112\.webp/);
-   assert.match(html,/handwashing-20261112\.webp/);
-   assert.doesNotMatch(html,/m191 110 12 12 25-29/);
-  }
+  assert.deepEqual([...html.matchAll(/<button type="button" class="run-slot (\w+)" data-action="difference" data-id="([^"]+)"/g)].map(m=>m[2]), DATA.p07.events.map(e=>e.id));
+  assert.equal((html.match(/<button type="button" class="run-slot safe"/g)??[]).length,1);
+  assert.match(html,new RegExp(`class="run-slot safe" data-action="difference" data-id="${action.differenceEvent}"`));
+  assert.doesNotMatch(html,/recorded/);
+  s.experiment.pinned=action.differenceEvent;assert.doesNotMatch(comparisonBoard(s),/data-action="difference"/);
   assert.ok(['left','center','right'].includes(differenceZone(action.id)));
  }
 });

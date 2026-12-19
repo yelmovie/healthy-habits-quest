@@ -26,14 +26,14 @@ export function pageStep(s: State, v: View): [string[], number, string] | null {
     case 'P04': return [['예상', '잇기'], done ? 2 : ask ? 0 : 1, ask ? q : '누구의 생활에 영향을 줄까요?'];
     case 'P05': return [['뒤집기', '짝 찾기'], done ? 2 : v.card ? 1 : 0, CARD_PROBLEMS.P05];
     case 'P06': return [['뒤집기', '카드 내기'], done ? 2 : v.card === cardRound(s)?.id ? 1 : 0, CARD_PROBLEMS.P06];
-    case 'P07': return [['고르기', '예상'], done ? 2 : s.experiment.action ? 1 : 0, s.experiment.action ? '흔적이 어떻게 달라질까요?' : '행동 하나만 바꾸면 흔적이 달라질까요?'];
+    case 'P07': return [['잡기', '예상'], done ? 2 : s.experiment.action ? 1 : 0, s.experiment.action ? '흔적이 어떻게 달라질까요?' : '행동 하나만 바꾸면 흔적이 달라질까요?'];
     case 'P08': {
       // 단계는 learning-guidance.ts의 nextInstruction과 같은 순서로 가른다.
-      const a = DATA.p07.actionPool.find(x => x.id === s.experiment.action), time = DATA.p07.events.find(e => e.id === a?.differenceEvent)?.time ?? Infinity;
-      const at = done ? 4 : s.experiment.tick < time ? 0 : !s.experiment.pinned ? 1 : s.experiment.explanation !== a?.metric ? 2 : 3;
-      return [['보기', '찾기', '고르기', '비교'], at, at < 2 ? '두 하루는 어디가 다를까요?' : at === 2 ? '무엇이 달라졌나요?' : '예상과 같았나요?'];
+      const a = DATA.p07.actionPool.find(x => x.id === s.experiment.action), x = s.experiment;
+      const at = done ? 5 : x.tick < 2.5 ? 0 : x.tick < 5 ? 1 : !x.pinned ? 2 : x.explanation !== a?.metric ? 3 : 4;
+      return [['A 달리기', 'B 달리기', '찾기', '고르기', '비교'], at, at < 3 ? '두 달리기는 어디가 다를까요?' : at === 3 ? '무엇이 달라졌나요?' : '예상과 같았나요?'];
     }
-    case 'P09': return [['예상', '놓기', '실행'], done ? 3 : ask ? 0 : s.strategy.placements.length && !v.action && !s.strategy.simulated ? 2 : 1, ask ? q : '세 장소에 어떤 행동이 필요할까요?'];
+    case 'P09': return [['예상', '벽 없애기'], done ? 2 : ask ? 0 : 1, ask ? q : '세 장소에 어떤 행동이 필요할까요?'];
     case 'P10': {
       if (s.final.phase === 'report') return [['확인', '실천'], 0, '내가 설계한 계획을 실천해요'];
       const p = nextPlacement(s);

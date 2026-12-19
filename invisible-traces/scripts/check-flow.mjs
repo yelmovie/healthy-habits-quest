@@ -5,6 +5,7 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 import { openGate, PACE } from './gate-helper.mjs';
+import { playCafeteria, playFieldPlan, playFieldApply } from './runner-helper.mjs';
 
 const out = path.resolve(process.env.OUT || '../.tmp/flow-check');
 fs.mkdirSync(out, { recursive: true });
@@ -40,7 +41,11 @@ async function reveal(target, ...tabs) { if (await visible(target)) return; for 
 const shot = name => page.screenshot({ path: path.join(out, `${width}x${height}-${name}.png`) });
 async function next(route) {
   await page.locator('.actionbar [data-action="next"]:not([disabled])').click();
-  await page.locator(`.activity-layout[data-page="${route}"]`).waitFor();
+  // 미션의 마지막 화면이면 지도로 돌아간다(악당이 미션마다 하나씩 나오는 곳). 지도의 다음 미션 단추로 이어 간다.
+  const target = page.locator(`.activity-layout[data-page="${route}"]`), cue = page.locator('.map-next-cue');
+  await target.or(cue).first().waitFor();
+  if (await cue.isVisible()) { await page.waitForTimeout(1500); await click('.map-next-cue', 'map next mission'); }
+  await target.waitFor({ timeout: 20000 });
   steps.push(`→ ${route}`);
 }
 let failed = '';
@@ -137,33 +142,13 @@ try {
   if (!(await save()).completed.includes('P06')) throw new Error('P06 did not finish after every round');
   await shot('P06'); await next('P07');
 
-  await click('[data-action="experiment-action"][data-id="washHands"]', 'P07 wash hands');
-  await click('[data-action="predict"][data-id="fewer"]', 'P07 predict');
-  await page.locator('.activity-layout[data-page="P08"]').waitFor();
-  const difference = '.experiment-picture [data-action="difference"][data-id="left"]';
-  if (await openGate(page, touch)) steps.push('P08 시간 막대 직접 움직이기');
-  await page.locator(difference).waitFor({ timeout: 20000 });
-  await click('.experiment-picture [data-action="difference"][data-id="right"]', 'P08 compare an unchanged area');
-  if ((await save()).experiment.pinned) throw new Error('P08 accepted a different area');
-  await click(difference, 'P08 mark the hand in picture B');
-  await click('[data-action="explain"][data-id="hand-object-contact"]', 'P08 explain');
-  await click('[data-action="reflect"][data-id="matched"]', 'P08 reflect without grading');
+  // 미션 4·5는 달리기 놀이(2026-12-19): 봇이 키보드로 실제로 달려서 끝낸다(runner-helper.mjs).
+  await playCafeteria(page, save); steps.push('P07·P08 급식실 달리기');
   await shot('P08'); await next('P09');
-
-  for (const [action, site] of [['ventilation', 'classroom'], ['portionFood', 'cafeteria'], ['washHands', 'gym']]) {
-    await click(`[data-action="strategy-action"][data-id="${action}"]`, `P09 ${action}`);
-    await reveal(`[data-action="place"][data-id="${site}"]`, `.strategy-place-tabs [data-action="focus"][data-id="${site}"]`);
-    await click(`[data-action="place"][data-id="${site}"]`, `P09 → ${site}`);
-  }
-  await click('[data-action="simulate"]', 'P09 simulate');
+  await playFieldPlan(page, save); steps.push('P09 운동장 흔적 벽');
   await shot('P09'); await next('P10');
-
-  await click('.strategy-apply [data-action="apply"]', 'P10 window');
-  await page.waitForTimeout(1500);
-  await click('.final-serving .personal-plate', 'P10 plate');
-  await page.waitForTimeout(1500);
-  for (const zone of ['palm', 'back', 'fingers']) for (let i = 0; i < 3; i++) await click(`[data-action="hand-zone"][data-id="${zone}"]`, `P10 ${zone}`);
-  await page.locator('.ending-card').waitFor({ timeout: 5000 });
+  await playFieldApply(page, save); steps.push('P10 운동장 실천 달리기');
+  await page.locator('.ending-card').waitFor({ timeout: 8000 });
   await shot('P10-ending');
   await click('.story-film-certificate', 'certificate from finale');
   await page.locator('.strategy-ending.certificate').waitFor();

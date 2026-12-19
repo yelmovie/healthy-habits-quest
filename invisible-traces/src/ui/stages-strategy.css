@@ -450,3 +450,52 @@
 }
 .apply-guide { margin: 0; font-weight: 700; color: var(--ink); text-align: center; }
 @media screen { .activity-layout .page-content:has(> .condition-activity) { overflow-y: auto; } }
+
+/* ── 달리기 놀이(2026-12-19): 미션 4·5. 캔버스가 남은 높이를 다 쓰고, 기록 줄과 조작 단추가 그 위에 뜬다. */
+.runner-activity { display: flex; }
+.runner-stage { position: relative; flex: 1 1 0; min-height: 220px; overflow: hidden; border-radius: var(--radius); border: 3px solid #2a2540; background: #f3ead8; touch-action: none; user-select: none; -webkit-user-select: none; }
+.runner-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.runner-hud { position: absolute; top: .5rem; left: .5rem; right: 5.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; pointer-events: none; }
+.runner-hud .btn { pointer-events: auto; }
+.run-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .65rem; border: 2px solid #2a2540; border-radius: 999px; background: #fffdf8; font-weight: 700; font-size: .92rem; }
+.run-chip.on { background: #dff8f3; }
+.run-chip.strategy-energy b { font-size: 1.05rem; }
+.runner-score { position: absolute; top: .5rem; right: .5rem; padding: .3rem .7rem; border: 2px solid #2a2540; border-radius: 999px; background: #fff3c4; font-weight: 800; color: #6a4a00; }
+.run-slots { display: flex; gap: .3rem; }
+.run-slot { display: grid; justify-items: center; align-content: center; gap: .1rem; min-width: 3.6rem; padding: .25rem .35rem; border: 2px solid #2a2540; border-radius: .6rem; background: #fffdf8; font-style: normal; color: #2a2540; }
+.run-slot small { font-size: .68rem; font-weight: 700; white-space: nowrap; }
+.run-slot em { min-height: 1em; font-style: normal; font-size: .68rem; font-weight: 800; }
+.run-slot.trace { background: #efe6ff; } .run-slot.trace em { color: #5b3fc4; }
+.run-slot.safe { background: #dff8f3; } .run-slot.safe em { color: #0b7a74; }
+.runner-pad { position: absolute; left: .6rem; right: .6rem; bottom: .6rem; display: flex; justify-content: space-between; align-items: end; pointer-events: none; }
+.runner-pad > span { display: flex; gap: .5rem; }
+.runner-pad .runner-btn { pointer-events: auto; min-width: 4.8rem; height: 4.4rem; padding: 0 .9rem; border: 3px solid #2a2540; border-radius: 1.1rem; background: rgba(255,253,248,.86); font: inherit; font-size: 1.35rem; font-weight: 800; color: #2a2540; box-shadow: 0 4px 0 #2a2540; touch-action: none; }
+.runner-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #2a2540; background: #ffd447; }
+.runner-pad .runner-btn[data-run="jump"] { min-width: 7rem; background: rgba(255,212,71,.92); }
+.runner-keys { position: absolute; left: 50%; bottom: .7rem; transform: translateX(-50%); margin: 0; padding: .15rem .6rem; border-radius: 999px; background: rgba(42,37,64,.7); color: #fff; font-size: .78rem; pointer-events: none; }
+@media (pointer: coarse) { .runner-keys { display: none; } }
+.runner-predict { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%,-50%); width: min(92%, 34rem); display: grid; gap: .6rem; padding: 1rem; border: 3px solid #2a2540; border-radius: 1rem; background: #fffdf8; text-align: center; box-shadow: 0 8px 0 rgba(42,37,64,.25); }
+.runner-predict[hidden] { display: none; }
+.runner-predict .prediction-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.run-result { display: flex; flex-direction: column; justify-content: center; gap: .7rem; overflow: auto; }
+.run-result > * { flex: none; } /* 낮은 화면에서 줄이 눌려 서로 겹치지 않게: 모자라면 스크롤 */
+.run-compare { display: grid; gap: .6rem; }
+.run-row { display: grid; gap: .35rem; padding: .6rem; border-radius: var(--radius); background: var(--surface); }
+.run-row .run-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4rem; }
+.run-row .run-slot { min-width: 0; min-height: 4.4rem; font: inherit; }
+.run-row .run-slot small { font-size: .82rem; white-space: normal; text-align: center; } .run-row .run-slot em { font-size: .8rem; }
+.run-row button.run-slot { cursor: pointer; box-shadow: 0 3px 0 #2a2540; }
+.run-row .run-slot.recorded { outline: 4px solid #0b7a74; }
+.run-done { display: grid; place-content: center; justify-items: center; gap: .8rem; text-align: center; font-size: 1.1rem; }
+/* 낮은 가로 화면(폰 가로): 비교 두 줄과 고르기가 한 화면에 들어오게 줄이고, 조작 단추는 화면을 덜 가리게 한다. */
+@media (max-height: 520px) {
+  .run-result { gap: .3rem; justify-content: flex-start; }
+  .run-result .prediction-record { margin: 0; padding-block: .15rem; }
+  .run-result .strategy-tasks > .btn { min-height: 40px; padding-block: .2rem; }
+  .run-compare { gap: .3rem; }
+  .run-row { padding: .3rem .5rem; gap: .2rem; }
+  .run-row .run-slot { min-height: 2.6rem; padding: .1rem .25rem; }
+  .run-row .run-slot svg { display: none; }
+  .runner-pad .runner-btn { height: 3.6rem; }
+  .runner-hud { top: .3rem; } .runner-score { top: .3rem; }
+}

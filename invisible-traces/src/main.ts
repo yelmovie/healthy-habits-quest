@@ -20,14 +20,18 @@ import {setStageBackdrop,bindImageRetry} from './ui/page-chrome';
 import {installHistory} from './history-nav';
 import {createMapMount} from './map-mount';
 import {RELATION_SEEN,APPLY_SEEN,P02_DONE,SEALED_NOTE,planDoneText} from './data/feedback-lines';
+import {actionName} from './ui/render-parts';
 import {nudgeHit,clickSuppressed,addRub,clearRub,installRub,installDragDrop,installSwipe} from './ui/pointer-input';
 import {readSave,writeSave,resetSave,saveError} from './state/storage';
 import {icon} from './ui/icons';
 import {header,home,map,shell,pageContent,records,viewFresh,soundOn,type View} from './ui/render';
 import {scanAt,placeSignals} from './ui/stages-observation';
-import {differenceZone,strategySceneHint} from './ui/stages-strategy';
+import {strategySceneHint,runnerHud,slotHint} from './ui/stages-strategy';
+import {mountRunner,type RunnerHandle} from './ui/runner';
+import {levelFor,type Ev} from './game/runner-core';
+import {missionCard} from './ui/mission-card';
 import {transferScene,transferCheck,TRANSFER_EMPTY,type TransferPick} from './ui/transfer-scene';
-import {setMissListener,miss,clearMisses,HINT_KEYS,scanHint,cluesHint as cluesLadder,relationHint,impactHint,pairHint,playHint,zoneHint,explainHint,siteHint,planHint} from './ui/hint-ladder';
+import {setMissListener,miss,clearMisses,HINT_KEYS,scanHint,cluesHint as cluesLadder,relationHint,impactHint,pairHint,playHint,explainHint,siteHint,planHint,wallHint} from './ui/hint-ladder';
 import {rewardSlotsHtml,bindRewardSound} from './reward-card-set';
 const root=document.querySelector<HTMLDivElement>('#app')!,modalRoot=document.querySelector<HTMLDivElement>('#modal-root')!,toastRoot=document.querySelector<HTMLDivElement>('#toast')!;
 const loaded=readSave();let state=loaded.state,protectedSave=!!loaded.error;let archive:State|null=null;let view:View=viewFresh();let epoch=0;let travelRequest=0,travellingStage=0;let toastTimer:ReturnType<typeof setTimeout>|null=null;let focusBefore:HTMLElement|null=null;let saveWarning=false;
@@ -89,7 +93,7 @@ function render(keepTimer=false){
  const focus=activityFocus(state,view);
  const oldActivity=root.querySelector<HTMLElement>('.activity-layout');
  const scrollTop=oldActivity?.dataset.page===state.route&&state.route!=='P10'?oldActivity.querySelector<HTMLElement>('.page-content')?.scrollTop:0;
- disposeNpc?.();if(!keepTimer){stop();playback.reset();}epoch++;travelRequest++;travellingStage=0;mapView.destroy();document.body.classList.toggle('reduced',state.settings.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches);document.body.classList.toggle('large-text',state.settings.large);document.body.classList.toggle('on-map',state.route==='C01');document.body.classList.toggle('on-home',state.route==='C00');document.body.classList.toggle('on-activity',state.route.startsWith('P'));
+ runner?.destroy();runner=null;disposeNpc?.();if(!keepTimer){stop();playback.reset();}epoch++;travelRequest++;travellingStage=0;mapView.destroy();document.body.classList.toggle('reduced',state.settings.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches);document.body.classList.toggle('large-text',state.settings.large);document.body.classList.toggle('on-map',state.route==='C01');document.body.classList.toggle('on-home',state.route==='C00');document.body.classList.toggle('on-activity',state.route.startsWith('P'));
  music.scene(state.route==='P10'&&['restored','ending','certificate'].includes(state.final.phase)?'final':'main');music.focus(state.route.startsWith('P'));
  setStageBackdrop(state.route);
  if(state.route==='P07'&&!state.experiment.baselineSeen){state.experiment.baselineSeen=true;persist();}
@@ -105,12 +109,59 @@ function render(keepTimer=false){
  const certificate=root.querySelector<HTMLElement>('[data-cert-paper]');if(certificate)mountCertificateWax(certificate,{label:'학교 조사\n탐구 인증',art:import.meta.env.BASE_URL+'assets/ui/certificate-wax-seal-20261123.webp',reduced:state.settings.reduced,onImpact:()=>void researchAudio.play('hit2',true)});
  if(protectedSave||saveWarning){const warning=document.createElement('div');warning.className='storage-warning';warning.setAttribute('role','status');warning.textContent=saveError()??'현재 탐구는 임시 상태예요. 창을 닫기 전에 연구 기록을 확인해 주세요.';root.prepend(warning);}
  if(state.route==='C01'){void mapView.mount();mountWindowRestoration(root.querySelector('.map-abilities')!,state,persist,()=>sound('success'));}
+ mountRun();
  bindImageRetry(root);
 }
+// ── 달리기 놀이(미션 4·5): 캔버스가 알려 준 일을 학습 기록으로 옮긴다. 달리는 중에는 화면을 다시 그리지 않고 기록 줄만 고친다.
+let runner:RunnerHandle|null=null,runSeen:string[]=[];
+const reducedMotion=()=>state.settings.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches;
+function mountRun(){const host=root.querySelector<HTMLElement>('[data-runner]'),level=host&&levelFor(state);if(!host||!level)return;runSeen=[];
+ runner=mountRunner(host,level,{held:state.route==='P07'?state.experiment.action:view.action,reduced:reducedMotion(),paused:()=>root.inert||document.hidden||!!host.querySelector('.runner-predict:not([hidden])'),onEvent:runEvent});}
+function paintRun(){const hud=root.querySelector('.runner-hud');if(hud)hud.innerHTML=runnerHud(state,view.action,runSeen);const card=root.querySelector('.mission-card');if(card)card.outerHTML=missionCard(state,view);}
+// 한 판이 끝난 뒤 다음 화면은 연출이 보이도록 조금 뒤에 그린다(그 사이 화면이 바뀌었으면 그리지 않는다).
+function afterRun(fn:()=>void,ms=900){const now=epoch;setTimeout(()=>{if(now===epoch)fn();},ms);}
+function runEvent(ev:Ev){
+ if(ev.type==='star'||ev.type==='soap'){sound('pick');return;}
+ if(ev.type==='bump'){sound('miss');return;}
+ if(ev.type==='stomp'){sound('place');return;}
+ if(ev.type==='jump'||ev.type==='land'||ev.type==='spring')return;
+ const x=state.experiment,action=DATA.p07.actionPool.find(a=>a.id===x.action);
+ switch(state.route){
+ case 'P07':
+  if(ev.type==='item'){sound('place');update(s=>{s.experiment={...s.experiment,action:ev.id,prediction:'',tick:0,pinned:'',explanation:'',reflection:''};},false);paintRun();notify(`「${actionName(ev.id)}」 하나만 바꿔 볼게요. 출발 깃발로 달려가요.`);}
+  if(ev.type==='wall')notify('먼저 습관 방울 하나를 점프해서 잡아요.');
+  if(ev.type==='goal'){sound('reveal');const ask=root.querySelector<HTMLElement>('.runner-predict');if(ask){ask.hidden=false;ask.querySelector('button')?.focus();}}
+  return;
+ case 'P08':
+  if(ev.type==='zone'){runSeen.push(ev.id);const safe=x.tick>=2.5&&ev.id===action?.differenceEvent;sound(safe?'reveal':'scan');paintRun();if(safe)notify(`「${action!.name}」 덕분에 여기서는 흔적이 묻지 않았어요.`,'success');}
+  if(ev.type==='goal'){const first=x.tick<2.5;update(s=>{s.experiment.tick=first?2.5:5;},false);sound('success');afterRun(()=>{render();if(first)notify(`이번에는 「${action?.name}」만 바꾸고 같은 길을 달려요.`);});}
+  return;
+ case 'P09':
+  if(ev.type==='item'){view.action=ev.id;sound('pick');paintRun();}
+  if(ev.type==='wall'){if(!view.action){notify('벽 앞에서 습관 방울을 점프해서 잡아요.');return;}breakWall(view.action,ev.id);}
+  return;
+ case 'P10':
+  if(ev.type==='pad')sound('water');
+  if(ev.type==='station'){const id=ev.id.split(':')[1];update(s=>{applyPlacement(s,ev.id);},false);paintRun();notify(APPLY_SEEN[id]??'계획을 직접 실천했어요.','success');if(state.completed.includes('P10'))afterRun(render,1100);}
+  return;
+ }}
+// 흔적 벽: 그 장소의 흔적을 끊는 습관(필수 또는 대신 인정하는 습관)일 때만 벽이 사라지고 계획에 적힌다.
+function breakWall(actionId:string,site:string){
+ const need=DATA.p09.requiredActions as Record<string,string[]>,alt=DATA.p09.alternativeActions as Record<string,string[]>;
+ if(![...(need[site]??[]),...(alt[site]??[])].includes(actionId)){const step=miss(HINT_KEYS.site(actionId));wrong(wallHint(step,site));return;}
+ let result='';update(s=>{result=addPlacement(s,{actionId,site});if(result==='ok'&&planResult(s.strategy.placements).success)s.strategy.simulated=true;},false);
+ if(result==='budget'){wrong('에너지가 부족해요. 에너지가 덜 드는 습관을 찾아봐요.');return;}
+ if(result!=='ok')return;
+ clearMisses(HINT_KEYS.site(actionId));sound('place');view.action='';runner?.setHeld('');runner?.openWall(site);paintRun();
+ if(state.completed.includes('P09')){clearMisses('P09');afterRun(()=>{render();notify(planDoneText(state.strategy.placements),'success');},1100);}
+ else notify(`${SITES.find(x=>x.id===site)?.name}의 흔적 벽이 사라졌어요!`,'success');
+}
 function cancelMapTravel(){travelRequest++;travellingStage=0;mapView.handle()?.cancel();const b=root.querySelector<HTMLButtonElement>('.map-next-cue');if(b){b.disabled=false;b.removeAttribute('aria-busy');}}
-async function startStage(n:number){
+async function startStage(n:number,confirmed=false){
  const stage=STAGES[n-1],unlocked=n===1||state.evidence.includes(`E${n-1}`);
  if(!stage||state.route!=='C01'||(!unlocked&&!view.teacher)||travellingStage===n)return;
+ // 끝낸 미션은 바로 다시 시작하지 않고 먼저 묻는다(본편 기록은 그대로 둔다).
+ if(!confirmed&&!archive&&!view.teacher&&state.completed.includes(stage.pages[1])){modal(`<h2>미션 ${n} 다시 하기</h2><p>본편 기록은 그대로 두고, 연습으로 처음부터 다시 해 볼까요?</p><div class="modal-actions"><button class="btn secondary" data-modal="close">취소</button><button class="btn primary" data-modal="replay" data-id="${n}">다시 하기</button></div>`);return;}
  cancelMapTravel();travellingStage=n;const request=travelRequest,current=epoch,button=root.querySelector<HTMLButtonElement>('.map-next-cue');
  if(button){button.disabled=true;button.setAttribute('aria-busy','true');}
  try{
@@ -184,14 +235,13 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
  case 'card-play':cardPlay(id);return;
  case 'comparison-play':play('comparison');return;
  case 'experiment-action':update(s=>{s.experiment.action=id;s.experiment.prediction='';s.experiment.tick=0;s.experiment.pinned='';s.experiment.explanation='';s.experiment.reflection='';});root.querySelector('.prediction-panel')?.scrollIntoView({block:'nearest'});return;
- case 'predict':if(!state.experiment.action)return;update(s=>{s.experiment.prediction=id;s.experiment.tick=0;},false);navigate('P08');if(root.inert)afterBrief=()=>play('comparison');else play('comparison');return;
+ case 'predict':if(!state.experiment.action)return;update(s=>{s.experiment.prediction=id;s.experiment.tick=0;},false);navigate('P08');return;
  case 'reflect':if(state.experiment.pinned&&['matched','different','unsure'].includes(id))update(s=>s.experiment.reflection=id);return;
  case 'difference':{
   const action=DATA.p07.actionPool.find(x=>x.id===state.experiment.action);
-  const event=DATA.p07.events.find(x=>x.id===action?.differenceEvent);
-  if(!action||!event||state.experiment.tick<event.time||state.experiment.pinned)return;
-  if(id!==differenceZone(action.id)){const step=miss(HINT_KEYS.zone);wrong(zoneHint(step,action.name,id));if(step===3)render(true);return;}
-  sound('place');update(s=>s.experiment.pinned=event.id);
+  if(!action||state.experiment.tick<5||state.experiment.pinned)return;
+  if(id!==action.differenceEvent){wrong(slotHint(miss(HINT_KEYS.zone),action.name));return;}
+  sound('place');update(s=>s.experiment.pinned=id);
   return;
  }
  case 're-experiment':if(state.evidence.includes('E4')){if(!archive)archive=structuredClone(state);state=fixtureFor(4,state.settings);}navigate('P07');return;
@@ -280,6 +330,7 @@ function questions(){
 root.addEventListener('input',e=>{const el=e.target as HTMLInputElement;if(el.dataset.range==='comparison'){if(playback.running()){stop();showPlay('comparison-play','비교 재생');paintPlaybackControls();}state.experiment.tick=Number(el.value);paintComparison();}});
 root.addEventListener('change',e=>{const el=e.target as HTMLInputElement|HTMLSelectElement;if(el.dataset.select==='observation-site'){hideToast();inspectSite(el.value);return;}if(el.dataset.select==='playback-speed'){view.speed=playbackSpeed(Number(el.value));playback.reschedule();return;}if(el.dataset.range==='comparison'){persist();render();}if(el.dataset.select==='explanation'&&sealed()){notify(SEALED_NOTE);render();return;}if(el.dataset.select==='explanation'){const a=DATA.p07.actionPool.find(x=>x.id===state.experiment.action);if(a&&el.value!==a.metric){notify('이 행동과 직접 관련된 변화인지 두 장면을 다시 살펴봐요.');}update(s=>s.experiment.explanation=el.value);}});
 modalRoot.addEventListener('click',e=>{const b=(e.target as HTMLElement).closest<HTMLElement>('[data-modal]');if(!b||b.hasAttribute('disabled'))return;sound();switch(b.dataset.modal){case 'print-achievement':document.body.classList.add('print-achievement');addEventListener('afterprint',()=>document.body.classList.remove('print-achievement'),{once:true});window.print();return;case 'exit-replay':closeModal();exitReplay();return;case 'teacher':teacher(true);return;case 'settings':settings();modalRoot.querySelector<HTMLButtonElement>('[data-modal="teacher"]')?.focus();return;case 'records':modal(records(state,archive??state));return;
+case 'replay':closeModal();void startStage(Number(b.dataset.id),true);return;
 case 'transfer-open':transferPick={...TRANSFER_EMPTY};transferId=b.dataset.id||'playground';modal(transferScene(transferPick,false,transferId));return;
 case 'transfer':{const kind=b.dataset.kind as keyof TransferPick,id=b.dataset.id!;transferPick[kind]=id;modal(transferScene(transferPick,false,transferId));modalRoot.querySelector<HTMLElement>(`[data-kind="${kind}"][data-id="${id}"]`)?.focus();return;}
 case 'transfer-check':{modal(transferScene(transferPick,true,transferId));const checked=transferCheck(transferPick,transferId);sound(checked.ok?'success':'miss');modalRoot.querySelector<HTMLElement>('[data-modal="transfer-check"]')?.focus();return;}

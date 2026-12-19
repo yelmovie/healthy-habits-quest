@@ -9,9 +9,10 @@ import { SAVE_KEY } from '../state/storage';
 const GATED = new Set(['link-target', 'impact-domain', 'card-match', 'card-play', 'experiment-action', 'predict', 'difference', 'explain', 'begin-apply', 'apply']);
 /** 닫혀 있을 때만 막는다(손 씻기는 같은 곳을 이어서 눌러야 해서 연타 무시에서 뺀다). */
 const SHUT_ONLY = new Set(['hand-zone']);
-const START_SHUT = new Set(['P04', 'P07', 'P08', 'P10']);
+// 미션 4·5는 달리기 놀이라(2026-12-19) 막 눌러서는 지나갈 수 없다. 문을 닫아 두지 않는다.
+const START_SHUT = new Set(['P04']);
 /** 시간 막대가 보이는 화면은 돋보기 대신 그 막대를 직접 움직인다. */
-const TIME_BAR = new Set(['P08']);
+const TIME_BAR = new Set<string>();
 const TEXT = { look: '그림을 쓱쓱 문질러 살펴봐요', time: '시간 막대를 양 끝까지 밀어 봐요' };
 
 const stamps: number[] = [];
@@ -32,7 +33,7 @@ export function enterGate(next: string) {
 }
 /** 틀렸을 때(힌트 사다리의 키). 예측처럼 채점하지 않는 것과 이미 막힌 활동(P01·P02·P09)은 닫지 않는다. */
 export function closeGate(missKey: string) {
-  if (!/^P0[34568]/.test(missKey)) return;
+  if (!/^P0[3456]/.test(missKey)) return;
   shut = true; marks.clear(); last = NaN; touched = false; paint();
 }
 /** 막대 위치(0~1)를 받아 다섯 구간(양 끝 8%와 가운데 세 구간)을 이어서 모두 지나면 연다. 눌러서 20% 넘게 건너뛰면 처음부터 다시 센다(끌어서 지나가야 한다. 여기저기 눌러서는 끝에서 끝까지 다섯 번을 잇달아 맞혀야 해 열리지 않는다). */

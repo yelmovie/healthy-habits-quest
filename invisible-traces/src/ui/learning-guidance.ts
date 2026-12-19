@@ -16,10 +16,10 @@ export const BRIEFS: Record<string, string> = {
   P04: '흔적을 따라 감염병이 퍼지면 생활이 어떻게 달라질까요?',
   P05: '교실에서 생긴 일 다섯 가지예요. 습관 카드를 뒤집어 흔적의 길을 끊는 짝꿍을 찾아요.',
   P06: '이번에는 처음 보는 교실 카드가 나와요. 내 습관 카드에서 알맞은 카드를 골라 내요.',
-  P07: '점심시간에 행동 하나만 바꾸면 흔적이 달라질까요? 먼저 예상해요.',
-  P08: '행동 하나만 다른 두 하루예요. 어디가 어떻게 달라졌는지 찾아요.',
-  P09: '세 장소에서 흔적이 이어지지 않게 에너지 5로 계획을 세워요.',
-  P10: '내가 세운 계획을 손으로 직접 해 봐요.',
+  P07: '급식실을 달리며 바꿀 습관 하나를 잡아요. 흔적이 달라질지 먼저 예상해요.',
+  P08: '같은 길을 두 번 달려요. 습관 하나만 다른 두 달리기에서 달라진 곳을 찾아요.',
+  P09: '운동장을 달리며 세 장소의 흔적 벽을 알맞은 습관으로 없애요. 에너지는 5예요.',
+  P10: '내가 세운 계획을 달리며 직접 해 봐요.',
 };
 /** 「조사 수첩」: 활동마다 왜 하는지(한 문장)와 어떻게 하는지. 처음 들어갈 때 카드에는 왜만 보여 주고(방법은 아래 안내 줄과 겹친다), (i) 창에서 둘 다 다시 본다.
  *  답이나 결과는 넣지 않는다. 새 글이라 음성이 없다(카드의 상황 줄 BRIEFS만 읽힌다). */
@@ -104,28 +104,18 @@ export function nextInstruction(s: State, v: View): string {
       if (r.habits.length < 2) return '내 카드에서 알맞은 한 장을 눌러 내요.';
       return r.habits.some(h => s.cards.played.includes(playKey(r.id, h))) ? '한 장 더 내요.' : '이 카드는 두 장이 필요해요. 한 장씩 눌러 내요.';
     }
-    case 'P07': return s.experiment.action ? '내 예상을 골라요.' : '그림에서 바꿀 곳 하나를 눌러요.';
+    case 'P07': return s.experiment.action ? '출발 깃발까지 달려가 내 예상을 골라요.' : '점프해서 습관 방울 하나를 잡아요.';
     case 'P08': {
       const action = DATA.p07.actionPool.find(a => a.id === s.experiment.action);
-      const event = DATA.p07.events.find(e => e.id === action?.differenceEvent);
-      if (!event) return '조건 실험실에서 행동을 먼저 골라요.';
-      if (s.experiment.tick < event.time) return '재생하거나 시간 막대를 움직여요.';
+      if (!action) return '급식실 준비 달리기에서 습관 방울을 먼저 잡아요.';
+      if (s.experiment.tick < 2.5) return '악당을 피해 깃발까지 달려요. 흔적 구간을 잘 봐요.';
+      if (s.experiment.tick < 5) return '같은 길을 한 번 더 달려요. 달라진 구간을 찾아요.';
       if (s.experiment.explanation) return '하나 골라요.';
-      return s.experiment.pinned ? '그림에서 어떻게 달라졌는지 골라요.' : '두 그림을 보고 B에서 행동이 바뀐 곳을 눌러요.';
+      return s.experiment.pinned ? '무엇이 달라졌는지 골라요.' : 'B 줄에서 A와 달라진 칸을 눌러요.';
     }
-    case 'P09': return !s.predictions.P09 && !s.strategy.simulated && !s.strategy.placements.length && !v.action ? '먼저 내 예상을 골라요.'
-      : v.action ? '행동을 놓을 장소를 눌러요.'
-      : s.strategy.simulated ? '남은 연결을 보고 배치를 바꿔요.'
-        : s.strategy.placements.length ? '더 배치하거나 작전을 실행해요.' : '장소 그림을 보고 아래 행동을 골라요.';
-    case 'P10': {
-      if (s.final.phase === 'report') return '그림으로 내 계획을 확인해요.';
-      const placement = nextPlacement(s);
-      if (placement?.actionId === 'washHands') return '손 그림을 문지르거나 눌러요.';
-      if (placement?.actionId === 'ventilation') return '창문을 누르거나 오른쪽으로 밀어요.';
-      if (placement?.actionId === 'coughEtiquette') return '기침하는 친구를 눌러 옷소매로 가려요.';
-      if (placement?.actionId === 'personalItems') return '내 물병을 눌러 따로 써요.';
-      return '덜기 도구를 끌거나 내 접시를 눌러요.';
-    }
+    case 'P09': return !s.predictions.P09 && !s.strategy.placements.length && !v.action ? '먼저 내 예상을 골라요.'
+      : v.action ? '흔적 벽으로 달려가 부딪혀요.' : '벽 앞에서 알맞은 습관 방울을 점프해서 잡아요.';
+    case 'P10': return s.final.phase === 'report' ? '내 계획을 확인해요.' : '빛나는 실천 단추를 차례로 밟아요.';
     default: return '';
   }
 }
@@ -136,9 +126,9 @@ export function recheckInstruction(s: State, v: View): string {
     case 'P03': case 'P04': return '카드를 다시 읽고, 고른 그림에 같은 일이 있는지 살펴봐요.';
     case 'P05': return '교실 카드의 그림에서 흔적이 어디에서 어디로 가는지 살펴봐요.';
     case 'P06': return '상황 카드에서 손, 입, 방 안 공기 가운데 무엇이 이어지는지 찾아요.';
-    case 'P08': return '시간 막대를 움직여 흔적이 나타난 곳과 사라진 곳을 비교해요.';
+    case 'P08': return 'A 줄과 B 줄을 칸마다 견줘 흔적이 사라진 곳을 찾아요.';
     case 'P07': return '내가 바꾼 행동이 어느 장면에 영향을 줄지 생각해요.';
-    case 'P09': return '작전 실행 뒤 흔적이 남은 장소 그림을 다시 봐요.';
+    case 'P09': return '벽 위 장소 이름을 보고 그곳에서 흔적이 이어진 까닭을 떠올려요.';
     default: return nextInstruction(s,v);
   }
 }

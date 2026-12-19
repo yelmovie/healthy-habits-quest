@@ -87,6 +87,9 @@ export const siteHint = (step: number, scene: string) => pick(step, [scene, '이
 const PLAN_ASK: Record<string, string> = { classroom: '교실: 기침이 퍼지거나 공기가 머무는 것을 바꿀 행동이 아직 없어요.', cafeteria: '급식 공간: 자기 숟가락이 함께 먹는 음식에 닿고 있어요.', gym: '체육 활동 공간: 공을 만진 손이 곧 간식에 닿아요.' };
 // 3번째: 맞는 행동 이름을 말하지 않고 그 장소에 안 맞는 카드 하나만 지운다.
 const PLAN_OUT: Record<string, string> = { classroom: '교실 칸이 비어 있어요. 교실에 놓을 수 있는 카드를 찾아봐요.', cafeteria: '「개인 물품 사용」으로는 음식에 닿는 숟가락이 바뀌지 않아요.', gym: '「개인 물품 사용」으로는 공을 만진 손이 바뀌지 않아요.' };
+/** P09 달리기: 벽과 안 맞는 습관 방울을 들고 부딪혔을 때. 그 장소에서 생기는 일만 말하고 습관 이름은 말하지 않는다. */
+const WALL_ASK: Record<string, string> = { classroom: '교실에서는 기침이 퍼지고 공기가 머물러요.', cafeteria: '급식 공간에서는 자기 숟가락이 함께 먹는 음식에 닿아요.', gym: '체육 활동 공간에서는 공을 만진 손이 곧 간식에 닿아요.' };
+export const wallHint = (step: number, site: string) => pick(step, ['이 벽에는 다른 습관이 필요해요. 벽에 적힌 장소 이름을 봐요.', `${WALL_ASK[site] ?? ''} 그 일을 바꿀 습관 방울을 찾아봐요.`.trim()]);
 /** P09 작전 실행 뒤 흔적이 남은 장소가 있을 때. */
 export function planHint(step: number, remaining: string[]): string {
   const site = remaining[0];
