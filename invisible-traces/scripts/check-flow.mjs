@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 import { openGate, PACE } from './gate-helper.mjs';
-import { playCafeteria, playFieldPlan, playFieldApply } from './runner-helper.mjs';
+import { playCafeteria, playFieldPlan, playFieldApply, playClueRun } from './runner-helper.mjs';
 
 const out = path.resolve(process.env.OUT || '../.tmp/flow-check');
 fs.mkdirSync(out, { recursive: true });
@@ -74,14 +74,20 @@ try {
     await point(box.x + box.width * spot[0] / 100, box.y + box.height * spot[1] / 100); steps.push(`P01 ${site}`); await page.waitForTimeout(150); }
   await shot('P01'); await next('P02');
 
-  for (const [site, clues] of [['classroom', ['CL01', 'CL05', 'CL06']], ['cafeteria', ['CL04']], ['gym', ['CL02', 'CL03']]]) {
-    if (await visible(`.obs-site-tabs [data-action="site"][data-id="${site}"]`)) await click(`.obs-site-tabs [data-action="site"][data-id="${site}"]`, `P02 ${site}`);
-    else { await reveal('.obs-site-picker select', '[data-action="focus"][data-id="clues"]'); await page.locator('.obs-site-picker select').selectOption(site); steps.push(`P02 pick ${site}`); await page.waitForTimeout(150); }
-    for (const c of clues) await click(`.clue-scene [data-action="clue"][data-id="${c}"]`, `P02 ${c}`);
-  }
+  // 2026-12-22: 세 장소를 달리며 단서 방울 여덟 개를 모은 뒤, 단서 카드를 단서함으로 끌어 넣는다(관계가 먼 시계 하나를 섞었다가 그 칸에 끌어 바꾼다).
+  await playClueRun(page, save); steps.push('P02 clue run');
+  const dragTo = async (from, to) => {
+    if (!touch) { await page.locator(from).first().dragTo(page.locator(to).first()); await page.waitForTimeout(PACE); return; }
+    const a = await page.locator(from).first().boundingBox(), b = await page.locator(to).first().boundingBox(), c = await page.context().newCDPSession(page);
+    const [x1, y1, x2, y2] = [a.x + a.width / 2, a.y + a.height / 2, b.x + b.width / 2, b.y + b.height / 2];
+    await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x1, y: y1 }] });
+    for (let i = 1; i <= 12; i++) { await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x1 + (x2 - x1) * i / 12, y: y1 + (y2 - y1) * i / 12 }] }); await page.waitForTimeout(16); }
+    await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(PACE);
+  };
+  for (const c of ['CL01', 'CL05', 'CL06', 'CL04', 'CL02']) { await dragTo(`.clue-card[data-id="${c}"]`, '.evidence-tray'); steps.push(`P02 drag ${c}`); }
+  if ((await save()).clues.length !== 5) throw new Error(`P02 drag into tray failed: ${(await save()).clues}`);
   if ((await save()).completed.includes('P02')) throw new Error('P02 accepted the unrelated clock clue');
-  await click('[data-action="remove-clue"][data-id="CL06"]', 'P02 replace unrelated clock');
-  await page.locator('.clue-field-note').getByText('간식 먹기 전').waitFor();
+  await dragTo('.clue-card[data-id="CL03"]', '.evidence-slot[data-id="CL06"]'); steps.push('P02 drag CL03 onto clock');
   await shot('P02-evidence');
   await page.reload();
   await page.locator('.activity-layout[data-page="P02"]').waitFor();

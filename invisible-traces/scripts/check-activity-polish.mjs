@@ -7,6 +7,7 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 import { openGate, PACE } from './gate-helper.mjs';
+import { playClueRun } from './runner-helper.mjs';
 
 const out = path.resolve(process.env.OUT || '.tmp/activity-polish-20261201/after');
 fs.mkdirSync(out, { recursive: true });
@@ -105,21 +106,20 @@ try {
   await seen('P01'); await note('P01-done', true); await next('P02');
 
   // P02: 관계없는 단서를 섞어 세 번 틀린다.
-  const pickSite = async site => { if (await visible(`.obs-site-tabs [data-action="site"][data-id="${site}"]`)) await click(`.obs-site-tabs [data-action="site"][data-id="${site}"]`); else { await reveal('.obs-site-picker select', '[data-action="focus"][data-id="clues"]'); await page.locator('.obs-site-picker select').selectOption(site); await page.waitForTimeout(150); } };
-  const clue = id => click(`.clue-scene [data-action="clue"][data-id="${id}"]`);
-  await pickSite('classroom'); await note('P02-classroom', true);
-  await page.locator('.clue-scene [data-action="clue"][data-id="CL01"]').dblclick(); await page.waitForTimeout(200);
+  // 2026-12-22: 먼저 현장 단서 달리기로 방울 여덟 개를 모으고, 단서 카드를 눌러(또는 끌어) 단서함에 넣는다.
+  await playClueRun(page, save); await note('P02-sort', true);
+  const clue = id => click(`.clue-card[data-id="${id}"]`);
+  await page.locator('.clue-card[data-id="CL01"]').dblclick(); await page.waitForTimeout(200);
   { const picked = (await save()).clues; if (picked.length > 1 || picked.some(id => id !== 'CL01')) problems.push(`P02: 같은 단서를 연달아 두 번 누르면 단서함이 어긋남 → ${picked}`);
     for (const id of ['CL01', 'CL05', 'CL06']) if (!picked.includes(id)) await clue(id); }
-  await pickSite('cafeteria'); await note('P02-cafeteria', true); await clue('CL04');
-  await pickSite('gym'); await note('P02-gym', true); await clue('CL07');
+  await clue('CL04'); await clue('CL07');
   const p02 = [await note('P02-wrong-1', true)];
   await clue('CL02'); await click('[data-action="remove-clue"][data-id="CL07"]'); p02.push(await note('P02-wrong-2'));
-  await pickSite('cafeteria'); await clue('CL08'); await click('[data-action="remove-clue"][data-id="CL04"]'); p02.push(await note('P02-wrong-3', true));
+  await clue('CL08'); await click('[data-action="remove-clue"][data-id="CL04"]'); p02.push(await note('P02-wrong-3', true));
   ladder('P02', p02);
   await clue('CL04'); await click('[data-action="remove-clue"][data-id="CL08"]');
   await reloadOn('P02');
-  await pickSite('gym'); await clue('CL03'); await click('[data-action="remove-clue"][data-id="CL06"]');
+  await clue('CL03'); await click('[data-action="remove-clue"][data-id="CL06"]');
   if (!(await save()).completed.includes('P02')) throw new Error('P02 did not finish after replacing the unrelated clues');
   await note('P02-done', true); await next('P03');
 

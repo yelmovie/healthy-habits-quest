@@ -1263,5 +1263,30 @@
     "id": "r2-p10-todo",
     "text": "빛나는 실천 단추를 차례로 밟아요.",
     "src": "assets/audio/voices/el-r2-p10-todo.mp3"
+  },
+  {
+    "id": "r3-p02-todo-run",
+    "text": "점프해서 현장의 단서 방울을 모두 모아요.",
+    "src": "assets/audio/voices/el-r3-p02-todo-run.mp3"
+  },
+  {
+    "id": "r3-p02-todo-sort",
+    "text": "단서 5개를 골라 단서함으로 끌어 넣어요.",
+    "src": "assets/audio/voices/el-r3-p02-todo-sort.mp3"
+  },
+  {
+    "id": "r3-p02-todo-check",
+    "text": "단서 카드의 글을 다시 읽고, 관계가 먼 단서를 바꿔요.",
+    "src": "assets/audio/voices/el-r3-p02-todo-check.mp3"
+  },
+  {
+    "id": "r3-p02-missed",
+    "text": "아직 못 모은 단서 방울이 있어요. 왼쪽으로 돌아가 모아요.",
+    "src": "assets/audio/voices/el-r3-p02-missed.mp3"
+  },
+  {
+    "id": "r3-p02-run-done",
+    "text": "단서 방울 여덟 개를 다 모았어요! 이제 사건과 이어지는 단서만 단서함에 넣어요.",
+    "src": "assets/audio/voices/el-r3-p02-run-done.mp3"
   }
 ]

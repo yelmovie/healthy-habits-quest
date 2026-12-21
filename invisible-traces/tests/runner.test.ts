@@ -76,3 +76,16 @@ test('미션 5: 흔적 벽은 막고 서 있고, 풀린 벽 다음에서 이어 
   for (const pad of apply.pads.slice()) { a.hero.x = pad.x - HERO.w / 2; a.hero.y = pad.y - HERO.h / 2; a.hero.vy = 0; got.push(...step(a, idle, 1 / 600).filter(e => e.type === 'station').map(e => e.id)); }
   assert.deepEqual(got, keys);
 });
+
+test('미션 1 현장 단서 달리기: 단서 방울 여덟 개를 점프로 모으면 길에서 사라지고, 다 모아야 깃발에 닿는다. 단서를 담은 옛 기록은 달리지 않는다', () => {
+  const s = fixtureFor(2, {}); s.clues = []; s.route = 'P02'; derive(s);
+  const L = levelFor(s)!; assert.equal(L.items.length, DATA.clues.length); assert.ok(L.collect && L.needAll);
+  const w = createWorld(L); w.hero.x = L.goal - 40;
+  assert.ok(!run(w, 2, e => e.type === 'goal', false).some(e => e.type === 'goal'), '덜 모으면 도착하지 못한다');
+  const got: string[] = []; const first = L.items[0];
+  w.hero.x = first.x - 13; w.hero.y = first.y; w.hero.vy = -300; got.push(...step(w, idle, 1 / 60).filter(e => e.type === 'item').map(e => e.id));
+  assert.deepEqual(got, [first.id]); assert.equal(L.items.length, DATA.clues.length - 1); assert.equal(w.held, '', '들지 않고 모은다');
+  L.items.length = 0; w.hero.x = L.goal - 40; w.hero.y = GROUND - HERO.h; w.hero.vy = 0;
+  assert.ok(run(w, 2, e => e.type === 'goal', false).some(e => e.type === 'goal'));
+  s.clues = ['CL01']; assert.equal(levelFor(s), null);
+});

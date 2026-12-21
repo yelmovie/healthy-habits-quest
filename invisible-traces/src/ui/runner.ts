@@ -1,6 +1,7 @@
 // 미션 4·5 달리기 놀이의 화면: 캔버스에 픽셀 그림을 그리고 키보드·화면 단추 입력을 규칙(runner-core)에 넘긴다.
 // 학습 기록은 건드리지 않는다. 일어난 일(Ev)만 main.ts에 알린다.
 import {asset} from '../data/game';
+import {icon} from './icons';
 import {createWorld,step,GROUND,VIEW_H,HERO,WALL_W,type Level,type Ev,type Input} from '../game/runner-core';
 
 export interface RunnerHandle{destroy():void;openWall(id:string):void;setHeld(id:string):void}
@@ -18,6 +19,8 @@ export function mountRunner(host:HTMLElement,level:Level,opts:RunnerOptions):Run
  const w=createWorld(level,opts.held),input:Input={left:false,right:false,jump:false};
  const art={bg:load(asset(`run-bg-${level.theme}`)),hero:load(asset('run-hero')),props:load(asset('run-props')),foe:load(asset('map-encounters/villain-redraw').replace(/\.webp$/,'.png'))};
  const font=getComputedStyle(host).fontFamily;
+ // 단서 방울(P02)처럼 소품 그림이 없는 방울은 화면의 선 아이콘을 그림으로 바꿔 그린다.
+ const iconArt=new Map(level.items.filter(it=>it.icon).map(it=>[it.id,load('data:image/svg+xml,'+encodeURIComponent(icon(it.icon!,40).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/currentColor/g,'#5b3fc4')))]));
  let raf=0,last=performance.now(),closed=false,viewW=640,scale=1,cam=Math.max(0,level.start-200),count=0,squash=0;
  const floats:{x:number;y:number;text:string;color:string;life:number}[]=[];
  const puffs:{x:number;y:number;vx:number;vy:number;life:number;color:string;size:number}[]=[];let shake=0,flash=0;
@@ -53,7 +56,7 @@ export function mountRunner(host:HTMLElement,level:Level,opts:RunnerOptions):Run
   if(ev.type==='jump'||ev.type==='land'){squash=ev.type==='jump'?-.22:.2;burst(cx,h.y+HERO.h,'#fffdf8',4);}
   if(ev.type==='spring'){squash=-.35;say('뿅!','#c0392b');}
   if(ev.type==='soap'){say('비누 방패!','#0b7a74');burst(cx,cy,'#9fe8ff',14);}
-  if(ev.type==='item')burst(cx,cy,'#58d6c8',8);
+  if(ev.type==='item'){burst(cx,cy,'#58d6c8',8);if(level.collect)say('단서 +1','#5b3fc4');}
   if(ev.type==='pad'||ev.type==='station')burst(cx,cy,'#58d6c8',ev.type==='station'?18:8);
   if(ev.type==='station'&&ev.id.startsWith('habit:'))say('실천했어요!','#0b7a74');
   opts.onEvent(ev);
@@ -103,7 +106,8 @@ export function mountRunner(host:HTMLElement,level:Level,opts:RunnerOptions):Run
   // 습관 방울
   level.items.forEach((it,i)=>{if(!seen(it.x))return;const y=it.y+bob(i),held=w.held===it.id;
    ctx.beginPath();ctx.arc(it.x,y,25,0,Math.PI*2);ctx.fillStyle=held?'rgba(88,214,200,.55)':'rgba(255,255,255,.78)';ctx.fill();ctx.lineWidth=held?4:2.5;ctx.strokeStyle=held?'#0b7a74':'#2a2540';ctx.stroke();
-   cell(prop(it.id),it.x,y,40);label(it.cost?`${it.label} ⚡${it.cost}`:it.label,it.x,y+38,held?'#dff8f3':'#fffdf8');});
+   const art2=iconArt.get(it.id);if(art2){if(ready(art2))ctx.drawImage(art2,it.x-17,y-17,34,34);}else cell(prop(it.id),it.x,y,40);label(it.cost?`${it.label} ⚡${it.cost}`:it.label,it.x,y+38,held?'#dff8f3':'#fffdf8');});
+  for(const g of level.signs??[])if(seen(g.x)){ctx.fillStyle='#8a5a34';ctx.fillRect(g.x-3,GROUND-150,6,150);ctx.font=`800 16px ${font}`;label(g.label,g.x,GROUND-160,'#fff3c4');}
   // 실천 단추
   const nextPad=level.pads.find(p=>!p.hit);
   // 다음 단추가 화면 밖이면 그쪽 가장자리에 화살표를 띄운다(지나쳤을 때 어디로 갈지 알게).
@@ -113,7 +117,7 @@ export function mountRunner(host:HTMLElement,level:Level,opts:RunnerOptions):Run
    ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fillStyle=p.hit?'#58d6c8':now?'#ffd447':'rgba(255,255,255,.7)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#2a2540';ctx.stroke();
    if(p.hit)cell(prop('check'),p.x,p.y,30);else if(p.icon)cell(prop(p.icon),p.x,p.y,30);label(p.label,p.x,p.y-34,now?'#fff3c4':'#fffdf8');
   }
-  if(level.goal<level.width){cell(prop('flag'),level.goal+22,GROUND-48,96);if(level.needHeld&&!w.held)label('습관 방울을 먼저!',level.goal+22,GROUND-110,'#efe6ff');}
+  if(level.goal<level.width){cell(prop('flag'),level.goal+22,GROUND-48,96);if(level.needHeld&&!w.held)label('습관 방울을 먼저!',level.goal+22,GROUND-110,'#efe6ff');if(level.needAll&&level.items.length)label(`단서 방울 ${level.items.length}개 남음`,level.goal+22,GROUND-110,'#efe6ff');}
   // 악당(왼쪽을 보는 그림이라 오른쪽으로 걸을 때 뒤집는다)
   for(const f of w.foes)if(!f.out&&seen(f.x)&&ready(art.foe)){const frame=Math.floor(t/220)%3,cx=f.x+f.w/2;ctx.save();ctx.translate(cx,0);if(f.dir>0)ctx.scale(-1,1);ctx.drawImage(art.foe,frame*112,0,112,112,-34,GROUND-66,68,68);ctx.restore();}
   // 주인공: 0 서기, 1~4 달리기, 5 뛰기, 6 내려오기, 7 놀람

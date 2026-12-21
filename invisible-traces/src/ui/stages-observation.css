@@ -283,3 +283,22 @@
 }
 /* 2026-12-21: 이은 생활 상황 카드에 감염 과정의 과학 이름 */
 .obs-science-name { align-self: center; padding: .1rem .6rem; border-radius: 999px; background: #efe6ff; color: #4b2f86; font-size: .9rem; font-weight: 800; line-height: 1.4; text-align: center; word-break: keep-all; }
+
+/* 2026-12-22 P02 고르기: 달리며 모은 단서 카드(왼쪽)를 단서함(오른쪽)으로 끌어 넣는다. 작은 화면에서도 둘을 한 화면에 둔다. */
+.observation-p02.clue-sort .clue-pouch { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); grid-auto-rows: max-content; align-content: start; gap: .55rem; min-height: 0; overflow: auto; padding: .2rem; }
+.clue-card { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: .55rem; align-items: center; text-align: left; min-height: 64px;
+  padding: .6rem .7rem; border-radius: 14px; border: 2px solid #d9cff3; background: #fffdf8; color: var(--ink, #2a2540); font: inherit; cursor: grab; touch-action: none; box-shadow: 0 3px 0 #d9cff3; }
+.clue-card svg { grid-row: span 2; color: #5b3fc4; }
+.clue-card b { font-size: 1rem; }
+.clue-card span { font-size: .85rem; line-height: 1.3; color: #554e6c; }
+.clue-card.selected, .clue-card.inspected { border-color: var(--orange, #e8812a); box-shadow: 0 3px 0 var(--orange, #e8812a); }
+.observation-p02 .evidence-tray.drop-hover, .observation-p02 .evidence-slot.drop-hover { outline: 4px solid var(--teal, #1f9c93); outline-offset: -2px; }
+@media (max-width: 1000px), (max-height: 500px) {
+  .observation-p02.clue-sort .evidence-layout { grid-template-columns: minmax(0, 1fr) minmax(150px, .3fr); }
+  .observation-p02.clue-sort .evidence-tray { display: flex; }
+  .observation-p02.clue-sort .clue-pouch { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .clue-card { min-height: 0; height: auto; overflow: visible; padding: .4rem .55rem; } .clue-card svg { width: 20px; height: 20px; } .clue-card b { font-size: .9rem; } .clue-card span { font-size: .74rem; }
+}
+/* 주머니와 단서함을 판 위에 올려 빈 하늘 위에 떠 보이지 않게 한다(final-review.css의 투명 단서함보다 앞선다). */
+.observation-p02.clue-sort .clue-pouch { background: rgba(255,255,255,.72); border-radius: 18px; padding: .6rem; }
+.observation-p02.clue-sort .evidence-layout .evidence-tray { align-self: stretch; flex-direction: column; background: rgba(255,255,255,.94); border: 3px dashed #b9a6ee; border-radius: 18px; padding: .7rem; }

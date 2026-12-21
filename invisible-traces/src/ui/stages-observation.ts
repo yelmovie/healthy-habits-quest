@@ -4,6 +4,7 @@ import type {View} from './render';
 import {btn,image} from './render-parts';
 import {icon} from './icons';
 import {clueCheckLabel} from './learning-guidance';
+import {runnerStage} from './stages-strategy';
 import {missStep,HINT_KEYS,relationRuledOut,scanHalf} from './hint-ladder';
 import {scanStep,scanHeld} from './tap-gate';
 
@@ -24,19 +25,8 @@ export function signalInBox(site:string,boxWidth:number,boxHeight:number):[numbe
 }
 // 신호를 찾으면 무엇이 보였는지 한 줄로 알려 준다. 다음 장(P02)의 단서를 고르는 실마리가 된다.
 const signalCaptions:Record<string,string>={classroom:'가리지 않고 기침한 자리 앞 책상에 흔적이 보여요',cafeteria:'함께 먹는 그릇과 숟가락에 흔적이 보여요',gym:'함께 쓴 공과 손에 흔적이 남았어요'};
-// 원본 그림의 위치(%). 사진에 없는 사건·소품은 같은 자리 위에 삽화로 얹는다.
-const clueSpots:Record<string,[number,number]> = {
-  CL01:[11,28], CL05:[49,50], CL06:[80.5,19],
-  CL04:[44.5,74], CL08:[88.5,14],
-  CL02:[23.5,46], CL03:[86,57], CL07:[57,86],
-};
 const focusTabs=(active:string,items:[string,string][])=>`<nav class="obs-focus-tabs" aria-label="활동 보기">${items.map(([id,label])=>btn(label,'focus',active===id?'small selected':'small',`data-id="${id}" aria-pressed="${active===id}"`)).join('')}</nav>`;
 
-function clueHotspot(clue: typeof DATA.clues[number], s: State, v: View) {
-  const {id,text}=clue, [x,y]=clueSpots[id];
-  const selected=s.clues.includes(id);
-  return `<button type="button" class="clue-hotspot ${v.clue===id?'inspected':''}" style="--clue-x:${x}%;--clue-y:${y}%" data-action="clue" data-id="${id}" aria-label="${CLUE_NAMES[id]}" aria-describedby="detail-${id}" aria-pressed="${selected}"><span class="clue-hotspot-mark" aria-hidden="true">${icon(selected?'check':'search',22)}</span></button><span id="detail-${id}" hidden>${text}</span>`;
-}
 
 // 작은 화면은 활동의 초점만 전환한다. 단서 선택·정답 연결은 학습자가 직접 한다.
 export function observationPages(s:State,v:View):string {
@@ -47,16 +37,14 @@ export function observationPages(s:State,v:View):string {
       <p class="trace-model-notice">보랏빛은 모형에서 옮겨 가는 흔적이에요.</p><div class="site-scenes">${SITES.map(x=>{const found=s.found.includes(x.id);return `<button class="site-scene ${found?'discovered':''} ${v.site===x.id?'obs-current':''} ${!found?'obs-next':''} ${!found&&missStep(HINT_KEYS.scan(x.id))>=3?`obs-half-${scanHalf(SIGNAL_SPOTS[x.id][0])}`:''}" data-action="discover" data-id="${x.id}" aria-label="${x.name} ${found?'현장 조사하기':'신호 찾기'}"><span class="obs-site-visual" data-scan="${x.id}" style="--hx:${SIGNAL_SPOTS[x.id][0]}%;--hy:${SIGNAL_SPOTS[x.id][1]}%;--view:${SITE_VIEW[x.id][0]}% ${SITE_VIEW[x.id][1]}%">${image(x.image,'site-image')}<span class="signal-spot ${found?'found':''}" aria-hidden="true"></span><span class="scanner-orb scan-lens" style="${found?'left:var(--hx);top:var(--hy)':''}">${icon(found?'check':'search',38)}</span><span class="obs-viewfinder" aria-hidden="true"></span>${found?`<span class="signal-caption">${signalCaptions[x.id]}</span>`:''}</span><span class="site-bottom"><strong>${siteNames[x.id]}</strong></span></button>`;}).join('')}</div>
     </section>`;
     case 'P02':{
-      const clues=DATA.clues.filter(c=>c.site===v.site), tray=v.focus==='tray', review=s.clues.length===5&&!s.completed.includes('P02');
-      const inspected=clues.find(c=>c.id===v.clue);
-      return `<section class="observation-page observation-p02 ${tray?'obs-mode-tray':'obs-mode-clues'}">
+      // 2026-12-22: 먼저 세 장소를 달리며 단서 방울을 모으고(runner), 그다음 모은 단서 카드를 단서함으로 끌어 넣어 고른다(누르기도 됨).
+      if(!s.completed.includes('P02')&&!s.clues.length&&!v.clueRun)return runnerStage(s,v);
+      const review=s.clues.length===5&&!s.completed.includes('P02');
+      const cards=DATA.clues.filter(c=>!s.clues.includes(c.id)).map(c=>`<button type="button" class="clue-card${v.clue===c.id?' inspected':''}${v.replacement===c.id?' selected':''}" data-action="clue" data-id="${c.id}" draggable="true" data-drag="clue" aria-label="${CLUE_NAMES[c.id]}: ${c.text}">${icon(CLUE_ICONS[c.id],26)}<b>${CLUE_NAMES[c.id]}</b><span>${c.text}</span></button>`).join('');
+      return `<section class="observation-page observation-p02 clue-sort">
         <p class="mission-question">사건을 설명할 <b>단서 5개</b>를 골라요.</p>
-        <div class="obs-toolbar">${focusTabs(tray?'tray':'clues',[['clues','현장'],['tray',`단서함 ${s.clues.length}/5`]])}<nav class="obs-site-tabs" aria-label="조사 장소">${SITES.map(x=>btn(siteNames[x.id],'site',v.site===x.id?'small selected':'small',`data-id="${x.id}" aria-pressed="${v.site===x.id}"`)).join('')}</nav><label class="obs-site-picker"><select data-select="observation-site" aria-label="조사 장소">${SITES.map(x=>`<option value="${x.id}" ${v.site===x.id?'selected':''}>${siteNames[x.id]}</option>`).join('')}</select></label></div>
-        <div class="evidence-layout"><div class="clue-board">
-          <div class="clue-visual"><div class="clue-scene" aria-label="${siteNames[v.site]} 조사 그림">${image(SITES.find(x=>x.id===v.site)!.image,'clue-backdrop')}${clues.map(c=>clueHotspot(c,s,v)).join('')}</div></div>
-          ${inspected?`<div class="clue-field-note" role="status">${icon(CLUE_ICONS[inspected.id],23)}<div><b>${CLUE_NAMES[inspected.id]}</b><span>${inspected.text}</span></div></div>`:''}
-        </div>
-        <aside class="evidence-tray"><div class="panel-heading ${v.replacement?'obs-replacement':''}">${icon('bag',22)}<b>단서함 ${s.clues.length}/5</b></div>${s.clues.length===5?`<p class="obs-clue-check" role="status">${clueCheckLabel(s)}</p>`:''}<div class="obs-evidence-slots ${review||v.replacement?'reviewing':''}">${Array.from({length:5},(_,i)=>{const id=s.clues[i];return id?`<button class="evidence-slot filled" data-action="remove-clue" data-id="${id}" aria-label="${CLUE_NAMES[id]} ${v.replacement?'교체':'빼기'}">${icon(CLUE_ICONS[id],20)}<b>${CLUE_NAMES[id]}</b>${icon(v.replacement?'undo':'close',17)}</button>`:`<div class="evidence-slot" aria-hidden="true">${icon('bag',20)}</div>`;}).join('')}</div></aside></div>
+        <div class="evidence-layout"><div class="clue-pouch" aria-label="모은 단서 카드">${cards}</div>
+        <aside class="evidence-tray" data-drop="clue"><div class="panel-heading ${v.replacement?'obs-replacement':''}">${icon('bag',22)}<b>단서함 ${s.clues.length}/5</b></div>${s.clues.length===5?`<p class="obs-clue-check" role="status">${clueCheckLabel(s)}</p>`:''}<div class="obs-evidence-slots ${review||v.replacement?'reviewing':''}">${Array.from({length:5},(_,i)=>{const id=s.clues[i];return id?`<button class="evidence-slot filled" data-action="remove-clue" data-id="${id}" data-drop="clue" aria-label="${CLUE_NAMES[id]} ${v.replacement?'교체':'빼기'}">${icon(CLUE_ICONS[id],20)}<b>${CLUE_NAMES[id]}</b>${icon(v.replacement?'undo':'close',17)}</button>`:`<div class="evidence-slot" aria-hidden="true">${icon('bag',20)}</div>`;}).join('')}</div></aside></div>
       </section>`;
     }
     case 'P03':{

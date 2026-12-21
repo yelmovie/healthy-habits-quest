@@ -103,3 +103,10 @@ export async function playFieldApply(page, save, note = async () => {}) {
   for (let n = 0; n < 5 && !(await save()).completed.includes('P10'); n++) { await bot.runTo(2300, [262, 1135], n ? 120 : 0); await page.waitForTimeout(800); }
   if (!(await save()).completed.includes('P10')) throw new Error(`P10: 실천을 끝내지 못함 ${JSON.stringify((await save()).final)}`);
 }
+
+/** 미션 1 현장 단서 달리기(2026-12-22): 단서 방울 여덟 개 앞에서 뛰며 끝까지 가고, 놓친 게 있으면 오가며 다 모은다. 고르기 화면(.clue-sort)이 나오면 끝. */
+export async function playClueRun(page, save) {
+  const bot = runnerBot(page, save); await bot.stage('P02');
+  await bot.runTo(3100, [330, 560, 790, 1330, 1560, 2330, 2560, 2790].map(x => x - 62));
+  await bot.roam(() => page.evaluate(() => !!document.querySelector('.clue-sort')), 150);
+}

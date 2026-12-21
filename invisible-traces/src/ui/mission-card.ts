@@ -21,7 +21,7 @@ export function pageStep(s: State, v: View): [string[], number, string] | null {
   const done = s.completed.includes(s.route), ask = asks(s, v), q = PREDICTS[s.route]?.q ?? '';
   switch (s.route) {
     case 'P01': return [['예상', '찾기'], done ? 2 : ask ? 0 : 1, ask ? q : '어디에 신호가 있을까요?'];
-    case 'P02': return [['모으기', '확인'], done ? 2 : s.clues.length === 5 ? 1 : 0, '흔적은 왜 생겼을까요?'];
+    case 'P02': return [['달리기', '고르기', '확인'], done ? 3 : s.clues.length === 5 ? 2 : s.clues.length || v.clueRun ? 1 : 0, '흔적은 왜 생겼을까요?'];
     case 'P03': return [['고르기', '잇기'], done ? 2 : v.clue ? 1 : 0, '단서를 어떤 생활 상황에 연결할까요?'];
     case 'P04': return [['예상', '잇기'], done ? 2 : ask ? 0 : 1, ask ? q : '누구의 생활에 영향을 줄까요?'];
     case 'P05': return [['뒤집기', '짝 찾기'], done ? 2 : v.card ? 1 : 0, CARD_PROBLEMS.P05];

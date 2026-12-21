@@ -128,6 +128,11 @@ function runEvent(ev:Ev){
  if(ev.type==='jump'||ev.type==='land'||ev.type==='spring')return;
  const x=state.experiment,action=DATA.p07.actionPool.find(a=>a.id===x.action);
  switch(state.route){
+ case 'P02':
+  if(ev.type==='item'){runSeen.push(ev.id);sound('pick');paintRun();}
+  if(ev.type==='wall')notify('아직 못 모은 단서 방울이 있어요. 왼쪽으로 돌아가 모아요.');
+  if(ev.type==='goal'){view.clueRun=true;sound('success');afterRun(()=>{render();notify('단서 방울 여덟 개를 다 모았어요! 이제 사건과 이어지는 단서만 단서함에 넣어요.','success');});}
+  return;
  case 'P07':
   if(ev.type==='item'){sound('place');update(s=>{s.experiment={...s.experiment,action:ev.id,prediction:'',tick:0,pinned:'',explanation:'',reflection:''};},false);paintRun();notify(`「${actionName(ev.id)}」 하나만 바꿔 볼게요. 출발 깃발로 달려가요.`);}
   if(ev.type==='wall')notify('먼저 습관 방울 하나를 점프해서 잡아요.');
@@ -216,20 +221,8 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
  case 'discover':{// 돋보기로 찾은 그 손짓의 클릭이 바로 현장 이동으로 이어지지 않게 한다(그 그림만, 잠깐).
  if(scanGrace.id===id&&Date.now()<scanGrace.until)return;if(state.found.includes(id)&&state.completed.includes('P01')){view.site=id;navigate('P02');return;}if(state.found.includes(id))return;const me=e as MouseEvent,vis=target.querySelector<HTMLElement>('.obs-site-visual');if(me.detail!==0&&vis&&!scanAt(vis,id,me.clientX,me.clientY)){const step=miss(HINT_KEYS.scan(id));wrong(scanHint(step));if(step===3)render();return;}discover(id);return;}
  case 'site':inspectSite(id);return;
- case 'clue':{
-  view.clue=id;
-  view.replacement='';
-  if(state.clues.includes(id)){update(s=>s.clues=s.clues.filter(x=>x!==id));return;}
-  if(state.clues.length===5){view.replacement=id;view.focus='tray';render();return;}
-  update(s=>s.clues.push(id));cluesHint();return;
- }
- case 'remove-clue':{
-  const candidate=view.replacement;
-  view.replacement='';view.focus='clues';
-  if(candidate)hideToast();
-  update(s=>{s.clues=candidate?s.clues.map(x=>x===id?candidate:x):s.clues.filter(x=>x!==id);});
-  cluesHint();return;
- }
+ case 'clue':pickClue(id);return;
+ case 'remove-clue':removeClue(id);return;
  case 'select-clue':view.clue=id;view.focus='targets';render();return;
  case 'link-target':if(!view.clue){notify('먼저 연결할 단서를 골라주세요.');return;}linkRelation(view.clue,id);return;
  case 'select-effect':view.effect=id;view.focus='domains';render();return;
@@ -282,6 +275,20 @@ window.addEventListener('pointerup',()=>{scanPressed=false;});
 window.addEventListener('pointercancel',()=>{scanPressed=false;});
 root.addEventListener('pointermove',e=>{if(state.route!=='P01'||sealed())return;const vis=(e.target as HTMLElement).closest<HTMLElement>('.obs-site-visual[data-scan]');if(!vis||(e.pointerType!=='mouse'&&!scanPressed))return;const id=vis.dataset.scan!;if(state.found.includes(id))return;if(scanAt(vis,id,e.clientX,e.clientY)){scanPressed=false;scanGrace={id,until:Date.now()+700};discover(id);}});
 function inspectSite(id:string){view.site=id;view.clue='';view.replacement='';view.focus='clues';render();}
+function pickClue(id:string){
+ view.clue=id;
+ view.replacement='';
+ if(state.clues.includes(id)){update(s=>s.clues=s.clues.filter(x=>x!==id));return;}
+ if(state.clues.length===5){view.replacement=id;view.focus='tray';render();return;}
+ sound('place');update(s=>s.clues.push(id));cluesHint();
+}
+function removeClue(id:string){
+ const candidate=view.replacement;
+ view.replacement='';view.focus='clues';
+ if(candidate)hideToast();
+ update(s=>{s.clues=candidate?s.clues.map(x=>x===id?candidate:x):s.clues.filter(x=>x!==id);});
+ cluesHint();
+}
 function cluesHint(){if(state.route==='P02'&&state.clues.length===5&&!state.completed.includes('P02'))wrong(cluesLadder(miss(HINT_KEYS.clues),state.clues));}
 function linkImpact(id:string){if(!view.effect)view.effect=DATA.p04.links.find(x=>!Object.values(state.impacts).includes(x.id))?.id??'';if(!view.effect){notify('먼저 영향 카드를 골라주세요.');return;}if(DATA.p04.links.find(x=>x.id===view.effect)?.domain!==id){const step=miss(HINT_KEYS.impact(view.effect));wrong(impactHint(step,view.effect,id));if(step===3)render();return;}clearMisses(HINT_KEYS.impact(view.effect));sound('place');nudge('ok');combo();update(s=>{s.impacts[id]=view.effect;view.effect='';view.focus='';});}
 function place(actionId:string,site:string){let result='';update(s=>{result=addPlacement(s,{actionId,site});if(result==='ok')view.action='';});if(result==='ok'){clearMisses(HINT_KEYS.site(actionId));sound('place');nudge('ok');}if(result==='budget')wrong('에너지가 부족해요. 기존 행동을 빼거나 바꿔보세요.');if(result==='wrong-site'){const step=miss(HINT_KEYS.site(actionId));wrong(siteHint(step,strategySceneHint(site)));if(step===3)render();}if(result==='duplicate')notify('이미 이 장소에 배치한 행동이에요.');}
@@ -354,6 +361,7 @@ function dropOn(d:{kind:string;id:string},el:HTMLElement){
  // 미션 3 카드(2026-12-22): 뒤집은 습관 카드를 교실 카드에 끌어 놓기, 손에 든 습관 카드를 놓인 교실 카드에 끌어 내기. 누르기도 그대로 된다.
  if(d.kind==='pair'){if(gateDrop('card-match',el.dataset.id!))return;act('card-match',el.dataset.id!);if(view.card!==d.id)view.card=d.id;cardMatch(el.dataset.id!);return;}
  if(d.kind==='play'){if(gateDrop('card-play',d.id))return;act('card-play',d.id);cardPlay(d.id);return;}
+ if(d.kind==='clue'){if(gateDrop('clue',d.id))return;act('clue',d.id);if(el.dataset.action==='remove-clue'&&state.clues.length===5){view.replacement=d.id;removeClue(el.dataset.id!);}else pickClue(d.id);return;}
  if(d.kind==='relation'&&gateDrop('link-target',el.dataset.id!))return;if(d.kind==='impact'&&gateDrop('impact-domain',el.dataset.id!))return;
  act(el.dataset.action??'',el.dataset.id??'');sound();if(d.kind==='relation')linkRelation(d.id,el.dataset.id!);if(d.kind==='impact'){view.effect=d.id;linkImpact(el.dataset.id!);}if(d.kind==='strategy')place(d.id,el.dataset.id!);if(d.kind==='final-serve')applyWithReveal(d.id);}
 installDragDrop(root,{sealed,drop:dropOn});

@@ -8,8 +8,8 @@ import {branches,type State} from '../simulation/model';
 import {icon} from './icons';
 import {PLACES,type Point} from '../game/school-map';
 /** card: 미션 3 카드 놀이에서 지금 앞면인 카드(P05는 뒤집은 습관 카드, P06은 놓인 상황 카드). */
-export interface View {site:string;clue:string;effect:string;card:string;action:string;mapSpot:Point|null;mapOverview:boolean;teacher:boolean;playing:boolean;replacement:string;focus:string;speed:number;autoMode:string;demoStep:number;}
-export const viewFresh=():View=>({site:'classroom',clue:'',effect:'',card:'',action:'',mapSpot:null,mapOverview:false,teacher:false,playing:false,replacement:'',focus:'',speed:1,autoMode:'',demoStep:0});
+export interface View {site:string;clue:string;effect:string;card:string;action:string;mapSpot:Point|null;mapOverview:boolean;teacher:boolean;playing:boolean;replacement:string;focus:string;speed:number;autoMode:string;demoStep:number;clueRun:boolean;}
+export const viewFresh=():View=>({site:'classroom',clue:'',effect:'',card:'',action:'',mapSpot:null,mapOverview:false,teacher:false,playing:false,replacement:'',focus:'',speed:1,autoMode:'',demoStep:0,clueRun:false});
 import {btn,chip,image,actionName,CREDIT} from './render-parts';
 export {btn} from './render-parts';
 import {observationPages} from './stages-observation';

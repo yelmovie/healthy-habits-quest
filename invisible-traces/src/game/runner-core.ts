@@ -1,6 +1,6 @@
 // 미션 4·5 달리기 놀이의 규칙(그림 없음). 길(Level)은 저장 기록에서 만들고, step()이 한 장면씩 움직여 일어난 일을 알려 준다.
 // 악당에 닿아도 실패는 없다(잠깐 밀려날 뿐). 흔적 구간·흔적 벽·실천 단추가 학습 기록과 이어진다.
-import {DATA,SITES} from '../data/game';
+import {DATA,SITES,CLUE_NAMES,CLUE_ICONS} from '../data/game';
 import {placementKey,planResult,type State} from '../simulation/model';
 
 export const GROUND=300,VIEW_H=360,HERO={w:26,h:46},WALL_W=30;
@@ -10,6 +10,10 @@ export interface Level{
  theme:'cafeteria'|'field';width:number;start:number;goal:number;
  /** 참이면 습관 방울을 잡아야 도착문이 열린다(P07). */
  needHeld?:boolean;
+ /** P02(2026-12-22): 방울을 잡으면 들지 않고 모은다(길에서 사라짐). needAll이면 다 모아야 도착문이 열린다. */
+ collect?:boolean;needAll?:boolean;
+ /** 길 위 장소 이름표(P02). */
+ signs?:{x:number;label:string}[];
  solids:Box[];platforms:Box[];
  /** 운동장만: 밟으면 높이 튀어 오르는 트램펄린, 악당을 위에서 밟아 없애기. */
  springs:Box[];stomp?:boolean;
@@ -18,7 +22,7 @@ export interface Level{
  /** 비누 방패: 잡으면 잠깐 악당이 닿아도 퐁 하고 사라진다. */
  soaps:{x:number;y:number}[];
  /** 점프해서 잡는 습관 방울. cost는 에너지(P09). */
- items:{id:string;x:number;y:number;label:string;cost?:number}[];
+ items:{id:string;x:number;y:number;label:string;cost?:number;icon?:string}[];
  /** 지나가면 흔적이 묻는 구간. safe면 바꾼 습관이 막아 준다(P08 B 달리기). */
  zones:{id:string;x:number;label:string;safe:boolean}[];
  /** 알맞은 습관을 들고 부딪혀야 사라지는 흔적 벽(P09). */
@@ -52,7 +56,7 @@ export function step(w:World,inp:Input,elapsed:number):Ev[]{
  h.vy=Math.min(h.vy+GRAV*dt,900);
  const px=h.x,py=h.y;let nx=Math.max(0,Math.min(L.width-HERO.w,h.x+h.vx*dt));
  const blocks:(Box&{wall?:string})[]=[...L.solids,...L.walls.filter(x=>!x.open).map(x=>({x:x.x,y:0,w:WALL_W,h:GROUND,wall:x.id}))];
- if(L.needHeld&&!w.held)blocks.push({x:L.goal,y:0,w:WALL_W,h:GROUND,wall:'goal'});
+ if(L.needHeld&&!w.held||L.needAll&&L.items.length)blocks.push({x:L.goal,y:0,w:WALL_W,h:GROUND,wall:'goal'});
  for(const b of blocks)if(nx<b.x+b.w&&nx+HERO.w>b.x&&h.y<b.y+b.h&&h.y+HERO.h>b.y){
   nx=px+HERO.w<=b.x+1?b.x-HERO.w:px>=b.x+b.w-1?b.x+b.w:nx;
   if(b.wall&&w.time>=w.wallAt){w.wallAt=w.time+1.2;ev.push({type:'wall',id:b.wall});}
@@ -73,14 +77,14 @@ export function step(w:World,inp:Input,elapsed:number):Ev[]{
  }
  L.stars.forEach((s,i)=>{if(!w.stars[i]&&near(w,s.x,s.y,30)){w.stars[i]=true;ev.push({type:'star',id:String(i)});}});
  L.soaps.forEach((s,i)=>{if(!w.soaps[i]&&near(w,s.x,s.y,30)){w.soaps[i]=true;w.shield=7;ev.push({type:'soap',id:''});}});
- for(const it of L.items)if(h.vy<0&&w.held!==it.id&&near(w,it.x,it.y,40)){w.held=it.id;ev.push({type:'item',id:it.id});break;}
+ for(const [i,it] of L.items.entries())if(h.vy<0&&w.held!==it.id&&near(w,it.x,it.y,40)){if(L.collect)L.items.splice(i,1);else w.held=it.id;ev.push({type:'item',id:it.id});break;}
  const before=px+HERO.w/2,now=h.x+HERO.w/2;
  L.zones.forEach((z,i)=>{if(!w.zones[i]&&before<z.x&&now>=z.x){w.zones[i]=true;if(!z.safe)w.traces++;ev.push({type:'zone',id:z.id,safe:z.safe});}});
  const pad=L.pads.find(p=>!p.hit);
  if(pad&&near(w,pad.x,pad.y,40)){pad.hit=true;ev.push({type:'pad',id:pad.id});if(!L.pads.some(p=>p.group===pad.group&&!p.hit)){ev.push({type:'station',id:pad.group});
   // P08 B 달리기(2026-12-22): 습관 단추를 밟아 습관을 실천해야 그 흔적 구간이 막힌다(실천하지 않으면 A와 똑같이 묻는다).
   if(pad.group.startsWith('habit:'))for(const z of L.zones)if(z.id===pad.group.slice(6))z.safe=true;}}
- if(!w.done&&h.x+HERO.w>=L.goal&&(!L.needHeld||w.held)){w.done=true;ev.push({type:'goal',id:''});}
+ if(!w.done&&h.x+HERO.w>=L.goal&&(!L.needHeld||w.held)&&(!L.needAll||!L.items.length)){w.done=true;ev.push({type:'goal',id:''});}
  return ev;
 }
 
@@ -99,6 +103,16 @@ const habits=()=>DATA.p07.actionPool.map(a=>a.id);
 const empty=(theme:Level['theme'],width:number,goal:number):Level=>({theme,width,start:40,goal,solids:[],platforms:[],springs:[],foes:[],stars:[],soaps:[],items:[],zones:[],walls:[],pads:[]});
 /** 지금 기록으로 달릴 길. 달리기 화면이 아니면(끝낸 기록·마무리 화면) null. */
 export function levelFor(s:State):Level|null{
+ // 미션 1 현장 단서 달리기(2026-12-22): 세 장소를 달리며 점프로 단서 방울 여덟 개를 모은다. 고르기는 달린 뒤 단서함에 끌어 넣으며 한다.
+ if(s.route==='P02'){
+  if(s.completed.includes('P02')||s.clues.length)return null;
+  const L=empty('cafeteria',3160,3040);L.collect=true;L.needAll=true;L.signs=SITES.map((site,k)=>({x:k*1000+160,label:site.name}));
+  SITES.forEach((site,k)=>{const base=k*1000;
+   DATA.clues.filter(c=>c.site===site.id).forEach((c,i)=>L.items.push({id:c.id,x:base+330+i*230,y:GROUND-(i%2?138:106),label:CLUE_NAMES[c.id],icon:CLUE_ICONS[c.id]}));
+   L.platforms.push(plat(base+500,70,90));L.foes.push({x:base+880,min:base+870,max:base+960,speed:45+k*8});L.stars.push(...starRow(base+140,GROUND-90,2));
+  });
+  return L;
+ }
  if(s.route==='P07'){
   if(s.evidence.includes('E4'))return null;
   const L=empty('cafeteria',1560,1430);L.needHeld=true;

@@ -22,7 +22,7 @@ test('단서 5개와 사건 연결 확인을 따로 표시하고, 오답 안내�
   assert.equal(progressLabel(s), '단서 5 / 5 · 사건과 이어지는지 다시 비교');
   const page = text(observationPages(s, view()));
   assert.ok(page.includes('단서함 5/5') && page.includes(clueCheckLabel(s)));
-  assert.match(nextInstruction(s, view()), /앞뒤 장소/);
+  assert.match(nextInstruction(s, view()), /관계가 먼 단서/); // 2026-12-22: 장소 그림 대신 단서 카드 글로 비교한다
   assert.match(CLUE_RECHECK, /앞 장소와 다음 장소/);
   for (const clue of DATA.clues) assert.ok(!CLUE_RECHECK.includes(clue.text), '오답 안내에 단서 문장을 넣지 않는다');
   assert.doesNotMatch(CLUE_RECHECK, /시계|운동화|급식표|기침|숟가락|창문/);

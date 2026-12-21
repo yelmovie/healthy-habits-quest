@@ -107,10 +107,11 @@ body.on-activity:has(#toast.visible) .mission-card .next-instruction { visibilit
 .mission-card-row ol.mission-steps { gap: .3rem 1.2rem; }
 .mission-card-row .mission-problem { flex: 1 1 15rem; align-items: center; font-size: 1.15rem; }
 .mission-card-row > .predict-bar { grid-column: 1 / -1; }
-/* 안내는 한 번에 하나: 알림(결과·힌트 한 줄)이 떠 있거나 설명 창이 열린 동안에는 순서만 남기고 글을 잠시 접는다 */
-body.on-activity:has(#toast.visible) .mission-card-row :is(.mission-lines, .next-instruction), #app[inert] .mission-card-row .mission-lines { visibility: hidden; }
+/* 설명 창이 열린 동안에는 순서만 남기고 글을 잠시 접는다. 알림(힌트 한 줄)은 아래 막대에 뜨므로 문제·할 일은 그대로 둔다
+   (2026-12-22: 틀린 직후 문제·할 일까지 사라져 무엇을 하던 중인지 잊던 것을 고침) */
+#app[inert] .mission-card-row .mission-lines { visibility: hidden; }
 /* 그동안 빈 흰 띠가 남지 않게 띠를 걷고 순서 표시만 둔다(자리와 높이는 그대로라 아래 그림이 움직이지 않는다) */
-body.on-activity:has(#toast.visible) .page-content > .mission-card-row, #app[inert] .page-content > .mission-card-row { background: none; box-shadow: none; }
+#app[inert] .page-content > .mission-card-row { background: none; box-shadow: none; }
 /* 질문이 카드로 올라가 계획 확인 화면은 그림 줄과 단추 줄만 남는다 */
 .strategy-report { grid-template-rows: minmax(0, 1fr) auto; }
 

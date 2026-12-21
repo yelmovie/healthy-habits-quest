@@ -23,6 +23,7 @@ const slotBody=(event:string,note:string)=>`${icon(ACTION_ICONS[EVENT_ACTION[eve
 /** 달리는 동안 캔버스 위에 뜨는 기록 줄. held: 들고 있는 습관, seen: 이번 달리기에서 지나온 흔적 구간. main.ts가 일이 생길 때마다 다시 그린다. */
 export function runnerHud(s:State,held:string,seen:string[]):string{
  const chip=(text:string,on:boolean)=>`<span class="run-chip ${on?'on':''}">${text}</span>`;
+ if(s.route==='P02')return chip(`단서 방울 <b>${seen.length}</b> / ${DATA.clues.length}`,seen.length===DATA.clues.length);
  if(s.route==='P07')return chip(s.experiment.action?`바꿀 습관: <b>${actionName(s.experiment.action)}</b>`:'습관 방울 하나를 점프해서 잡아요',!!s.experiment.action);
  if(s.route==='P08'){
   const a=DATA.p07.actionPool.find(a=>a.id===s.experiment.action),runB=s.experiment.tick>=2.5;
@@ -34,8 +35,8 @@ export function runnerHud(s:State,held:string,seen:string[]):string{
  }
  return chip(`실천 <b>${s.final.applied.length} / ${s.strategy.placements.length}</b>`,true);
 }
-const RUN_LABEL:Record<string,string>={P07:'급식실 준비 달리기. 점프해서 습관 방울 하나를 잡고 출발 깃발까지 가요.',P08:'급식실 달리기. 흔적 구간 다섯 곳을 지나 깃발까지 달려요.',P09:'운동장 작전 달리기. 알맞은 습관 방울을 잡고 흔적 벽에 부딪혀요.',P10:'운동장 실천 달리기. 빛나는 실천 단추를 차례로 밟아요.'};
-function runnerStage(s:State,v:View,overlay=''):string{
+const RUN_LABEL:Record<string,string>={P02:'현장 단서 달리기. 세 장소를 달리며 점프해서 단서 방울을 모두 모아요.',P07:'급식실 준비 달리기. 점프해서 습관 방울 하나를 잡고 출발 깃발까지 가요.',P08:'급식실 달리기. 흔적 구간 다섯 곳을 지나 깃발까지 달려요.',P09:'운동장 작전 달리기. 알맞은 습관 방울을 잡고 흔적 벽에 부딪혀요.',P10:'운동장 실천 달리기. 빛나는 실천 단추를 차례로 밟아요.'};
+export function runnerStage(s:State,v:View,overlay=''):string{
  const pad=(run:string,label:string,mark:string)=>`<button type="button" class="runner-btn" data-run="${run}" aria-label="${label}">${mark}</button>`;
  return `<div class="strategy-activity runner-activity"><div class="runner-stage" data-runner="${s.route}"><canvas class="runner-canvas" role="img" aria-label="${RUN_LABEL[s.route]}"></canvas>
   <div class="runner-hud" role="status">${runnerHud(s,v.action,[])}</div><span class="runner-score" aria-label="모은 별">★ <b data-runner-stars>0</b></span>${overlay}

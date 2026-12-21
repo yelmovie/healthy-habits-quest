@@ -94,7 +94,8 @@ export function nextInstruction(s: State, v: View): string {
     // 예상이 있는 화면(P01·P04·P09)은 시작하기 전에 먼저 예상을 묻는다(predict.ts canPredict와 같은 조건).
     case 'P01': return !s.predictions.P01 && !s.found.length ? '먼저 내 예상을 골라요.' : '돋보기를 움직여 숨은 신호를 찾아요.';
     case 'P02': return v.replacement ? '단서함에서 바꿀 단서를 눌러요.'
-      : s.clues.length === 5 ? '사건과 이어지는 단서인지 앞뒤 장소에서 비교해요.' : '돋보기를 눌러 단서 5개를 모아요.';
+      : s.clues.length === 5 ? '단서 카드의 글을 다시 읽고, 관계가 먼 단서를 바꿔요.'
+      : !s.clues.length && !v.clueRun ? '점프해서 현장의 단서 방울을 모두 모아요.' : '단서 5개를 골라 단서함으로 끌어 넣어요.';
     case 'P03': return v.clue ? '이 단서와 이어지는 생활 상황을 눌러요.' : '연결할 단서를 골라요.';
     case 'P04': return !s.predictions.P04 && !Object.keys(s.impacts).length ? '먼저 내 예상을 골라요.' : '카드 속 일이 누구에게 생길지 그림을 골라요.';
     case 'P05': return v.card ? '짝꿍인 교실 카드로 끌어 놓아요.' : '습관 카드를 한 장 눌러 뒤집어요.';
