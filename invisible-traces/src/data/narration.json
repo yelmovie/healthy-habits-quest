@@ -541,7 +541,7 @@
   },
   {
     "id": "cards-p05-pick",
-    "text": "짝꿍인 교실 카드를 눌러요.",
+    "text": "짝꿍인 교실 카드로 끌어 놓아요.",
     "src": "assets/audio/voices/el-cards-p05-pick.mp3"
   },
   {
@@ -591,12 +591,12 @@
   },
   {
     "id": "cards-p06-play",
-    "text": "내 카드에서 알맞은 한 장을 눌러 내요.",
+    "text": "알맞은 습관 카드를 교실 카드로 끌어 내요.",
     "src": "assets/audio/voices/el-cards-p06-play.mp3"
   },
   {
     "id": "cards-p06-two",
-    "text": "이 카드는 두 장이 필요해요. 한 장씩 눌러 내요.",
+    "text": "이 카드는 두 장이 필요해요. 한 장씩 끌어 내요.",
     "src": "assets/audio/voices/el-cards-p06-two.mp3"
   },
   {
@@ -1013,5 +1013,255 @@
     "id": "cards-hint-does-portionFood",
     "text": "「음식 덜어 먹기」는 함께 먹는 음식을 내 접시에 덜어 먹는 습관이에요.",
     "src": "assets/audio/voices/el-cards-hint-does-portionFood.mp3"
+  },
+  {
+    "id": "r2-p07-q",
+    "text": "행동 하나만 바꾸면 흔적이 달라질까요?",
+    "src": "assets/audio/voices/el-r2-p07-q.mp3"
+  },
+  {
+    "id": "r2-p07-q2",
+    "text": "흔적이 어떻게 달라질까요?",
+    "src": "assets/audio/voices/el-r2-p07-q2.mp3"
+  },
+  {
+    "id": "r2-p07-todo",
+    "text": "점프해서 습관 방울 하나를 잡아요.",
+    "src": "assets/audio/voices/el-r2-p07-todo.mp3"
+  },
+  {
+    "id": "r2-p07-todo2",
+    "text": "출발 깃발까지 달려가 내 예상을 골라요.",
+    "src": "assets/audio/voices/el-r2-p07-todo2.mp3"
+  },
+  {
+    "id": "r2-p07-wall",
+    "text": "먼저 습관 방울 하나를 점프해서 잡아요.",
+    "src": "assets/audio/voices/el-r2-p07-wall.mp3"
+  },
+  {
+    "id": "r2-p07-ask",
+    "text": "이 습관 하나만 바꾸면 흔적은?",
+    "src": "assets/audio/voices/el-r2-p07-ask.mp3"
+  },
+  {
+    "id": "r2-p07-item-washHands",
+    "text": "「손 씻기」 하나만 바꿔 볼게요. 출발 깃발로 달려가요.",
+    "src": "assets/audio/voices/el-r2-p07-item-washHands.mp3"
+  },
+  {
+    "id": "r2-p07-item-coughEtiquette",
+    "text": "「기침 예절」 하나만 바꿔 볼게요. 출발 깃발로 달려가요.",
+    "src": "assets/audio/voices/el-r2-p07-item-coughEtiquette.mp3"
+  },
+  {
+    "id": "r2-p07-item-ventilation",
+    "text": "「환기」 하나만 바꿔 볼게요. 출발 깃발로 달려가요.",
+    "src": "assets/audio/voices/el-r2-p07-item-ventilation.mp3"
+  },
+  {
+    "id": "r2-p07-item-personalItems",
+    "text": "「개인 물품 사용」 하나만 바꿔 볼게요. 출발 깃발로 달려가요.",
+    "src": "assets/audio/voices/el-r2-p07-item-personalItems.mp3"
+  },
+  {
+    "id": "r2-p07-item-portionFood",
+    "text": "「음식 덜어 먹기」 하나만 바꿔 볼게요. 출발 깃발로 달려가요.",
+    "src": "assets/audio/voices/el-r2-p07-item-portionFood.mp3"
+  },
+  {
+    "id": "r2-p08-q",
+    "text": "두 달리기는 어디가 다를까요?",
+    "src": "assets/audio/voices/el-r2-p08-q.mp3"
+  },
+  {
+    "id": "r2-p08-q2",
+    "text": "예상과 같았나요?",
+    "src": "assets/audio/voices/el-r2-p08-q2.mp3"
+  },
+  {
+    "id": "r2-p08-todo-a",
+    "text": "악당을 피해 깃발까지 달려요. 흔적 구간을 잘 봐요.",
+    "src": "assets/audio/voices/el-r2-p08-todo-a.mp3"
+  },
+  {
+    "id": "r2-p08-todo-b",
+    "text": "탁자 위 습관 단추를 밟고 깃발까지 달려요.",
+    "src": "assets/audio/voices/el-r2-p08-todo-b.mp3"
+  },
+  {
+    "id": "r2-p08-todo-find",
+    "text": "B 줄에서 A와 달라진 칸을 눌러요.",
+    "src": "assets/audio/voices/el-r2-p08-todo-find.mp3"
+  },
+  {
+    "id": "r2-p08-todo-pick",
+    "text": "하나 골라요.",
+    "src": "assets/audio/voices/el-r2-p08-todo-pick.mp3"
+  },
+  {
+    "id": "r2-p08-afterA",
+    "text": "이번에는 습관 하나만 바꿔요. 탁자 위 습관 단추를 밟고 달려요.",
+    "src": "assets/audio/voices/el-r2-p08-afterA.mp3"
+  },
+  {
+    "id": "r2-p08-station",
+    "text": "습관 단추를 밟아 실천했어요! 이제 흔적 구간을 지나가요.",
+    "src": "assets/audio/voices/el-r2-p08-station.mp3"
+  },
+  {
+    "id": "r2-p08-retry",
+    "text": "습관 단추를 밟지 않아 흔적이 A와 똑같아요. 단추를 밟고 다시 달려요.",
+    "src": "assets/audio/voices/el-r2-p08-retry.mp3"
+  },
+  {
+    "id": "r2-p08-safe-washHands",
+    "text": "「손 씻기」 덕분에 여기서는 흔적이 묻지 않았어요.",
+    "src": "assets/audio/voices/el-r2-p08-safe-washHands.mp3"
+  },
+  {
+    "id": "r2-p08-safe-coughEtiquette",
+    "text": "「기침 예절」 덕분에 여기서는 흔적이 묻지 않았어요.",
+    "src": "assets/audio/voices/el-r2-p08-safe-coughEtiquette.mp3"
+  },
+  {
+    "id": "r2-p08-safe-ventilation",
+    "text": "「환기」 덕분에 여기서는 흔적이 묻지 않았어요.",
+    "src": "assets/audio/voices/el-r2-p08-safe-ventilation.mp3"
+  },
+  {
+    "id": "r2-p08-safe-personalItems",
+    "text": "「개인 물품 사용」 덕분에 여기서는 흔적이 묻지 않았어요.",
+    "src": "assets/audio/voices/el-r2-p08-safe-personalItems.mp3"
+  },
+  {
+    "id": "r2-p08-safe-portionFood",
+    "text": "「음식 덜어 먹기」 덕분에 여기서는 흔적이 묻지 않았어요.",
+    "src": "assets/audio/voices/el-r2-p08-safe-portionFood.mp3"
+  },
+  {
+    "id": "r2-p08-slot-1",
+    "text": "A 줄과 B 줄을 칸마다 나란히 견줘 봐요.",
+    "src": "assets/audio/voices/el-r2-p08-slot-1.mp3"
+  },
+  {
+    "id": "r2-p08-slot-3",
+    "text": "B 줄에서 흔적이 묻지 않은 칸을 찾아요.",
+    "src": "assets/audio/voices/el-r2-p08-slot-3.mp3"
+  },
+  {
+    "id": "r2-p08-slot2-washHands",
+    "text": "「손 씻기」와 이어지는 구간은 어디였을까요?",
+    "src": "assets/audio/voices/el-r2-p08-slot2-washHands.mp3"
+  },
+  {
+    "id": "r2-p08-slot2-coughEtiquette",
+    "text": "「기침 예절」와 이어지는 구간은 어디였을까요?",
+    "src": "assets/audio/voices/el-r2-p08-slot2-coughEtiquette.mp3"
+  },
+  {
+    "id": "r2-p08-slot2-ventilation",
+    "text": "「환기」와 이어지는 구간은 어디였을까요?",
+    "src": "assets/audio/voices/el-r2-p08-slot2-ventilation.mp3"
+  },
+  {
+    "id": "r2-p08-slot2-personalItems",
+    "text": "「개인 물품 사용」와 이어지는 구간은 어디였을까요?",
+    "src": "assets/audio/voices/el-r2-p08-slot2-personalItems.mp3"
+  },
+  {
+    "id": "r2-p08-slot2-portionFood",
+    "text": "「음식 덜어 먹기」와 이어지는 구간은 어디였을까요?",
+    "src": "assets/audio/voices/el-r2-p08-slot2-portionFood.mp3"
+  },
+  {
+    "id": "r2-p08-found-washHands",
+    "text": "손에서 물건으로 가는 흔적이 줄었어요",
+    "src": "assets/audio/voices/el-r2-p08-found-washHands.mp3"
+  },
+  {
+    "id": "r2-p08-found-coughEtiquette",
+    "text": "기침할 때 퍼지는 흔적이 줄었어요",
+    "src": "assets/audio/voices/el-r2-p08-found-coughEtiquette.mp3"
+  },
+  {
+    "id": "r2-p08-found-ventilation",
+    "text": "방 안 공기에 떠 있던 흔적이 줄었어요",
+    "src": "assets/audio/voices/el-r2-p08-found-ventilation.mp3"
+  },
+  {
+    "id": "r2-p08-found-personalItems",
+    "text": "같은 컵으로 이어지던 흔적이 줄었어요",
+    "src": "assets/audio/voices/el-r2-p08-found-personalItems.mp3"
+  },
+  {
+    "id": "r2-p08-found-portionFood",
+    "text": "숟가락에서 음식으로 가는 흔적이 줄었어요",
+    "src": "assets/audio/voices/el-r2-p08-found-portionFood.mp3"
+  },
+  {
+    "id": "r2-p09-q",
+    "text": "세 장소에 어떤 행동이 필요할까요?",
+    "src": "assets/audio/voices/el-r2-p09-q.mp3"
+  },
+  {
+    "id": "r2-p09-todo",
+    "text": "벽 앞에서 알맞은 습관 방울을 점프해서 잡아요.",
+    "src": "assets/audio/voices/el-r2-p09-todo.mp3"
+  },
+  {
+    "id": "r2-p09-todo2",
+    "text": "흔적 벽으로 달려가 부딪혀요.",
+    "src": "assets/audio/voices/el-r2-p09-todo2.mp3"
+  },
+  {
+    "id": "r2-p09-empty",
+    "text": "벽 앞에서 습관 방울을 점프해서 잡아요.",
+    "src": "assets/audio/voices/el-r2-p09-empty.mp3"
+  },
+  {
+    "id": "r2-p09-budget",
+    "text": "에너지가 부족해요. 에너지가 덜 드는 습관을 찾아봐요.",
+    "src": "assets/audio/voices/el-r2-p09-budget.mp3"
+  },
+  {
+    "id": "r2-p09-wall-1",
+    "text": "이 벽에는 다른 습관이 필요해요. 벽에 적힌 장소 이름을 봐요.",
+    "src": "assets/audio/voices/el-r2-p09-wall-1.mp3"
+  },
+  {
+    "id": "r2-p09-wall2-classroom",
+    "text": "교실에서는 기침이 퍼지고 공기가 머물러요. 그 일을 바꿀 습관 방울을 찾아봐요.",
+    "src": "assets/audio/voices/el-r2-p09-wall2-classroom.mp3"
+  },
+  {
+    "id": "r2-p09-wall2-cafeteria",
+    "text": "급식 공간에서는 자기 숟가락이 함께 먹는 음식에 닿아요. 그 일을 바꿀 습관 방울을 찾아봐요.",
+    "src": "assets/audio/voices/el-r2-p09-wall2-cafeteria.mp3"
+  },
+  {
+    "id": "r2-p09-wall2-gym",
+    "text": "체육 활동 공간에서는 공을 만진 손이 곧 간식에 닿아요. 그 일을 바꿀 습관 방울을 찾아봐요.",
+    "src": "assets/audio/voices/el-r2-p09-wall2-gym.mp3"
+  },
+  {
+    "id": "r2-p09-open-classroom",
+    "text": "교실의 흔적 벽이 사라졌어요!",
+    "src": "assets/audio/voices/el-r2-p09-open-classroom.mp3"
+  },
+  {
+    "id": "r2-p09-open-cafeteria",
+    "text": "급식 공간의 흔적 벽이 사라졌어요!",
+    "src": "assets/audio/voices/el-r2-p09-open-cafeteria.mp3"
+  },
+  {
+    "id": "r2-p09-open-gym",
+    "text": "체육 활동 공간의 흔적 벽이 사라졌어요!",
+    "src": "assets/audio/voices/el-r2-p09-open-gym.mp3"
+  },
+  {
+    "id": "r2-p10-todo",
+    "text": "빛나는 실천 단추를 차례로 밟아요.",
+    "src": "assets/audio/voices/el-r2-p10-todo.mp3"
   }
 ]

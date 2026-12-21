@@ -38,8 +38,13 @@ test('미션 4: 방울을 잡아야 깃발이 열리고, A는 다섯 구간 모�
     const a = createWorld(levelFor(s)!), evA = run(a, 60, e => e.type === 'goal');
     assert.ok(evA.some(e => e.type === 'goal'), '끝까지 달릴 수 있다'); assert.equal(a.traces, 5);
     s.experiment.tick = 2.5;
-    const levelB = levelFor(s)!, b = createWorld(levelB); run(b, 60, e => e.type === 'goal');
+    // 2026-12-22: B는 처음엔 막힌 구간이 없고, 탁자 위 습관 단추를 밟아야 그 구간 하나가 막힌다(개념이 곧 조작 규칙).
+    const levelB = levelFor(s)!; assert.equal(levelB.zones.filter(z => z.safe).length, 0);
+    assert.ok(levelB.pads.some(p => p.group === `habit:${action.differenceEvent}` && p.icon === action.id), '바꾼 습관 단추가 있다');
+    const skip = createWorld({ ...levelFor(s)!, pads: [] }); run(skip, 60, e => e.type === 'goal'); assert.equal(skip.traces, 5, '단추를 안 밟으면 A와 같다');
+    const b = createWorld(levelB), evB = run(b, 60, e => e.type === 'goal');
     assert.equal(b.traces, 4); assert.deepEqual(levelB.zones.filter(z => z.safe).map(z => z.id), [action.differenceEvent]);
+    assert.ok(evB.some(e => e.type === 'zone' && e.id === action.differenceEvent && e.safe), '막힌 구간을 지날 때 safe로 알린다');
     assert.deepEqual(levelB.zones.map(z => z.x), a.level.zones.map(z => z.x), '두 달리기의 길은 같다');
     s.experiment.tick = 5; assert.equal(levelFor(s), null, '두 번 다 달리면 비교 화면');
   }

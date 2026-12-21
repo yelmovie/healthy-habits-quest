@@ -10,8 +10,8 @@ test('짧은 간격 연타: 1.6초 안 네 번째 누름부터 무시하고, 쉬
  assert.equal(tooFast(t+2700),false,'1.6초 쉬면 다시 받는다');
 });
 
-test('고르기만 하면 넘어가는 화면은 처음부터 닫혀 있고, 나머지는 틀렸을 때만 닫힌다',()=>{
- for(const [key,shut] of [['P04',true],['P07',false],['P08',false],['P10',false],['P03',false],['P05',false],['P06',false],['P09',false]] as const){enterGate('');enterGate(key);assert.equal(gateShut(),shut,key);}
+test('2026-12-22부터 처음부터 닫힌 화면은 없고, 틀렸을 때만 닫힌다',()=>{
+ for(const [key,shut] of [['P04',false],['P07',false],['P08',false],['P10',false],['P03',false],['P05',false],['P06',false],['P09',false]] as const){enterGate('');enterGate(key);assert.equal(gateShut(),shut,key);}
  enterGate('');enterGate('P03');miss(HINT_KEYS.relation('CL01'));assert.equal(gateShut(),true,'P03 틀리면 닫힘');
  enterGate('');enterGate('P05');miss(HINT_KEYS.pair('washHands'));assert.equal(gateShut(),true,'카드 짝을 틀리면 닫힘');
  enterGate('');enterGate('P06');miss(HINT_KEYS.play('recorder'));assert.equal(gateShut(),true,'틀린 습관 카드를 내면 닫힘');
@@ -20,7 +20,7 @@ test('고르기만 하면 넘어가는 화면은 처음부터 닫혀 있고, 나
 });
 
 test('직접 끝에서 끝까지 움직여야 열린다: 한 번 눌러 건너뛴 자리로는 열리지 않는다',()=>{
- enterGate('');enterGate('P04');
+ enterGate('');enterGate('P04');closeGate('P04:x');
  assert.equal(sweep(.5),false,'가운데 한 번');
  for(let i=0;i<20;i++)assert.equal(sweep(.5),false);
  for(let i=0;i<5;i++)for(const v of [0,1,.3,.7,.5])assert.equal(sweep(v),false,'여기저기 눌러 건너뛰면 세지 않는다');
@@ -64,7 +64,7 @@ test('P01 돋보기: 화면 아무 데나 빠르게 120번 눌러도 세 곳을 
 });
 
 test('그림을 직접 문질러 살펴보기: 누르기만 해서는 안개가 걷히지 않고, 다섯 칸을 모두 문질러야 열린다(손을 떼었다 이어도 된다)',()=>{
- enterGate('');enterGate('P04');
+ enterGate('');enterGate('P04');closeGate('P04:x');
  for(let i=0;i<40;i++)for(const v of [.1,.3,.5,.7,.9])assert.equal(wipe(v,0),false,'움직이지 않은 누름은 세지 않는다');
  for(const v of [.1,.3,.5,.7,.9])assert.equal(wipe(v,12),false,'조금 떨린 누름도 세지 않는다');
  assert.equal(gateShut(),true);
@@ -77,4 +77,9 @@ test('그림을 직접 문질러 살펴보기: 누르기만 해서는 안개가 
  assert.equal(gateShut(),false);
  closeGate('P04');assert.equal(gateShut(),true,'틀리면 안개가 다시 끼고 처음부터');
  assert.equal(wipe(.95,80),false);
+});
+
+test('2026-12-22: 맞히면(힌트 사다리를 지우면) 닫혔던 카드도 다시 열린다',()=>{
+ enterGate('');enterGate('P05');miss(HINT_KEYS.pair('washHands'));assert.equal(gateShut(),true);
+ clearMisses(HINT_KEYS.pair('ventilation'));assert.equal(gateShut(),false);clearMisses();
 });

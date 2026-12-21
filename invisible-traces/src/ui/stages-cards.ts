@@ -22,13 +22,13 @@ function matchPage(s: State, v: View): string {
   const out = v.card && missStep(HINT_KEYS.pair(v.card)) >= 3 ? pairRuledOut(v.card, s.cards.matched) : '';
   const scenes = pairs.map(p => {
     const on = got(p.id), dim = out === p.id;
-    return `<button type="button" class="play-card scene-card${on ? ' paired' : ''}${dim ? ' obs-ruled-out' : ''}${v.card && !on && !dim ? ' cue' : ''}" data-action="card-match" data-id="${p.id}"${on || dim ? ' disabled' : ''} aria-label="${p.name}${on ? `, 짝꿍 ${actionName(p.habit)}` : ''}"><span class="card-art">${image(p.image, '', p.alt)}</span><b class="card-name">${p.name}</b>${on ? mate(p.habit) : ''}</button>`;
+    return `<button type="button" class="play-card scene-card${on ? ' paired' : ''}${dim ? ' obs-ruled-out' : ''}${v.card && !on && !dim ? ' cue' : ''}" data-action="card-match" data-id="${p.id}"${on || dim ? ' disabled' : ' data-drop="pair"'} aria-label="${p.name}${on ? `, 짝꿍 ${actionName(p.habit)}` : ''}"><span class="card-art">${image(p.image, '', p.alt)}</span><b class="card-name">${p.name}</b>${on ? mate(p.habit) : ''}</button>`;
   }).join('');
   if (pairs.every(p => got(p.id))) return `<div class="cards-activity card-match is-done">${row('scenes', '교실 카드', scenes)}${learned('P05')}</div>`;
   const habits = habitOrder.map((id, i) => {
     if (got(pairs.find(p => p.habit === id)!.id)) return '<span class="play-card card-gone" aria-hidden="true"></span>';
     const open = v.card === id;
-    return `<button type="button" class="play-card habit-card${open ? ' flipped' : v.card ? '' : ' cue'}" data-action="card-flip" data-id="${id}" aria-pressed="${open}" aria-label="${open ? `${actionName(id)} 카드, 뒤집었어요` : `덮인 습관 카드 ${i + 1}`}">${open ? face(id) : back('hand', '습관 카드')}</button>`;
+    return `<button type="button" class="play-card habit-card${open ? ' flipped' : v.card ? '' : ' cue'}" data-action="card-flip" data-id="${id}"${open ? ' data-drag="pair" draggable="true"' : ''} aria-pressed="${open}" aria-label="${open ? `${actionName(id)} 카드, 뒤집었어요` : `덮인 습관 카드 ${i + 1}`}">${open ? face(id) : back('hand', '습관 카드')}</button>`;
   }).join('');
   return `<div class="cards-activity card-match">${row('scenes', '교실 카드', scenes)}${row('habits', '습관 카드', habits)}</div>`;
 }
@@ -42,14 +42,14 @@ function playPage(s: State, v: View): string {
   const deck = `<button type="button" class="card-deck${left ? '' : ' is-empty'}${live ? '' : ' cue'}" data-action="deck-flip"${live ? ' disabled' : ''} aria-label="교실 카드 더미, 남은 카드 ${left}장">${back('window', '교실 카드')}<span class="deck-count" aria-hidden="true">${'<i></i>'.repeat(left)}</span></button>`;
   // 놓인 카드: 지금 장이거나 방금 다 낸 장(다음 장을 뒤집을 때까지 그대로 둔다). 빈 칸 수가 낼 카드 수다.
   const table = shown
-    ? `<article class="play-card scene-card table-card${live ? '' : ' paired'}" aria-label="교실 카드"><span class="card-art">${image(shown.image, '', shown.alt)}</span><p class="card-text">${shown.text}</p><span class="card-slots">${shown.habits.map((_, i) => { const h = played(shown)[i]; return h ? mate(h) : '<span class="card-slot" aria-hidden="true">?</span>'; }).join('')}</span></article>`
+    ? `<article class="play-card scene-card table-card${live ? '' : ' paired'}"${live ? ' data-drop="play" data-action="card-table" data-id="' + shown.id + '"' : ''} aria-label="교실 카드"><span class="card-art">${image(shown.image, '', shown.alt)}</span><p class="card-text">${shown.text}</p><span class="card-slots">${shown.habits.map((_, i) => { const h = played(shown)[i]; return h ? mate(h) : '<span class="card-slot" aria-hidden="true">?</span>'; }).join('')}</span></article>`
     : `<div class="play-card table-card card-empty" aria-hidden="true">${icon('search', 34)}</div>`;
   const won = rounds.filter(r => r !== round && r !== shown && played(r).length === r.habits.length);
   const tray = won.length ? `<ol class="card-won" aria-label="맞게 낸 카드">${won.map(r => `<li>${image(r.image, '', r.alt)}<span>${r.habits.map(actionName).join(' + ')}</span></li>`).join('')}</ol>` : '';
   const out = live && missStep(HINT_KEYS.play(round.id)) >= 3 ? playRuledOut(round.habits) : '';
   const hand = HABITS.map(id => {
     const used = !!shown && played(shown).includes(id) && live, dim = out === id;
-    return `<button type="button" class="play-card habit-card flipped${used ? ' played' : ''}${dim ? ' obs-ruled-out' : ''}${live && !used && !dim ? ' cue' : ''}" data-action="card-play" data-id="${id}"${used || dim ? ' disabled' : ''} aria-label="${actionName(id)} 카드${used ? ', 냈어요' : ''}">${face(id)}</button>`;
+    return `<button type="button" class="play-card habit-card flipped${used ? ' played' : ''}${dim ? ' obs-ruled-out' : ''}${live && !used && !dim ? ' cue' : ''}" data-action="card-play" data-id="${id}"${used || dim ? ' disabled' : live ? ' data-drag="play" draggable="true"' : ''} aria-label="${actionName(id)} 카드${used ? ', 냈어요' : ''}">${face(id)}</button>`;
   }).join('');
   return `<div class="cards-activity card-play"><section class="card-table" aria-label="교실 카드">${deck}${table}${tray}</section>${row('habits hand', '내 습관 카드', hand)}</div>`;
 }

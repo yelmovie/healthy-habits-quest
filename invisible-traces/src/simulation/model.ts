@@ -92,6 +92,8 @@ export function sanitize(input:unknown):State {
  const action=DATA.p07.actionPool.find(a=>a.id===ex.action);s.experiment={action:action?.id??'',prediction:str(ex.prediction,['fewer','same','unsure']),tick:num(ex.tick,0,5,0),pinned:str(ex.pinned,DATA.p07.events.map(e=>e.id)),explanation:str(ex.explanation,DATA.p07.actionPool.map(a=>a.metric)),baselineSeen:ex.baselineSeen===true};
  // 이전에 완료한 비교 기록은 보존한다. 새 탐구는 예측 돌아보기에 정답 없이 답한다.
  if(ex.reflection!==undefined||!action||s.experiment.pinned!==action.differenceEvent||s.experiment.explanation!==action.metric)s.experiment.reflection=str(ex.reflection,['matched','different','unsure']);
+ // 2026-12-22: 「무엇이 달라졌나」 고르기를 뺐다. 달라진 칸만 찾은 옛 저장은 그 칸이 뜻하는 결과로 채운다. 예상과 견주기는 아직 안 했으니 그대로 남는다(저장 모양은 그대로).
+ if(action&&s.experiment.pinned===action.differenceEvent&&!s.experiment.explanation)s.experiment.explanation=action.metric;
  s.strategy.asked=uniq(st.asked,DATA.p09.questions.map(q=>q.id),3);
  if(Array.isArray(st.placements))for(const entry of st.placements.slice(0,20)){const p=record(entry);addPlacement(s,{actionId:String(p.actionId),site:String(p.site)});}
  s.strategy.simulated=st.simulated===true;

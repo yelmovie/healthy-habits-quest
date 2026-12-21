@@ -1,6 +1,6 @@
 import { DATA, SITES, TARGETS, CLUE_NAMES } from '../data/game';
 import { CLUE_RECHECK } from './learning-guidance';
-import { closeGate } from './tap-gate';
+import { closeGate, liftGate } from './tap-gate';
 
 // 틀린 횟수에 따라 안내를 좁힌다: 1번째 다시 볼 곳 → 2번째 비교할 단서 → 3번째 틀린 후보 하나를 흐리게 지운다. 정답은 말하거나 빛내지 않는다.
 // 단계는 저장하지 않는다(활동을 나갔다 오면 1번째부터). 교사용 횟수·최고 단계는 성취 기록(model noteMiss)에 따로 남긴다.
@@ -14,7 +14,7 @@ export function miss(key: string): number { const n = Math.min((misses.get(key) 
 /** 지금 단계(0 = 아직 틀린 적 없음). 화면이 3단계에서 보기를 줄일 때 쓴다. */
 export const missStep = (key: string) => misses.get(key) ?? 0;
 /** 맞혔거나 활동을 옮기면 지운다. */
-export function clearMisses(prefix = '') { for (const key of [...misses.keys()]) if (key.startsWith(prefix)) misses.delete(key); }
+export function clearMisses(prefix = '') { for (const key of [...misses.keys()]) if (key.startsWith(prefix)) misses.delete(key); if (prefix) liftGate(); }
 
 const siteName = (id: string) => SITES.find(x => x.id === id)?.name ?? id;
 const pick = (step: number, lines: string[]) => lines[Math.min(step, lines.length) - 1];

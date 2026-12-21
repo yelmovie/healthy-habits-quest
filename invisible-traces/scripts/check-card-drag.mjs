@@ -1,0 +1,57 @@
+// P05·P06 카드를 손가락으로 끌어 놓아 짝 맞추기·카드 내기가 되는지 본다. 사용: dev 서버를 띄운 뒤 OUT=<결과 폴더> URL=<주소> node scripts/check-card-drag.mjs [너비] [높이]
+import { chromium } from 'playwright';
+import { execFileSync } from 'node:child_process';
+const OUT = process.env.OUT, [W, H] = [Number(process.argv[2] || 1024), Number(process.argv[3] || 768)];
+const KEY = 'invisible-traces-science-save-v1';
+const fixture = JSON.parse(execFileSync('npx', ['tsx', '-e', "import('./src/simulation/model.ts').then(m=>console.log(JSON.stringify(m.fixtureFor(3,{}))))"], { encoding: 'utf8' }));
+const data = JSON.parse(execFileSync('npx', ['tsx', '-e', "import('./src/data/game.ts').then(m=>console.log(JSON.stringify({p05:m.DATA.p05,p06:m.DATA.p06})))"], { encoding: 'utf8' }));
+const browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--mute-audio', `--disk-cache-dir=${OUT}/cache`] });
+const ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true });
+const page = await ctx.newPage();
+const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !m.text().startsWith('Failed to load')) errors.push(m.text()); });
+await page.addLocatorHandler(page.locator('#modal-root .mission-brief [data-modal="close"]'), b => b.tap());
+await page.goto(process.env.URL); await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(fixture)]); await page.reload();
+const save = () => page.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
+const cdp = await ctx.newCDPSession(page);
+async function drag(from, to) {
+  const a = await page.locator(from).first().boundingBox(), b = await page.locator(to).first().boundingBox();
+  const [x1, y1, x2, y2] = [a.x + a.width / 2, a.y + a.height / 2, b.x + b.width / 2, b.y + b.height / 2];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x1, y: y1 }] });
+  for (let i = 1; i <= 14; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x1 + (x2 - x1) * i / 14, y: y1 + (y2 - y1) * i / 14 }] }); await page.waitForTimeout(20); }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(900);
+}
+const log = [];
+await page.waitForSelector('[data-action="card-flip"]'); await page.waitForTimeout(800);
+// 먼저 틀린 곳에 한 번 끌어 놓기 → 그 카드만 안개, 저장 안 됨
+const p0 = data.p05.pairs[0], wrongScene = data.p05.pairs[1];
+await page.locator(`[data-action="card-flip"][data-id="${p0.habit}"]`).tap(); await page.waitForTimeout(700);
+await drag(`[data-action="card-flip"][data-id="${p0.habit}"]`, `[data-action="card-match"][data-id="${wrongScene.id}"]`);
+if ((await save()).cards.matched.length) throw new Error('wrong drop accepted');
+log.push('P05 wrong drop rejected, fog=' + await page.locator('.gate-fog.one-card').count());
+await page.screenshot({ path: `${OUT}/p05-wrong-${W}.png` });
+for (const p of data.p05.pairs) {
+  await page.waitForTimeout(1600);
+  const card = page.locator(`[data-action="card-flip"][data-id="${p.habit}"]`);
+  if (!(await card.getAttribute('class')).includes('flipped')) { await card.tap(); await page.waitForTimeout(700); }
+  await drag(`[data-action="card-flip"][data-id="${p.habit}"]`, `[data-action="card-match"][data-id="${p.id}"]`);
+  if (!(await save()).cards.matched.includes(p.id)) { await page.screenshot({ path: `${OUT}/fail-${p.id}.png` }); throw new Error('P05 drag failed ' + p.id); }
+  log.push('P05 drag ' + p.id);
+}
+await page.screenshot({ path: `${OUT}/p05-done-${W}.png` });
+await page.locator('[data-action="next"], .next-button, [data-nav="next"]').first().tap().catch(() => {}); await page.waitForTimeout(1200);
+const s5 = await save(); log.push('route ' + s5.route);
+if (s5.route === 'P06') {
+  for (const r of data.p06.rounds) {
+    await page.waitForTimeout(1500);
+    await page.locator('[data-action="deck-flip"]').tap(); await page.waitForTimeout(1000);
+    for (const h of r.habits) {
+      await drag(`[data-action="card-play"][data-id="${h}"]`, '.table-card[data-drop="play"]');
+      await page.waitForTimeout(1300);
+      if (!(await save()).cards.played.includes(`${r.id}:${h}`)) { await page.screenshot({ path: `${OUT}/fail-${r.id}.png` }); throw new Error('P06 drag failed ' + r.id + h); }
+      log.push(`P06 drag ${r.id}:${h}`);
+    }
+  }
+  await page.screenshot({ path: `${OUT}/p06-done-${W}.png` });
+}
+console.log(JSON.stringify({ W, H, log, errors }));
+await browser.close();

@@ -24,10 +24,10 @@ export interface Level{
  /** 알맞은 습관을 들고 부딪혀야 사라지는 흔적 벽(P09). */
  walls:{id:string;x:number;label:string;open:boolean}[];
  /** 차례로 밟는 실천 단추(P10). group이 계획 하나다. */
- pads:{id:string;group:string;x:number;y:number;label:string;hit:boolean}[];
+ pads:{id:string;group:string;x:number;y:number;label:string;hit:boolean;icon?:string}[];
 }
 export interface Input{left:boolean;right:boolean;jump:boolean}
-export type Ev={type:'jump'|'bump'|'stomp'|'spring'|'land'|'soap'|'star'|'item'|'zone'|'wall'|'pad'|'station'|'goal';id:string};
+export type Ev={type:'jump'|'bump'|'stomp'|'spring'|'land'|'soap'|'star'|'item'|'zone'|'wall'|'pad'|'station'|'goal';id:string;safe?:boolean};
 export interface World{
  level:Level;time:number;done:boolean;held:string;wallAt:number;traces:number;shield:number;coyote:number;buffer:number;pressed:boolean;cut:boolean;soaps:boolean[];
  hero:{x:number;y:number;vx:number;vy:number;ground:boolean;face:1|-1;hurt:number};
@@ -75,9 +75,11 @@ export function step(w:World,inp:Input,elapsed:number):Ev[]{
  L.soaps.forEach((s,i)=>{if(!w.soaps[i]&&near(w,s.x,s.y,30)){w.soaps[i]=true;w.shield=7;ev.push({type:'soap',id:''});}});
  for(const it of L.items)if(h.vy<0&&w.held!==it.id&&near(w,it.x,it.y,40)){w.held=it.id;ev.push({type:'item',id:it.id});break;}
  const before=px+HERO.w/2,now=h.x+HERO.w/2;
- L.zones.forEach((z,i)=>{if(!w.zones[i]&&before<z.x&&now>=z.x){w.zones[i]=true;if(!z.safe)w.traces++;ev.push({type:'zone',id:z.id});}});
+ L.zones.forEach((z,i)=>{if(!w.zones[i]&&before<z.x&&now>=z.x){w.zones[i]=true;if(!z.safe)w.traces++;ev.push({type:'zone',id:z.id,safe:z.safe});}});
  const pad=L.pads.find(p=>!p.hit);
- if(pad&&near(w,pad.x,pad.y,40)){pad.hit=true;ev.push({type:'pad',id:pad.id});if(!L.pads.some(p=>p.group===pad.group&&!p.hit))ev.push({type:'station',id:pad.group});}
+ if(pad&&near(w,pad.x,pad.y,40)){pad.hit=true;ev.push({type:'pad',id:pad.id});if(!L.pads.some(p=>p.group===pad.group&&!p.hit)){ev.push({type:'station',id:pad.group});
+  // P08 B 달리기(2026-12-22): 습관 단추를 밟아 습관을 실천해야 그 흔적 구간이 막힌다(실천하지 않으면 A와 똑같이 묻는다).
+  if(pad.group.startsWith('habit:'))for(const z of L.zones)if(z.id===pad.group.slice(6))z.safe=true;}}
  if(!w.done&&h.x+HERO.w>=L.goal&&(!L.needHeld||w.held)){w.done=true;ev.push({type:'goal',id:''});}
  return ev;
 }
@@ -109,10 +111,12 @@ export function levelFor(s:State):Level|null{
   if(!a||s.experiment.tick>=5)return null;
   const runB=s.experiment.tick>=2.5,L=empty('cafeteria',3520,3380);
   DATA.p07.events.forEach((e,i)=>{
-   const x=560+i*580;L.zones.push({id:e.id,x,label:EVENT_LABELS[e.id],safe:runB&&e.id===a.differenceEvent});
-   L.solids.push(table(x-330+(i%2)*40));L.foes.push({x:x-210,min:x-210,max:x-80,speed:50+i*8});
+   const x=560+i*580,tx=x-330+(i%2)*40;L.zones.push({id:e.id,x,label:EVENT_LABELS[e.id],safe:false});
+   // B 달리기: 바꾼 습관의 구간 앞 탁자 위에 습관 단추 하나. 밟아야(실천해야) 그 구간이 막힌다.
+   if(runB&&e.id===a.differenceEvent)L.pads.push({id:`habit:${e.id}:0`,group:`habit:${e.id}`,x:tx+45,y:GROUND-60,label:HABIT_SHORT[a.id],hit:false,icon:a.id});
+   L.solids.push(table(tx));L.foes.push({x:x-210,min:x-210,max:x-80,speed:50+i*8});
    if(i%2){L.platforms.push(plat(x+110,86));if(i===1)L.soaps.push({x:x+165,y:GROUND-150});}
-   L.stars.push(...(i%2?starRow(x+125,GROUND-118):starRow(x-320+(i%2)*40+12,GROUND-70)));
+   if(!(runB&&e.id===a.differenceEvent&&!(i%2)))L.stars.push(...(i%2?starRow(x+125,GROUND-118):starRow(x-320+(i%2)*40+12,GROUND-70)));
   });
   return L;
  }

@@ -511,3 +511,8 @@
 .plan-done-list small { color: var(--ink-soft, #4a4560); font-size: .95rem; line-height: 1.35; word-break: keep-all; }
 @media (max-height: 500px) { .plan-done { gap: .3rem; padding: .3rem; overflow-y: auto; } .plan-done h3 { display: none; } .plan-done-list { gap: .25rem; } .plan-done-list li { padding: .2rem .8rem; } .plan-done-list small { display: none; } }
 .reflection-summary { margin: .5rem 0 0; padding: .5rem .8rem; border-radius: 12px; background: var(--teal-soft, #dff3ef); color: var(--ink); font-size: 1rem; line-height: 1.45; word-break: keep-all; }
+/* 2026-12-22: 달라진 칸을 찾으면 바로 보이는 결과 한 줄, P09 대응안 위의 실험 근거 한 줄. */
+.reflection-found { display: flex; align-items: center; gap: .4rem; margin: 0 0 .45rem; padding: .45rem .8rem; border-radius: 12px; background: #dff8f3; color: var(--teal-strong); font-size: 1.02rem; line-height: 1.4; word-break: keep-all; }
+.reflection-found b { color: var(--ink); }
+.plan-evidence { display: flex; align-items: center; gap: .4rem; width: min(680px, 86vw); margin: 0; padding: .45rem .9rem; border-radius: 12px; background: rgba(255,255,255,.95); border: 2px dashed var(--purple, #7556d4); color: var(--ink); font-size: .98rem; line-height: 1.4; word-break: keep-all; text-align: left; }
+@media (max-height: 500px) { .plan-evidence { font-size: .85rem; padding: .2rem .6rem; } }

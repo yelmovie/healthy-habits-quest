@@ -204,11 +204,8 @@ try {
   await reloadOn('P08');
   await page.locator('[data-range="comparison"]').fill('5'); await page.locator('[data-range="comparison"]').dispatchEvent('change');
   await click(zone('left'));
-  const explain = [];
-  for (let i = 0; i < 3; i++) { await click('[data-action="explain"]:not([data-id="uncovered-cough-range"])'); explain.push(await note(`P08-explain-${i + 1}`, i === 0)); }
-  ladder('P08 무엇이 달라졌나요', explain);
-  if (await page.locator('[data-action="explain"]').count() !== 2) problems.push('P08: 세 번 틀린 뒤 보기가 두 개로 줄지 않음');
-  await click('[data-action="explain"][data-id="uncovered-cough-range"]'); await click('[data-action="reflect"][data-id="unsure"]');
+  // 2026-12-22: 달라진 칸을 찾으면 결과가 바로 적힌다(「무엇이 달라졌나요」 고르기는 없어짐).
+  await click('[data-action="reflect"][data-id="unsure"]');
   await note('P08-done', true); await next('P09');
 
   // P09: 맞지 않는 장소 세 번, 교실을 비운 계획으로 세 번 실행한 뒤 기침 예절로 완성한다(환기 대신 인정되는 길).

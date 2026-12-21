@@ -97,7 +97,6 @@ body.on-activity:has(#toast.visible) .mission-card .next-instruction { visibilit
 /* 12-12 오후 활동 화면 글 줄이기 */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* 막대를 미는 동안에는 막대 안내가 할 일이다. 카드의 「되감기를 눌러요」는 잠시 접는다. */
-body.gate-shut .mission-card .mission-todo { display: none; }
 /* 알림(결과 한 줄)이 떠 있는 동안 아래 숫자 줄은 잠시 감춘다(안내는 한 번에 하나). */
 /* 손 씻는 때를 비교하는 동안 칸 이름은 그림과 A·B·C 글자로만 보인다. */
 
@@ -117,7 +116,7 @@ body.on-activity:has(#toast.visible) .page-content > .mission-card-row, #app[ine
 
 .activity-layout { --cue-hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 13V9a2 2 0 0 1 3 0V5a2 2 0 0 1 3 0v5-7a2 2 0 0 1 3 0v7-4a2 2 0 0 1 3 0v7l2-2a2 2 0 0 1 3 2l-5 7H8l-5-6a2 2 0 0 1 2-1z'/%3E%3C/svg%3E"); }
 /* 지금 할 일이 그림을 누르는 것일 때만(예상을 고르는 동안·끝낸 뒤·살펴보기 줄이 닫힌 동안·설명 창이 떠 있는 동안은 아님) */
-body:not(.gate-shut) #app:not([inert]) .page-content:has(> .mission-card-row:not([data-phase="done"])):not(:has(.predict-bar.asking)) :is(
+body #app:not([inert]) .page-content:has(> .mission-card-row:not([data-phase="done"])):not(:has(.predict-bar.asking)) :is(
   .observation-p01 .site-scene.obs-next,
   .observation-p03 :is(.source-card, .target-card).obs-next,
   .observation-p04 .impact-domain.obs-next,
@@ -129,7 +128,7 @@ body:not(.gate-shut) #app:not([inert]) .page-content:has(> .mission-card-row:not
   .strategy-zone.placement-ready,
   .strategy-apply .next-target, .strategy-report > .btn.next-target
 ) { border-color: var(--orange); outline: 3px solid var(--orange); outline-offset: -3px; }
-body:not(.gate-shut) #app:not([inert]) .page-content:has(> .mission-card-row:not([data-phase="done"])):not(:has(.predict-bar.asking)) :is(
+body #app:not([inert]) .page-content:has(> .mission-card-row:not([data-phase="done"])):not(:has(.predict-bar.asking)) :is(
   .observation-p01 .site-scene.obs-next,
   .observation-p03 :is(.source-card, .target-card).obs-next,
   .observation-p04 .impact-domain.obs-next,

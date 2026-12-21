@@ -55,6 +55,7 @@ export function mountRunner(host:HTMLElement,level:Level,opts:RunnerOptions):Run
   if(ev.type==='soap'){say('비누 방패!','#0b7a74');burst(cx,cy,'#9fe8ff',14);}
   if(ev.type==='item')burst(cx,cy,'#58d6c8',8);
   if(ev.type==='pad'||ev.type==='station')burst(cx,cy,'#58d6c8',ev.type==='station'?18:8);
+  if(ev.type==='station'&&ev.id.startsWith('habit:'))say('실천했어요!','#0b7a74');
   opts.onEvent(ev);
  }
  const cell=(i:number,x:number,y:number,size:number)=>{if(ready(art.props))ctx.drawImage(art.props,i*PROP_CELL,0,PROP_CELL,PROP_CELL,Math.round(x-size/2),Math.round(y-size/2),size,size);};
@@ -110,7 +111,7 @@ export function mountRunner(host:HTMLElement,level:Level,opts:RunnerOptions):Run
   for(const p of level.pads)if(seen(p.x)){
    const now=p===nextPad,r=now&&!opts.reduced?20+Math.sin(t/160)*3:20;
    ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fillStyle=p.hit?'#58d6c8':now?'#ffd447':'rgba(255,255,255,.7)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#2a2540';ctx.stroke();
-   if(p.hit)cell(prop('check'),p.x,p.y,30);label(p.label,p.x,p.y-34,now?'#fff3c4':'#fffdf8');
+   if(p.hit)cell(prop('check'),p.x,p.y,30);else if(p.icon)cell(prop(p.icon),p.x,p.y,30);label(p.label,p.x,p.y-34,now?'#fff3c4':'#fffdf8');
   }
   if(level.goal<level.width){cell(prop('flag'),level.goal+22,GROUND-48,96);if(level.needHeld&&!w.held)label('습관 방울을 먼저!',level.goal+22,GROUND-110,'#efe6ff');}
   // 악당(왼쪽을 보는 그림이라 오른쪽으로 걸을 때 뒤집는다)

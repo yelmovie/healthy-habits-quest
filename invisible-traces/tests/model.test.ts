@@ -183,3 +183,10 @@ test('소리 3차: 목소리 스위치와 효과음 크기를 3차 전 저장에
   assert.equal(read({ sfxVolume: 140 }).sfxVolume, 100);
   assert.equal(read({ sfxVolume: '50' }).sfxVolume, SFX_VOLUME);
 });
+
+test('2026-12-22: 옛 저장(달라진 칸만 찾고 「무엇이 달라졌나」를 아직 안 고른 상태)은 그 결과가 채워지고, 되돌아보기는 그대로 남는다', () => {
+  const s = fixtureFor(4, {}); const action = DATA.p07.actionPool[0];
+  s.route = 'P08'; s.experiment = { ...s.experiment, action: action.id, prediction: 'fewer', tick: 5, pinned: action.differenceEvent, explanation: '', reflection: '' };
+  const back = sanitize(JSON.parse(JSON.stringify(s)));
+  assert.equal(back.experiment.explanation, action.metric); assert.equal(back.experiment.reflection, '');
+});

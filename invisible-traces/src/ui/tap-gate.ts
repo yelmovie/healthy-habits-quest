@@ -4,13 +4,14 @@
 // (3) 고르기만 하면 넘어가는 화면(P04·P07·P08·P10)은 처음부터 닫혀 있다.
 // (4) 2026-12-16: 돋보기 막대 대신 그림을 손으로 직접 문질러 안개 다섯 칸을 걷는다(막대는 키보드용으로 남긴다). 시간 막대 화면은 손 그림이 미는 법을 보여 준다.
 // (5) 2026-12-18: 미션 3 카드 놀이는 짝 고르기(card-match)와 카드 내기(card-play)만 채점한다. 카드 뒤집기는 막지 않는다.
+// (6) 2026-12-22(150점 2차): 활동 전체를 덮던 안개를 방금 틀린 그 카드 한 장에만 낀다. 다른 카드는 그대로 해 볼 수 있고, 그 카드는 문질러 다시 살펴봐야 다시 고를 수 있다. P04도 처음부터 닫지 않는다.
 // 상태는 저장하지 않는다(활동을 나갔다 오면 처음부터). main.ts는 이 파일을 모른다: 누름은 캡처 단계에서 먼저 받는다.
 import { SAVE_KEY } from '../state/storage';
 const GATED = new Set(['link-target', 'impact-domain', 'card-match', 'card-play', 'experiment-action', 'predict', 'difference', 'explain', 'begin-apply', 'apply']);
 /** 닫혀 있을 때만 막는다(손 씻기는 같은 곳을 이어서 눌러야 해서 연타 무시에서 뺀다). */
 const SHUT_ONLY = new Set(['hand-zone']);
 // 미션 4·5는 달리기 놀이라(2026-12-19) 막 눌러서는 지나갈 수 없다. 문을 닫아 두지 않는다.
-const START_SHUT = new Set(['P04']);
+const START_SHUT = new Set<string>();
 /** 시간 막대가 보이는 화면은 돋보기 대신 그 막대를 직접 움직인다. */
 const TIME_BAR = new Set<string>();
 const TEXT = { look: '그림을 쓱쓱 문질러 살펴봐요', time: '시간 막대를 양 끝까지 밀어 봐요' };
@@ -24,19 +25,30 @@ export function tooFast(now: number): boolean {
 }
 
 let key = '', shut = false, last = NaN, touched = false;
+/** 안개를 낀 카드(방금 틀린 보기)의 data-action·data-id. 없으면 활동 그림 전체(예전 방식, 카드를 못 찾을 때만). */
+let target = '', lastTap = '';
+const cardEl = () => target ? document.querySelector<HTMLElement>(`#app [data-action="${target.split('|')[0]}"][data-id="${target.split('|')[1]}"]`) : null;
 const marks = new Set<number>();
 export const gateShut = () => shut;
 /** 화면(활동·단계)이 바뀌면 부른다. 같은 화면이면 그대로 둔다. */
 export function enterGate(next: string) {
   if (next === key) return;
   parked = '';
-  key = next; shut = START_SHUT.has(next); marks.clear(); last = NaN; touched = false;
+  key = next; shut = START_SHUT.has(next); marks.clear(); last = NaN; touched = false; target = '';
 }
 /** 틀렸을 때(힌트 사다리의 키). 예측처럼 채점하지 않는 것과 이미 막힌 활동(P01·P02·P09)은 닫지 않는다. */
 export function closeGate(missKey: string) {
   if (!/^P0[3456]/.test(missKey)) return;
-  shut = true; marks.clear(); last = NaN; touched = false; paint();
+  shut = true; marks.clear(); last = NaN; touched = false; target = lastTap; paint();
 }
+/** 끌어 놓기(2026-12-22): 놓은 자리가 안개 낀 카드면 막고(true), 아니면 그 카드를 「방금 고른 보기」로 적어 둔다. 끌기는 손을 일부러 움직인 것이라 연타 무시는 하지 않는다. */
+export function gateDrop(action: string, id: string): boolean {
+  const k = `${action}|${id}`;
+  if (shut && (!target || target === k)) { const el = cardEl(); if (el) nudge(el); if (bar) nudge(bar); return true; }
+  lastTap = k; return false;
+}
+/** 맞히면(힌트 사다리를 지우면) 안개 낀 카드도 다시 연다(2026-12-22). */
+export function liftGate() { if (!shut) return; shut = false; target = ''; marks.clear(); paint(); }
 /** 막대 위치(0~1)를 받아 다섯 구간(양 끝 8%와 가운데 세 구간)을 이어서 모두 지나면 연다. 눌러서 20% 넘게 건너뛰면 처음부터 다시 센다(끌어서 지나가야 한다. 여기저기 눌러서는 끝에서 끝까지 다섯 번을 잇달아 맞혀야 해 열리지 않는다). */
 export function sweep(v: number): boolean {
   if (!shut) return true;
@@ -120,13 +132,15 @@ function paint() {
   fog.setAttribute('aria-hidden', 'true'); hand.setAttribute('aria-hidden', 'true');
   const card = layout?.querySelector('.mission-card')?.getBoundingClientRect();
   const top = content ? Math.max(content.top, card && card.bottom < content.bottom - 120 ? card.bottom : content.top) : 0;
-  if (!time && content) {
-    Object.assign(fog.style, { top: `${top}px`, left: `${content.left}px`, width: `${content.width}px`, height: `${content.bottom - top}px` });
+  const one = cardEl()?.getBoundingClientRect(), area = one && one.width ? one : content && { top, left: content.left, width: content.width, height: content.bottom - top };
+  if (!time && area) {
+    Object.assign(fog.style, { top: `${area.top}px`, left: `${area.left}px`, width: `${area.width}px`, height: `${area.height}px` });
+    fog.classList.toggle('one-card', !!(one && one.width));
     fog.querySelectorAll('i').forEach((strip, i) => strip.classList.toggle('clear', marks.has(i)));
     if (!fog.isConnected) body.append(fog);
   } else fog.remove();
   // 손 그림: 문지를 그림(또는 밀 시간 막대) 위를 오가며 하는 법을 보여 준다. 학생이 손을 대면 사라진다.
-  const where = time ? timeBar()?.getBoundingClientRect() : content && { top, left: content.left, width: content.width, height: content.bottom - top };
+  const where = time ? timeBar()?.getBoundingClientRect() : area;
   if (where && where.width && !touched) {
     Object.assign(hand.style, { top: `${where.top + where.height / 2}px`, left: `${where.left}px`, width: `${where.width}px` });
     if (!hand.isConnected) body.append(hand);
@@ -155,7 +169,9 @@ function install() {
     if (!only && !GATED.has(action)) return;
     // 문지르던 손을 떼며 생긴 누름은 답으로 받지 않는다.
     if (Date.now() - openedAt < 400) { e.stopPropagation(); return; }
-    if (shut || !only && tooFast(Date.now())) {
+    const fogged = shut && (!target || !cardEl() || cardEl()!.contains(el));
+    if (!only && !fogged) lastTap = `${action}|${el.dataset.id ?? ''}`;
+    if (fogged || !only && tooFast(Date.now())) {
       e.stopPropagation(); nudge(el);
       if (shut && bar) { nudge(bar); if (TIME_BAR.has(key)) timeBar()?.scrollIntoView({ block: 'nearest' }); } // 낮은 화면: 움직일 시간 막대가 아래에 가려 있으면 보여 준다
       return;

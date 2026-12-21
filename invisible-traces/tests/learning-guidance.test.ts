@@ -32,10 +32,10 @@ test('단서와 영향 연결은 선택 전후에 맞는 다음 조작을 알려
 test('카드 놀이 안내는 지금 누를 것을 한 가지씩 말한다', () => {
   const s = fresh(), v = viewFresh(); s.route = 'P05';
   assert.match(nextInstruction(s, v), /습관 카드를 한 장 눌러 뒤집어요/);
-  v.card = 'washHands'; assert.match(nextInstruction(s, v), /짝꿍인 교실 카드를 눌러요/);
+  v.card = 'washHands'; assert.match(nextInstruction(s, v), /짝꿍인 교실 카드로 끌어 놓아요/);
   s.route = 'P06'; v.card = '';
   assert.match(nextInstruction(s, v), /카드 더미를 눌러/);
-  v.card = DATA.p06.rounds[0].id; assert.match(nextInstruction(s, v), /알맞은 한 장/);
+  v.card = DATA.p06.rounds[0].id; assert.match(nextInstruction(s, v), /알맞은 습관 카드를 교실 카드로 끌어 내요/);
   const last = DATA.p06.rounds.at(-1)!;
   s.cards.played = DATA.p06.rounds.slice(0, -1).flatMap(r => r.habits.map(h => `${r.id}:${h}`)); v.card = last.id;
   assert.match(nextInstruction(s, v), /두 장이 필요해요/);

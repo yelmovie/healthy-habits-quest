@@ -97,21 +97,21 @@ export function nextInstruction(s: State, v: View): string {
       : s.clues.length === 5 ? '사건과 이어지는 단서인지 앞뒤 장소에서 비교해요.' : '돋보기를 눌러 단서 5개를 모아요.';
     case 'P03': return v.clue ? '이 단서와 이어지는 생활 상황을 눌러요.' : '연결할 단서를 골라요.';
     case 'P04': return !s.predictions.P04 && !Object.keys(s.impacts).length ? '먼저 내 예상을 골라요.' : '카드 속 일이 누구에게 생길지 그림을 골라요.';
-    case 'P05': return v.card ? '짝꿍인 교실 카드를 눌러요.' : '습관 카드를 한 장 눌러 뒤집어요.';
+    case 'P05': return v.card ? '짝꿍인 교실 카드로 끌어 놓아요.' : '습관 카드를 한 장 눌러 뒤집어요.';
     case 'P06': {
       const r = cardRound(s);
       if (!r || v.card !== r.id) return '카드 더미를 눌러 새 카드를 뒤집어요.';
-      if (r.habits.length < 2) return '내 카드에서 알맞은 한 장을 눌러 내요.';
-      return r.habits.some(h => s.cards.played.includes(playKey(r.id, h))) ? '한 장 더 내요.' : '이 카드는 두 장이 필요해요. 한 장씩 눌러 내요.';
+      if (r.habits.length < 2) return '알맞은 습관 카드를 교실 카드로 끌어 내요.';
+      return r.habits.some(h => s.cards.played.includes(playKey(r.id, h))) ? '한 장 더 내요.' : '이 카드는 두 장이 필요해요. 한 장씩 끌어 내요.';
     }
     case 'P07': return s.experiment.action ? '출발 깃발까지 달려가 내 예상을 골라요.' : '점프해서 습관 방울 하나를 잡아요.';
     case 'P08': {
       const action = DATA.p07.actionPool.find(a => a.id === s.experiment.action);
       if (!action) return '급식실 준비 달리기에서 습관 방울을 먼저 잡아요.';
       if (s.experiment.tick < 2.5) return '악당을 피해 깃발까지 달려요. 흔적 구간을 잘 봐요.';
-      if (s.experiment.tick < 5) return '같은 길을 한 번 더 달려요. 달라진 구간을 찾아요.';
+      if (s.experiment.tick < 5) return '탁자 위 습관 단추를 밟고 깃발까지 달려요.';
       if (s.experiment.explanation) return '하나 골라요.';
-      return s.experiment.pinned ? '무엇이 달라졌는지 골라요.' : 'B 줄에서 A와 달라진 칸을 눌러요.';
+      return 'B 줄에서 A와 달라진 칸을 눌러요.';
     }
     case 'P09': return !s.predictions.P09 && !s.strategy.placements.length && !v.action ? '먼저 내 예상을 골라요.'
       : v.action ? '흔적 벽으로 달려가 부딪혀요.' : '벽 앞에서 알맞은 습관 방울을 점프해서 잡아요.';

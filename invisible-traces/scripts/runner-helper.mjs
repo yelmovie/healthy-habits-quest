@@ -55,7 +55,7 @@ export async function touchCheck(page) {
   return touch;
 }
 
-/** 급식실(미션 4): 준비 달리기 → A·B 달리기 → 비교(틀린 칸 한 번) → 고르기 → 견주기. E4까지 기록한다. note(이름)은 화면마다 불린다. */
+/** 급식실(미션 4): 준비 달리기 → A·B 달리기(B는 탁자 위 습관 단추를 밟아야 기록) → 비교(틀린 칸 한 번) → 견주기. E4까지 기록한다. note(이름)은 화면마다 불린다. */
 export async function playCafeteria(page, save, note = async () => {}) {
   const bot = runnerBot(page, save);
   await bot.stage('P07'); await note('p07-start');
@@ -71,8 +71,8 @@ export async function playCafeteria(page, save, note = async () => {}) {
   await page.waitForTimeout(700); await page.click('.run-row button.run-slot.trace'); const hint = await page.textContent('#toast');
   if ((await save()).experiment.pinned) throw new Error('P08: 달라지지 않은 칸이 기록됨');
   await page.waitForTimeout(700); await page.click('.run-row button.run-slot.safe');
-  await page.waitForSelector('[data-action="explain"]'); await page.waitForTimeout(700);
-  await page.click(`[data-action="explain"][data-id="${METRIC[action]}"]`); await page.waitForSelector('[data-action="reflect"]'); await page.waitForTimeout(700); await page.click('[data-action="reflect"][data-id="matched"]');
+  await page.waitForSelector('[data-action="reflect"]'); // 2026-12-22: 「무엇이 달라졌나」 고르기는 없어졌다
+  if ((await save()).experiment.explanation !== METRIC[action]) throw new Error('P08: 달라진 칸을 찾았는데 결과가 적히지 않음'); await page.waitForTimeout(700); await page.click('[data-action="reflect"][data-id="matched"]');
   if (!(await save()).evidence.includes('E4')) throw new Error('P08: E4가 기록되지 않음');
   await note('p08-done');
   return { action, hint };

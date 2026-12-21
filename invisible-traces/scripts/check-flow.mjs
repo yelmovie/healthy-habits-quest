@@ -97,9 +97,15 @@ try {
   }
   await shot('P03'); await next('P04');
 
-  // 막 눌러 통과 막기: 살펴보기 전에는 보기를 눌러도 이어지지 않는다.
-  await page.locator('[data-action="impact-domain"][data-id="self"]').first()[touch ? 'tap' : 'click'](); await page.waitForTimeout(PACE);
-  if (Object.keys((await save()).impacts).length) throw new Error('P04 accepted a pick before the learner looked');
+  // 2026-12-22: 틀리면 그 카드 한 장에만 안개가 낀다. 그 카드는 다시 눌러도 받지 않고, 다른 카드는 그대로 고를 수 있다.
+  const tapIt = sel => page.locator(sel).first()[touch ? 'tap' : 'click']();
+  await tapIt('[data-action="impact-domain"][data-id="school"]'); await page.waitForTimeout(PACE);
+  if (Object.keys((await save()).impacts).length) throw new Error('P04 accepted a wrong pick');
+  const fog = await page.evaluate(() => { const f = document.querySelector('.gate-fog.one-card')?.getBoundingClientRect(), c = document.querySelector('[data-action="impact-domain"][data-id="school"]')?.getBoundingClientRect(); return f && c ? Math.abs(f.left - c.left) + Math.abs(f.width - c.width) : -1; });
+  if (fog < 0 || fog > 4) throw new Error(`P04 fog is not on the wrong card only (${fog})`);
+  await tapIt('[data-action="impact-domain"][data-id="school"]'); await page.waitForTimeout(PACE);
+  if (Object.keys((await save()).impacts).length) throw new Error('P04 accepted the fogged card');
+  steps.push('P04 fog on one card');
   for (const [effect, domain] of [['IM01', 'self'], ['IM02', 'others'], ['IM03', 'school']]) {
     await click(`[data-action="impact-domain"][data-id="${domain}"]`, `P04 → ${domain}`);
     if ((await save()).impacts[domain] !== effect) throw new Error(`P04 failed to connect ${effect} to ${domain}`);

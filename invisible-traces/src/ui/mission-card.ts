@@ -30,8 +30,9 @@ export function pageStep(s: State, v: View): [string[], number, string] | null {
     case 'P08': {
       // 단계는 learning-guidance.ts의 nextInstruction과 같은 순서로 가른다.
       const a = DATA.p07.actionPool.find(x => x.id === s.experiment.action), x = s.experiment;
-      const at = done ? 5 : x.tick < 2.5 ? 0 : x.tick < 5 ? 1 : !x.pinned ? 2 : x.explanation !== a?.metric ? 3 : 4;
-      return [['A 달리기', 'B 달리기', '찾기', '고르기', '비교'], at, at < 3 ? '두 달리기는 어디가 다를까요?' : at === 3 ? '무엇이 달라졌나요?' : '예상과 같았나요?'];
+      // 2026-12-22: 「무엇이 달라졌나」 고르기를 뺐다(달라진 칸을 찾으면 그 칸이 답이라 같은 질문의 되풀이였다).
+      const at = done ? 4 : x.tick < 2.5 ? 0 : x.tick < 5 ? 1 : !x.pinned || x.explanation !== a?.metric ? 2 : 3;
+      return [['A 달리기', 'B 달리기', '찾기', '비교'], at, at < 3 ? '두 달리기는 어디가 다를까요?' : '예상과 같았나요?'];
     }
     case 'P09': return [['예상', '벽 없애기'], done ? 2 : ask ? 0 : 1, ask ? q : '세 장소에 어떤 행동이 필요할까요?'];
     case 'P10': {

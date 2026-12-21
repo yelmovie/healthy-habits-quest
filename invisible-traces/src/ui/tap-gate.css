@@ -8,9 +8,6 @@
 .gate-pips i.on { background: var(--purple); }
 body.gate-shut .activity-status { display: none; }
 /* 닫혀 있는 동안에는 누를 곳 표시(주황 손·깜빡임)를 살펴볼 도구 쪽으로만 둔다. */
-body.gate-shut :is(.cue, .obs-next, .lab-picture-control) { outline: 0; animation: none; }
-body.gate-shut .mission-card .predict-choices { opacity: .45; }
-body.gate-shut :is([data-action="conclude"], [data-action="explain"], [data-action="predict"]) { opacity: .5; }
 body.gate-shut:not(.gate-look) :is([data-range="timeline"], [data-range="comparison"]) { outline: 3px solid var(--orange); outline-offset: 3px; border-radius: 12px; }
 /* 직접 문질러 살펴보기(2026-12-16): 그림 위에 안개 다섯 칸이 끼고, 손으로 문지른 칸부터 걷힌다. 누름은 그대로 아래 그림이 받는다. */
 .gate-fog { position: fixed; z-index: 14; display: grid; grid-template-columns: repeat(5, 1fr); pointer-events: none; overflow: hidden; border-radius: 18px; }
@@ -38,3 +35,6 @@ body.gate-look #page-content { touch-action: pan-y; -webkit-user-select: none; u
 @media (max-width: 600px) { .gate-bar { flex-wrap: wrap; gap: 2px 8px; padding-block: 4px; } .gate-fog u { width: 72px; height: 72px; margin: -36px 0 0 -36px; } .gate-hand span { width: 52px; height: 52px; top: -26px; } }
 @media (max-height: 500px) { .gate-bar { min-height: 44px; border-width: 2px; } }
 @media print { .gate-bar, .gate-fog, .gate-hand { display: none; } }
+
+/* 2026-12-22: 안개는 방금 틀린 카드 한 장에만. 카드 모서리에 맞춘다. */
+.gate-fog.one-card { border-radius: 14px; grid-template-columns: repeat(5, 1fr); box-shadow: 0 0 0 3px var(--orange); }
