@@ -57,3 +57,4 @@
 .transfer-list { margin-top: .8rem; }
 .transfer-list > b { display: block; margin-bottom: .3rem; }
 .transfer-list .modal-actions { flex-wrap: wrap; justify-content: flex-start; }
+.ending-share small { color: var(--ink-soft, #4a4560); font-size: .95rem; }

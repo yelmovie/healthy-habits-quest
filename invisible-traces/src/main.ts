@@ -26,7 +26,7 @@ import {readSave,writeSave,resetSave,saveError} from './state/storage';
 import {icon} from './ui/icons';
 import {header,home,map,shell,pageContent,records,viewFresh,soundOn,type View} from './ui/render';
 import {scanAt,placeSignals} from './ui/stages-observation';
-import {strategySceneHint,runnerHud,slotHint} from './ui/stages-strategy';
+import {strategySceneHint,runnerHud,slotHint,reflectionMiss} from './ui/stages-strategy';
 import {mountRunner,type RunnerHandle} from './ui/runner';
 import {levelFor,type Ev} from './game/runner-core';
 import {missionCard} from './ui/mission-card';
@@ -236,7 +236,7 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
  case 'comparison-play':play('comparison');return;
  case 'experiment-action':update(s=>{s.experiment.action=id;s.experiment.prediction='';s.experiment.tick=0;s.experiment.pinned='';s.experiment.explanation='';s.experiment.reflection='';});root.querySelector('.prediction-panel')?.scrollIntoView({block:'nearest'});return;
  case 'predict':if(!state.experiment.action)return;update(s=>{s.experiment.prediction=id;s.experiment.tick=0;},false);navigate('P08');return;
- case 'reflect':if(state.experiment.pinned&&['matched','different','unsure'].includes(id))update(s=>s.experiment.reflection=id);return;
+ case 'reflect':{if(!state.experiment.pinned||!['matched','different','unsure'].includes(id))return;const miss=reflectionMiss(state,id);if(miss){wrong(miss);return;}update(s=>s.experiment.reflection=id);return;}
  case 'difference':{
   const action=DATA.p07.actionPool.find(x=>x.id===state.experiment.action);
   if(!action||state.experiment.tick<5||state.experiment.pinned)return;

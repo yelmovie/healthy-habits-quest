@@ -97,7 +97,7 @@ export function mountRunner(host:HTMLElement,level:Level,opts:RunnerOptions):Run
   for(const x of level.walls)if(seen(x.x)){
    if(!x.open){for(let y=GROUND-32;y>20;y-=56)cell(prop('slime'),x.x+WALL_W/2,y+bob(y),64);}
    else cell(prop('check'),x.x+WALL_W/2,GROUND-70+bob(1),34);
-   label(x.label,x.x+WALL_W/2,22,x.open?'#dff8f3':'#efe6ff');
+   label(`${x.label} 흔적 벽`,x.x+WALL_W/2,66,x.open?'#dff8f3':'#efe6ff'); // 위쪽 기록 줄에 가리지 않게 내려 둔다(2026-12-21)
   }
   // 습관 방울
   level.items.forEach((it,i)=>{if(!seen(it.x))return;const y=it.y+bob(i),held=w.held===it.id;

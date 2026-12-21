@@ -58,7 +58,7 @@ export function shell(s:State,v:View,content:string){
  const following=PAGES.find(p=>p.id===s.route)?.next;
  let advance='';
  if(s.route!=='P10'&&done)advance=btn(`${following==='C01'?'조사 지도':NEXT_LABEL[s.route]??'조사 이어 가기'} ${icon('arrow',20)}`,'next','primary next-target');
- else if(s.route==='P09'&&s.strategy.placements.length&&!v.action&&!s.strategy.simulated)advance=btn(`${icon('play',20)}작전 실행`,'simulate','primary');
+ // P09는 달리기 놀이라(2026-12-19) 세 벽을 없애면 저절로 작전이 끝난다. 옛 「작전 실행」은 새로고침 뒤 반쯤 된 계획을 실행해 버려 뺐다(2026-12-21).
  // 진행은 글 대신 점으로 보여 준다(글은 화면 낭독기용 이름으로만 남긴다).
  const pips=progressPips(s);
  const instruction=nextInstruction(s,v);

@@ -499,3 +499,15 @@
   .runner-pad .runner-btn { height: 3.6rem; }
   .runner-hud { top: .3rem; } .runner-score { top: .3rem; }
 }
+/* 2026-12-21: P09 마친 화면의 대응안 카드, P08 되돌아보기 요약 */
+.plan-done { align-content: center; padding: 1rem; }
+.plan-done h3 { display: flex; align-items: center; gap: .4rem; margin: 0; padding: .35rem 1rem; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--teal-strong); font-size: 1.25rem; }
+.plan-done .predict-bar { max-width: min(720px, 94%); }
+.plan-done-list { display: grid; gap: .55rem; width: min(680px, 86vw); margin: 0; padding: 0; list-style: none; }
+.plan-done-list li { display: grid; grid-template-columns: auto 7.5rem 1fr; align-items: center; gap: .7rem; padding: .65rem 1rem; border: 2px solid var(--teal-strong); border-radius: 16px; background: rgba(255,255,255,.95); text-align: left; color: var(--teal-strong); }
+.plan-done-list b { color: var(--ink); font-size: 1.05rem; word-break: keep-all; }
+.plan-done-list span { display: grid; gap: .1rem; color: var(--ink); }
+.plan-done-list strong { font-size: 1.1rem; }
+.plan-done-list small { color: var(--ink-soft, #4a4560); font-size: .95rem; line-height: 1.35; word-break: keep-all; }
+@media (max-height: 500px) { .plan-done { gap: .3rem; padding: .3rem; overflow-y: auto; } .plan-done h3 { display: none; } .plan-done-list { gap: .25rem; } .plan-done-list li { padding: .2rem .8rem; } .plan-done-list small { display: none; } }
+.reflection-summary { margin: .5rem 0 0; padding: .5rem .8rem; border-radius: 12px; background: var(--teal-soft, #dff3ef); color: var(--ink); font-size: 1rem; line-height: 1.45; word-break: keep-all; }

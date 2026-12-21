@@ -281,3 +281,5 @@
   .observation-p04 .impact-domains { grid-template-rows: repeat(3,minmax(95px,1fr)); }
   .large-text .observation-p04 { min-height: 590px; }
 }
+/* 2026-12-21: 이은 생활 상황 카드에 감염 과정의 과학 이름 */
+.obs-science-name { align-self: center; padding: .1rem .6rem; border-radius: 999px; background: #efe6ff; color: #4b2f86; font-size: .9rem; font-weight: 800; line-height: 1.4; text-align: center; word-break: keep-all; }

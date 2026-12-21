@@ -4,6 +4,7 @@ import {planCost,nextPlacement,type State} from '../simulation/model';
 import {EVENT_LABELS} from '../game/runner-core';
 import {missStep,HINT_KEYS} from './hint-ladder';
 import {icon} from './icons';
+import {predictBar} from './predict';
 import {btn,chip,image,note,actionName,playbackControls,windowIllustration,learnerFigure,prop,CREDIT} from './render-parts';
 import type {View} from './render';
 
@@ -42,6 +43,11 @@ function runnerStage(s:State,v:View,overlay=''):string{
 }
 const PREDICT_CHOICES=[['fewer','줄어들 것 같아요','down'],['same','비슷할 것 같아요','equal'],['unsure','아직 모르겠어요','question']];
 const predictOverlay=()=>`<aside class="runner-predict prediction-panel" hidden aria-label="내 예상 고르기"><b>이 습관 하나만 바꾸면 흔적은?</b><div class="prediction-choices">${PREDICT_CHOICES.map(([id,label,mark])=>btn(`<span class="predict-mark" aria-hidden="true">${icon(mark,22)}</span>${label}`,'predict','small',`data-id="${id}"`)).join('')}</div></aside>`;
+/** P09를 마친 화면(2026-12-21): 빈 운동장에 한 줄만 있던 것을, 장소마다 고른 습관과 그 습관이 끊는 길, 내 예상과 본 것으로 보여 준다. */
+const planDone=(s:State)=>`<div class="strategy-activity run-done plan-done">${predictBar(s)}<h3>${icon('check',22)} 우리 학교 대응안</h3><ul class="plan-done-list">${s.strategy.placements.map(p=>{const site=SITES.find(x=>x.id===p.site);return `<li>${icon(site?.icon??'pin',26)}<b>${site?.name??''}</b><span><strong>${actionName(p.actionId)}</strong><small>${EFFECTS[p.actionId]??''}</small></span></li>`;}).join('')}</ul></div>`;
+/** 끝 화면의 「오늘의 약속」: 빈칸 문장 대신 내가 세운 대응안을 내 말로 된 약속으로 바꿔 보여 준다(4과08-03 공유와 실천). */
+const PROMISE:Record<string,string>={washHands:'간식 먹기 전에 비누로 손을 씻을 거야',coughEtiquette:'기침이 나오면 옷소매로 입과 코를 가릴 거야',ventilation:'친구들이 모인 교실은 창문을 열어 환기할 거야',personalItems:'컵과 리코더는 내 것만 쓸 거야',portionFood:'함께 먹는 음식은 내 접시에 덜어 먹을 거야'};
+export const promiseLines=(s:State)=>{const ids=[...new Set(s.strategy.placements.map(p=>p.actionId))].filter(id=>PROMISE[id]);return (ids.length?ids:['washHands','coughEtiquette']).map(id=>`나는 ${PROMISE[id]}.`);};
 const runDone=(text:string,again='')=>`<div class="strategy-activity run-done"><p>${icon('check',22)} ${text}</p>${again}</div>`;
 /** P08 틀린 칸: 답 칸을 말하지 않고 견줄 곳을 좁혀 준다. */
 export const slotHint=(step:number,name:string)=>step===1?'A 줄과 B 줄을 칸마다 나란히 견줘 봐요.':step===2?`「${name}」와 이어지는 구간은 어디였을까요?`:'B 줄에서 흔적이 묻지 않은 칸을 찾아요.';
@@ -55,7 +61,7 @@ export function strategyPages(s:State,v:View):string {
   if(s.experiment.tick<5)return runnerStage(s,v);
   return `<div class="strategy-activity run-result">${comparisonBoard(s)}<div class="comparison-tasks strategy-tasks">${comparisonTasks(s)}</div></div>`;
  }
- case 'P09': return s.evidence.includes('E5')?runDone(s.strategy.placements.map(p=>`${SITES.find(x=>x.id===p.site)?.name}: <b>${actionName(p.actionId)}</b>`).join(' · ')):runnerStage(s,v);
+ case 'P09': return s.evidence.includes('E5')?planDone(s):runnerStage(s,v);
  case 'P10': return finalPage(s,v);
  default:return '';
  }
@@ -120,12 +126,21 @@ export function comparisonBoard(s:State){
 const PREDICTIONS:Record<string,string>={fewer:'줄어들 것 같아요',same:'비슷할 것 같아요',unsure:'아직 모르겠어요'};
 const REFLECTIONS=[['matched','예상과 같았어요'],['different','예상과 달랐어요'],['unsure','아직 잘 모르겠어요']];
 const SHORT_EFFECTS:Record<string,string>={washHands:'손에서 물건으로 가는 흔적이 줄었어요',coughEtiquette:'기침할 때 퍼지는 흔적이 줄었어요',ventilation:'방 안 공기에 떠 있던 흔적이 줄었어요',personalItems:'같은 컵으로 이어지던 흔적이 줄었어요',portionFood:'숟가락에서 음식으로 가는 흔적이 줄었어요'};
+/** P08 되돌아보기 확인(2026-12-21): 결과는 언제나 「줄었다」(B에서 한 칸만 막힘)라, 예상(줄어듦·비슷함)과 고른 말이 어긋나면 받지 않고 다시 견주게 한다. 「아직 모르겠어요」는 어느 쪽이든 받는다. */
+export function reflectionMiss(s:State,id:string):string{
+ const want=s.experiment.prediction==='fewer'?'matched':s.experiment.prediction==='same'?'different':'';
+ if(!want||id==='unsure'||id===want)return '';
+ const mine=PREDICT_CHOICES.find(([x])=>x===s.experiment.prediction)?.[1]??'';
+ return `내 예상은 「${mine}」였어요. 흔적은 5곳에서 4곳으로 줄었어요. 예상과 결과를 다시 견줘 봐요.`;
+}
 export function comparisonTasks(s:State){
  const a=DATA.p07.actionPool.find(a=>a.id===s.experiment.action);if(!a)return '';
  const change=btn(`${icon('undo',19)}<span>행동 바꾸기</span>`,'re-experiment','text');
  if(!s.experiment.pinned)return change;
  if(s.experiment.explanation===a.metric){
-  return `<div class="prediction-reflection" role="group" aria-label="내 예상과 견주기"><div class="reflection-choices">${REFLECTIONS.map(([id,label])=>btn(label,'reflect',`small ${s.experiment.reflection===id?'selected':''}`,`data-id="${id}" aria-pressed="${s.experiment.reflection===id}"`)).join('')}</div></div>${change}`;
+  const mine=PREDICT_CHOICES.find(([id])=>id===s.experiment.prediction)?.[1].replace(' 것 같아요',' 것')??'';
+  const summary=s.experiment.reflection?`<p class="reflection-summary">${mine?`내 예상은 「${mine}」, `:''}해 보니 흔적이 <b>5곳 → 4곳</b>으로 줄었어요. 「${a.name}」 하나만 바꿨으니 줄어든 까닭은 「${a.name}」이에요.</p>`:'';
+  return `<div class="prediction-reflection" role="group" aria-label="내 예상과 견주기"><div class="reflection-choices">${REFLECTIONS.map(([id,label])=>btn(label,'reflect',`small ${s.experiment.reflection===id?'selected':''}`,`data-id="${id}" aria-pressed="${s.experiment.reflection===id}"`)).join('')}</div>${summary}</div>${change}`;
  }
  // 세 번 틀리면 틀린 보기 하나를 빼서 두 개만 남긴다.
  const pool=DATA.p07.actionPool,i=pool.findIndex(x=>x.id===a.id),options=[pool[i],pool[(i+1)%pool.length],...(missStep(HINT_KEYS.explain)>=3?[]:[pool[(i+3)%pool.length]])].sort((x,y)=>x.metric.localeCompare(y.metric));
@@ -162,7 +177,7 @@ const certDate=(d=new Date())=>`${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDa
 function finalPage(s:State,v:View){
  if(s.final.phase==='certificate')return certificatePage();
  if(['restored','ending','certificate'].includes(s.final.phase)){
-  return `<div class="ending strategy-ending">${image('restored','ending-background')}<div class="ending-card"><h2>우리의 발견이 학교를 바꿨어요.</h2><p class="ending-share"><b>오늘의 약속</b><span>나는 ______할 때 ______할 거야.</span></p><div class="ending-actions">${btn(`${icon('file',20)} 조사 인증서`,'certificate','primary next-target')}${btn(`${icon('play',20)} 파이널 영상`,'film','text','data-id="outro"')}</div></div></div>`;
+  return `<div class="ending strategy-ending">${image('restored','ending-background')}<div class="ending-card"><h2>우리의 발견이 학교를 바꿨어요.</h2><p class="ending-share"><b>오늘의 약속</b>${promiseLines(s).map(line=>`<span>${line}</span>`).join('')}<small>집에 가서 가족에게도 이 약속을 알려 줘요.</small></p><div class="ending-actions">${btn(`${icon('file',20)} 조사 인증서`,'certificate','primary next-target')}${btn(`${icon('play',20)} 파이널 영상`,'film','text','data-id="outro"')}</div></div></div>`;
  }
  if(s.final.phase==='report')return `<div class="strategy-activity strategy-report"><div class="final-plan-cards">${s.strategy.placements.map((p,i)=>`<section class="final-plan-card"><div class="final-plan-picture">${image(SITES.find(x=>x.id===p.site)?.image??'classroom')}${experimentDrawing(p.actionId,true,true)}</div><div class="final-plan-caption"><b>${i+1}</b><span><small class="final-plan-place">${SITES.find(x=>x.id===p.site)?.name}</small><strong>${actionName(p.actionId)}</strong></span></div></section>`).join('')}</div>${btn(`직접 실천하기 ${icon('arrow',22)}`,'begin-apply','primary next-target')}</div>`;
  return nextPlacement(s)?runnerStage(s,v):'';

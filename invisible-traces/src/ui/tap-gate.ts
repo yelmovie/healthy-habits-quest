@@ -29,6 +29,7 @@ export const gateShut = () => shut;
 /** 화면(활동·단계)이 바뀌면 부른다. 같은 화면이면 그대로 둔다. */
 export function enterGate(next: string) {
   if (next === key) return;
+  parked = '';
   key = next; shut = START_SHUT.has(next); marks.clear(); last = NaN; touched = false;
 }
 /** 틀렸을 때(힌트 사다리의 키). 예측처럼 채점하지 않는 것과 이미 막힌 활동(P01·P02·P09)은 닫지 않는다. */
@@ -132,6 +133,15 @@ function paint() {
   } else hand.remove();
 }
 const timeBar = () => document.querySelector<HTMLElement>('#app [data-range="comparison"]');
+// 틀렸을 때의 안내는 문지르기 시작하면 내려간다. 안개를 다 걷으면 그 안내를 다시 띄워, 무엇을 다시 볼지 잊지 않게 한다(2026-12-21).
+let parked = '';
+function reshowHint() {
+  const t = document.querySelector<HTMLElement>('#toast');
+  if (!parked || !t) return;
+  const text = parked; parked = '';
+  t.textContent = text; t.className = 'visible miss';
+  setTimeout(() => { if (t.textContent === text) t.removeAttribute('class'); }, 5000);
+}
 function nudge(el: HTMLElement) { el.classList.remove('nudge-miss'); void el.offsetWidth; el.classList.add('nudge-miss'); }
 function install() {
   const root = document.querySelector('#app');
@@ -158,8 +168,8 @@ function install() {
     if (!look && !(TIME_BAR.has(key) && el.dataset.range === 'comparison')) return;
     const v = (Number(el.value) - Number(el.min)) / (Number(el.max) - Number(el.min) || 1);
     touched = true;
-    if (look) { const zone = Math.max(0, Math.min(4, Math.floor(v * 5))); if (!marks.has(zone)) { marks.add(zone); blip(marks.size > 4); } if (marks.size > 4) { shut = false; marks.clear(); } }
-    else if (sweep(v)) blip(true);
+    if (look) { const zone = Math.max(0, Math.min(4, Math.floor(v * 5))); if (!marks.has(zone)) { marks.add(zone); blip(marks.size > 4); } if (marks.size > 4) { shut = false; marks.clear(); reshowHint(); } }
+    else if (sweep(v)) { blip(true); reshowHint(); }
     paint();
   }, true);
   // 그림을 직접 문지르기(손가락·마우스·펜). 한 획에서 움직인 거리를 재어 wipe에 넘긴다.
@@ -174,14 +184,14 @@ function install() {
     fog!.classList.add('wiping');
     const before = marks.size, open = wipe((e.clientX - r.left) / r.width, stroke.moved);
     if (stroke.moved >= 24) touched = true;
-    if (open) { openedAt = Date.now(); blip(true); paint(); } else if (marks.size !== before) { blip(false); paint(); } else if (touched && hand?.isConnected) paint();
+    if (open) { openedAt = Date.now(); blip(true); paint(); reshowHint(); } else if (marks.size !== before) { blip(false); paint(); } else if (touched && hand?.isConnected) paint();
   }, true);
   for (const type of ['pointerup', 'pointercancel'] as const) document.addEventListener(type, () => { stroke = null; fog?.classList.remove('wiping'); }, true);
   addEventListener('scroll', () => { if (shut) paint(); }, true);
   // 문지르는 동안 그림이 끌려 나오지 않게 한다.
   document.addEventListener('dragstart', e => { if (shut && fog?.isConnected) e.preventDefault(); }, true);
   // 틀렸을 때의 안내는 아래 줄(막대 자리)에 뜬다. 무언가를 누르면 내려 막대가 보이게 한다(main.ts의 「다음에 누르면 내려간다」와 같은 규칙).
-  document.addEventListener('pointerdown', () => { if (shut) document.querySelector('#toast.miss')?.removeAttribute('class'); }, true);
+  document.addEventListener('pointerdown', () => { const t = shut ? document.querySelector<HTMLElement>('#toast.miss') : null; if (t) { parked = t.textContent ?? ''; t.removeAttribute('class'); } }, true);
   addEventListener('resize', paint);
   paint();
 }
