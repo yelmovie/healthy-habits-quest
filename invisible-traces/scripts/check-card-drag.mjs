@@ -35,7 +35,9 @@ for (const p of data.p05.pairs) {
   if (!(await card.getAttribute('class')).includes('flipped')) { await card.tap(); await page.waitForTimeout(700); }
   await drag(`[data-action="card-flip"][data-id="${p.habit}"]`, `[data-action="card-match"][data-id="${p.id}"]`);
   if (!(await save()).cards.matched.includes(p.id)) { await page.screenshot({ path: `${OUT}/fail-${p.id}.png` }); throw new Error('P05 drag failed ' + p.id); }
-  log.push('P05 drag ' + p.id);
+  const combo = await page.locator('.combo-pop').count();
+  if (p === data.p05.pairs[2]) { if (!combo) throw new Error('P05: 세 번 이어 맞혔는데 「연속」이 안 뜸'); await page.screenshot({ path: `${OUT}/p05-combo-${W}.png` }); }
+  log.push('P05 drag ' + p.id + (combo ? ' combo' : ''));
 }
 await page.screenshot({ path: `${OUT}/p05-done-${W}.png` });
 await page.locator('[data-action="next"], .next-button, [data-nav="next"]').first().tap().catch(() => {}); await page.waitForTimeout(1200);

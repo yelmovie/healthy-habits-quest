@@ -126,3 +126,10 @@ body #app:not([inert]) .cards-activity .cue::after { content: ''; position: abso
 .cards-activity .just-cleaned::after { content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 0 4px #58d6c8, 0 0 22px 4px rgba(88,214,200,.7); animation: trace-glow 1.1s ease-out forwards; }
 @keyframes trace-clean { 0% { opacity: 1; transform: scale(1); filter: blur(0); } 100% { opacity: 0; transform: scale(1.35); filter: blur(3px); } }
 @keyframes trace-glow { 0%, 40% { opacity: 1; } 100% { opacity: 0; } }
+/* 이어 맞히기 「연속 N」(2026-12-22). 화면 가운데 위에서 잠깐 튀어 오르고 사라진다. 누름을 막지 않는다. */
+.combo-pop { position: fixed; left: 50%; top: 22%; z-index: 60; pointer-events: none; display: grid; justify-items: center; gap: 2px;
+  padding: 10px 22px 8px; border-radius: 999px; background: #fff7e6; border: 3px solid var(--orange, #e8812a); color: #7a3d00;
+  font-weight: 900; box-shadow: 0 8px 22px rgba(122, 61, 0, .25); animation: combo-pop 1.2s cubic-bezier(.2, 1.4, .4, 1) forwards; }
+.combo-pop b { font-size: 30px; line-height: 1; }
+.combo-pop span { font-size: 16px; color: #e8a400; letter-spacing: 2px; }
+@keyframes combo-pop { 0% { opacity: 0; transform: translate(-50%, 20px) scale(.6); } 18% { opacity: 1; transform: translate(-50%, 0) scale(1.08); } 70% { opacity: 1; transform: translate(-50%, -6px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -24px) scale(.96); } }

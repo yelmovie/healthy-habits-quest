@@ -52,8 +52,8 @@ const mapView=createMapMount({root,modalRoot,researchAudio,state:()=>state,view:
 function syncSound(){researchAudio.sync();music.sync();narration.sync();const on=soundOn(state),button=root.querySelector('[data-action="sound"]');if(button&&button.getAttribute('aria-pressed')!==String(on)){button.setAttribute('aria-label',on?'소리 끄기':'소리 켜기');button.setAttribute('aria-pressed',String(on));button.innerHTML=icon(on?'sound':'mute');}}
 function sound(kind:Cue='tap'){void researchAudio.play(kind);}
 // 틀렸을 때: 부드러운 아쉬움 소리와 단계에 맞는 안내. 벌점이나 실패 화면은 없다.
-function wrong(text:string){sound('miss');notify(text,'miss');nudge('miss');}
-let hit:[string,string]=['',''];
+function wrong(text:string){streak=0;sound('miss');notify(text,'miss');nudge('miss');}
+let hit:[string,string]=['',''],streak=0;
 const nudge=(kind:'ok'|'miss')=>nudgeHit(root,hit,kind);
 // 틀린 안내는 아이가 다시 무언가를 누르면 내린다(맞힌 뒤에도 틀린 안내가 남아 헷갈리지 않게). 내려가면 그 안내 목소리도 멈춘다.
 function act(a:string,id:string){hit=[a,id];if(toastRoot.classList.contains('miss'))hideToast();}
@@ -89,7 +89,7 @@ function playFilm(kind:'intro'|'outro',after?:()=>void){if(kind==='outro')cancel
  return opened;}
 // 조사 수첩: 아직 마치지 않은 활동에 들어갈 때 한 번(이번 접속 동안) 왜·무엇을 하는지 카드로 알린다. 시연·다시 실험·뒤로 가기에서는 띄우지 않는다.
 const briefed=new Set<string>();let afterBrief:(()=>void)|null=null;
-function navigate(route:Route,fromHistory=false){if(!canEnter(state,route)){notify('앞선 조사 기록을 먼저 완성해 주세요.');return;}const brief=route!==state.route&&!fromHistory&&!archive&&/^P\d\d$/.test(route)&&!state.completed.includes(route)&&!briefed.has(route);if(!fromHistory)hist.sync(route);if(route!==state.route){cancelPendingOutro();cancelPendingApply();clearMisses();}narration.stop();stop();if(route!==state.route)hideToast();state.route=route;if(route!=='C00'&&route!=='C01'){state.lastRoute=route;noteStart(state,route);}view.clue='';view.effect='';view.replacement='';view.action='';view.focus='';view.card='';view.demoStep=0;playback.reset();derive(state);persist();render();if(brief){briefed.add(route);modal(missionBrief(state),false,'mission-brief-modal');}}
+function navigate(route:Route,fromHistory=false){if(!canEnter(state,route)){notify('앞선 조사 기록을 먼저 완성해 주세요.');return;}const brief=route!==state.route&&!fromHistory&&!archive&&/^P\d\d$/.test(route)&&!state.completed.includes(route)&&!briefed.has(route);if(!fromHistory)hist.sync(route);if(route!==state.route){streak=0;cancelPendingOutro();cancelPendingApply();clearMisses();}narration.stop();stop();if(route!==state.route)hideToast();state.route=route;if(route!=='C00'&&route!=='C01'){state.lastRoute=route;noteStart(state,route);}view.clue='';view.effect='';view.replacement='';view.action='';view.focus='';view.card='';view.demoStep=0;playback.reset();derive(state);persist();render();if(brief){briefed.add(route);modal(missionBrief(state),false,'mission-brief-modal');}}
 function render(keepTimer=false){
  const focus=activityFocus(state,view);
  const oldActivity=root.querySelector<HTMLElement>('.activity-layout');
@@ -262,11 +262,13 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
  }
 });
 // 단서와 생활 상황은 근거가 맞을 때만 잇는다. 틀린 연결에 완료 표시가 붙어 오개념이 남지 않게 한다.
-function linkRelation(clue:string,target:string){if(!DATA.p03.acceptedBranches.some(b=>b.requiresAll.some(([from,to])=>from===clue&&to===target))){view.clue=clue;wrong(relationHint(miss(HINT_KEYS.relation(clue)),clue,target));render();return;}clearMisses(HINT_KEYS.relation(clue));sound('place');nudge('ok');update(s=>{s.relations[clue]=target;view.clue='';view.focus='';});if(RELATION_SEEN[clue])notify(RELATION_SEEN[clue],'success');}
+function linkRelation(clue:string,target:string){if(!DATA.p03.acceptedBranches.some(b=>b.requiresAll.some(([from,to])=>from===clue&&to===target))){view.clue=clue;wrong(relationHint(miss(HINT_KEYS.relation(clue)),clue,target));render();return;}clearMisses(HINT_KEYS.relation(clue));sound('place');nudge('ok');combo();update(s=>{s.relations[clue]=target;view.clue='';view.focus='';});if(RELATION_SEEN[clue])notify(RELATION_SEEN[clue],'success');}
 // 미션 3 카드 놀이: 틀리면 단계 안내(짝은 말하지 않는다), 맞으면 왜 짝인지 한 문장으로 되짚는다. 방금 뒤집은 카드만 뒤집히는 움직임을 낸다.
 const flipped=(card:string)=>root.querySelector(card)?.classList.add('just-flipped');
 // 맞는 습관을 대면 그 교실 카드의 보랏빛 흔적이 흩어져 사라진다(2026-12-22, 결과가 눈에 보이게).
-const cleaned=(card:string)=>{if(!reducedMotion())root.querySelector(card)?.classList.add('just-cleaned');};
+const cleaned=(card:string)=>{if(!reducedMotion())root.querySelector(card)?.classList.add('just-cleaned');combo();};
+// 오락실 손맛(2026-12-22): 틀리지 않고 이어 맞히면 「연속 N」이 튀어 오른다. 틀려도 벌점은 없고 다시 1부터.
+function combo(){streak++;if(streak<2)return;if(streak>=3)sound('cardSlot');if(reducedMotion())return;const el=document.createElement('div');el.className='combo-pop';el.setAttribute('aria-hidden','true');el.innerHTML=`<b>연속 ${streak}</b><span>${'★'.repeat(Math.min(streak,5))}</span>`;document.body.append(el);setTimeout(()=>el.remove(),1200);}
 function cardMatch(id:string){const habit=view.card,pair=DATA.p05.pairs.find(p=>p.id===id);if(!pair||state.cards.matched.includes(id))return;if(!habit){notify('습관 카드를 한 장 눌러 뒤집어요.');return;}
  if(pair.habit!==habit){const step=miss(HINT_KEYS.pair(habit));wrong(pairHint(step,habit,id,state.cards.matched));if(step===3)render();return;}
  clearMisses(HINT_KEYS.pair(habit));sound('place');nudge('ok');view.card='';update(s=>{s.cards.matched.push(id);});cleaned(`[data-action="card-match"][data-id="${id}"]`);notify(pair.seen,'success');}
@@ -281,7 +283,7 @@ window.addEventListener('pointercancel',()=>{scanPressed=false;});
 root.addEventListener('pointermove',e=>{if(state.route!=='P01'||sealed())return;const vis=(e.target as HTMLElement).closest<HTMLElement>('.obs-site-visual[data-scan]');if(!vis||(e.pointerType!=='mouse'&&!scanPressed))return;const id=vis.dataset.scan!;if(state.found.includes(id))return;if(scanAt(vis,id,e.clientX,e.clientY)){scanPressed=false;scanGrace={id,until:Date.now()+700};discover(id);}});
 function inspectSite(id:string){view.site=id;view.clue='';view.replacement='';view.focus='clues';render();}
 function cluesHint(){if(state.route==='P02'&&state.clues.length===5&&!state.completed.includes('P02'))wrong(cluesLadder(miss(HINT_KEYS.clues),state.clues));}
-function linkImpact(id:string){if(!view.effect)view.effect=DATA.p04.links.find(x=>!Object.values(state.impacts).includes(x.id))?.id??'';if(!view.effect){notify('먼저 영향 카드를 골라주세요.');return;}if(DATA.p04.links.find(x=>x.id===view.effect)?.domain!==id){const step=miss(HINT_KEYS.impact(view.effect));wrong(impactHint(step,view.effect,id));if(step===3)render();return;}clearMisses(HINT_KEYS.impact(view.effect));sound('place');nudge('ok');update(s=>{s.impacts[id]=view.effect;view.effect='';view.focus='';});}
+function linkImpact(id:string){if(!view.effect)view.effect=DATA.p04.links.find(x=>!Object.values(state.impacts).includes(x.id))?.id??'';if(!view.effect){notify('먼저 영향 카드를 골라주세요.');return;}if(DATA.p04.links.find(x=>x.id===view.effect)?.domain!==id){const step=miss(HINT_KEYS.impact(view.effect));wrong(impactHint(step,view.effect,id));if(step===3)render();return;}clearMisses(HINT_KEYS.impact(view.effect));sound('place');nudge('ok');combo();update(s=>{s.impacts[id]=view.effect;view.effect='';view.focus='';});}
 function place(actionId:string,site:string){let result='';update(s=>{result=addPlacement(s,{actionId,site});if(result==='ok')view.action='';});if(result==='ok'){clearMisses(HINT_KEYS.site(actionId));sound('place');nudge('ok');}if(result==='budget')wrong('에너지가 부족해요. 기존 행동을 빼거나 바꿔보세요.');if(result==='wrong-site'){const step=miss(HINT_KEYS.site(actionId));wrong(siteHint(step,strategySceneHint(site)));if(step===3)render();}if(result==='duplicate')notify('이미 이 장소에 배치한 행동이에요.');}
 // 작전 실행 뒤: 흔적이 남은 장소가 있으면 단계에 따라 이유를 좁혀 주고, 완성하면 계획에서 고른 것을 되짚는다.
 function planFeedback(){
