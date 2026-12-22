@@ -62,7 +62,10 @@ function barAudit(notice) {
   if (!inside(br, view)) out.push(`아래 막대가 화면 밖 ${Math.round(br.left)},${Math.round(br.top)},${Math.round(br.right)},${Math.round(br.bottom)}`);
   if (document.documentElement.scrollWidth > innerWidth + 2) out.push(`가로 넘침 ${document.documentElement.scrollWidth}`);
   for (const b of bar.querySelectorAll('button')) { const x = r(b); if (!x.width) continue; if (!inside(x, view)) out.push(`단추 잘림: ${b.textContent.trim() || b.getAttribute('aria-label')}`); if (x.width < 44 || x.height < 44) out.push(`작은 단추 ${Math.round(x.width)}x${Math.round(x.height)}: ${b.getAttribute('aria-label') || b.textContent.trim()}`); }
-  if (notice !== null) {
+  // 2026-12-22: 한 줄은 형광 흔적이 나오는 P01·P08에만 붙는다. 다른 활동에는 없어야 한다.
+  const want = notice !== null && ['P01', 'P08'].includes(document.querySelector('.activity-layout')?.dataset.page);
+  if (notice !== null && !want && line) out.push('흔적이 없는 활동에 안내 한 줄이 붙음');
+  if (want) {
     if (!line) out.push('모형 안내 한 줄이 없음');
     else {
       const lr = r(line), cs = getComputedStyle(line);
@@ -98,7 +101,7 @@ await page.goto(process.env.URL);
 let m; // 확인창 상태
 // 단계 하나가 멈춰도 다음 단계는 이어서 본다.
 const step = async (name, run) => { try { await run(); } catch (e) { bad(name, `멈춤: ${e.message.split('\n')[0]}`); notes[`${name} 멈춘 화면`] = await page.evaluate(() => ({ page: document.querySelector('.activity-layout')?.dataset.page ?? '', modal: document.querySelector('#modal-root')?.textContent.slice(0, 80) ?? '' })).catch(() => ''); await shot(`failure-${name.replace(/[^0-9a-z]/gi, '') || 'x'}`).catch(() => {}); } };
-// 1) P01~P10 아래 막대(보통 글자·큰 글자)
+// 1) P01~P10 아래 막대(보통 글자·큰 글자). 한 줄은 P01·P08에만.
 const step1 = () => step('step1', async () => {
   notes.bars = {};
   for (const [li, large] of [false, true].entries()) for (const s of F.pages[li]) {
@@ -114,7 +117,8 @@ const step1 = () => step('step1', async () => {
 const step2 = () => step('step2', async () => {
     await seed(F.pages[0][0]);
     await page.evaluate(() => { const t = document.querySelector('#toast'); t.textContent = '알림 시험'; t.className = 'visible'; });
-    if (await page.evaluate(() => getComputedStyle(document.querySelector('.trace-model-line')).visibility) !== 'hidden') bad('알림', '알림이 떠도 안내 한 줄이 겹쳐 보임');
+    // 진행 점·흰 칸까지 칸째 접혀야 알림 옆으로 삐져나오지 않는다.
+    if (await page.evaluate(() => getComputedStyle(document.querySelector('.activity-status')).visibility) !== 'hidden') bad('알림', '알림이 떠도 안내 칸이 겹쳐 보임');
     await page.evaluate(() => document.querySelector('#toast').removeAttribute('class'));
 });
 // 3) 미션 4 비교: 같은 길, 습관 하나만

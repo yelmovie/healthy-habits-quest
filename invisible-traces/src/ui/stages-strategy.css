@@ -497,6 +497,8 @@
 .run-row .run-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .4rem; }
 .run-row .run-slot { min-width: 0; min-height: 4.4rem; font: inherit; }
 .run-row .run-slot small { font-size: .82rem; white-space: normal; text-align: center; } .run-row .run-slot em { font-size: .8rem; }
+/* B 줄 칸 이름은 바로 위 A 줄과 같아 눈으로는 한 번만 보여 준다(그림과 「흔적」 표시는 남고, 낭독기는 그대로 읽는다). 2026-12-22 */
+.run-compare .run-row.modified .run-slot small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .run-row button.run-slot { cursor: pointer; box-shadow: 0 3px 0 #2a2540; }
 .run-row .run-slot.recorded { outline: 4px solid #0b7a74; }
 .run-done { display: grid; place-content: center; justify-items: center; gap: .8rem; text-align: center; font-size: 1.1rem; }

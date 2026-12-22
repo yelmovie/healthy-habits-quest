@@ -33,7 +33,7 @@ async function finish({page}){await openGate(page,true);await page.locator('[dat
 async function certificateStays({page,save,shot}){await page.locator('[data-cert-paper]').waitFor();await page.waitForTimeout(1900);assert.equal(await page.locator('.story-film-dialog').count(),0);assert.equal((await save()).final.phase,'certificate');assert.equal((await save()).evidence.length,5);assert.ok((await save()).completed.includes('P10'));await shot();}
 try{
  await run('p01-touch-scene',stage(1,'P01'),async({page,save,shot})=>{
-  assert.match(await page.locator('.trace-model-notice').innerText(),/모형에서 옮겨 가는 흔적/);
+  assert.match(await page.locator('.trace-model-line').innerText(),/전달을 보여 주는 모형/);
   for(const [id,x,y] of [['classroom',.30,.52],['cafeteria',.50,.80],['gym',.46,.72]]){
    const box=await page.locator(`[data-scan="${id}"]`).boundingBox();
    for(let i=0;i<2;i++){await page.touchscreen.tap(box.x+x*box.width,box.y+y*box.height);await page.waitForTimeout(400);} // 처음 짚으면 밝히기만, 두 번째에 찾는다

@@ -10,10 +10,12 @@ import { playCafeteria, playFieldPlan, playFieldApply, playClueRun } from './run
 const out = path.resolve(process.env.OUT || '../.tmp/flow-check');
 fs.mkdirSync(out, { recursive: true });
 const [width, height] = [Number(process.argv[2] || 1280), Number(process.argv[3] || 800)];
+// 계측(소리 재생 기록·화면별 글자 수)을 붙일 때만: HOOK=./flow-audit-hook.mjs. 없으면 아무것도 달라지지 않는다.
+const hook = process.env.HOOK ? await import(process.env.HOOK) : null;
 const browser = await chromium.launch({
   executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   headless: true,
-  args: [`--disk-cache-dir=${out}/chrome-cache`, '--disable-breakpad', '--disable-crash-reporter'],
+  args: [`--disk-cache-dir=${out}/chrome-cache`, '--disable-breakpad', '--disable-crash-reporter', ...(hook?.args ?? [])],
 });
 const touch = process.env.TOUCH === '1';
 const page = await browser.newPage({ viewport: { width, height }, hasTouch: touch });
@@ -25,6 +27,7 @@ page.on('console', m => { if (m.type() === 'error' && !m.text().startsWith('Fail
 page.on('response', r => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
 page.setDefaultTimeout(15000);
 const steps = [];
+await hook?.attach({ page, steps, out, width, height });
 const KEY = 'invisible-traces-science-save-v1';
 const save = () => page.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), KEY);
 // 닫힌 보기는 먼저 직접 살펴봐서 열고(막 눌러 통과 막기), 사람처럼 한 박자 쉬고 누른다.
@@ -54,7 +57,7 @@ try {
   await page.evaluate(k => { localStorage.clear(); localStorage.setItem('flow-check', '1'); }, KEY);
   await page.reload();
   await click('[data-action="settings"]', 'settings');
-  for (const key of ['music', 'sfx', 'voice']) await page.locator(`[data-setting="${key}"]`).uncheck();
+  if (!hook?.soundOn) for (const key of ['music', 'sfx', 'voice']) await page.locator(`[data-setting="${key}"]`).uncheck();
   await click('[data-modal="close"]', 'close settings');
   await click('[data-action="start"]', 'start');
   await page.locator('.story-film-skip').click();
@@ -173,5 +176,6 @@ try {
 const result = { width, height, ok: !failed && !errors.length, failed, errors, clicks: steps.length, steps };
 fs.writeFileSync(path.join(out, `flow-${width}x${height}.json`), JSON.stringify(result, null, 2));
 console.log(JSON.stringify({ width, height, ok: result.ok, failed, errors: errors.slice(0, 5), clicks: steps.length, last: steps.slice(-3) }));
+await hook?.done();
 await browser.close();
 if (!result.ok) process.exitCode = 1;

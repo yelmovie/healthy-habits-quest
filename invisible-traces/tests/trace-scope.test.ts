@@ -1,17 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DATA } from '../src/data/game';
-import { TRACE_NOTICE } from '../src/game/school-map';
+import { TRACE_NOTICE, TRACE_LINE_PAGES } from '../src/game/school-map';
 import { fixtureFor } from '../src/simulation/model';
 import { comparisonBoard } from '../src/ui/stages-strategy';
 import { learningGuide } from '../src/ui/learning-guidance';
 import { SCENARIOS } from '../src/ui/transfer-scene';
 import { confirmResetHtml, replayConfirmHtml, reExperimentHtml } from '../src/ui/modal-content';
 
-// 2026-12-22: 형광 흔적은 전달을 보여 주는 모형이고 감염 확인이 아니다(활동 아래 막대와 지도가 같은 한 줄을 쓴다).
+// 2026-12-22: 형광 흔적은 전달을 보여 주는 모형이고 감염 확인이 아니다(흔적이 나오는 활동의 아래 막대와 지도가 같은 한 줄을 쓴다).
 test('모형 안내 한 줄은 전달을 보여 주는 모형이며 감염 확인이 아니라고 말한다', () => {
   assert.match(TRACE_NOTICE, /^형광 흔적은 전달을 보여 주는 모형이에요\./);
   assert.match(TRACE_NOTICE, /감염을 확인한 것이 아니에요\.$/);
+});
+
+test('모형 안내 한 줄은 형광 흔적이 나오는 P01(관찰)·P08(같은 길 비교)에만 붙는다', () => {
+  assert.deepEqual([...TRACE_LINE_PAGES].sort(), ['P01', 'P08']);
+  // 줄 이름에서 「모형」은 빼도(아래 한 줄이 말한다) 흔적 수는 남는다.
+  const s = fixtureFor(5, {});
+  s.experiment.action = DATA.p07.actionPool[0].id;
+  assert.match(comparisonBoard(s), /흔적 5곳[\s\S]*흔적 4곳/);
 });
 
 test('A·B 비교는 같은 길에서 습관 하나만 바꾼 것임을 두 줄 모두에 적는다', () => {

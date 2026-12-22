@@ -45,7 +45,7 @@ export function runnerStage(s:State,v:View,overlay=''):string{
 const PREDICT_CHOICES=[['fewer','줄어들 것 같아요','down'],['same','비슷할 것 같아요','equal'],['unsure','아직 모르겠어요','question']];
 const predictOverlay=()=>`<aside class="runner-predict prediction-panel" hidden aria-label="내 예상 고르기"><b>이 습관 하나만 바꾸면 흔적은?</b><div class="prediction-choices">${PREDICT_CHOICES.map(([id,label,mark])=>btn(`<span class="predict-mark" aria-hidden="true">${icon(mark,22)}</span>${label}`,'predict','small',`data-id="${id}"`)).join('')}</div></aside>`;
 /** P09를 마친 화면(2026-12-21): 빈 운동장에 한 줄만 있던 것을, 장소마다 고른 습관과 그 습관이 끊는 길, 내 예상과 본 것으로 보여 준다. */
-const planDone=(s:State)=>`<div class="strategy-activity run-done plan-done">${predictBar(s)}<h3>${icon('check',22)} 우리 학교 대응안</h3>${s.experiment.action?`<p class="plan-evidence">${icon('search',18)} 급식실 실험에서 「${actionName(s.experiment.action)}」 하나만 바꿨더니 흔적이 5곳에서 4곳으로 줄었어요.</p>`:''}<ul class="plan-done-list">${s.strategy.placements.map(p=>{const site=SITES.find(x=>x.id===p.site);return `<li>${icon(site?.icon??'pin',26)}<b>${site?.name??''}</b><span><strong>${actionName(p.actionId)}</strong><small>${EFFECTS[p.actionId]??''}</small></span></li>`;}).join('')}</ul></div>`;
+const planDone=(s:State)=>`<div class="strategy-activity run-done plan-done">${predictBar(s)}<h3>${icon('check',22)} 우리 학교 대응안</h3>${s.experiment.action?`<p class="plan-evidence">${icon('search',18)} 급식실 실험에서 「${actionName(s.experiment.action)}」 하나만 바꾸니 흔적 5곳 → 4곳.</p>`:''}<ul class="plan-done-list">${s.strategy.placements.map(p=>{const site=SITES.find(x=>x.id===p.site);return `<li>${icon(site?.icon??'pin',26)}<b>${site?.name??''}</b><span><strong>${actionName(p.actionId)}</strong><small>${EFFECTS[p.actionId]??''}</small></span></li>`;}).join('')}</ul></div>`;
 /** 끝 화면의 「오늘의 약속」: 빈칸 문장 대신 내가 세운 대응안을 내 말로 된 약속으로 바꿔 보여 준다(4과08-03 공유와 실천). */
 const PROMISE:Record<string,string>={washHands:'간식 먹기 전에 비누로 손을 씻을 거야',coughEtiquette:'기침이 나오면 옷소매로 입과 코를 가릴 거야',ventilation:'친구들이 모인 교실은 창문을 열어 환기할 거야',personalItems:'컵과 리코더는 내 것만 쓸 거야',portionFood:'함께 먹는 음식은 내 접시에 덜어 먹을 거야'};
 export const promiseLines=(s:State)=>{const ids=[...new Set(s.strategy.placements.map(p=>p.actionId))].filter(id=>PROMISE[id]);return (ids.length?ids:['washHands','coughEtiquette']).map(id=>`나는 ${PROMISE[id]}.`);};
@@ -118,10 +118,11 @@ function experimentDrawing(action:string,changed:boolean,after:boolean){
 /** 두 번 달린 기록을 나란히 놓는다. 다른 구간은 같고, 바꾼 습관과 이어진 칸 하나만 다르다(모형의 흔적이며 실제 감염 수가 아니다). */
 export function comparisonBoard(s:State){
  const a=DATA.p07.actionPool.find(a=>a.id===s.experiment.action);if(!a)return '';
- const pinned=!!s.experiment.pinned,result=s.experiment.explanation===a.metric?EFFECTS[a.id]:'';
+ // 결과 문장은 아래 「해 보니」 한 줄이 맡는다(같은 뜻을 두 번 쓰지 않는다, 2026-12-22).
+ const pinned=!!s.experiment.pinned;
  const row=(b:boolean)=>DATA.p07.events.map(e=>{const clean=b&&e.id===a.differenceEvent,body=slotBody(e.id,clean?'흔적 없음':'흔적');
   return b&&!pinned?`<button type="button" class="run-slot ${clean?'safe':'trace'}" data-action="difference" data-id="${e.id}" aria-label="B ${EVENT_LABELS[e.id]}, ${clean?'흔적 없음':'흔적 묻음'}">${body}</button>`:`<span class="run-slot ${clean?'safe':'trace'} ${clean&&pinned?'recorded':''}">${body}</span>`;}).join('');
- return `<div class="prediction-record">내 예상: <b>${PREDICTIONS[s.experiment.prediction]??'아직 고르지 않았어요'}</b></div><div class="run-compare"><section class="run-row"><div class="compare-label"><b class="compare-letter">A</b><span>같은 길 · 기본 하루 · 모형 흔적 5곳</span></div><div class="run-slots">${row(false)}</div></section><section class="run-row modified ${pinned?'pinned':''}"><div class="compare-label"><b class="compare-letter">B</b><span>같은 길 · ${a.name}만 바꿈 · 모형 흔적 4곳</span></div><div class="run-slots"${pinned?'':' role="group" aria-label="B 줄에서 달라진 칸 고르기"'}>${row(true)}</div></section></div>${result?`<p class="comparison-outcome">${result}</p>`:''}`;
+ return `<div class="prediction-record">내 예상: <b>${PREDICTIONS[s.experiment.prediction]??'아직 고르지 않았어요'}</b></div><div class="run-compare"><section class="run-row"><div class="compare-label"><b class="compare-letter">A</b><span>같은 길 · 기본 하루 · 흔적 5곳</span></div><div class="run-slots">${row(false)}</div></section><section class="run-row modified ${pinned?'pinned':''}"><div class="compare-label"><b class="compare-letter">B</b><span>같은 길 · ${a.name}만 바꿈 · 흔적 4곳</span></div><div class="run-slots"${pinned?'':' role="group" aria-label="B 줄에서 달라진 칸 고르기"'}>${row(true)}</div></section></div>`;
 }
 
 const PREDICTIONS:Record<string,string>={fewer:'줄어들 것 같아요',same:'비슷할 것 같아요',unsure:'아직 모르겠어요'};
@@ -139,8 +140,7 @@ export function comparisonTasks(s:State){
  const change=btn(`${icon('undo',19)}<span>행동 바꾸기</span>`,'re-experiment','text');
  if(!s.experiment.pinned)return change;
  if(s.experiment.explanation===a.metric){
-  const mine=PREDICT_CHOICES.find(([id])=>id===s.experiment.prediction)?.[1].replace(' 것 같아요',' 것')??'';
-  const summary=s.experiment.reflection?`<p class="reflection-summary">${mine?`내 예상은 「${mine}」, `:''}해 보니 흔적이 <b>5곳 → 4곳</b>으로 줄었어요. 「${a.name}」 하나만 바꿨으니 줄어든 까닭은 「${a.name}」이에요.</p>`:'';
+  const summary=s.experiment.reflection?`<p class="reflection-summary">「${a.name}」 하나만 바꿨으니 줄어든 까닭은 이 습관이에요.</p>`:'';
   return `<p class="reflection-found">${icon('check',20)} 해 보니: <b>${SHORT_EFFECTS[a.id]}</b></p>${change}<div class="prediction-reflection" role="group" aria-label="내 예상과 견주기"><div class="reflection-choices">${REFLECTIONS.map(([id,label])=>btn(label,'reflect',`small ${s.experiment.reflection===id?'selected':''}`,`data-id="${id}" aria-pressed="${s.experiment.reflection===id}"`)).join('')}</div>${summary}</div>`;
  }
  // 세 번 틀리면 틀린 보기 하나를 빼서 두 개만 남긴다.
