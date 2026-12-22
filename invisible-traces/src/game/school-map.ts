@@ -40,8 +40,8 @@ const LIGHT_REASONS = [
  '급식실에서는 먹기 전의 손이 식판과 수저에 닿는 자리를 비춰 봐요.',
  '운동장에서는 놀이 기구를 잡았던 손자국이 남았는지 비춰 봐요.',
 ];
-/** 형광 흔적은 전파 가능성을 알아보는 모형이다. 감염 여부를 말하지 않는다. */
-export const TRACE_NOTICE = '형광 흔적은 전파 가능성을 알아보는 모형이에요. 감염이 확정됐다는 뜻은 아니에요.';
+/** 형광 흔적은 전달을 보여 주는 모형이다. 감염 확인이 아니다. 지도와 활동 아래 막대가 같은 한 줄을 쓴다. */
+export const TRACE_NOTICE = '형광 흔적은 전달을 보여 주는 모형이에요. 감염을 확인한 것이 아니에요.';
 /** 손전등·돋보기를 쓴 뒤 보여 줄 한 줄: 그 장소에서 쓰는 이유 + 모형 안내. place는 PLACES 번호(돋보기는 길의 출발 장소). */
 export const traceReason = (tool:'light'|'lens',place:number) =>
  `${tool==='light'?LIGHT_REASONS[place]??LIGHT_REASONS[0]:`${PLACES[place]?.name??'이곳'}에서 다음 장소로 흔적이 옮겨 갈 수 있는 길을 따라가 봐요.`} ${TRACE_NOTICE}`;

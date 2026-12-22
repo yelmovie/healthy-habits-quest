@@ -46,8 +46,8 @@ test('지도 손전등은 방마다 다른 이유를 대고, 감염 확정이 �
     assert.ok(reason.includes(PLACES[i].name));
     assert.ok(reason.endsWith(TRACE_NOTICE));
   }
-  assert.match(TRACE_NOTICE, /전파 가능성/);
-  assert.match(TRACE_NOTICE, /감염이 확정됐다는 뜻은 아니에요/);
+  assert.match(TRACE_NOTICE, /전달을 보여 주는 모형/);
+  assert.match(TRACE_NOTICE, /감염을 확인한 것이 아니에요/);
   assert.ok(traceReason('lens', 1).includes('체육관') && traceReason('lens', 1).endsWith(TRACE_NOTICE));
 });
 

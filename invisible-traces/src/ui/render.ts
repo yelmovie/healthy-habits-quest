@@ -6,7 +6,7 @@ import {missionCard} from './mission-card';
 import {DATA,STAGES,PAGES,SITES,CLUE_NAMES,asset} from '../data/game';
 import {branches,type State} from '../simulation/model';
 import {icon} from './icons';
-import {PLACES,type Point} from '../game/school-map';
+import {PLACES,TRACE_NOTICE,type Point} from '../game/school-map';
 /** card: 미션 3 카드 놀이에서 지금 앞면인 카드(P05는 뒤집은 습관 카드, P06은 놓인 상황 카드). */
 export interface View {site:string;clue:string;effect:string;card:string;action:string;mapSpot:Point|null;mapOverview:boolean;teacher:boolean;playing:boolean;replacement:string;focus:string;speed:number;autoMode:string;demoStep:number;clueRun:boolean;}
 export const viewFresh=():View=>({site:'classroom',clue:'',effect:'',card:'',action:'',mapSpot:null,mapOverview:false,teacher:false,playing:false,replacement:'',focus:'',speed:1,autoMode:'',demoStep:0,clueRun:false});
@@ -65,7 +65,7 @@ export function shell(s:State,v:View,content:string){
  // 문제와 할 일은 화면 맨 위 카드에 둔다. 그때 아래 막대에는 할 일을 다시 쓰지 않는다.
  const card=missionCard(s,v);
  const task=content.replace(/<p class="mission-question">[\s\S]*?<\/p>/,'');
- return `<main class="play-layout activity-layout" data-page="${s.route}" data-focus="${v.focus}"><section class="play-main"><div id="page-content" class="page-content">${card}${task}</div><footer class="actionbar"><button class="icon-btn activity-info" data-action="model-info" aria-label="힌트와 학습 모형 안내">${icon('info',22)}</button><div class="activity-status" role="status">${card?'':`<b class="next-instruction">${instruction}</b>`}${pips?`<span class="activity-progress progress-pips" role="img" aria-label="${progressLabel(s)}">${'<i class="on"></i>'.repeat(pips[0])}${'<i></i>'.repeat(Math.max(0,pips[1]-pips[0]))}</span>`:''}</div>${advance}</footer></section></main>`;
+ return `<main class="play-layout activity-layout" data-page="${s.route}" data-focus="${v.focus}"><section class="play-main"><div id="page-content" class="page-content">${card}${task}</div><footer class="actionbar"><button class="icon-btn activity-info" data-action="model-info" aria-label="힌트와 학습 모형 안내">${icon('info',22)}</button><div class="activity-status" role="status">${card?'':`<b class="next-instruction">${instruction}</b>`}${pips?`<span class="activity-progress progress-pips" role="img" aria-label="${progressLabel(s)}">${'<i class="on"></i>'.repeat(pips[0])}${'<i></i>'.repeat(Math.max(0,pips[1]-pips[0]))}</span>`:''}<small class="trace-model-line">${TRACE_NOTICE}</small></div>${advance}</footer></section></main>`;
 }
 export function pageContent(s:State,v:View):string {
  const page=Number(s.route.slice(1));

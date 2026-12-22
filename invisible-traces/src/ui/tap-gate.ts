@@ -189,16 +189,18 @@ function install() {
     paint();
   }, true);
   // 그림을 직접 문지르기(손가락·마우스·펜). 한 획에서 움직인 거리를 재어 wipe에 넘긴다.
-  let stroke: { x: number; y: number; moved: number } | null = null;
+  let stroke: { x: number; y: number; moved: number; early: number[] } | null = null;
   const inFog = (e: PointerEvent) => { const r = fog?.isConnected ? fog.getBoundingClientRect() : null; return r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom ? r : null; };
-  document.addEventListener('pointerdown', e => { stroke = shut && inFog(e) ? { x: e.clientX, y: e.clientY, moved: 0 } : null; }, true);
+  document.addEventListener('pointerdown', e => { stroke = shut && inFog(e) ? { x: e.clientX, y: e.clientY, moved: 0, early: [] } : null; }, true);
   document.addEventListener('pointermove', e => {
     const r = stroke && shut ? inFog(e) : null;
     if (!stroke || !r) return;
     stroke.moved += Math.hypot(e.clientX - stroke.x, e.clientY - stroke.y); stroke.x = e.clientX; stroke.y = e.clientY;
     fog!.style.setProperty('--lx', `${e.clientX - r.left}px`); fog!.style.setProperty('--ly', `${e.clientY - r.top}px`);
     fog!.classList.add('wiping');
-    const before = marks.size, open = wipe((e.clientX - r.left) / r.width, stroke.moved);
+    // 좁은 카드(세로 태블릿)는 한 칸이 24px 남짓이라, 손을 댄 첫 칸을 「문지르기」로 세기 전에 지나가 버린다. 문지르기로 확인되면 지나온 자리도 걷는다.
+    const v = (e.clientX - r.left) / r.width, moved = stroke.moved, past = moved < 24 ? (stroke.early.push(v), []) : stroke.early.splice(0);
+    const before = marks.size, open = [...past, v].map(x => wipe(x, moved)).some(Boolean);
     if (stroke.moved >= 24) touched = true;
     if (open) { openedAt = Date.now(); blip(true); paint(); reshowHint(); } else if (marks.size !== before) { blip(false); paint(); } else if (touched && hand?.isConnected) paint();
   }, true);

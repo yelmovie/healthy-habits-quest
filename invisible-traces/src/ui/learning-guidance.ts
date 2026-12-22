@@ -144,7 +144,7 @@ export function learningGuide(s: State, v?: View): string {
   return `<header class="guide-head"><h2>관찰 힌트</h2></header>
   ${whyLines(s.route)}
   ${v ? `<p class="guide-goal">${recheckInstruction(s, v)}</p>` : ''}
-  <details class="learning-standards"><summary>그림을 읽는 약속</summary><p>보라색은 옮겨 갈 수 있는 흔적을 나타내는 모형이에요. 실제 병원체나 감염 여부·확률을 나타내지 않아요.</p>${modelNote}</details>
+  <details class="learning-standards"><summary>그림을 읽는 약속</summary><p>보라색은 옮겨 갈 수 있는 흔적을 나타내는 모형이에요. 실제 병원체나 감염 여부·확률을 나타내지 않아요.</p><p>누가 옮겼는지 찾는 것이 아니라, 어떤 장소와 행동에서 옮겨 가는지 알아봐요.</p>${modelNote}</details>
   <details class="learning-standards"><summary>${reviewed?'활동에서 알아본 것':'활동 목표'}</summary><p>${page.learningObjectives.join(' ')}</p>${reviewed?`<p><b>${page.concept.term}</b> · ${concept}</p><p>${page.reflection}</p><p>${page.evidence}</p>`:''}</details>
   <details class="learning-standards"><summary>성취기준</summary><p>${page.standards.map(id => `${id} · ${DATA.standards.find(s => s.id === id)?.focus}`).join('<br>')}</p></details>`;
 }

@@ -13,7 +13,7 @@ export const SCENARIOS: Scenario[] = [
     flow: [['book', '친구 넷이 그림책 한 권을 돌려 봐요.'], ['file', '책장에는 책이 키 순서대로 꽂혀 있어요.'], ['drop', '창밖에 비가 와요.']],
     groups: {
       where: { title: '① 흔적과 이어지는 단서는?', options: [['book-pass', '그림책을 돌려 보는 것'], ['shelf', '키 순서로 꽂힌 책'], ['rain', '창밖의 비']], wrong: '그림 속 일 가운데 손, 입, 함께 쓰는 물건, 방 안 공기와 이어지는 것을 찾아요.' },
-      action: { title: '② 흔적은 무엇을 타고 옮겨 갈까요?', options: [['hand', '손과 책'], ['order', '책의 순서'], ['weather', '날씨']], wrong: '고른 단서에서 누가 무엇을 만졌는지 다시 봐요.' },
+      action: { title: '② 흔적은 무엇을 타고 옮겨 갈까요?', options: [['hand', '손과 책'], ['order', '책의 순서'], ['weather', '날씨']], wrong: '고른 단서에서 손이 무엇에 닿았는지 다시 봐요.' },
       reason: { title: '③ 이유 한 가지를 골라 말해요.', options: [['shared', '여러 손이 같은 물건을 차례로 만져서'], ['tidy', '책장이 깔끔해서'], ['wet', '비가 와서 축축해서']], wrong: '흔적이 옮겨 가려면 무엇과 무엇이 닿아야 하는지 생각해요.' },
     },
     answer: { where: 'book-pass', action: 'hand', reason: 'shared' },

@@ -11,7 +11,7 @@ let disposeNpc: (()=>void) | undefined;
 import {learningGuide,missionBrief} from './ui/learning-guidance';
 import {DATA,PAGES,STAGES,SITES} from './data/game';
 import {fresh,derive,canEnter,fixtureFor,nextPlacement,addPlacement,placementKey,applyPlacement,planResult,cardRound,playKey,noteStart,noteMiss,type State,type Route} from './simulation/model';
-import {confirmResetHtml,teacherHtml,settingsHtml,questionsHtml,VOLUME_KEY} from './ui/modal-content';
+import {confirmResetHtml,replayConfirmHtml,reExperimentHtml,teacherHtml,settingsHtml,questionsHtml,VOLUME_KEY} from './ui/modal-content';
 import {PREDICTS,canPredict} from './ui/predict';
 import {playbackSpeed,type PlaybackKind} from './simulation/playback';
 import {createPlayback} from './playback-runner';
@@ -171,7 +171,7 @@ async function startStage(n:number,confirmed=false){
  const stage=STAGES[n-1],unlocked=n===1||state.evidence.includes(`E${n-1}`);
  if(!stage||state.route!=='C01'||(!unlocked&&!view.teacher)||travellingStage===n)return;
  // 끝낸 미션은 바로 다시 시작하지 않고 먼저 묻는다(본편 기록은 그대로 둔다).
- if(!confirmed&&!archive&&!view.teacher&&state.completed.includes(stage.pages[1])){modal(`<h2>미션 ${n} 다시 하기</h2><p>본편 기록은 그대로 두고, 연습으로 처음부터 다시 해 볼까요?</p><div class="modal-actions"><button class="btn secondary" data-modal="close">취소</button><button class="btn primary" data-modal="replay" data-id="${n}">다시 하기</button></div>`);return;}
+ if(!confirmed&&!archive&&!view.teacher&&state.completed.includes(stage.pages[1])){modal(replayConfirmHtml(n));return;}
  cancelMapTravel();travellingStage=n;const request=travelRequest,current=epoch,button=root.querySelector<HTMLButtonElement>('.map-next-cue');
  if(button){button.disabled=true;button.setAttribute('aria-busy','true');}
  try{
@@ -179,9 +179,11 @@ async function startStage(n:number,confirmed=false){
  if(current!==epoch||request!==travelRequest||root.inert)return;
  if(map&&!await map.travel(n))return;
  if(current!==epoch||request!==travelRequest||root.inert)return;
- let notice='';if(view.teacher||!unlocked||state.completed.includes(stage.pages[1])){if(!archive)archive=structuredClone(state);state=fixtureFor(n,state.settings);notice=view.teacher||!unlocked?'예시 기록을 사용하는 교사용 시연이에요.':'본편 기록을 보존하며 다시 실험해요.';}
+ let notice='';if(view.teacher||!unlocked||state.completed.includes(stage.pages[1])){if(!archive)archive=structuredClone(state);state=fixtureFor(n,state.settings);notice=view.teacher||!unlocked?'예시 기록을 사용하는 교사용 시연이에요.':practiceNote(n);}
  navigate(stage.pages[0] as Route);if(notice)notify(notice);
  }finally{if(request===travelRequest)cancelMapTravel();}}
+// 다시 실험에 들어갈 때 영향 받는 기록 범위를 한 번 더 알린다.
+const practiceNote=(n:number)=>`본편 기록은 그대로예요. 미션 ${n} 연습 기록만 새로 써요.`;
 function exitReplay(){if(!archive)return;state=archive;archive=null;view.teacher=false;navigate('C01');}
 function closeModal(){narration.stop();modalRoot.innerHTML='';root.inert=false;focusBefore?.focus();focusBefore=null;const next=afterBrief;afterBrief=null;next?.();}
 function modal(content:string,closeX=true,layout=''){if(state.route==='C01')cancelMapTravel();narration.stop();stop();persist();paintPlaybackControls();if(!root.inert)focusBefore=document.activeElement as HTMLElement;root.inert=true;modalRoot.innerHTML=`<div class="modal-backdrop ${layout}"><section class="modal" role="dialog" aria-modal="true" aria-label="조사 안내">${closeX?`<button class="icon-btn modal-close" data-modal="close" aria-label="닫기">${icon('close')}</button>`:''}${content}</section></div>`;modalRoot.querySelector<HTMLButtonElement>('button')?.focus();}
@@ -242,7 +244,8 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
   sound('reveal');update(s=>{s.experiment.pinned=id;s.experiment.explanation=action.metric;}); // 2026-12-22: 달라진 칸을 찾으면 「무엇이 달라졌나」 고르기 없이 바로 예상과 견주기로
   return;
  }
- case 're-experiment':if(state.evidence.includes('E4')){if(!archive)archive=structuredClone(state);state=fixtureFor(4,state.settings);}navigate('P07');return;
+ // 습관을 바꾸면 미션 4 기록을 새로 쓰므로, 먼저 영향 받는 기록 범위를 보여 주고 묻는다.
+ case 're-experiment':{const main=archive??state;modal(reExperimentHtml(!!archive||state.evidence.includes('E4'),main.evidence.includes('E4')?actionName(main.experiment.action):''));modalRoot.querySelector<HTMLButtonElement>('.modal-actions [data-modal="close"]')?.focus();return;}
  case 'explain':{const a=DATA.p07.actionPool.find(x=>x.id===state.experiment.action);if(!state.experiment.pinned)return;if(a&&id!==a.metric){const step=miss(HINT_KEYS.explain);wrong(explainHint(step,id));if(step===3)render(true);return;}sound('reveal');update(s=>s.experiment.explanation=id);return;}
  case 'question':if(state.strategy.asked.includes(id))return;if(state.strategy.asked.length>=3){notify('질문권을 모두 썼어요. 연구 노트와 이미 들은 답을 살펴봐요.');return;}update(s=>s.strategy.asked.push(id));return;
  case 'strategy-action':view.action=view.action===id?'':id;render();return;
@@ -347,6 +350,7 @@ root.addEventListener('input',e=>{const el=e.target as HTMLInputElement;if(el.da
 root.addEventListener('change',e=>{const el=e.target as HTMLInputElement|HTMLSelectElement;if(el.dataset.select==='observation-site'){hideToast();inspectSite(el.value);return;}if(el.dataset.select==='playback-speed'){view.speed=playbackSpeed(Number(el.value));playback.reschedule();return;}if(el.dataset.range==='comparison'){persist();render();}if(el.dataset.select==='explanation'&&sealed()){notify(SEALED_NOTE);render();return;}if(el.dataset.select==='explanation'){const a=DATA.p07.actionPool.find(x=>x.id===state.experiment.action);if(a&&el.value!==a.metric){notify('이 행동과 직접 관련된 변화인지 두 장면을 다시 살펴봐요.');}update(s=>s.experiment.explanation=el.value);}});
 modalRoot.addEventListener('click',e=>{const b=(e.target as HTMLElement).closest<HTMLElement>('[data-modal]');if(!b||b.hasAttribute('disabled'))return;sound();switch(b.dataset.modal){case 'print-achievement':document.body.classList.add('print-achievement');addEventListener('afterprint',()=>document.body.classList.remove('print-achievement'),{once:true});window.print();return;case 'exit-replay':closeModal();exitReplay();return;case 'teacher':teacher(true);return;case 'settings':settings();modalRoot.querySelector<HTMLButtonElement>('[data-modal="teacher"]')?.focus();return;case 'records':modal(records(state,archive??state));return;
 case 'replay':closeModal();void startStage(Number(b.dataset.id),true);return;
+case 'confirm-re-experiment':closeModal();if(state.evidence.includes('E4')){if(!archive)archive=structuredClone(state);state=fixtureFor(4,state.settings);}navigate('P07');if(archive)notify(practiceNote(4));return;
 case 'transfer-open':transferPick={...TRANSFER_EMPTY};transferId=b.dataset.id||'playground';modal(transferScene(transferPick,false,transferId));return;
 case 'transfer':{const kind=b.dataset.kind as keyof TransferPick,id=b.dataset.id!;transferPick[kind]=id;modal(transferScene(transferPick,false,transferId));modalRoot.querySelector<HTMLElement>(`[data-kind="${kind}"][data-id="${id}"]`)?.focus();return;}
 case 'transfer-check':{modal(transferScene(transferPick,true,transferId));const checked=transferCheck(transferPick,transferId);sound(checked.ok?'success':'miss');modalRoot.querySelector<HTMLElement>('[data-modal="transfer-check"]')?.focus();return;}

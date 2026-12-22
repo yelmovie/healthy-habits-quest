@@ -245,3 +245,18 @@
  .observation-p02 .evidence-slot.filled { height: max-content; padding-block: 8px; }
  .observation-p02 .evidence-slot.filled b { width: 100%; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
 }
+
+/* 2026-12-22: 활동 아래 막대의 모형 안내 한 줄. 알림이 그 자리에 뜨는 동안에는 겹치지 않게 접는다. */
+/* 한 줄일 때 칸 높이는 그대로 두고, 좁은 화면(세로 태블릿)에서 두 줄이 되면 위아래 여백만 줄여 단추 높이(48px) 안에 넣는다. 막대가 높아지지 않는다. */
+.activity-layout .activity-status:has(.trace-model-line) { flex-wrap: nowrap; padding-block: calc(24px - 1.05rem); min-height: calc(1.09375rem + 14px); }
+.trace-model-line { min-width: 0; color: var(--ink-2); font-size: .875rem; font-weight: 700; line-height: 1.2; word-break: keep-all; overflow-wrap: break-word; }
+body.on-activity:has(#toast.visible) .trace-model-line { visibility: hidden; }
+/* 다시 실험·초기화 확인창: 영향 받는 기록 범위 */
+.record-scope { display: grid; gap: .5rem; margin: 0; }
+.record-scope > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .6rem; padding: .55rem .7rem; border-radius: 12px; background: var(--surface-2); }
+.record-scope > .rewritten { background: var(--orange-soft); }
+.record-scope dt { padding: .1rem .6rem; border-radius: 999px; background: var(--teal-strong); color: #fff; font-size: .95rem; font-weight: 800; white-space: nowrap; }
+.record-scope > .rewritten dt { background: var(--orange-strong); }
+.record-scope dd { margin: 0; color: var(--ink); font-size: 1rem; line-height: 1.45; word-break: keep-all; }
+/* 안내 한 줄만 있는 칸은 알림이 뜨면 칸째 접는다(알림 옆으로 빈 칸이 삐져나오지 않게). */
+body.on-activity:has(#toast.visible) .activity-status:has(> .trace-model-line:only-child) { visibility: hidden; }

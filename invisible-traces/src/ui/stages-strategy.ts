@@ -121,7 +121,7 @@ export function comparisonBoard(s:State){
  const pinned=!!s.experiment.pinned,result=s.experiment.explanation===a.metric?EFFECTS[a.id]:'';
  const row=(b:boolean)=>DATA.p07.events.map(e=>{const clean=b&&e.id===a.differenceEvent,body=slotBody(e.id,clean?'흔적 없음':'흔적');
   return b&&!pinned?`<button type="button" class="run-slot ${clean?'safe':'trace'}" data-action="difference" data-id="${e.id}" aria-label="B ${EVENT_LABELS[e.id]}, ${clean?'흔적 없음':'흔적 묻음'}">${body}</button>`:`<span class="run-slot ${clean?'safe':'trace'} ${clean&&pinned?'recorded':''}">${body}</span>`;}).join('');
- return `<div class="prediction-record">내 예상: <b>${PREDICTIONS[s.experiment.prediction]??'아직 고르지 않았어요'}</b></div><div class="run-compare"><section class="run-row"><div class="compare-label"><b class="compare-letter">A</b><span>기본 하루 · 모형 흔적 5곳</span></div><div class="run-slots">${row(false)}</div></section><section class="run-row modified ${pinned?'pinned':''}"><div class="compare-label"><b class="compare-letter">B</b><span>${a.name}만 바꿈 · 모형 흔적 4곳</span></div><div class="run-slots"${pinned?'':' role="group" aria-label="B 줄에서 달라진 칸 고르기"'}>${row(true)}</div></section></div>${result?`<p class="comparison-outcome">${result}</p>`:''}`;
+ return `<div class="prediction-record">내 예상: <b>${PREDICTIONS[s.experiment.prediction]??'아직 고르지 않았어요'}</b></div><div class="run-compare"><section class="run-row"><div class="compare-label"><b class="compare-letter">A</b><span>같은 길 · 기본 하루 · 모형 흔적 5곳</span></div><div class="run-slots">${row(false)}</div></section><section class="run-row modified ${pinned?'pinned':''}"><div class="compare-label"><b class="compare-letter">B</b><span>같은 길 · ${a.name}만 바꿈 · 모형 흔적 4곳</span></div><div class="run-slots"${pinned?'':' role="group" aria-label="B 줄에서 달라진 칸 고르기"'}>${row(true)}</div></section></div>${result?`<p class="comparison-outcome">${result}</p>`:''}`;
 }
 
 const PREDICTIONS:Record<string,string>={fewer:'줄어들 것 같아요',same:'비슷할 것 같아요',unsure:'아직 모르겠어요'};
@@ -141,7 +141,7 @@ export function comparisonTasks(s:State){
  if(s.experiment.explanation===a.metric){
   const mine=PREDICT_CHOICES.find(([id])=>id===s.experiment.prediction)?.[1].replace(' 것 같아요',' 것')??'';
   const summary=s.experiment.reflection?`<p class="reflection-summary">${mine?`내 예상은 「${mine}」, `:''}해 보니 흔적이 <b>5곳 → 4곳</b>으로 줄었어요. 「${a.name}」 하나만 바꿨으니 줄어든 까닭은 「${a.name}」이에요.</p>`:'';
-  return `<p class="reflection-found">${icon('check',20)} 해 보니: <b>${SHORT_EFFECTS[a.id]}</b></p><div class="prediction-reflection" role="group" aria-label="내 예상과 견주기"><div class="reflection-choices">${REFLECTIONS.map(([id,label])=>btn(label,'reflect',`small ${s.experiment.reflection===id?'selected':''}`,`data-id="${id}" aria-pressed="${s.experiment.reflection===id}"`)).join('')}</div>${summary}</div>${change}`;
+  return `<p class="reflection-found">${icon('check',20)} 해 보니: <b>${SHORT_EFFECTS[a.id]}</b></p>${change}<div class="prediction-reflection" role="group" aria-label="내 예상과 견주기"><div class="reflection-choices">${REFLECTIONS.map(([id,label])=>btn(label,'reflect',`small ${s.experiment.reflection===id?'selected':''}`,`data-id="${id}" aria-pressed="${s.experiment.reflection===id}"`)).join('')}</div>${summary}</div>`;
  }
  // 세 번 틀리면 틀린 보기 하나를 빼서 두 개만 남긴다.
  const pool=DATA.p07.actionPool,i=pool.findIndex(x=>x.id===a.id),options=[pool[i],pool[(i+1)%pool.length],...(missStep(HINT_KEYS.explain)>=3?[]:[pool[(i+3)%pool.length]])].sort((x,y)=>x.metric.localeCompare(y.metric));
