@@ -5,25 +5,27 @@ import {fresh,fixtureFor,derive,sanitize,addPlacement} from '../src/simulation/m
 import {observationPages} from '../src/ui/stages-observation';
 import type {View} from '../src/ui/render';
 const viewFresh=():View=>({site:'classroom',card:'',clue:'',effect:'',replacement:'',action:''} as View);
-import {comparisonBoard,differenceZone,strategySceneHint} from '../src/ui/stages-strategy';
+import {comparisonBoard,comparisonTasks} from '../src/ui/stages-strategy';
+import {clearMisses,miss,wallHint,HINT_KEYS} from '../src/ui/hint-ladder';
 
-test('가득 찬 단서함은 선택한 단서를 같은 모양으로 표시한다',()=>{
+test('가득 찬 단서 상자는 넣은 사진을 모두 같은 모양으로 보여 주고, 세 번 틀렸을 때만 상관없는 사진이 흔들린다',()=>{
  const s=fixtureFor(2,{});s.route='P02';s.clues=[...DATA.p02.requiredClues.slice(0,4),'CL06'];derive(s);
  const before=structuredClone(s.clues),html=observationPages(s,viewFresh());
- assert.equal((html.match(/class="evidence-slot filled"/g) ?? []).length, 5);
- assert.match(html, /obs-evidence-slots reviewing/);
- assert.doesNotMatch(html, /needs-recheck/);
+ assert.equal((html.match(/class="case-photo\s+"/g) ?? []).length, 5);
+ assert.match(html, /case-box is-full/);
+ for(let n=0;n<3;n++){assert.doesNotMatch(observationPages(s,viewFresh()),/shaky/);miss(HINT_KEYS.clues);}
+ const shaky=[...observationPages(s,viewFresh()).matchAll(/shaky" data-action="remove-clue" data-id="(\w+)"/g)].map(m=>m[1]);assert.deepEqual(shaky,['CL06']);clearMisses();
  assert.deepEqual(s.clues,before);
  assert.ok(!s.completed.includes('P02'));
  s.clues=s.clues.map(c=>c==='CL06'?DATA.p02.requiredClues[4]:c);derive(s);assert.ok(s.completed.includes('P02'));
- assert.doesNotMatch(observationPages(s,viewFresh()),/needs-recheck/);
+ assert.match(observationPages(s,viewFresh()),/case-desk is-done/);
 });
 
 test('예측 세 가지와 돌아보기 세 가지는 정오 판정 없이 비교 기록을 완성한다',()=>{
  for(const prediction of ['fewer','same','unsure'])for(const reflection of ['matched','different','unsure']){
   const s=fixtureFor(4,{});s.route='P08';s.experiment={action:'washHands',prediction,tick:5,pinned:'before-meal',explanation:'hand-object-contact',baselineSeen:true,reflection:''};
   derive(s);assert.ok(s.completed.includes('P07'));assert.ok(!s.completed.includes('P08'));
-  assert.ok(comparisonBoard(s).includes({fewer:'줄어들 것 같아요',same:'비슷할 것 같아요',unsure:'아직 모르겠어요'}[prediction]!));
+  assert.ok(comparisonTasks(s).includes({fewer:'줄어들어요',same:'똑같아요',unsure:'모르겠어요'}[prediction]!));
   s.experiment.reflection=reflection;derive(s);assert.ok(s.completed.includes('P08'));assert.equal(s.experiment.prediction,prediction);
   const restored=sanitize(s);assert.equal(restored.experiment.reflection,reflection);assert.ok(restored.evidence.includes('E4'));
  }
@@ -43,13 +45,13 @@ test('부분 진행·잘못된 돌아보기는 비교를 완료시키지 않는�
  const old=fresh();delete old.experiment.reflection;assert.equal(sanitize(old).experiment.reflection,'');
 });
 
-test('잘못 놓은 행동은 기존 계획을 보존하고 대상 장면의 단서 하나로 돌아간다',()=>{
+test('안 맞는 습관은 기존 계획을 보존하고 벽 앞 그림에서 볼 것을 묻는다',()=>{
  const s=fixtureFor(5,{});assert.equal(addPlacement(s,{site:'cafeteria',actionId:'portionFood'}),'ok');const before=structuredClone(s.strategy.placements);
  assert.equal(addPlacement(s,{site:'gym',actionId:'ventilation'}),'wrong-site');assert.deepEqual(s.strategy.placements,before);
- assert.match(strategySceneHint('gym'),/음식을 먹기 전의 손/);assert.doesNotMatch(strategySceneHint('gym'),/손 씻기|환기|덜어 먹기/);
+ assert.match(wallHint(2,'gym'),/손이 더러운데/);assert.doesNotMatch(wallHint(2,'gym'),/손 씻기|창문 열기|덜어 먹기/);
 });
 
-test('두 달리기 비교: 누르기 전 B 줄 다섯 칸이 모두 같은 단추이고, 바꾼 습관과 이어진 칸 하나만 흔적이 없다', () => {
+test('두 달리기 비교: 누르기 전 2번 줄 다섯 칸이 모두 같은 단추이고, 바꾼 습관과 이어진 칸 하나만 병균이 없다', () => {
  const s=fixtureFor(4,{});s.route='P08';s.experiment.tick=5;
  for (const action of DATA.p07.actionPool) {
   s.experiment.action=action.id;s.experiment.pinned='';
@@ -59,6 +61,5 @@ test('두 달리기 비교: 누르기 전 B 줄 다섯 칸이 모두 같은 단�
   assert.match(html,new RegExp(`class="run-slot safe" data-action="difference" data-id="${action.differenceEvent}"`));
   assert.doesNotMatch(html,/recorded/);
   s.experiment.pinned=action.differenceEvent;assert.doesNotMatch(comparisonBoard(s),/data-action="difference"/);
-  assert.ok(['left','center','right'].includes(differenceZone(action.id)));
  }
 });

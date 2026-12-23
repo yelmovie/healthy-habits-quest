@@ -41,13 +41,13 @@ const LIGHT_REASONS = [
  '운동장에서는 놀이 기구를 잡았던 손자국이 남았는지 비춰 봐요.',
 ];
 /** 형광 흔적은 전달을 보여 주는 모형이다. 감염 확인이 아니다. 지도와 흔적이 나오는 활동의 아래 막대가 같은 한 줄을 쓴다. */
-export const TRACE_NOTICE = '형광 흔적은 전달을 보여 주는 모형이에요. 감염을 확인한 것이 아니에요.';
+export const TRACE_NOTICE = '보라색 흔적은 병균이 옮아가는 길을 보여 주는 모형이에요. 병에 걸렸다는 뜻이 아니에요.';
 /** 형광 흔적 모형이 화면에 그려지는 활동(P01 관찰, P08 같은 길 두 번 달리기)에만 아래 막대에 위 한 줄을 붙인다.
  *  모든 활동에 붙이면 조작 화면 글이 80자를 넘었다(2026-12-22 글자 수 점검). 지도는 손전등·돋보기 안내에 같은 줄을 쓴다. */
 export const TRACE_LINE_PAGES: ReadonlySet<string> = new Set(['P01', 'P08']);
 /** 손전등·돋보기를 쓴 뒤 보여 줄 한 줄: 그 장소에서 쓰는 이유 + 모형 안내. place는 PLACES 번호(돋보기는 길의 출발 장소). */
 export const traceReason = (tool:'light'|'lens',place:number) =>
- `${tool==='light'?LIGHT_REASONS[place]??LIGHT_REASONS[0]:`${PLACES[place]?.name??'이곳'}에서 다음 장소로 흔적이 옮겨 갈 수 있는 길을 따라가 봐요.`} ${TRACE_NOTICE}`;
+ `${tool==='light'?LIGHT_REASONS[place]??LIGHT_REASONS[0]:`${PLACES[place]?.name??'이곳'}에서 다음 장소로 병균이 옮아가는 길을 따라가 봐요.`} ${TRACE_NOTICE}`;
 /** 성취 카드 다섯 장을 다 모으면 생기는 탐정단 기념탑 자리(발밑 좌표). */
 export const MONUMENT: Point = {x:600,y:302};
 

@@ -1,0 +1,549 @@
+{
+ "date": "2026-12-24",
+ "method": "AI generated with the Codex built-in image tool (GPT image) via the gpt-imagegen skill, one image at a time. ImageMagick for slicing, trimming and WebP conversion.",
+ "sharedStyle": "기존 게임 그림(교실·급식실·체육관 배경, 달리기 주인공)을 참고 그림으로 붙여 같은 화풍과 같은 아이들로 맞춤. No text, no letters, no numbers, no logos, no germs. 병균(보라색 그림)은 그림 파일이 아니라 화면에서 코드로 얹는다.",
+ "rules": "아픈 친구를 탓하는 표정이 없게 하고, 병원체는 그리지 않는다. 뒤 그림은 앞 그림을 고쳐 만들어 습관 하나만 다르다.",
+ "license": "확인 필요: 생성 당시 ChatGPT 계정 이용 조건은 다른 AI 생성 그림과 같이 납품 때 대조한다. 원본 PNG는 asset-bank/original(Git 제외)에 둔다.",
+ "assets": [
+  {
+   "file": "public/assets/run-hero-spray.webp",
+   "original": "asset-bank/original/runner-spray-20261224/hero-spray.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "sprite sheet",
+   "usage": "달리기 놀이의 주인공이 손소독제를 뿌리는 3칸",
+   "promptSummary": "Same school boy as run-hero, holding and pressing a hand-sanitizer spray bottle, 3 poses, transparent background.",
+   "processing": "칸마다 알파 윤곽으로 잘라 기존 주인공과 같은 크기·바닥에 맞춤",
+   "dimensions": [
+    384,
+    96
+   ],
+   "bytes": 18260,
+   "sha256": "566618156e1dc969ceaa52e22c25c58334703db2eee6203427c2dce45b161ee6"
+  },
+  {
+   "file": "public/assets/run-spray.webp",
+   "original": "asset-bank/original/runner-spray-20261224/spray-fx.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "sprite sheet",
+   "usage": "손소독제 분사 안개·거품·터지는 효과 칸",
+   "promptSummary": "Hand-sanitizer bottle, light blue mist puffs, foam bubbles, sparkles, pixel art, transparent background.",
+   "processing": "칸마다 잘라 한 장으로 다시 놓음",
+   "dimensions": [
+    768,
+    96
+   ],
+   "bytes": 83148,
+   "sha256": "c0f4c4bad11352b493dc91110ce8e32759d3312a2786849f530abf7576ebaabe"
+  },
+  {
+   "file": "public/assets/run-hero-wash.webp",
+   "original": "asset-bank/original/runner-spray-20261224/hero-wash.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "sprite sheet",
+   "usage": "세면대에서 손 씻는 주인공 3칸",
+   "promptSummary": "Same school boy rubbing soapy hands and showing clean hands, 3 poses, transparent background.",
+   "processing": "칸마다 알파 윤곽으로 잘라 기존 주인공과 같은 크기·바닥에 맞춤",
+   "dimensions": [
+    384,
+    96
+   ],
+   "bytes": 15988,
+   "sha256": "d539c7876bd56eb3f04641ec76dbfccc750a3ad5e64a15237879909d541b1765"
+  },
+  {
+   "file": "public/assets/run-wash.webp",
+   "original": "asset-bank/original/runner-spray-20261224/wash-props.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "sprite sheet",
+   "usage": "급식실 길의 세면대·병균 문·몸에 붙은 병균",
+   "promptSummary": "Hand-washing sink (off/on), gate (closed/open), small purple germ, pixel art, transparent background.",
+   "processing": "칸마다 잘라 한 장으로 다시 놓음",
+   "dimensions": [
+    768,
+    96
+   ],
+   "bytes": 87720,
+   "sha256": "548a7670b4aa7788dd4765d927718dbdedc51b29422a8568037651d82157a951"
+  },
+  {
+   "file": "public/assets/clue-cl01-20261224.webp",
+   "original": "asset-bank/original/clues-20261224/CL01-window.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "단서 사진 「닫힌 창문」(P02·P03)",
+   "promptSummary": "closed classroom window, heads of children close together",
+   "processing": "640x480로 줄여 WebP로 저장",
+   "dimensions": [
+    640,
+    480
+   ],
+   "bytes": 34456,
+   "sha256": "7dc18ab18569da02760ae2332419cec754e7f4a1acac0ee5004e696182c091f9"
+  },
+  {
+   "file": "public/assets/clue-cl02-20261224.webp",
+   "original": "asset-bank/original/clues-20261224/CL02-ball.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "단서 사진 「같이 만진 공」(P02·P03)",
+   "promptSummary": "red ball held by several hands in the gym",
+   "processing": "640x480로 줄여 WebP로 저장",
+   "dimensions": [
+    640,
+    480
+   ],
+   "bytes": 33836,
+   "sha256": "a196ebc720ecf696b44e282b8ff78489867e05616ba552807d4014480e6482f7"
+  },
+  {
+   "file": "public/assets/clue-cl03-20261224.webp",
+   "original": "asset-bank/original/clues-20261224/CL03-snack.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "단서 사진 「안 씻고 먹는 간식」(P02·P03)",
+   "promptSummary": "dusty hands reaching for cookies",
+   "processing": "640x480로 줄여 WebP로 저장",
+   "dimensions": [
+    640,
+    480
+   ],
+   "bytes": 34004,
+   "sha256": "c655be00d7a3e6c7566403f0713165a153f817c12fa5be23b03f4b6d12ce1c44"
+  },
+  {
+   "file": "public/assets/clue-cl04-20261224.webp",
+   "original": "asset-bank/original/clues-20261224/CL04-spoons.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "단서 사진 「같이 떠먹는 음식」(P02·P03)",
+   "promptSummary": "several spoons in one bowl of noodles",
+   "processing": "640x480로 줄여 WebP로 저장",
+   "dimensions": [
+    640,
+    480
+   ],
+   "bytes": 60700,
+   "sha256": "9065e1d33bb50f40831b086b94d5a33f892d8b08a04844d83d2b7a7031ba6e0d"
+  },
+  {
+   "file": "public/assets/clue-cl05-20261224.webp",
+   "original": "asset-bank/original/clues-20261224/CL05-cough.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "단서 사진 「안 가린 기침」(P02·P03)",
+   "promptSummary": "child coughing uncovered at a table, face turned away",
+   "processing": "640x480로 줄여 WebP로 저장",
+   "dimensions": [
+    640,
+    480
+   ],
+   "bytes": 41736,
+   "sha256": "9f7a8cc510e473c16d3a73393055d9abb4d3b32fa9c612e77c9f326a906ecbe5"
+  },
+  {
+   "file": "public/assets/clue-cl06-20261224.webp",
+   "original": "asset-bank/original/clues-20261224/CL06-clock.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "단서 사진 「느린 시계」(P02·P03)",
+   "promptSummary": "round wall clock without numerals",
+   "processing": "640x480로 줄여 WebP로 저장",
+   "dimensions": [
+    640,
+    480
+   ],
+   "bytes": 12104,
+   "sha256": "cee6fda80506a9c9e21c7af76b7c080d2b73847b91e8371ec33e842f1e4964bf"
+  },
+  {
+   "file": "public/assets/clue-cl07-20261224.webp",
+   "original": "asset-bank/original/clues-20261224/CL07-shoelace.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "단서 사진 「풀린 운동화 끈」(P02·P03)",
+   "promptSummary": "untied shoelace on the gym floor",
+   "processing": "640x480로 줄여 WebP로 저장",
+   "dimensions": [
+    640,
+    480
+   ],
+   "bytes": 32442,
+   "sha256": "64bcd5d915e1538d73575e0025c08b0a995dc0da66b2040484714f08f969b403"
+  },
+  {
+   "file": "public/assets/clue-cl08-20261224.webp",
+   "original": "asset-bank/original/clues-20261224/CL08-menu.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "단서 사진 「접힌 급식표」(P02·P03)",
+   "promptSummary": "menu sheet with food drawings, no writing",
+   "processing": "640x480로 줄여 WebP로 저장",
+   "dimensions": [
+    640,
+    480
+   ],
+   "bytes": 13034,
+   "sha256": "d8a9cf06ff1e06f330d4aa01930831ebc666572ac0678076fe374b43f64a14e1"
+  },
+  {
+   "file": "public/assets/clue-board-20261224.webp",
+   "original": "asset-bank/original/clues-20261224/board-cork.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "background",
+   "usage": "P02 단서 게시판 바탕",
+   "promptSummary": "empty cork notice board with a wooden frame, seen from the front",
+   "processing": "1024x683로 줄여 WebP로 저장",
+   "dimensions": [
+    1024,
+    683
+   ],
+   "bytes": 67840,
+   "sha256": "e7c40b44992d2a7a9a1d40742bcdf0a1b60abd9fbf506fdcfe5d74a619fd64e3"
+  },
+  {
+   "file": "public/assets/clue-case-20261224.webp",
+   "original": "asset-bank/original/clues-20261224/case-open.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "background",
+   "usage": "P02 단서 상자 바탕",
+   "promptSummary": "empty open detective case with lavender lining, seen from above",
+   "processing": "683x1024로 줄여 WebP로 저장",
+   "dimensions": [
+    683,
+    1024
+   ],
+   "bytes": 30116,
+   "sha256": "6dfc2c0574bdc7825fb1d0a332630278075b47fbfa8e47386d69589bb18a329e"
+  },
+  {
+   "file": "public/assets/now-hand-20261224.webp",
+   "original": "asset-bank/original/compare-20261224/hand-a.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "같은 자리 그림 「안 씻은 손」(P05·P07·P08)",
+   "promptSummary": "two or more school children in the cafeteria before the habit is kept, no germs drawn",
+   "processing": "840x630로 줄여 WebP로 저장",
+   "dimensions": [
+    840,
+    630
+   ],
+   "bytes": 79770,
+   "sha256": "2605c3b90f246012bfdcaf1dbe3a9fffeb06a0f4f474504a3a075765be0495da"
+  },
+  {
+   "file": "public/assets/good-hand-20261224.webp",
+   "original": "asset-bank/original/compare-20261224/hand-b.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "같은 자리에서 「손 씻기」를 지킨 그림(P05·P08)",
+   "promptSummary": "the same picture edited so that only the habit changes",
+   "processing": "840x630로 줄여 WebP로 저장",
+   "dimensions": [
+    840,
+    630
+   ],
+   "bytes": 75598,
+   "sha256": "18a0070f01d7273e525b4ac55b674294d67f51f5f4b7943bf21fe58ebd826dfb"
+  },
+  {
+   "file": "public/assets/now-cough-20261224.webp",
+   "original": "asset-bank/original/compare-20261224/cough-a.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "같은 자리 그림 「안 가린 기침」(P05·P07·P08)",
+   "promptSummary": "two or more school children in the cafeteria before the habit is kept, no germs drawn",
+   "processing": "840x630로 줄여 WebP로 저장",
+   "dimensions": [
+    840,
+    630
+   ],
+   "bytes": 77168,
+   "sha256": "bdaf2f0df8be6bb96a83d2fa2d6e8f1e2b757ffe333b7ab34c6cc43e871cc379"
+  },
+  {
+   "file": "public/assets/good-cough-20261224.webp",
+   "original": "asset-bank/original/compare-20261224/cough-b.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "같은 자리에서 「기침 예절」를 지킨 그림(P05·P08)",
+   "promptSummary": "the same picture edited so that only the habit changes",
+   "processing": "840x630로 줄여 WebP로 저장",
+   "dimensions": [
+    840,
+    630
+   ],
+   "bytes": 71186,
+   "sha256": "5ccfd67e670211f3d10eda506bab8d50fa09626bfd5ceb01f74f14a263205d3c"
+  },
+  {
+   "file": "public/assets/now-window-20261224.webp",
+   "original": "asset-bank/original/compare-20261224/window-a.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "같은 자리 그림 「닫힌 창문」(P05·P07·P08)",
+   "promptSummary": "two or more school children in the cafeteria before the habit is kept, no germs drawn",
+   "processing": "840x630로 줄여 WebP로 저장",
+   "dimensions": [
+    840,
+    630
+   ],
+   "bytes": 113904,
+   "sha256": "bca853a5d333ccd90a7534bf153eeb07acd21da505f86faa647b1923f0d0f221"
+  },
+  {
+   "file": "public/assets/good-window-20261224.webp",
+   "original": "asset-bank/original/compare-20261224/window-b.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "같은 자리에서 「창문 열기」를 지킨 그림(P05·P08)",
+   "promptSummary": "the same picture edited so that only the habit changes",
+   "processing": "840x630로 줄여 WebP로 저장",
+   "dimensions": [
+    840,
+    630
+   ],
+   "bytes": 116902,
+   "sha256": "55c1d76cb5bc763ec0188ec4fef777232ab9ed8cbc2f93fc479797b79c36b4f7"
+  },
+  {
+   "file": "public/assets/now-cup-20261224.webp",
+   "original": "asset-bank/original/compare-20261224/cup-a.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "같은 자리 그림 「같이 쓰는 컵」(P05·P07·P08)",
+   "promptSummary": "two or more school children in the cafeteria before the habit is kept, no germs drawn",
+   "processing": "840x630로 줄여 WebP로 저장",
+   "dimensions": [
+    840,
+    630
+   ],
+   "bytes": 68120,
+   "sha256": "f331b3ac5efd35cb7261d3dc4ca278ce1c94513edc49b252c59f593a1fa45f9a"
+  },
+  {
+   "file": "public/assets/good-cup-20261224.webp",
+   "original": "asset-bank/original/compare-20261224/cup-b.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "같은 자리에서 「내 물건 쓰기」를 지킨 그림(P05·P08)",
+   "promptSummary": "the same picture edited so that only the habit changes",
+   "processing": "840x630로 줄여 WebP로 저장",
+   "dimensions": [
+    840,
+    630
+   ],
+   "bytes": 63448,
+   "sha256": "2fe290d1d76b5e21839666d8067af5644300d2832c2b02807a4f040f705ff262"
+  },
+  {
+   "file": "public/assets/now-food-20261224.webp",
+   "original": "asset-bank/original/compare-20261224/food-a.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "같은 자리 그림 「함께 떠먹기」(P05·P07·P08)",
+   "promptSummary": "two or more school children in the cafeteria before the habit is kept, no germs drawn",
+   "processing": "840x630로 줄여 WebP로 저장",
+   "dimensions": [
+    840,
+    630
+   ],
+   "bytes": 103996,
+   "sha256": "ed308b8fd81081e30b25aa4bc0d018f1ccacfe094fca002f625fdfa52b6895c5"
+  },
+  {
+   "file": "public/assets/good-food-20261224.webp",
+   "original": "asset-bank/original/compare-20261224/food-b.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "같은 자리에서 「덜어 먹기」를 지킨 그림(P05·P08)",
+   "promptSummary": "the same picture edited so that only the habit changes",
+   "processing": "840x630로 줄여 WebP로 저장",
+   "dimensions": [
+    840,
+    630
+   ],
+   "bytes": 109130,
+   "sha256": "9012b1678aecd58c8914ddeba036772a3d7270b6922e816fff2509224b00336a"
+  },
+  {
+   "file": "public/assets/round-recorder-20261224.webp",
+   "original": "asset-bank/original/rounds-20261224/recorder-a.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "카드 내기 장면 「리코더」(P06)",
+   "promptSummary": "school children in the classroom before the habit is kept, no germs drawn",
+   "processing": "840x630로 줄여 WebP로 저장",
+   "dimensions": [
+    840,
+    630
+   ],
+   "bytes": 71648,
+   "sha256": "fadbd4f3966702d4a8f80080fe5f9cf4eb1273936f077da2e8dc549164c6f36a"
+  },
+  {
+   "file": "public/assets/round-recorder-good-20261224.webp",
+   "original": "asset-bank/original/rounds-20261224/recorder-b.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "카드 내기 장면 「리코더」에서 습관을 지킨 그림(P06)",
+   "promptSummary": "the same picture edited so that only the habit changes",
+   "processing": "840x630로 줄여 WebP로 저장",
+   "dimensions": [
+    840,
+    630
+   ],
+   "bytes": 68102,
+   "sha256": "e591eea3c5f1c646361b8eb3ff6a29d2c48868cbfcb17fcce58e244e6aba4b43"
+  },
+  {
+   "file": "public/assets/round-party-20261224.webp",
+   "original": "asset-bank/original/rounds-20261224/party-a.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "카드 내기 장면 「떡볶이 잔치」(P06)",
+   "promptSummary": "school children in the classroom before the habit is kept, no germs drawn",
+   "processing": "840x630로 줄여 WebP로 저장",
+   "dimensions": [
+    840,
+    630
+   ],
+   "bytes": 97408,
+   "sha256": "e9acb3a21271cc9ed9143cc4b26f3fda45c99a8f51a7ab6f6e6b699b570c02a2"
+  },
+  {
+   "file": "public/assets/round-party-good-20261224.webp",
+   "original": "asset-bank/original/rounds-20261224/party-b.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "카드 내기 장면 「떡볶이 잔치」에서 습관을 지킨 그림(P06)",
+   "promptSummary": "the same picture edited so that only the habit changes",
+   "processing": "840x630로 줄여 WebP로 저장",
+   "dimensions": [
+    840,
+    630
+   ],
+   "bytes": 96614,
+   "sha256": "c8964052b79852fe93ac744b803bdced50b6dd23d26fc34d7f6ed002e0af1ec0"
+  },
+  {
+   "file": "public/assets/round-tablet-20261224.webp",
+   "original": "asset-bank/original/rounds-20261224/tablet-a.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "카드 내기 장면 「태블릿과 간식」(P06)",
+   "promptSummary": "school children in the classroom before the habit is kept, no germs drawn",
+   "processing": "840x630로 줄여 WebP로 저장",
+   "dimensions": [
+    840,
+    630
+   ],
+   "bytes": 88680,
+   "sha256": "51d2cce54ae73bd0d75fa8e1283b351e081ab7e1b65dcc6d5dbdd9430b0cbf26"
+  },
+  {
+   "file": "public/assets/round-tablet-good-20261224.webp",
+   "original": "asset-bank/original/rounds-20261224/tablet-b.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "카드 내기 장면 「태블릿과 간식」에서 습관을 지킨 그림(P06)",
+   "promptSummary": "the same picture edited so that only the habit changes",
+   "processing": "840x630로 줄여 WebP로 저장",
+   "dimensions": [
+    840,
+    630
+   ],
+   "bytes": 87492,
+   "sha256": "450ee991d801f1561ed07aad9819e120c79f678abd676be9e653c2c96705b70c"
+  },
+  {
+   "file": "public/assets/round-closed-20261224.webp",
+   "original": "asset-bank/original/rounds-20261224/closed-a.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "카드 내기 장면 「닫힌 교실의 기침」(P06)",
+   "promptSummary": "school children in the classroom before the habit is kept, no germs drawn",
+   "processing": "840x630로 줄여 WebP로 저장",
+   "dimensions": [
+    840,
+    630
+   ],
+   "bytes": 79032,
+   "sha256": "2bdc7ac5f99442c227e08901d35adfe40bfbad293666380a546cbc87379020fb"
+  },
+  {
+   "file": "public/assets/round-closed-good-20261224.webp",
+   "original": "asset-bank/original/rounds-20261224/closed-b.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "카드 내기 장면 「닫힌 교실의 기침」에서 습관을 지킨 그림(P06)",
+   "promptSummary": "the same picture edited so that only the habit changes",
+   "processing": "840x630로 줄여 WebP로 저장",
+   "dimensions": [
+    840,
+    630
+   ],
+   "bytes": 85494,
+   "sha256": "b3ad7af4431224ccd66fb52702834715b62110858604ad6de3863116622031e9"
+  },
+  {
+   "file": "public/assets/place-library-20261224.webp",
+   "original": "asset-bank/original/newplace-20261224/scene-library.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "새 장소 점검 「도서관」(P09)",
+   "promptSummary": "find-the-problem picture with two actions far apart, no germs drawn",
+   "processing": "1200x800로 줄여 WebP로 저장",
+   "dimensions": [
+    1200,
+    800
+   ],
+   "bytes": 164016,
+   "sha256": "eac55b4e20d387d20179b8977fdad4d29923ae31c351e88992f9aff169fcc485"
+  },
+  {
+   "file": "public/assets/place-bus-20261224.webp",
+   "original": "asset-bank/original/newplace-20261224/scene-bus.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "새 장소 점검 「체험 학습 버스」(P09)",
+   "promptSummary": "find-the-problem picture with two actions far apart, no germs drawn",
+   "processing": "1200x800로 줄여 WebP로 저장",
+   "dimensions": [
+    1200,
+    800
+   ],
+   "bytes": 185714,
+   "sha256": "e38203a327993e16c2a18e3bb34b9ebfb59f3cefe716c7a37b83d5f719448668"
+  },
+  {
+   "file": "public/assets/place-camp-20261224.webp",
+   "original": "asset-bank/original/newplace-20261224/scene-camp.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "illustration",
+   "usage": "새 장소 점검 「캠핑장」(P09)",
+   "promptSummary": "find-the-problem picture with two actions far apart, no germs drawn",
+   "processing": "1200x800로 줄여 WebP로 저장",
+   "dimensions": [
+    1200,
+    800
+   ],
+   "bytes": 238378,
+   "sha256": "7135424f7638fd154c98136c4495843a1409ede9561e5a5c2d7763bd5f483fba"
+  },
+  {
+   "file": "public/assets/medal-places-20261224.webp",
+   "original": "asset-bank/original/newplace-20261224/medal.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "object",
+   "usage": "새 장소 점검을 마친 메달(P09)",
+   "promptSummary": "round award medal with an open hand and a water drop, transparent background",
+   "processing": "바깥 빈칸을 자르고 WebP로 저장",
+   "dimensions": [
+    480,
+    440
+   ],
+   "bytes": 43926,
+   "sha256": "d46d451d86da62ab1af6dd412ce94d93fe567365a036ca8e07bfd895ccad30cb"
+  }
+ ]
+}

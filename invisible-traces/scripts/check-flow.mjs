@@ -87,10 +87,10 @@ try {
     for (let i = 1; i <= 12; i++) { await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x1 + (x2 - x1) * i / 12, y: y1 + (y2 - y1) * i / 12 }] }); await page.waitForTimeout(16); }
     await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(PACE);
   };
-  for (const c of ['CL01', 'CL05', 'CL06', 'CL04', 'CL02']) { await dragTo(`.clue-card[data-id="${c}"]`, '.evidence-tray'); steps.push(`P02 drag ${c}`); }
+  for (const c of ['CL01', 'CL05', 'CL06', 'CL04', 'CL02']) { await dragTo(`.photo-card[data-id="${c}"]`, '.case-box'); steps.push(`P02 drag ${c}`); }
   if ((await save()).clues.length !== 5) throw new Error(`P02 drag into tray failed: ${(await save()).clues}`);
   if ((await save()).completed.includes('P02')) throw new Error('P02 accepted the unrelated clock clue');
-  await dragTo('.clue-card[data-id="CL03"]', '.evidence-slot[data-id="CL06"]'); steps.push('P02 drag CL03 onto clock');
+  await dragTo('.photo-card[data-id="CL03"]', '.case-photo[data-id="CL06"]'); steps.push('P02 drag CL03 onto clock');
   await shot('P02-evidence');
   await page.reload();
   await page.locator('.activity-layout[data-page="P02"]').waitFor();
@@ -98,7 +98,7 @@ try {
   if (!evidence.includes('CL03') || evidence.includes('CL06') || evidence.length !== 5) throw new Error('P02 clue replacement failed to persist');
   await shot('P02'); await next('P03');
 
-  for (const [clue, target] of [['CL02', 'contact'], ['CL03', 'contact'], ['CL01', 'shared-environment'], ['CL05', 'respiratory']]) {
+  for (const [clue, target] of [['CL02', 'contact'], ['CL03', 'contact'], ['CL01', 'shared-environment'], ['CL05', 'respiratory'], ['CL04', 'meal']]) {
     await reveal(`[data-action="select-clue"][data-id="${clue}"]`, '[data-action="focus"][data-id="sources"]');
     await click(`[data-action="select-clue"][data-id="${clue}"]`, `P03 ${clue}`);
     await reveal(`[data-action="link-target"][data-id="${target}"]`, '[data-action="focus"][data-id="targets"]');
@@ -160,7 +160,7 @@ try {
   // 미션 4·5는 달리기 놀이(2026-12-19): 봇이 키보드로 실제로 달려서 끝낸다(runner-helper.mjs).
   await playCafeteria(page, save); steps.push('P07·P08 급식실 달리기');
   await shot('P08'); await next('P09');
-  await playFieldPlan(page, save); steps.push('P09 운동장 흔적 벽');
+  await playFieldPlan(page, save); steps.push('P09 운동장 병균 벽·새 장소 점검');
   await shot('P09'); await next('P10');
   await playFieldApply(page, save); steps.push('P10 운동장 실천 달리기');
   await page.locator('.ending-card').waitFor({ timeout: 8000 });

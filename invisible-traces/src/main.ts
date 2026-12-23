@@ -10,6 +10,7 @@ import './ui/styles';
 let disposeNpc: (()=>void) | undefined;
 import {learningGuide,missionBrief} from './ui/learning-guidance';
 import {DATA,PAGES,STAGES,SITES} from './data/game';
+import {SPOTS,placeDone} from './data/new-places';
 import {fresh,derive,canEnter,fixtureFor,nextPlacement,addPlacement,placementKey,applyPlacement,planResult,cardRound,playKey,noteStart,noteMiss,type State,type Route} from './simulation/model';
 import {confirmResetHtml,replayConfirmHtml,reExperimentHtml,teacherHtml,settingsHtml,questionsHtml,VOLUME_KEY} from './ui/modal-content';
 import {PREDICTS,canPredict} from './ui/predict';
@@ -19,20 +20,20 @@ import {activityFocus} from './ui/activity-focus';
 import {setStageBackdrop,bindImageRetry} from './ui/page-chrome';
 import {installHistory} from './history-nav';
 import {createMapMount} from './map-mount';
-import {RELATION_SEEN,APPLY_SEEN,P02_DONE,SEALED_NOTE,planDoneText} from './data/feedback-lines';
+import {RELATION_SEEN,HABIT_WHY,P02_DONE,SEALED_NOTE,WALLS_DONE,GEL_NOTE} from './data/feedback-lines';
 import {actionName} from './ui/render-parts';
 import {gateDrop} from './ui/tap-gate';
 import {nudgeHit,clickSuppressed,addRub,clearRub,installRub,installDragDrop,installSwipe} from './ui/pointer-input';
 import {readSave,writeSave,resetSave,saveError} from './state/storage';
 import {icon} from './ui/icons';
 import {header,home,map,shell,pageContent,records,viewFresh,soundOn,type View} from './ui/render';
-import {scanAt,placeSignals} from './ui/stages-observation';
-import {strategySceneHint,runnerHud,slotHint,reflectionMiss} from './ui/stages-strategy';
+import {scanAt,placeSignals,signalCaptions} from './ui/stages-observation';
+import {checking,runnerHud,slotHint,reflectionMiss} from './ui/stages-strategy';
 import {mountRunner,type RunnerHandle} from './ui/runner';
 import {levelFor,type Ev} from './game/runner-core';
 import {missionCard} from './ui/mission-card';
 import {transferScene,transferCheck,TRANSFER_EMPTY,type TransferPick} from './ui/transfer-scene';
-import {setMissListener,miss,clearMisses,HINT_KEYS,scanHint,cluesHint as cluesLadder,relationHint,impactHint,pairHint,playHint,explainHint,siteHint,planHint,wallHint} from './ui/hint-ladder';
+import {setMissListener,miss,missStep,clearMisses,HINT_KEYS,scanHint,cluesHint as cluesLadder,relationHint,impactHint,pairHint,playHint,wallHint,spotHint,spotHabitHint} from './ui/hint-ladder';
 import {rewardSlotsHtml,bindRewardSound} from './reward-card-set';
 const root=document.querySelector<HTMLDivElement>('#app')!,modalRoot=document.querySelector<HTMLDivElement>('#modal-root')!,toastRoot=document.querySelector<HTMLDivElement>('#toast')!;
 const loaded=readSave();let state=loaded.state,protectedSave=!!loaded.error;let archive:State|null=null;let view:View=viewFresh();let epoch=0;let travelRequest=0,travellingStage=0;let toastTimer:ReturnType<typeof setTimeout>|null=null;let focusBefore:HTMLElement|null=null;let saveWarning=false;
@@ -89,7 +90,7 @@ function playFilm(kind:'intro'|'outro',after?:()=>void){if(kind==='outro')cancel
  return opened;}
 // 조사 수첩: 아직 마치지 않은 활동에 들어갈 때 한 번(이번 접속 동안) 왜·무엇을 하는지 카드로 알린다. 시연·다시 실험·뒤로 가기에서는 띄우지 않는다.
 const briefed=new Set<string>();let afterBrief:(()=>void)|null=null;
-function navigate(route:Route,fromHistory=false){if(!canEnter(state,route)){notify('앞선 조사 기록을 먼저 완성해 주세요.');return;}const brief=route!==state.route&&!fromHistory&&!archive&&/^P\d\d$/.test(route)&&!state.completed.includes(route)&&!briefed.has(route);if(!fromHistory)hist.sync(route);if(route!==state.route){streak=0;cancelPendingOutro();cancelPendingApply();clearMisses();}narration.stop();stop();if(route!==state.route)hideToast();state.route=route;if(route!=='C00'&&route!=='C01'){state.lastRoute=route;noteStart(state,route);}view.clue='';view.effect='';view.replacement='';view.action='';view.focus='';view.card='';view.demoStep=0;playback.reset();derive(state);persist();render();if(brief){briefed.add(route);modal(missionBrief(state),false,'mission-brief-modal');}}
+function navigate(route:Route,fromHistory=false){if(!canEnter(state,route)){notify('앞 미션을 먼저 끝내면 열려요.');return;}const brief=route!==state.route&&!fromHistory&&!archive&&/^P\d\d$/.test(route)&&!state.completed.includes(route)&&!briefed.has(route);if(!fromHistory)hist.sync(route);if(route!==state.route){streak=0;cancelPendingOutro();cancelPendingApply();clearMisses();}narration.stop();stop();if(route!==state.route)hideToast();state.route=route;if(route!=='C00'&&route!=='C01'){state.lastRoute=route;noteStart(state,route);}view.clue='';view.effect='';view.replacement='';view.action='';view.focus='';view.card='';view.demoStep=0;playback.reset();derive(state);persist();render();if(brief){briefed.add(route);modal(missionBrief(state),false,'mission-brief-modal');}}
 function render(keepTimer=false){
  const focus=activityFocus(state,view);
  const oldActivity=root.querySelector<HTMLElement>('.activity-layout');
@@ -121,50 +122,59 @@ function mountRun(){const host=root.querySelector<HTMLElement>('[data-runner]'),
 function paintRun(){const hud=root.querySelector('.runner-hud');if(hud)hud.innerHTML=runnerHud(state,view.action,runSeen);const card=root.querySelector('.mission-card');if(card)card.outerHTML=missionCard(state,view);}
 // 한 판이 끝난 뒤 다음 화면은 연출이 보이도록 조금 뒤에 그린다(그 사이 화면이 바뀌었으면 그리지 않는다).
 function afterRun(fn:()=>void,ms=900){const now=epoch;setTimeout(()=>{if(now===epoch)fn();},ms);}
+let washAt=0,gelTold=false;
 function runEvent(ev:Ev){
- if(ev.type==='star'||ev.type==='soap'){sound('pick');return;}
+ const x=state.experiment,action=DATA.p07.actionPool.find(a=>a.id===x.action);
+ if(ev.type==='star'||ev.type==='soap'||ev.type==='gel'){sound('pick');return;}
+ // 손소독제 공격(모든 달리기)과 씻기(급식실). 물소리는 병균이 떨어질 때마다 다시 틀지 않고 이어서 들리게 한다.
+ // 안전 안내는 분사 소리가 끝난 뒤에 말한다. 그 사이 화면이 바뀌면 다음에 뿌릴 때 말한다.
+ if(ev.type==='spray'){sound('swing');if(!gelTold){const e=epoch;setTimeout(()=>{if(gelTold||e!==epoch)return;gelTold=true;notify(GEL_NOTE);},800);}return;}
+ if(ev.type==='hit'){sound('hit1');return;}
+ if(ev.type==='wash'){if(performance.now()-washAt>1200){washAt=performance.now();sound('water');}return;}
+ // 2번 달리기에서 아직 습관을 안 지켰으면 깃발로 가라고 하지 않는다(단추를 지나치지 않게).
+ if(ev.type==='clean'){sound('reveal');if(x.tick<2.5||runSeen.includes(`${action?.differenceEvent}|safe`))notify('몸이 깨끗해졌어요! 이제 깃발까지 가요.','success');return;}
  if(ev.type==='bump'){sound('miss');return;}
  if(ev.type==='stomp'){sound('place');return;}
  if(ev.type==='jump'||ev.type==='land'||ev.type==='spring')return;
- const x=state.experiment,action=DATA.p07.actionPool.find(a=>a.id===x.action);
  switch(state.route){
  case 'P02':
   if(ev.type==='item'){runSeen.push(ev.id);sound('pick');paintRun();}
   if(ev.type==='wall')notify('아직 못 모은 단서 방울이 있어요. 왼쪽으로 돌아가 모아요.');
-  if(ev.type==='goal'){view.clueRun=true;sound('success');afterRun(()=>{render();notify('단서 방울 여덟 개를 다 모았어요! 이제 사건과 이어지는 단서만 단서함에 넣어요.','success');});}
+  if(ev.type==='goal'){view.clueRun=true;sound('success');afterRun(()=>{render();notify('단서를 다 모았어요!','success');});}
   return;
  case 'P07':
-  if(ev.type==='item'){sound('place');update(s=>{s.experiment={...s.experiment,action:ev.id,prediction:'',tick:0,pinned:'',explanation:'',reflection:''};},false);paintRun();notify(`「${actionName(ev.id)}」 하나만 바꿔 볼게요. 출발 깃발로 달려가요.`);}
+  if(ev.type==='item'){sound('place');update(s=>{s.experiment={...s.experiment,action:ev.id,prediction:'',tick:0,pinned:'',explanation:'',reflection:''};},false);paintRun();notify(`「${actionName(ev.id)}」 습관을 골랐어요!`);}
   if(ev.type==='wall')notify('먼저 습관 방울 하나를 점프해서 잡아요.');
   if(ev.type==='goal'){sound('reveal');const ask=root.querySelector<HTMLElement>('.runner-predict');if(ask){ask.hidden=false;ask.querySelector('button')?.focus();}}
   return;
  case 'P08':
-  if(ev.type==='station'&&ev.id.startsWith('habit:')){sound('reveal');notify('습관 단추를 밟아 실천했어요! 이제 흔적 구간을 지나가요.','success');}
-  if(ev.type==='zone'){runSeen.push(ev.safe?`${ev.id}|safe`:ev.id);sound(ev.safe?'reveal':'scan');paintRun();if(ev.safe)notify(`「${action!.name}」 덕분에 여기서는 흔적이 묻지 않았어요.`,'success');}
+  if(ev.type==='station'&&ev.id.startsWith('habit:')){sound('reveal');notify('습관을 지켰어요! 무엇이 달라지는지 잘 봐요.','success');}
+  if(ev.type==='zone'){runSeen=[...runSeen.filter(k=>k!==ev.id),ev.safe?`${ev.id}|safe`:ev.id];sound(ev.safe?'reveal':'scan');paintRun();
+   if(ev.safe)notify(`「${action!.name}」 덕분에 병균이 안 붙었어요!`,'success');else if(runSeen.length===1)notify('병균이 몸에 붙었어요! 세면대 앞에 서서 씻어요.');}
+  if(ev.type==='wall')notify('몸에 병균이 남았어요. 세면대 앞에 서서 씻어요.');
   if(ev.type==='goal'){const first=x.tick<2.5;
-   // B 달리기에서 습관을 실천하지 않고 지나가면 A와 똑같다: 기록하지 않고 같은 길을 다시 달린다(벌점 없음).
-   if(!first&&!runSeen.includes(`${action?.differenceEvent}|safe`)){sound('miss');afterRun(()=>{render();notify('습관 단추를 밟지 않아 흔적이 A와 똑같아요. 단추를 밟고 다시 달려요.');});return;}
-   update(s=>{s.experiment.tick=first?2.5:5;},false);sound('success');afterRun(()=>{render();if(first)notify('이번에는 습관 하나만 바꿔요. 탁자 위 습관 단추를 밟고 달려요.');});}
+   // 2번 달리기에서 습관을 실천하지 않고 지나가면 1번과 똑같다: 기록하지 않고 같은 길을 다시 달린다(벌점 없음).
+   if(!first&&!runSeen.includes(`${action?.differenceEvent}|safe`)){sound('miss');afterRun(()=>{render();notify('습관 단추를 안 밟았어요. 탁자 위 단추를 밟고 다시 달려요.');});return;}
+   update(s=>{s.experiment.tick=first?2.5:5;},false);sound('success');afterRun(()=>{render();if(first)notify('이번에는 습관을 지키면서 달려요!');});}
   return;
  case 'P09':
   if(ev.type==='item'){view.action=ev.id;sound('pick');paintRun();}
-  if(ev.type==='wall'){if(!view.action){notify('벽 앞에서 습관 방울을 점프해서 잡아요.');return;}breakWall(view.action,ev.id);}
+  if(ev.type==='wall'){if(!view.action){notify('먼저 습관 방울 하나를 점프해서 잡아요.');return;}breakWall(view.action,ev.id);}
   return;
  case 'P10':
   if(ev.type==='pad')sound('water');
-  if(ev.type==='station'){const id=ev.id.split(':')[1];update(s=>{applyPlacement(s,ev.id);},false);paintRun();notify(APPLY_SEEN[id]??'계획을 직접 실천했어요.','success');if(state.completed.includes('P10'))afterRun(render,1100);}
+  if(ev.type==='station'){const id=ev.id.split(':')[1];update(s=>{applyPlacement(s,ev.id);},false);paintRun();notify(HABIT_WHY[id],'success');if(state.completed.includes('P10'))afterRun(render,1100);}
   return;
  }}
-// 흔적 벽: 그 장소의 흔적을 끊는 습관(필수 또는 대신 인정하는 습관)일 때만 벽이 사라지고 계획에 적힌다.
+// 병균 벽: 그 장소의 병균을 막는 습관(필수 또는 대신 인정하는 습관)일 때만 벽이 사라지고 계획에 적힌다.
 function breakWall(actionId:string,site:string){
  const need=DATA.p09.requiredActions as Record<string,string[]>,alt=DATA.p09.alternativeActions as Record<string,string[]>;
  if(![...(need[site]??[]),...(alt[site]??[])].includes(actionId)){const step=miss(HINT_KEYS.site(actionId));wrong(wallHint(step,site));return;}
  let result='';update(s=>{result=addPlacement(s,{actionId,site});if(result==='ok'&&planResult(s.strategy.placements).success)s.strategy.simulated=true;},false);
- if(result==='budget'){wrong('에너지가 부족해요. 에너지가 덜 드는 습관을 찾아봐요.');return;}
  if(result!=='ok')return;
  clearMisses(HINT_KEYS.site(actionId));sound('place');view.action='';runner?.setHeld('');runner?.openWall(site);paintRun();
- if(state.completed.includes('P09')){clearMisses('P09');afterRun(()=>{render();notify(planDoneText(state.strategy.placements),'success');},1100);}
- else notify(`${SITES.find(x=>x.id===site)?.name}의 흔적 벽이 사라졌어요!`,'success');
+ if(state.completed.includes('P09')){clearMisses('P09');afterRun(()=>{render();notify(WALLS_DONE,'success');},1100);}
+ else notify(`${SITES.find(x=>x.id===site)?.name}의 병균 벽이 사라졌어요!`,'success');
 }
 function cancelMapTravel(){travelRequest++;travellingStage=0;mapView.handle()?.cancel();const b=root.querySelector<HTMLButtonElement>('.map-next-cue');if(b){b.disabled=false;b.removeAttribute('aria-busy');}}
 async function startStage(n:number,confirmed=false){
@@ -179,14 +189,16 @@ async function startStage(n:number,confirmed=false){
  if(current!==epoch||request!==travelRequest||root.inert)return;
  if(map&&!await map.travel(n))return;
  if(current!==epoch||request!==travelRequest||root.inert)return;
+ // 연습하다가 아직 안 끝낸 미션으로 넘어가면 연습을 마치고 원래 기록에 이어서 쓴다(연습으로 남아 저장되지 않는 일을 막는다).
+ if(archive&&!view.teacher&&!archive.completed.includes(stage.pages[1])){state=archive;archive=null;}
  let notice='';if(view.teacher||!unlocked||state.completed.includes(stage.pages[1])){if(!archive)archive=structuredClone(state);state=fixtureFor(n,state.settings);notice=view.teacher||!unlocked?'예시 기록을 사용하는 교사용 시연이에요.':practiceNote(n);}
  navigate(stage.pages[0] as Route);if(notice)notify(notice);
  }finally{if(request===travelRequest)cancelMapTravel();}}
 // 다시 실험에 들어갈 때 영향 받는 기록 범위를 한 번 더 알린다.
-const practiceNote=(n:number)=>`본편 기록은 그대로예요. 미션 ${n} 연습 기록만 새로 써요.`;
+const practiceNote=(n:number)=>`연습이에요! 원래 기록은 그대로 있고, 미션 ${n} 연습 기록만 새로 써요.`;
 function exitReplay(){if(!archive)return;state=archive;archive=null;view.teacher=false;navigate('C01');}
 function closeModal(){narration.stop();modalRoot.innerHTML='';root.inert=false;focusBefore?.focus();focusBefore=null;const next=afterBrief;afterBrief=null;next?.();}
-function modal(content:string,closeX=true,layout=''){if(state.route==='C01')cancelMapTravel();narration.stop();stop();persist();paintPlaybackControls();if(!root.inert)focusBefore=document.activeElement as HTMLElement;root.inert=true;modalRoot.innerHTML=`<div class="modal-backdrop ${layout}"><section class="modal" role="dialog" aria-modal="true" aria-label="조사 안내">${closeX?`<button class="icon-btn modal-close" data-modal="close" aria-label="닫기">${icon('close')}</button>`:''}${content}</section></div>`;modalRoot.querySelector<HTMLButtonElement>('button')?.focus();}
+function modal(content:string,closeX=true,layout=''){if(state.route==='C01')cancelMapTravel();narration.stop();stop();persist();paintPlaybackControls();if(!root.inert)focusBefore=document.activeElement as HTMLElement;root.inert=true;modalRoot.innerHTML=`<div class="modal-backdrop ${layout}"><section class="modal" role="dialog" aria-modal="true" aria-label="조사 안내">${closeX?`<button class="icon-btn modal-close" data-modal="close" aria-label="닫기">${icon('close')}</button>`:''}${content}</section></div>`;modalRoot.querySelector<HTMLButtonElement>('button')?.focus({preventScroll:true});}
 function confirmReset(fromTitle=false){modal(confirmResetHtml(fromTitle));modalRoot.querySelector<HTMLButtonElement>('.modal-actions [data-modal="close"]')?.focus();}
 function teacher(fromSettings=false){modal(teacherHtml(archive??state,fromSettings));}
 // 「새 장면에 써 보기」에서 고른 답. 저장하지 않는 연습이라 창을 열 때마다 비운다.
@@ -196,16 +208,16 @@ function settings(){modal(settingsHtml(state,!!archive&&state.route==='C01'),fal
  modalRoot.querySelector('.science-settings-body')?.scrollTo(0,0);}
 
 function sealed():boolean{const route=state.route;if(route==='P10')return false;const i=PAGES.findIndex(p=>p.id===route);return i>=0&&state.evidence.includes(`E${Math.floor(i/2)+1}`);}
-root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.target as HTMLElement).closest<HTMLElement>('[data-action]');if(!target||target.hasAttribute('disabled'))return;const a=target.dataset.action!,id=target.dataset.id??'';act(a,id);sound(['simulate','observe','scan'].includes(a)?'scan':['select-clue','select-effect','strategy-action','clue','questions','zone-predict','card-flip','deck-flip'].includes(a)?'pick':'tap');
+root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.target as HTMLElement).closest<HTMLElement>('[data-action]');if(!target||target.hasAttribute('disabled'))return;const a=target.dataset.action!,id=target.dataset.id??'';act(a,id);if(a!=='spot-miss')sound(['observe','scan'].includes(a)?'scan':['select-clue','select-effect','clue','questions','zone-predict','card-flip','deck-flip','spot'].includes(a)?'pick':'tap');
  if(['home','back','map','records','settings','sound','teacher','start','new-start','continue','new-game','next','exit-replay','stage','print','certificate','film','cert-png'].includes(a)){
  switch(a){case 'home':navigate('C00');return;case 'back':history.back();return;case 'map':navigate('C01');return;case 'records':modal(records(state,archive??state));return;case 'settings':settings();return;case 'teacher':teacher();return;case 'new-game':confirmReset();return;case 'new-start':confirmReset(true);return;
  case 'continue':navigate(state.found.length?state.lastRoute:'C01');return;
- case 'sound':{const on=!soundOn(state);state.settings.music=on;state.settings.sfx=on;state.settings.voice=on;syncSound();persist();render();return;}
+ case 'sound':{const on=!soundOn(state);state.settings.music=on;state.settings.sfx=on;state.settings.voice=on;syncSound();persist();return;} // 다시 그리지 않는다(달리는 중이면 처음부터 다시 달리게 된다)
  case 'start':{const target=state.found.length?state.lastRoute:'C01';if(!state.found.length&&!state.completed.length&&playFilm('intro',()=>navigate(target)))return;navigate(target);return;}
  case 'exit-replay':exitReplay();return;
  case 'stage':void startStage(Number(id));return;
  case 'film':playFilm(id==='outro'?'outro':'intro');return;
- case 'next':if(state.completed.includes(state.route)){const p=PAGES.find(p=>p.id===state.route)!;navigate(p.next as Route);}return;
+ case 'next':if(state.completed.includes(state.route)&&!checking(state,view)){const p=PAGES.find(p=>p.id===state.route)!;navigate(p.next as Route);}return;
  case 'print':window.print();return;
  case 'cert-png':{const paper=root.querySelector<HTMLElement>('[data-cert-paper]');if(paper)void saveCertificatePng(paper,'학교-과학-조사-인증서.png').then(()=>notify('인증서를 PNG로 저장했어요.','success')).catch(()=>notify('PNG를 만들지 못했어요. 「인증서 인쇄 / PDF 저장」을 써 주세요.'));return;}
  case 'certificate':showCertificate();return;}
@@ -218,15 +230,15 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
  if(a==='focus'){view.focus=id;render();return;}
  if(a==='zone-predict'){if(canPredict(state)&&PREDICTS[state.route].options.some(([o])=>o===id))update(s=>s.predictions[s.route]=id);return;}
  if(a==='site-preview'){view.site=id;render();return;}
- if(sealed()&&!['site','comparison-play','re-experiment','select-clue','select-effect','reflect'].includes(a)){notify(SEALED_NOTE);return;}
+ if(sealed()&&!['site','comparison-play','re-experiment','select-clue','select-effect','reflect','spot','spot-miss','spot-habit','spot-next'].includes(a)){notify(SEALED_NOTE);return;}
  switch(a){
  case 'discover':{// 돋보기로 찾은 그 손짓의 클릭이 바로 현장 이동으로 이어지지 않게 한다(그 그림만, 잠깐).
  if(scanGrace.id===id&&Date.now()<scanGrace.until)return;if(state.found.includes(id)&&state.completed.includes('P01')){view.site=id;navigate('P02');return;}if(state.found.includes(id))return;const me=e as MouseEvent,vis=target.querySelector<HTMLElement>('.obs-site-visual');if(me.detail!==0&&vis&&!scanAt(vis,id,me.clientX,me.clientY)){const step=miss(HINT_KEYS.scan(id));wrong(scanHint(step));if(step===3)render();return;}discover(id);return;}
  case 'site':inspectSite(id);return;
  case 'clue':pickClue(id);return;
- case 'remove-clue':removeClue(id);return;
+ case 'remove-clue':if(Date.now()-removedAt<400)return;removedAt=Date.now();removeClue(id);return; // 두 번 톡톡 눌러도 한 장만 뺀다(빈 자리로 다음 사진이 당겨 온다)
  case 'select-clue':view.clue=id;view.focus='targets';render();return;
- case 'link-target':if(!view.clue){notify('먼저 연결할 단서를 골라주세요.');return;}linkRelation(view.clue,id);return;
+ case 'link-target':if(!view.clue){if(!state.completed.includes('P03'))notify('먼저 사진을 한 장 골라요.');return;}linkRelation(view.clue,id);return;
  case 'select-effect':view.effect=id;view.focus='domains';render();return;
  case 'impact-domain':linkImpact(id);return;
  case 'card-flip':view.card=view.card===id?'':id;hideToast();render();flipped('.habit-card.flipped');return;
@@ -236,22 +248,26 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
  case 'comparison-play':play('comparison');return;
  case 'experiment-action':update(s=>{s.experiment.action=id;s.experiment.prediction='';s.experiment.tick=0;s.experiment.pinned='';s.experiment.explanation='';s.experiment.reflection='';});root.querySelector('.prediction-panel')?.scrollIntoView({block:'nearest'});return;
  case 'predict':if(!state.experiment.action)return;update(s=>{s.experiment.prediction=id;s.experiment.tick=0;},false);navigate('P08');return;
- case 'reflect':{if(!state.experiment.pinned||!['matched','different','unsure'].includes(id))return;const miss=reflectionMiss(state,id);if(miss){wrong(miss);return;}update(s=>s.experiment.reflection=id);return;}
+ case 'reflect':{if(!state.experiment.pinned||!['matched','different','unsure'].includes(id))return;const miss=reflectionMiss(state,id);if(miss){wrong(miss);return;}update(s=>{s.experiment.reflection=id;s.experiment.explanation=DATA.p07.actionPool.find(x=>x.id===s.experiment.action)!.metric;});return;}
  case 'difference':{
   const action=DATA.p07.actionPool.find(x=>x.id===state.experiment.action);
   if(!action||state.experiment.tick<5||state.experiment.pinned)return;
   if(id!==action.differenceEvent){wrong(slotHint(miss(HINT_KEYS.zone),action.name));return;}
-  sound('reveal');update(s=>{s.experiment.pinned=id;s.experiment.explanation=action.metric;}); // 2026-12-22: 달라진 칸을 찾으면 「무엇이 달라졌나」 고르기 없이 바로 예상과 견주기로
+  clearMisses(HINT_KEYS.zone);sound('reveal');update(s=>{s.experiment.pinned=id;s.experiment.explanation=action.metric;});notify(HABIT_WHY[action.id],'success'); // 달라진 그림을 찾으면 바로 예상과 견주기로(2026-12-22)
   return;
  }
  // 습관을 바꾸면 미션 4 기록을 새로 쓰므로, 먼저 영향 받는 기록 범위를 보여 주고 묻는다.
- case 're-experiment':{const main=archive??state;modal(reExperimentHtml(!!archive||state.evidence.includes('E4'),main.evidence.includes('E4')?actionName(main.experiment.action):''));modalRoot.querySelector<HTMLButtonElement>('.modal-actions [data-modal="close"]')?.focus();return;}
- case 'explain':{const a=DATA.p07.actionPool.find(x=>x.id===state.experiment.action);if(!state.experiment.pinned)return;if(a&&id!==a.metric){const step=miss(HINT_KEYS.explain);wrong(explainHint(step,id));if(step===3)render(true);return;}sound('reveal');update(s=>s.experiment.explanation=id);return;}
- case 'question':if(state.strategy.asked.includes(id))return;if(state.strategy.asked.length>=3){notify('질문권을 모두 썼어요. 연구 노트와 이미 들은 답을 살펴봐요.');return;}update(s=>s.strategy.asked.push(id));return;
- case 'strategy-action':view.action=view.action===id?'':id;render();return;
- case 'place':if(!view.action){notify('배치할 행동을 먼저 골라주세요.');return;}place(view.action,id);return;
- case 'remove-placement':update(s=>{s.strategy.placements=s.strategy.placements.filter(p=>placementKey(p)!==id);s.strategy.simulated=false;});return;
- case 'simulate':update(s=>s.strategy.simulated=true);root.querySelectorAll('.strategy-zone.resolved').forEach(z=>z.classList.add('just-cleared'));planFeedback();return;
+ case 're-experiment':{modal(reExperimentHtml(actionName((archive??state).experiment.action)));modalRoot.querySelector<HTMLButtonElement>('.modal-actions [data-modal="close"]')?.focus();return;}
+ case 'question':if(state.strategy.asked.includes(id))return;if(state.strategy.asked.length>=3){notify('세 번 다 물어봤어요. 들은 답을 다시 읽어 봐요.');return;}update(s=>s.strategy.asked.push(id));return;
+ // 새 장소 점검(P09): 위험한 곳 찾기 → 막을 습관 고르기 → 다음 장소. 괜찮은 곳을 눌러도 벌점은 없고, 두 번째부터는 찾을 곳이 반짝인다.
+ case 'spot':view.card=checking(state,view)?.id??'';view.focus=id;hideToast();render();return;
+ case 'spot-miss':{const place=checking(state,view);if(!place)return;const step=miss(HINT_KEYS.spot(place.id)),me=e as MouseEvent;sound('miss');if(step===2)render();notify(spotHint(step),'miss');
+  const frame=root.querySelector<HTMLElement>('.place-frame'),r=frame?.getBoundingClientRect();if(!frame||!r||!me.detail)return;
+  const ok=document.createElement('span');ok.className='spot-ok';ok.textContent='괜찮아요';ok.style.left=`${(me.clientX-r.left)/r.width*100}%`;ok.style.top=`${(me.clientY-r.top)/r.height*100}%`;frame.append(ok);setTimeout(()=>ok.remove(),1100);return;}
+ case 'spot-habit':{const spot=SPOTS.find(x=>x.id===view.focus);if(!spot||state.checks[spot.id])return;const key=HINT_KEYS.spotHabit(spot.id);
+  if(id!==spot.habit){const step=miss(key);wrong(spotHabitHint(step,spot.ask));if(step>1)render();return;}
+  const solo=missStep(key)?2:1;clearMisses(key);sound('place');nudge('ok');view.focus='';update(s=>{s.checks[spot.id]=solo;});cleaned(`[data-spot="${spot.id}"]`);const place=checking(state,view)!;if(placeDone(place,state.checks)){sound('success');narration.announce(`${place.name}도 더 안전해졌어요!`);}else notify(spot.seen,'success');return;}
+ case 'spot-next':view.card='';view.focus='';hideToast();render();if(!checking(state,view)){sound('success');narration.announce('우리 학교도 새로운 곳도 지켰어요!');}return;
  case 'begin-apply':update(s=>s.final.phase='apply');return;
  case 'apply':applyWithReveal(id);return;
  case 'hand-zone':if(Date.now()<applyLock||state.final.hands.includes(id))return;if((e as MouseEvent).detail===0||addRub(target,id,34))finishZone(id,target.dataset.key??'');return;
@@ -265,13 +281,13 @@ const flipped=(card:string)=>root.querySelector(card)?.classList.add('just-flipp
 const cleaned=(card:string)=>{if(!reducedMotion())root.querySelector(card)?.classList.add('just-cleaned');combo();};
 // 오락실 손맛(2026-12-22): 틀리지 않고 이어 맞히면 「연속 N」이 튀어 오른다. 틀려도 벌점은 없고 다시 1부터.
 function combo(){streak++;if(streak<2)return;if(streak>=3)sound('cardSlot');if(reducedMotion())return;const el=document.createElement('div');el.className='combo-pop';el.setAttribute('aria-hidden','true');el.innerHTML=`<b>연속 ${streak}</b><span>${'★'.repeat(Math.min(streak,5))}</span>`;document.body.append(el);setTimeout(()=>el.remove(),1200);}
-function cardMatch(id:string){const habit=view.card,pair=DATA.p05.pairs.find(p=>p.id===id);if(!pair||state.cards.matched.includes(id))return;if(!habit){notify('습관 카드를 한 장 눌러 뒤집어요.');return;}
+function cardMatch(id:string){const habit=view.card,pair=DATA.p05.pairs.find(p=>p.id===id);if(!pair||state.cards.matched.includes(id))return;if(!habit){notify('초록 카드를 먼저 눌러 뒤집어요.');return;}
  if(pair.habit!==habit){const step=miss(HINT_KEYS.pair(habit));wrong(pairHint(step,habit,id,state.cards.matched));if(step===3)render();return;}
  clearMisses(HINT_KEYS.pair(habit));sound('place');nudge('ok');view.card='';update(s=>{s.cards.matched.push(id);});cleaned(`[data-action="card-match"][data-id="${id}"]`);notify(pair.seen,'success');}
-function cardPlay(habit:string){const round=cardRound(state);if(!round)return;if(view.card!==round.id){notify('카드 더미를 눌러 새 카드를 뒤집어요.');return;}const key=playKey(round.id,habit);if(state.cards.played.includes(key))return;
+function cardPlay(habit:string){const round=cardRound(state);if(!round)return;if(view.card!==round.id){notify('주황 카드를 먼저 눌러 뒤집어요.');return;}const key=playKey(round.id,habit);if(state.cards.played.includes(key))return;
  if(!round.habits.includes(habit)){const step=miss(HINT_KEYS.play(round.id));wrong(playHint(step,round.id,habit));if(step===3)render();return;}
  sound('place');nudge('ok');update(s=>{s.cards.played.push(key);});cleaned('.table-card');if(cardRound(state)?.id!==round.id){clearMisses(HINT_KEYS.play(round.id));notify(round.seen,'success');}}
-function discover(id:string){if(state.found.includes(id))return;hideToast();clearMisses(HINT_KEYS.scan(id));sound('reveal');update(s=>{if(!s.found.includes(id))s.found.push(id);});root.querySelector(`[data-scan="${id}"] .signal-spot`)?.classList.add('just-found');}
+function discover(id:string){if(state.found.includes(id))return;hideToast();clearMisses(HINT_KEYS.scan(id));sound('reveal');update(s=>{if(!s.found.includes(id))s.found.push(id);});root.querySelector(`[data-scan="${id}"] .signal-spot`)?.classList.add('just-found');narration.announce(signalCaptions[id]);}
 let scanPressed=false,scanGrace={id:'',until:0};
 root.addEventListener('pointerdown',e=>{if((e.target as HTMLElement).closest('.obs-site-visual'))scanPressed=true;});
 window.addEventListener('pointerup',()=>{scanPressed=false;});
@@ -285,23 +301,17 @@ function pickClue(id:string){
  if(state.clues.length===5){view.replacement=id;view.focus='tray';render();return;}
  sound('place');update(s=>s.clues.push(id));cluesHint();
 }
+let removedAt=0;
 function removeClue(id:string){
  const candidate=view.replacement;
- view.replacement='';view.focus='clues';
+ // 넣은 사진을 모두 빼도 단서판에 머문다(다시 열었을 때 달리기로 되돌아가지 않게).
+ view.replacement='';view.focus='clues';view.clueRun=true;
  if(candidate)hideToast();
  update(s=>{s.clues=candidate?s.clues.map(x=>x===id?candidate:x):s.clues.filter(x=>x!==id);});
  cluesHint();
 }
-function cluesHint(){if(state.route==='P02'&&state.clues.length===5&&!state.completed.includes('P02'))wrong(cluesLadder(miss(HINT_KEYS.clues),state.clues));}
-function linkImpact(id:string){if(!view.effect)view.effect=DATA.p04.links.find(x=>!Object.values(state.impacts).includes(x.id))?.id??'';if(!view.effect){notify('먼저 영향 카드를 골라주세요.');return;}if(DATA.p04.links.find(x=>x.id===view.effect)?.domain!==id){const step=miss(HINT_KEYS.impact(view.effect));wrong(impactHint(step,view.effect,id));if(step===3)render();return;}clearMisses(HINT_KEYS.impact(view.effect));sound('place');nudge('ok');combo();update(s=>{s.impacts[id]=view.effect;view.effect='';view.focus='';});}
-function place(actionId:string,site:string){let result='';update(s=>{result=addPlacement(s,{actionId,site});if(result==='ok')view.action='';});if(result==='ok'){clearMisses(HINT_KEYS.site(actionId));sound('place');nudge('ok');}if(result==='budget')wrong('에너지가 부족해요. 기존 행동을 빼거나 바꿔보세요.');if(result==='wrong-site'){const step=miss(HINT_KEYS.site(actionId));wrong(siteHint(step,strategySceneHint(site)));if(step===3)render();}if(result==='duplicate')notify('이미 이 장소에 배치한 행동이에요.');}
-// 작전 실행 뒤: 흔적이 남은 장소가 있으면 단계에 따라 이유를 좁혀 주고, 완성하면 계획에서 고른 것을 되짚는다.
-function planFeedback(){
- const result=planResult(state.strategy.placements);
- if(!result.success){wrong(planHint(miss(HINT_KEYS.plan),SITES.map(x=>x.id).filter(id=>!result.resolved.includes(id))));return;}
- clearMisses('P09');
- notify(planDoneText(state.strategy.placements),'success');
-}
+function cluesHint(){if(state.route==='P02'&&state.clues.length===5&&!state.completed.includes('P02')){const step=miss(HINT_KEYS.clues);wrong(cluesLadder(step,state.clues));if(step===3)render();}}
+function linkImpact(id:string){if(!view.effect)view.effect=DATA.p04.links.find(x=>!Object.values(state.impacts).includes(x.id))?.id??'';if(!view.effect){notify('먼저 카드를 골라요.');return;}if(DATA.p04.links.find(x=>x.id===view.effect)?.domain!==id){const step=miss(HINT_KEYS.impact(view.effect));wrong(impactHint(step,view.effect,id));if(step===3)render();return;}clearMisses(HINT_KEYS.impact(view.effect));sound('place');nudge('ok');combo();const why=DATA.p04.links.find(x=>x.domain===id)!.reason;update(s=>{s.impacts[id]=view.effect;view.effect='';view.focus='';});narration.announce(why);}
 // 적용 직후 같은 자리에 다음 계획 버튼이 그려지므로, 연속 탭이 그 버튼까지 누르지 않게 잠깐 막는다.
 let applyLock=0;
 let applyTimer:ReturnType<typeof setTimeout>|null=null;
@@ -317,7 +327,7 @@ function applyWithReveal(key:string){
  const p=nextPlacement(state);
  if(!p||placementKey(p)!==key)return;
  const keyboard=document.activeElement?.matches('.apply-device [data-action="apply"]:focus-visible');
- const current=state,seen=APPLY_SEEN[p.actionId]??'계획을 직접 실천했어요.';
+ const current=state,seen=HABIT_WHY[p.actionId];
  applyLock=Date.now()+1400;
  view.demoStep=1;render();sound(p.actionId==='ventilation'?'slide':'reveal');
  applyTimer=setTimeout(()=>{
@@ -339,7 +349,7 @@ function finishZone(id:string,key:string){
   if(last)applyPlacement(s,key);
  });
  if(keyboard)focusPractice();
- if(last){applyLock=Date.now()+250;notify(APPLY_SEEN.washHands,'success');}
+ if(last){applyLock=Date.now()+250;notify(HABIT_WHY.washHands,'success');}
 }
 installRub(root,{canRub:id=>state.route==='P10'&&!state.final.hands.includes(id),finish:finishZone});
 function questions(){
@@ -350,13 +360,13 @@ root.addEventListener('input',e=>{const el=e.target as HTMLInputElement;if(el.da
 root.addEventListener('change',e=>{const el=e.target as HTMLInputElement|HTMLSelectElement;if(el.dataset.select==='observation-site'){hideToast();inspectSite(el.value);return;}if(el.dataset.select==='playback-speed'){view.speed=playbackSpeed(Number(el.value));playback.reschedule();return;}if(el.dataset.range==='comparison'){persist();render();}if(el.dataset.select==='explanation'&&sealed()){notify(SEALED_NOTE);render();return;}if(el.dataset.select==='explanation'){const a=DATA.p07.actionPool.find(x=>x.id===state.experiment.action);if(a&&el.value!==a.metric){notify('이 행동과 직접 관련된 변화인지 두 장면을 다시 살펴봐요.');}update(s=>s.experiment.explanation=el.value);}});
 modalRoot.addEventListener('click',e=>{const b=(e.target as HTMLElement).closest<HTMLElement>('[data-modal]');if(!b||b.hasAttribute('disabled'))return;sound();switch(b.dataset.modal){case 'print-achievement':document.body.classList.add('print-achievement');addEventListener('afterprint',()=>document.body.classList.remove('print-achievement'),{once:true});window.print();return;case 'exit-replay':closeModal();exitReplay();return;case 'teacher':teacher(true);return;case 'settings':settings();modalRoot.querySelector<HTMLButtonElement>('[data-modal="teacher"]')?.focus();return;case 'records':modal(records(state,archive??state));return;
 case 'replay':closeModal();void startStage(Number(b.dataset.id),true);return;
-case 'confirm-re-experiment':closeModal();if(state.evidence.includes('E4')){if(!archive)archive=structuredClone(state);state=fixtureFor(4,state.settings);}navigate('P07');if(archive)notify(practiceNote(4));return;
+case 'confirm-re-experiment':closeModal();archive??=structuredClone(state);state=fixtureFor(4,state.settings);navigate('P07');notify(practiceNote(4));return;
 case 'transfer-open':transferPick={...TRANSFER_EMPTY};transferId=b.dataset.id||'playground';modal(transferScene(transferPick,false,transferId));return;
 case 'transfer':{const kind=b.dataset.kind as keyof TransferPick,id=b.dataset.id!;transferPick[kind]=id;modal(transferScene(transferPick,false,transferId));modalRoot.querySelector<HTMLElement>(`[data-kind="${kind}"][data-id="${id}"]`)?.focus();return;}
 case 'transfer-check':{modal(transferScene(transferPick,true,transferId));const checked=transferCheck(transferPick,transferId);sound(checked.ok?'success':'miss');modalRoot.querySelector<HTMLElement>('[data-modal="transfer-check"]')?.focus();return;}
-case 'question':{const id=b.dataset.id!;if(!state.strategy.asked.includes(id)&&state.strategy.asked.length<3&&!sealed()){state.strategy.asked.push(id);derive(state);persist();}questions();const answer=DATA.p09.questions.find(q=>q.id===id)?.answer;if(answer)narration.announce(answer);return;}case 'close':closeModal();return;case 'film':closeModal();playFilm(b.dataset.id==='outro'?'outro':'intro');return;case 'unlock':if(!archive)archive=structuredClone(state);state=structuredClone(state);view.teacher=true;closeModal();navigate('C01');notify('미션을 고르면 본편을 보존하는 예시 시연으로 열려요.');return;case 'reset':confirmReset();return;case 'confirm-reset':case 'confirm-new':{const next=fresh();next.settings={...state.settings};if(!resetSave(next)){notify(saveError()??'새 연구를 저장하지 못해 기존 기록을 유지했어요.');return;}state=next;archive=null;protectedSave=false;saveWarning=false;view=viewFresh();closeModal();if(b.dataset.modal==='confirm-new'&&playFilm('intro',()=>navigate('C01')))return;navigate('C01');return;}
+case 'question':{const id=b.dataset.id!;if(!state.strategy.asked.includes(id)&&state.strategy.asked.length<3&&!sealed()){state.strategy.asked.push(id);derive(state);persist();}questions();const answer=DATA.p09.questions.find(q=>q.id===id)?.answer;if(answer)narration.announce(answer);return;}case 'close':closeModal();return;case 'film':closeModal();playFilm(b.dataset.id==='outro'?'outro':'intro');return;case 'unlock':if(!archive)archive=structuredClone(state);state=structuredClone(state);view.teacher=true;closeModal();navigate('C01');notify('미션을 고르면 예시 기록으로 열려요. 학생 기록은 그대로예요.');return;case 'reset':confirmReset();return;case 'confirm-reset':case 'confirm-new':{const next=fresh();next.settings={...state.settings};if(!resetSave(next)){notify(saveError()??'새로 시작하지 못했어요. 지금까지 한 기록은 그대로 있어요.');return;}state=next;archive=null;protectedSave=false;saveWarning=false;view=viewFresh();closeModal();if(b.dataset.modal==='confirm-new'&&playFilm('intro',()=>navigate('C01')))return;navigate('C01');return;}
 case 'voice-guide':narration.say('title-1');return;
-case 'npc':closeModal();disposeNpc?.();disposeNpc=openNpcGuide({text:'보이지 않는 흔적을 함께 찾아보자. 증거를 살펴 감염이 퍼지는 경로를 생각하고, 생활 속에서 실천할 예방 방법을 골라 보자.',stop:()=>narration.stop(),reduced:()=>state.settings.reduced,closed:()=>root.querySelector<HTMLButtonElement>('[data-action="settings"]')?.focus({preventScroll:true})});return;}});
+case 'npc':closeModal();disposeNpc?.();disposeNpc=openNpcGuide({text:'보이지 않는 병균을 함께 찾아보자! 병균이 어떻게 옮아가는지 알아내고, 알맞은 습관으로 막아 보자.',stop:()=>narration.stop(),reduced:()=>state.settings.reduced,closed:()=>root.querySelector<HTMLButtonElement>('[data-action="settings"]')?.focus({preventScroll:true})});return;}});
 modalRoot.addEventListener('change',e=>{const input=e.target as HTMLInputElement;if('settingVolume' in input.dataset){persist();return;}const key=input.dataset.setting as 'music'|'sfx'|'voice'|'reduced'|'large'|undefined;if(key){state.settings[key]=input.checked;for(const volume of modalRoot.querySelectorAll<HTMLInputElement>('[data-setting-volume]'))volume.disabled=!state.settings[volume.dataset.settingVolume==='sfx'?'sfx':'music'];const guide=modalRoot.querySelector<HTMLButtonElement>('[data-modal="voice-guide"]');if(guide)guide.disabled=!state.settings.voice;syncSound();persist();document.body.classList.toggle('large-text',state.settings.large);document.body.classList.toggle('reduced',state.settings.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches);}});
 // 배경 음악·효과음 크기: 막대를 움직이는 동안 바로 반영하고, 손을 떼면(change) 저장한다. 효과음 크기는 다음 효과음부터 그 비율로 난다.
 modalRoot.addEventListener('input',e=>{const input=e.target as HTMLInputElement;if(!('settingVolume' in input.dataset))return;const key=VOLUME_KEY[input.dataset.settingVolume==='sfx'?'sfx':'music'],value=Math.max(0,Math.min(100,Number(input.value)||0));state.settings[key]=value;const output=input.parentElement?.querySelector('output');if(output)output.textContent=`${value}%`;if(key==='musicVolume')music.sync();else researchAudio.sync();});
@@ -367,7 +377,7 @@ function dropOn(d:{kind:string;id:string},el:HTMLElement){
  if(d.kind==='play'){if(gateDrop('card-play',d.id))return;act('card-play',d.id);cardPlay(d.id);return;}
  if(d.kind==='clue'){if(gateDrop('clue',d.id))return;act('clue',d.id);if(el.dataset.action==='remove-clue'&&state.clues.length===5){view.replacement=d.id;removeClue(el.dataset.id!);}else pickClue(d.id);return;}
  if(d.kind==='relation'&&gateDrop('link-target',el.dataset.id!))return;if(d.kind==='impact'&&gateDrop('impact-domain',el.dataset.id!))return;
- act(el.dataset.action??'',el.dataset.id??'');sound();if(d.kind==='relation')linkRelation(d.id,el.dataset.id!);if(d.kind==='impact'){view.effect=d.id;linkImpact(el.dataset.id!);}if(d.kind==='strategy')place(d.id,el.dataset.id!);if(d.kind==='final-serve')applyWithReveal(d.id);}
+ act(el.dataset.action??'',el.dataset.id??'');sound();if(d.kind==='relation')linkRelation(d.id,el.dataset.id!);if(d.kind==='impact'){view.effect=d.id;linkImpact(el.dataset.id!);}if(d.kind==='final-serve')applyWithReveal(d.id);}
 installDragDrop(root,{sealed,drop:dropOn});
 const swipe=installSwipe(root,{epoch:()=>epoch,sealed,swipe:(kind,key)=>{if(kind==='final-window')applyWithReveal(key);}});
 function viewport(){document.documentElement.style.setProperty('--app-height',`${visualViewport?.height??innerHeight}px`);swipe.cancel();if(state.route==='P01')placeSignals(root);}

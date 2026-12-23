@@ -20,7 +20,7 @@ async function roam(done, seconds = 90) {
 }
 /** 정해 둔 자리에서만 뛰며 target까지 달린다(화면 안에서 매 장면 위치를 읽어 정확히 누른다). back이 있으면 먼저 그 자리까지 돌아간다. */
 const runTo = (target, jumps, back = 0) => page.evaluate(({ target, jumps, back }) => new Promise(done => {
-  const key = (type, k) => dispatchEvent(new KeyboardEvent(type, { key: k, bubbles: true })), left = [...jumps], end = performance.now() + 25000;
+  const key = (type, k) => dispatchEvent(new KeyboardEvent(type, { key: k, code: k === ' ' ? 'Space' : k, bubbles: true })), left = [...jumps], end = performance.now() + 25000;
   let going = back ? 'ArrowLeft' : 'ArrowRight', up = 0, lastX = -1, stuck = 0; key('keydown', going);
   const tick = () => {
     const x = Number(document.querySelector('.runner-canvas')?.dataset.x ?? 1e9), now = performance.now();
@@ -37,13 +37,31 @@ async function section(base, jumps, want) {
   for (let n = 0; n < 5; n++) { await runTo(base + 975, jumps.map(j => base + j), base + 235); await page.waitForTimeout(1600); if ((await save()).strategy.placements.length >= want) return; }
   throw new Error(`P09: ${want}번째 벽이 안 사라짐 (들고 있던 것: ${await held()})`);
 }
-return { x, held, stage, roam, runTo, section };
+/** 손소독제 공격: 악당 앞까지 걸어가 J를 눌러 악당 하나를 없앤다. */
+const count = name => page.evaluate(n => Number(document.querySelector('.runner-canvas')?.dataset[n] ?? 0), name);
+async function spray(at) {
+  await runTo(at, []); const before = await count('foes');
+  for (let n = 0; n < 14 && await count('foes') === before; n++) { await page.keyboard.press('j'); await page.waitForTimeout(600); }
+  if (await count('foes') !== before - 1) throw new Error(`공격: 악당이 안 사라짐 (${before} → ${await count('foes')})`);
+}
+/** 급식실 길 한 번: 달리다 깃발 문(몸이 깨끗해야 열림)에 막히면, 세면대에 서서 몸의 병균을 다 씻고 지나간다. 문 앞에서 몸에 있던 병균 수를 돌려준다. */
+async function lap(passed) {
+  await roam(async () => await passed() || await x() > 3280);
+  if (await passed()) return 0;
+  const dirty = await count('stuck'); await runTo(3360, []);
+  if (dirty > 4 && await x() >= 3360) throw new Error('P08: 몸에 병균이 있는데 깃발 문을 지나감');
+  await page.waitForFunction(() => document.querySelector('[data-runner-germs]')?.textContent === '0', null, { timeout: 15000 });
+  if (await x() < 3355) await runTo(3360, []);
+  await page.waitForTimeout(1300); return dirty;
+}
+return { x, held, count, stage, roam, runTo, section, spray, lap };
 }
 
 /** 터치 조작: 방향 단추를 누르고 있으면 달리고, 놀이 화면을 톡 치거나 점프 단추를 누르면 뛴다. 단추 크기도 함께 돌려준다. */
 export async function touchCheck(page) {
   const touch = await page.evaluate(async () => {
   const canvas = document.querySelector('.runner-canvas'), right = document.querySelector('[data-run="right"]'), jump = document.querySelector('[data-run="jump"]');
+  if (!document.querySelector('[data-run="fire"]')) throw new Error('공격 단추가 없음');
   const fire = (el, type) => el.dispatchEvent(new PointerEvent(type, { pointerId: 7, pointerType: 'touch', bubbles: true, cancelable: true, clientX: 600, clientY: 400 }));
   const wait = ms => new Promise(r => setTimeout(r, ms)), x0 = Number(canvas.dataset.x);
   fire(right, 'pointerdown'); await wait(400); fire(right, 'pointerup'); const moved = Number(canvas.dataset.x) - x0; await wait(100); const stopped = Number(canvas.dataset.x);
@@ -55,17 +73,17 @@ export async function touchCheck(page) {
   return touch;
 }
 
-/** 급식실(미션 4): 준비 달리기 → A·B 달리기(B는 탁자 위 습관 단추를 밟아야 기록) → 비교(틀린 칸 한 번) → 견주기. E4까지 기록한다. note(이름)은 화면마다 불린다. */
+/** 급식실(미션 4): 준비 달리기(손소독제로 악당 없애기) → 두 번 달리기(문 앞 세면대에서 씻기, 2번은 탁자 위 습관 단추를 밟아야 기록) → 비교(틀린 칸 한 번) → 견주기. E4까지 기록한다. note(이름)은 화면마다 불린다. */
 export async function playCafeteria(page, save, note = async () => {}) {
   const bot = runnerBot(page, save);
-  await bot.stage('P07'); await note('p07-start');
+  await bot.stage('P07'); await note('p07-start'); await bot.spray(1075); await note('p07-spray');
   await bot.roam(async () => !(await page.locator('.runner-predict').isHidden()));
   if (!(await save()).experiment.action) throw new Error('P07: 습관이 기록되지 않음');
   await note('p07-predict'); await page.click('.runner-predict [data-id="fewer"]');
   await bot.stage('P08'); await note('p08-a');
-  await bot.roam(async () => (await save()).experiment.tick >= 2.5); await note('p08-a-end');
-  await page.waitForFunction(() => document.querySelector('.runner-hud')?.textContent?.includes('B'));
-  await bot.stage('P08'); await bot.roam(async () => (await save()).experiment.tick >= 5); await page.waitForSelector('.run-result'); await note('p08-compare');
+  const dirty = await bot.lap(async () => (await save()).experiment.tick >= 2.5); await note('p08-a-end');
+  await page.waitForFunction(() => document.querySelector('.runner-hud')?.textContent?.includes('2번'));
+  for (let n = 0; n < 5 && (await save()).experiment.tick < 5; n++) { await bot.stage('P08'); await bot.lap(async () => (await save()).experiment.tick >= 5); } await page.waitForSelector('.run-result'); await note('p08-compare');
   const action = (await save()).experiment.action;
   // 일부러 틀린 칸을 먼저 누른다 → 기록되지 않아야 한다 → 맞는 칸
   await page.waitForTimeout(700); await page.click('.run-row button.run-slot.trace'); const hint = await page.textContent('#toast');
@@ -75,7 +93,7 @@ export async function playCafeteria(page, save, note = async () => {}) {
   if ((await save()).experiment.explanation !== METRIC[action]) throw new Error('P08: 달라진 칸을 찾았는데 결과가 적히지 않음'); await page.waitForTimeout(700); await page.click('[data-action="reflect"][data-id="matched"]');
   if (!(await save()).evidence.includes('E4')) throw new Error('P08: E4가 기록되지 않음');
   await note('p08-done');
-  return { action, hint };
+  return { action, hint, dirty };
 }
 
 /** 운동장 흔적 벽(P09): 빈손·안 맞는 방울로 한 번씩 부딪혀 본 뒤, 세 벽을 알맞은 방울로 없앤다(E5). */
@@ -92,8 +110,24 @@ export async function playFieldPlan(page, save, note = async () => {}) {
   await bot.section(1050, [475], 2);
   await bot.section(2100, [250], 3); await page.waitForTimeout(1200);
   const s = await save(); if (!s.evidence.includes('E5')) throw new Error(`P09: E5가 기록되지 않음 ${JSON.stringify(s.strategy)}`);
+  const check = await playPlaceCheck(page, save, note);
   await page.waitForSelector('.actionbar [data-action="next"]'); await note('p09-done');
-  return { emptyHint, wrongHint, placements: s.strategy.placements };
+  return { emptyHint, wrongHint, check, placements: s.strategy.placements };
+}
+
+/** 새 장소 점검(P09): 그림에서 위험한 곳을 찾고 막을 습관을 고른다. 첫 장소에서 괜찮은 곳과 안 맞는 습관을 한 번씩 일부러 고른다. */
+const CHECKS = { book: 'washHands', air: 'ventilation', cough: 'coughEtiquette', bottle: 'personalItems', berry: 'washHands', stew: 'portionFood' };
+export async function playPlaceCheck(page, save, note = async () => {}) {
+  await page.waitForSelector('.place-check'); await note('p09-check'); const frame = await page.locator('.place-frame').boundingBox();
+  await page.waitForTimeout(700); await page.mouse.click(frame.x + frame.width * .5, frame.y + frame.height * .95); const safeHint = await page.textContent('#toast');
+  let habitHint = '';
+  for (let n = 0; n < 6; n++) {
+    await page.waitForTimeout(700); const id = await page.locator('.spot[data-action="spot"]').first().getAttribute('data-id'); await page.click(`.spot[data-id="${id}"]`);
+    if (!n) { await page.waitForTimeout(700); await page.click('.habit-pick[data-id="portionFood"]'); habitHint = await page.textContent('#toast'); if ((await save()).checks?.[id]) throw new Error('P09: 안 맞는 습관이 기록됨'); }
+    await page.waitForTimeout(700); await page.click(`.habit-pick[data-id="${CHECKS[id]}"]`); if (n < 2) await note(`p09-check-${n + 1}`);
+    if (n % 2) { await page.waitForTimeout(700); await page.click('[data-action="spot-next"]'); }
+  }
+  await page.waitForSelector('.check-done'); return { safeHint, habitHint, checks: (await save()).checks };
 }
 
 /** 운동장 실천 달리기(P10): 트램펄린 → 창문 손잡이, 발판 → 집게·접시, 손 씻기 세 단추. */
@@ -104,9 +138,9 @@ export async function playFieldApply(page, save, note = async () => {}) {
   if (!(await save()).completed.includes('P10')) throw new Error(`P10: 실천을 끝내지 못함 ${JSON.stringify((await save()).final)}`);
 }
 
-/** 미션 1 현장 단서 달리기(2026-12-22): 단서 방울 여덟 개 앞에서 뛰며 끝까지 가고, 놓친 게 있으면 오가며 다 모은다. 고르기 화면(.clue-sort)이 나오면 끝. */
+/** 미션 1 현장 단서 달리기(2026-12-22): 단서 방울 여덟 개 앞에서 뛰며 끝까지 가고, 놓친 게 있으면 오가며 다 모은다. 고르기 화면(단서판 .case-board)이 나오면 끝. */
 export async function playClueRun(page, save) {
   const bot = runnerBot(page, save); await bot.stage('P02');
   await bot.runTo(3100, [330, 560, 790, 1330, 1560, 2330, 2560, 2790].map(x => x - 62));
-  await bot.roam(() => page.evaluate(() => !!document.querySelector('.clue-sort')), 150);
+  await bot.roam(() => page.evaluate(() => !!document.querySelector('.case-board')), 150);
 }

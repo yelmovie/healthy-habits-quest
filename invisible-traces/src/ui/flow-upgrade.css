@@ -13,23 +13,10 @@
 
 /* P08 — B 그림 위 깃발, 결과 카드 */
 .comparison-activity .strategy-tasks { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-.explain-step { display: flex; align-items: center; gap: .6rem; min-width: 0; padding: .45rem .6rem; border-radius: 18px; background: rgba(255,255,255,.8); border: 1px solid var(--line); }
-.explain-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; flex: 1; min-width: 0; }
-.explain-choices .btn { min-height: 48px; padding: .35rem .6rem; font-size: 1rem; line-height: 1.3; white-space: normal; border-radius: 16px; }
 /* 낮은 가로 화면: 한 줄을 유지하고 안내 글만 줄인다. */
-@media (max-height: 620px) {
-  .explain-step { padding: .25rem .35rem; }
-  .explain-choices .btn { min-height: 44px; padding: .2rem .45rem; font-size: 1rem; line-height: 1.2; }
-}
 /* 세로 폰: 결과 카드를 한 줄씩 넓게 쌓는다. */
 @media (max-width: 640px) {
   .comparison-activity .strategy-tasks { grid-template-columns: minmax(0, 1fr); }
-  .explain-step { flex-direction: column; align-items: stretch; gap: .35rem; }
-  .explain-choices { grid-template-columns: minmax(0, 1fr); }
-  .explain-choices .btn { height: auto; min-height: 44px; }
-}
-@media (max-width: 900px) and (min-height: 701px) {
-  .large-text .explain-step { flex-direction: column; align-items: stretch; gap: .35rem; }
 }
 /* 표시한 뒤에는 B 제목 줄의 깃발로 충분하다. 그림을 가리지 않게 숨긴다. */
 
@@ -38,13 +25,9 @@
 .swipe-hint { position: absolute; left: 28%; top: 50%; z-index: 2; display: inline-flex; align-items: center; gap: .1rem; padding: .5rem .8rem; border-radius: 999px; background: rgba(255,255,255,.92); color: var(--teal-strong); box-shadow: var(--shadow); pointer-events: none; animation: swipe-nudge 1.6s ease-in-out infinite; }
 @keyframes swipe-nudge { 0%, 100% { transform: translate(0, -50%); } 50% { transform: translate(60px, -50%); } }
 .final-reveal { position: absolute; left: 0; right: 0; margin-inline: auto; width: max-content; bottom: 8%; z-index: 2; display: inline-flex; align-items: center; gap: .4rem; padding: .5rem 1rem; border-radius: 999px; background: var(--teal-action); color: #fff; font-weight: 800; white-space: nowrap; animation: caption-in .3s ease both; }
-.final-serving .personal-plate.filled { border-style: solid; border-color: var(--teal); background: var(--teal-soft); }
 .reduced .swipe-hint, .reduced .signal-caption, .reduced .final-reveal { animation: none; }
 
 /* P04 — 생활 영역 그림 카드 */
-.observation-p04 .impact-domain .obs-impact-art { display: block; width: 100%; flex: 1 1 0; min-height: 0; border-radius: 16px; overflow: hidden; background: var(--sky); }
-.observation-p04 .impact-domain .obs-impact-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.observation-p04 .impact-domain { border-radius: 22px; }
 
 /* P09 — 배치한 행동 태그가 카드 테두리에 걸치지 않게 */
 .strategy-placement-tags { padding-top: .35rem; }
@@ -59,13 +42,7 @@
 /* P05 사물 그림 칸: 흔적이 있으면 보라 빛, 차단되면 청록 */
 
 /* P06 탭은 비말·공기·물·타액·종합 다섯 개 (세로 폰은 기존 3열 유지) */
-.observation-p04 .obs-impact-scene.obs-impact-art { padding: 0; background: var(--sky); }
-.observation-p04 .obs-impact-art .obs-impact-image { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
-.observation-p04 .impact-domain.obs-impact-linked .obs-impact-art { box-shadow: inset 0 0 0 3px var(--teal); }
 /* 세로로 긴 카드에서도 그림의 주인공이 보이도록 초점을 맞춘다. */
-.observation-p04 .domain-0 .obs-impact-image { object-position: 30% 40%; }
-.observation-p04 .domain-1 .obs-impact-image { object-position: 85% 50%; }
-.observation-p04 .domain-2 .obs-impact-image { object-position: 40% 35%; }
 /* 종합: 환기를 고르면 실내에 머무는 흔적이 옅어진다(기침 예절은 퍼지는 범위를 줄인다). */
 
 /* The art fills the activity. Reading surfaces supply their own contrast. */
@@ -99,8 +76,6 @@ body.on-activity.has-stage-bg .page-content { background: transparent; }
 .reduced .signal-spot { animation: none; opacity: .45; }
 
 /* P04 빠른 분류: 지금 분류할 카드를 크게 띄운다. */
-.observation-p04 .impact-effect.current-card { border-color: var(--purple); box-shadow: 0 0 0 4px rgba(117,86,212,.22), 0 10px 22px rgba(60,30,140,.16); transform: scale(1.02); }
-.observation-p04 .impact-effect.linked { opacity: .78; }
 
 
 /* ---------- 팝업·토스트·글자 위계 (yelsam-design: Modal scale .95→1, duration-slow, Glassmorphism) ---------- */
@@ -144,9 +119,6 @@ body.on-activity.has-stage-bg .page-content { background: transparent; }
 .strategy-selection-hint[hidden] { display: none !important; }
 
 /* P03 생활 상황 그림 카드 */
-.observation-p03 .obs-relationship-scene.obs-relationship-art { display: block; padding: 0; overflow: hidden; border-radius: 16px; background: #fff; min-height: 0; flex: 1 1 0; }
-.observation-p03 .obs-rel-image { display: block; width: 100%; height: 100%; object-fit: cover; }
-.observation-p03 .target-card.obs-next .obs-relationship-art { box-shadow: inset 0 0 0 2px rgba(117,86,212,.35); }
 
 /* P10 손 씻기: 큰 그림과 글자 카드를 단계 그림 카드 3장으로 합친다. */
 .strategy-apply .wash-steps { display: block; width: min(100%, 1000px); height: 100%; min-height: 0; }
@@ -162,11 +134,7 @@ body.on-activity.has-stage-bg .page-content { background: transparent; }
 /* P07 예측 */
 .prediction-choices .btn { border-radius: 20px; flex-direction: column; gap: .2rem; font-weight: 700; }
 .prediction-choices .btn:disabled { opacity: .55; }
-.predict-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--purple-soft); color: var(--purple); font-size: 1.1rem; font-weight: 900; }
-@media (max-height: 560px) { .predict-mark { width: 28px; height: 28px; font-size: 1rem; } }
 /* 낮은 화면은 예측 기호를 접어 문구를 읽을 자리를 확보한다. */
-@media (max-height: 620px) { .predict-mark { display: none; } }
-@media (max-height: 700px) { .large-text .predict-mark { display: none; } }
 /* 아주 낮은 가로 화면 P08: 비교 그림 이름표가 잘리지 않게 스크롤로 높이를 확보한다. */
 @media (max-height: 430px) {
   .activity-layout .page-content:has(.comparison-activity) { overflow-y: auto; }

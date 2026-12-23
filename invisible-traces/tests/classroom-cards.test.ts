@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { DATA, HABIT_ART } from '../src/data/game';
+import { DATA, HABIT_ART, sceneArt } from '../src/data/game';
 import { fresh, derive, sanitize, fixtureFor, cardRound, playKey, type State } from '../src/simulation/model';
 
 // 미션 3 「본관 교실」(2026-12-18): 교실 카드 짝 맞추기(P05)와 습관 카드 내기(P06).
@@ -29,7 +29,7 @@ test('카드 데이터: 새 상황 카드는 있는 습관만 답으로 쓰고, 
 test('카드 데이터: 화면에 나오는 글은 80자를 넘지 않고 그림 파일이 있다', () => {
   const texts = [...DATA.p05.pairs.flatMap(p => [p.name, p.path, p.seen]), ...Object.values(DATA.p05.habitAsk), ...DATA.p06.rounds.flatMap(r => [r.text, r.ask, r.seen]), ...Object.values(DATA.p06.habitDoes)];
   for (const text of texts) assert.ok(text.length > 0 && text.length <= 80, text);
-  for (const name of [...DATA.p05.pairs.map(p => p.image), ...DATA.p06.rounds.map(r => r.image), ...Object.values(HABIT_ART)]) assert.ok(existsSync(file(name)), `${name}.webp가 없어요`);
+  for (const name of [...DATA.p05.pairs.flatMap(p => [sceneArt(p.habit), sceneArt(p.habit, true)]), ...DATA.p06.rounds.flatMap(r => [r.image, r.image.replace('-2026', '-good-2026')]), ...Object.values(HABIT_ART)]) assert.ok(existsSync(file(name)), `${name}.webp가 없어요`);
 });
 
 test('P05: 다섯 짝을 모두 맞혀야 끝난다', () => {

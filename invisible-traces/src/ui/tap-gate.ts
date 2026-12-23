@@ -7,7 +7,7 @@
 // (6) 2026-12-22(150점 2차): 활동 전체를 덮던 안개를 방금 틀린 그 카드 한 장에만 낀다. 다른 카드는 그대로 해 볼 수 있고, 그 카드는 문질러 다시 살펴봐야 다시 고를 수 있다. P04도 처음부터 닫지 않는다.
 // 상태는 저장하지 않는다(활동을 나갔다 오면 처음부터). main.ts는 이 파일을 모른다: 누름은 캡처 단계에서 먼저 받는다.
 import { SAVE_KEY } from '../state/storage';
-const GATED = new Set(['link-target', 'impact-domain', 'card-match', 'card-play', 'experiment-action', 'predict', 'difference', 'explain', 'begin-apply', 'apply']);
+const GATED = new Set(['link-target', 'impact-domain', 'card-match', 'card-play', 'predict', 'difference', 'spot-habit', 'begin-apply', 'apply']);
 /** 닫혀 있을 때만 막는다(손 씻기는 같은 곳을 이어서 눌러야 해서 연타 무시에서 뺀다). */
 const SHUT_ONLY = new Set(['hand-zone']);
 // 미션 4·5는 달리기 놀이라(2026-12-19) 막 눌러서는 지나갈 수 없다. 문을 닫아 두지 않는다.

@@ -25,8 +25,7 @@ button.play-card:not([disabled]):active { transform: translateY(2px); box-shadow
 .card-back { grid-row: 1 / -1; display: grid; place-content: center; justify-items: center; gap: .3rem; border-radius: 10px; color: #fff; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .13) 0 10px, transparent 10px 20px), var(--teal-action); }
 .card-back small { font-size: 1rem; font-weight: 800; }
 .card-deck .card-back { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .15) 0 10px, transparent 10px 20px), var(--orange-strong); }
-.card-gone, .card-empty { border-style: dashed; border-color: var(--line); background: rgba(255, 255, 255, .45); box-shadow: none; }
-.card-empty { place-items: center; grid-template-rows: minmax(0, 1fr); color: var(--line); }
+.card-gone { border-style: dashed; border-color: var(--line); background: rgba(255, 255, 255, .45); box-shadow: none; }
 
 /* 짝이 된 카드: 교실 카드 아래에 습관 카드 조각이 붙는다 */
 .scene-card.paired { grid-template-rows: minmax(0, 1fr) auto auto; border-color: var(--teal); background: #f2fbfa; opacity: 1; }
@@ -38,8 +37,8 @@ button.play-card:not([disabled]):active { transform: translateY(2px); box-shadow
 .habit-card.played { opacity: .4; }
 
 /* 지금 누를 카드: 다른 활동과 같은 주황 테두리와 손 표시(살펴보기 줄이 닫힌 동안·설명 창이 떠 있는 동안은 아님) */
-body #app:not([inert]) .cards-activity .cue { border-color: var(--orange); outline: 3px solid var(--orange); outline-offset: -3px; }
-body #app:not([inert]) .cards-activity .cue::after { content: ''; position: absolute; z-index: 3; top: .3rem; right: .3rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--orange-strong) var(--cue-hand) center / 62% no-repeat; box-shadow: 0 2px 6px rgba(16, 62, 67, .35); pointer-events: none; animation: tap-bounce 1.1s ease-in-out infinite; }
+body #app:not([inert]) :is(.cards-activity, .path-page, .who-page, .place-check) .cue { border-color: var(--orange); outline: 3px solid var(--orange); outline-offset: -3px; }
+body #app:not([inert]) :is(.cards-activity, .path-page, .who-page, .place-check) .cue::after { content: ''; position: absolute; z-index: 3; top: .3rem; right: .3rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--orange-strong) var(--cue-hand) center / 62% no-repeat; box-shadow: 0 2px 6px rgba(16, 62, 67, .35); pointer-events: none; animation: tap-bounce 1.1s ease-in-out infinite; }
 /* 뒤집은 카드는 살짝 들려 있다(고른 카드) */
 .card-match .habit-card.flipped { transform: translateY(-6px); border-color: var(--teal-action); box-shadow: 0 9px 0 rgba(16, 62, 67, .16); }
 .just-flipped { animation: card-flip .34s ease-out; }
@@ -53,20 +52,12 @@ body #app:not([inert]) .cards-activity .cue::after { content: ''; position: abso
 .card-deck > * { pointer-events: none; }
 .card-deck .card-back { grid-row: auto; }
 .card-deck[disabled] { cursor: default; }
-.card-deck.is-empty { box-shadow: none; border-style: dashed; border-color: var(--line); }
-.card-deck.is-empty .card-back { visibility: hidden; }
-.deck-count { display: flex; justify-content: center; gap: .3rem; min-height: .7rem; }
-.deck-count i { width: .7rem; height: .7rem; border-radius: 50%; background: var(--orange-strong); }
 .table-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: .7rem; text-align: left; padding: .45rem; }
 .table-card .card-art { grid-row: 1 / -1; }
 .table-card .card-text { margin: 0; align-self: center; font-size: 1.3rem; line-height: 1.4; font-weight: 800; }
 .card-slots { display: flex; flex-wrap: wrap; gap: .4rem; }
 .card-slots .card-mate { justify-content: flex-start; font-size: 1rem; }
 .card-slot { min-width: 6.5rem; min-height: 2.7rem; font-size: 1.3rem; display: grid; place-items: center; border: 2px dashed var(--teal); border-radius: 999px; color: var(--teal-strong); font-weight: 800; background: var(--surface-2); }
-.card-empty.table-card { grid-template-columns: minmax(0, 1fr); }
-.card-won { min-height: 0; margin: 0; padding: 0; list-style: none; display: grid; grid-auto-rows: minmax(0, 1fr); gap: .35rem; }
-.card-won li { min-height: 0; display: grid; grid-template-columns: minmax(2.4rem, .5fr) minmax(0, 1fr); align-items: center; gap: .4rem; padding: .2rem .4rem; border: 2px solid var(--teal); border-radius: 12px; background: #f2fbfa; font-size: .95rem; font-weight: 800; color: var(--teal-strong); line-height: 1.25; }
-.card-won img { width: 100%; height: 100%; min-height: 0; max-height: 4.2rem; object-fit: contain; }
 
 /* 다 마친 뒤: 이 활동에서 알아본 개념 한 줄 */
 .cards-learned { margin: 0; display: flex; align-items: center; gap: .6rem; padding: .7rem 1rem; border-radius: var(--radius); background: var(--teal-soft); color: var(--ink); font-size: 1.1rem; line-height: 1.5; }
@@ -77,17 +68,15 @@ body #app:not([inert]) .cards-activity .cue::after { content: ''; position: abso
 @media (min-width: 1500px) and (min-height: 800px) {
   .play-card .card-name { font-size: 1.25rem; }
   .table-card .card-text { font-size: 1.6rem; }
-  .card-mate, .card-won li { font-size: 1.1rem; }
+  .card-mate { font-size: 1.1rem; }
 }
 /* 낮은 화면(폰 가로): 줄 이름·여백을 줄이고 그림 자리를 지킨다 */
 @media (max-height: 560px) {
   .cards-activity { gap: .35rem; grid-template-rows: minmax(0, 1.45fr) minmax(0, 1fr); }
   /* 교실 그림은 둘레 흰 여백을 잘라 가운데를 크게 보여 준다 */
   .scene-card .card-art img { transform: scale(1.3); }
-  .card-won img { display: none; }
   .card-play { grid-template-rows: minmax(0, 1.1fr) minmax(0, 1fr); }
   .habit-card .card-art img { inset: 0; width: 100%; height: 100%; }
-  .card-won li { grid-template-columns: minmax(0, 1fr); text-align: center; }
   .card-row, .card-table { padding: .3rem .4rem; gap: .4rem; }
   .card-row { grid-template-columns: 2.9rem minmax(0, 1fr); }
   .card-strip { gap: .4rem; }
@@ -99,7 +88,6 @@ body #app:not([inert]) .cards-activity .cue::after { content: ''; position: abso
   .card-mate img { width: 1.5rem; height: 1.5rem; }
   .table-card .card-text { font-size: 1.05rem; line-height: 1.3; }
   .card-slot { min-height: 1.8rem; min-width: 4.6rem; font-size: 1rem; }
-  .card-won li { font-size: .875rem; padding: .1rem .3rem; }
   .cards-learned { padding: .35rem .7rem; font-size: 1rem; line-height: 1.35; }
   body #app:not([inert]) .cards-activity .cue::after { width: 1.5rem; height: 1.5rem; top: .2rem; right: .2rem; }
 }
@@ -114,7 +102,6 @@ body #app:not([inert]) .cards-activity .cue::after { content: ''; position: abso
   .card-deck { aspect-ratio: 3 / 4; align-self: start; }
   .table-card { aspect-ratio: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(8rem, 1fr) auto auto; }
   .table-card .card-art { grid-row: auto; }
-  .card-won { grid-column: 1 / -1; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 }
 /* 2026-12-22: 끌어 놓기 + 맞으면 교실 카드의 보랏빛 흔적이 흩어진다. */
 .cards-activity [data-drag] { touch-action: none; cursor: grab; }

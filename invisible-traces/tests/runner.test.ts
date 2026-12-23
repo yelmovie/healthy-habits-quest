@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DATA } from '../src/data/game';
 import { fixtureFor, derive, addPlacement, placementKey } from '../src/simulation/model';
-import { createWorld, step, levelFor, GROUND, HERO, type World, type Ev, type Input } from '../src/game/runner-core';
+import { createWorld, step, levelFor, GROUND, HERO, REACH, STICK, COOL, LEAVE, type World, type Ev, type Input } from '../src/game/runner-core';
 
 const idle: Input = { left: false, right: false, jump: false };
-/** 오른쪽으로 달리며, 앞이 막히거나 악당이 가까우면 뛴다. */
+/** 오른쪽으로 달리며, 앞이 막히거나 악당이 가까우면 뛴다. 몸에 병균이 붙어 문이 닫혀 있으면 문 앞 세면대에서 씻기를 기다린다. */
 function run(w: World, seconds: number, until: (ev: Ev) => boolean, jumpy = true): Ev[] {
   const all: Ev[] = [];
   for (let t = 0; t < seconds; t += 1 / 60) {
@@ -28,7 +28,7 @@ test('달리기: 점프는 다시 땅에 내려오고, 발판 끝을 막 벗어�
   assert.ok(w.hero.ground);
 });
 
-test('미션 4: 방울을 잡아야 깃발이 열리고, A는 다섯 구간 모두 흔적이 묻고 B는 바꾼 습관의 구간 하나만 막힌다', () => {
+test('미션 4: 방울을 잡아야 깃발이 열리고, 1번은 다섯 구간 모두 병균이 붙고 2번은 바꾼 습관의 구간 하나만 막힌다', () => {
   const s = fixtureFor(4, {});
   const prep = createWorld(levelFor(s)!);
   prep.hero.x = prep.level.goal - 40; assert.ok(run(prep, 2, e => e.type === 'wall', false).some(e => e.type === 'wall' && e.id === 'goal'));
@@ -47,6 +47,18 @@ test('미션 4: 방울을 잡아야 깃발이 열리고, A는 다섯 구간 모�
     assert.ok(evB.some(e => e.type === 'zone' && e.id === action.differenceEvent && e.safe), '막힌 구간을 지날 때 safe로 알린다');
     assert.deepEqual(levelB.zones.map(z => z.x), a.level.zones.map(z => z.x), '두 달리기의 길은 같다');
     s.experiment.tick = 5; assert.equal(levelFor(s), null, '두 번 다 달리면 비교 화면');
+  }
+});
+
+test('미션 4: 습관 단추를 지나쳤다가 돌아와 밟으면, 그 자리를 다시 지날 때 지킨 것으로 센다', () => {
+  const s = fixtureFor(4, {}); s.route = 'P08';
+  for (const action of DATA.p07.actionPool) {
+    s.experiment = { ...s.experiment, action: action.id, prediction: 'fewer', tick: 2.5 };
+    const w = createWorld(levelFor(s)!), pad = w.level.pads[0], zone = w.level.zones.find(z => z.id === action.differenceEvent)!; w.foes.forEach(f => { f.out = true; });
+    const cross = () => { Object.assign(w.hero, { x: zone.x - HERO.w / 2 - 4, y: GROUND - HERO.h }); return Array.from({ length: 12 }, () => step(w, { ...idle, right: true }, 1 / 60)).flat().filter(e => e.type === 'zone').map(e => e.safe); };
+    assert.deepEqual(cross(), [false]); assert.deepEqual(cross(), [], '같은 자리는 한 번만 센다'); assert.equal(w.traces, 1);
+    Object.assign(w.hero, { x: pad.x - HERO.w / 2, y: pad.y - HERO.h / 2 }); assert.ok(step(w, idle, 1 / 60).some(e => e.type === 'station'));
+    assert.deepEqual(cross(), [true], action.id); assert.equal(w.traces, 0);
   }
 });
 
@@ -88,4 +100,31 @@ test('미션 1 현장 단서 달리기: 단서 방울 여덟 개를 점프로 �
   L.items.length = 0; w.hero.x = L.goal - 40; w.hero.y = GROUND - HERO.h; w.hero.vy = 0;
   assert.ok(run(w, 2, e => e.type === 'goal', false).some(e => e.type === 'goal'));
   s.clues = ['CL01']; assert.equal(levelFor(s), null);
+});
+
+test('손소독제 공격: 앞으로 닿는 거리 안의 악당만 사라지고, 누르고 있어도 한 번만 나가며, 바로 뒤에 있으면 돌아서 뿌린다', () => {
+  const s = fixtureFor(4, {}), at = (gap: number) => { const w = createWorld(levelFor(s)!), f = w.foes[0]; w.foes.length = 1; f.min = f.max = f.x = 600; f.speed = 0; w.hero.x = 600 + f.w / 2 - gap - HERO.w / 2; return w; };
+  const hits = (w: World, n: number, held = false) => { const all: Ev[] = []; for (let i = 0; i < n; i++) all.push(...step(w, { ...idle, fire: held || i === 0 }, 1 / 60)); return all; };
+  const near = at(REACH - 20), ev = hits(near, 3);
+  assert.ok(ev.some(e => e.type === 'spray') && ev.some(e => e.type === 'hit')); assert.ok(near.foes[0].out && near.foes[0].hitAt > 0 && LEAVE > 0, '맞은 악당은 놀란 뒤 사라진다');
+  assert.ok(!hits(at(REACH + 60), 40).some(e => e.type === 'hit'), '멀면 닿지 않는다');
+  const hold = hits(at(REACH + 60), Math.ceil(COOL * 60 * 3), true); assert.equal(hold.filter(e => e.type === 'spray').length, 1, '꾹 눌러도 한 번');
+  const back = at(-60); back.hero.face = 1; assert.ok(hits(back, 3).some(e => e.type === 'hit')); assert.equal(back.hero.face, -1);
+  // 모든 달리기 길에 악당이 있다: 공격 단추가 쓸모없는 길은 없다.
+  for (const [n, route] of [[2, 'P02'], [4, 'P07'], [5, 'P09']] as const) { const x = fixtureFor(n, {}); x.route = route; if (route === 'P02') { x.clues = []; derive(x); } assert.ok(levelFor(x)!.foes.length > 0, route); }
+});
+
+test('급식실: 병균이 몸에 붙으면 깃발 문이 닫히고, 세면대나 손소독제로 다 떨어뜨려야 열린다', () => {
+  const s = fixtureFor(4, {}); s.route = 'P08'; s.experiment = { ...s.experiment, action: 'washHands', prediction: 'fewer', tick: 0 };
+  const L = levelFor(s)!; assert.ok(L.needClean && L.sinks.length >= 3 && L.gels.length >= 2, '길 중간에도 씻을 곳이 있다');
+  const w = createWorld(L), z = L.zones[0]; w.foes.length = 0; w.hero.x = z.x - 20;
+  for (let i = 0; i < 12; i++) step(w, { ...idle, right: true }, 1 / 60); assert.equal(w.stuck, STICK); assert.equal(w.traces, 1);
+  // 손소독제: 잡는 순간 모두 떨어진다. 견주는 기록(traces)은 그대로다.
+  const gel = L.gels[0]; w.hero.x = gel.x - HERO.w / 2; w.hero.y = gel.y - HERO.h / 2; w.hero.vy = 0; const got = step(w, idle, 1 / 600);
+  assert.ok(got.some(e => e.type === 'gel') && got.some(e => e.type === 'clean')); assert.equal(w.stuck, 0); assert.equal(w.traces, 1);
+  // 문: 병균이 있으면 벽처럼 막고, 문 앞 세면대에 서 있으면 하나씩 떨어진 뒤 열린다.
+  w.stuck = STICK; w.hero.x = L.goal - 70; w.hero.y = GROUND - HERO.h; w.hero.vy = 0; w.hero.ground = true; const all: Ev[] = [];
+  for (let i = 0; i < 20; i++) all.push(...step(w, { ...idle, right: true }, 1 / 60)); assert.ok(!w.done && all.some(e => e.type === 'wall' && e.id === 'goal'), '더러우면 막힌다');
+  for (let i = 0; i < 240 && !w.done; i++) all.push(...step(w, { ...idle, right: true }, 1 / 60));
+  assert.equal(all.filter(e => e.type === 'wash').length, STICK); assert.ok(w.done, '다 씻으면 지나간다'); assert.equal(w.stuck, 0);
 });

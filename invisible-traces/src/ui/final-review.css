@@ -1,7 +1,5 @@
 /* 12번 최종검수: 학습 모형 안내와 같은 판단을 하는 터치 대체 입력. */
 .trace-model-notice { flex: none; margin: 0; padding: .45rem .7rem; border-radius: 12px; background: var(--purple-soft); color: var(--ink); font-size: 1rem; line-height: 1.45; }
-.observation-p02 .evidence-slot { min-height: 48px; }
-.observation-p03 .source-card small { white-space: normal; }
 .comparison-activity .strategy-comparison-live { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: .4rem; }
 .prediction-record { padding: .35rem .65rem; border-radius: 12px; background: var(--purple-soft); color: var(--ink); font-size: 1rem; line-height: 1.4; }
 .comparison-activity .strategy-tasks { grid-template-columns: minmax(0, 1fr) auto; }
@@ -11,7 +9,6 @@
 .prediction-reflection > span { flex: 1; }
 .reflection-choices { display: flex; flex-wrap: wrap; gap: .4rem; width: 100%; }
 .reflection-choices .btn { flex: 1; min-height: 48px; font-size: 1rem; white-space: normal; }
-.strategy-energy > span:not(.energy-cells) { max-width: 6rem; }
 .strategy-apply .wash-steps { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(180px, 1fr) auto; gap: .6rem; }
 .wash-real-guide { padding: .55rem .75rem; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); font-size: 1rem; line-height: 1.4; }
 .wash-real-guide > b { display: flex; align-items: center; gap: .35rem; }
@@ -145,21 +142,6 @@
  }
  .observation-p01 .site-scene:not(.discovered) .site-bottom > span { display: none; }
  .observation-p01 .obs-viewfinder { opacity: .6; }
- .observation-p02 .evidence-tray { align-self: start; background: transparent; border: 0; padding: 0; backdrop-filter: none; }
- .observation-p02 .panel-heading { width: fit-content; background: var(--hud-paper); border-radius: var(--radius-sm); padding: 6px 10px; }
- .observation-p02 .obs-evidence-slots { flex: 0 0 auto; grid-template-rows: repeat(5, max-content); gap: 6px; }
- .observation-p02 .evidence-slot { grid-template-columns: 1fr; justify-items: center; background: color-mix(in srgb, var(--hud-paper) 55%, transparent); }
- .observation-p02 .evidence-slot.filled {
-  grid-template-columns: 20px minmax(0, 1fr) 17px;
-  justify-items: start;
-  background: var(--hud-paper);
- }
- .observation-p02 .reviewing .filled { border-color: var(--purple); }
- .observation-p02 .clue-field-note { background: var(--hud-paper); }
- .observation-p03 .obs-link-count { width: fit-content; align-self: end; }
- .observation-p03 .target-card, .observation-p04 .impact-domain { position: relative; padding: 6px; gap: 6px; }
- .observation-p03 .obs-target-title, .observation-p04 .impact-domain > strong { padding-inline: 5px; }
- .observation-p03 .target-card .obs-relationship-art { background: transparent; }
 
  .condition-workspace:not(.has-prediction) { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
  .condition-workspace .condition-study { background: transparent; border: 0; box-shadow: none; padding: 0; }
@@ -194,7 +176,6 @@
  .activity-heading { flex-wrap: nowrap; }
  .observation-p01 .site-bottom strong { display: none; }
  .observation-p01 .site-scene:not(.discovered) .site-bottom { display: none; }
- .observation-p02 .obs-evidence-slots { grid-template-rows: repeat(2,auto); }
 }
 @media screen and (max-width:640px) {
  .activity-layout .page-content > .observation-p01 { min-height: 0; }
@@ -216,10 +197,8 @@
   color: var(--ink);
   box-shadow: none;
  }
- .observation-p03 .source-cards { align-content: center; grid-template-rows: repeat(5,minmax(48px,auto)); }
- .observation-p04 .impact-effects { align-content: center; grid-template-rows: repeat(3,minmax(56px,auto)); }
  .comparison-activity .strategy-comparison-live:has(.comparison-outcome) { grid-template-rows: auto minmax(0,1fr) auto; }
- .comparison-outcome, .strategy-energy {
+ .comparison-outcome {
   width: fit-content;
   padding: 4px 10px;
   background: var(--hud-paper);
@@ -233,17 +212,9 @@
 }
 @media screen and (max-width:700px), screen and (max-height:560px) {
  .observation-p01 .site-bottom { display: none; }
- .observation-p03 .source-cards { grid-template-rows: repeat(3,minmax(48px,auto)); }
 }
 @media screen and (max-height:560px) and (min-width:701px) {
  .activity-layout .page-content > .observation-p01 { min-height: 0; }
- .observation-p03 .source-cards { grid-template-rows: repeat(2,minmax(48px,auto)); }
- .observation-p04 .impact-effects { grid-template-rows: minmax(60px,auto); }
-}
-
-@media screen {
- .observation-p02 .evidence-slot.filled { height: max-content; padding-block: 8px; }
- .observation-p02 .evidence-slot.filled b { width: 100%; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
 }
 
 /* 2026-12-22: 활동 아래 막대의 모형 안내 한 줄. 알림이 그 자리에 뜨는 동안에는 겹치지 않게 접는다. */

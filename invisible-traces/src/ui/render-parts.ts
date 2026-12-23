@@ -1,4 +1,4 @@
-import { DATA, asset } from '../data/game';
+import { DATA, asset, sceneArt, SCENE_GERMS, SCENE_ALT } from '../data/game';
 import { labAssets } from '../data/lab-assets';
 import { icon } from './icons';
 import type { View } from './render';
@@ -14,6 +14,15 @@ export const image = (name: string, cls = '', alt = '') =>
   `<img class="${cls}" src="${asset(name)}" alt="${alt}" draggable="false">`;
 export const note = (text: string) =>
   `<div class="note">${icon('info', 19)}<span>${text}</span></div>`;
+/** 픽셀 그림 시트(달리기와 같은 그림)에서 한 칸을 화면에 놓는다. */
+export const sprite = (sheet: string, cell: number, cells: number) =>
+  `<i class="sprite" style="background-image:url(${asset(sheet)});background-size:${cells * 100}% 100%;background-position:${cell / (cells - 1) * 100}% 0" aria-hidden="true"></i>`;
+/** 보라색 병균 모형을 그림 위 자리(%)마다 하나씩 얹는다. */
+export const germs = (spots: [number, number][]) =>
+  `<span class="germs" aria-hidden="true">${spots.map(([x, y], i) => `<i class="germ" style="left:${x}%;top:${y}%;--i:${i}"></i>`).join('')}</span>`;
+/** 다섯 상황 그림 한 장. good이면 습관을 지킨 모습, 아니면 병균 모형을 얹은 모습(미션 3·4·5가 같은 그림을 쓴다). */
+export const scene = (habit: string, good = false) =>
+  `<span class="scene-pic ${good ? 'clean' : ''}">${image(sceneArt(habit, good), '', SCENE_ALT[habit][good ? 1 : 0])}${good ? '' : germs(SCENE_GERMS[habit])}</span>`;
 export const actionName = (id: string) => DATA.p07.actionPool.find(a => a.id === id)?.name ?? id;
 
 /** 낱장 소품 그림(빈 접시·덜기 도구·내 물병). */

@@ -65,7 +65,7 @@ test('활동 화면은 모두 카드 한 장에 순서, 문제 하나, 할 일 �
     // 예상이 있는 화면은 예상부터: 보기 단추는 그때만 카드에 있고, 고른 뒤에는 내 예상이 남는다.
     assert.equal(count(card, 'data-action="zone-predict"'), p ? 3 : 0, route);
     if (p) {
-      assert.match(lines(card), /먼저 내 예상을 골라요/, route);
+      assert.match(lines(card), /내 생각을 골라요/, route);
       s.predictions[route] = p.options[0][0]; card = missionCard(s, v);
       assert.equal(count(card, 'data-action="zone-predict"'), 0, route);
       assert.ok(lines(card).includes(`내 예상: ${p.options[0][1]}`), route);
@@ -82,8 +82,8 @@ test('활동 화면은 모두 카드 한 장에 순서, 문제 하나, 할 일 �
 test('카드의 문제와 할 일은 답(고를 것의 이름·결과)을 말하지 않는다', () => {
   const answers: Record<string, RegExp> = {
     P01: /모이|함께 쓰/, P02: /창문|기침|간식|숟가락|공/, P03: /접촉|환경|기침|음식|식기/, P04: /아픈|친구|학급|학교/,
-    P05: /손 씻|기침|환기|창문|개인 물품|덜어|공|컵|숟가락/, P06: /손 씻|기침|환기|창문|개인 물품|덜어|리코더|떡볶이|태블릿/,
-    P07: /손|창문|입|코|음식|컵|줄어/, P08: /손|물건|줄었|줄어/, P09: /환기|손 씻|기침|덜어|개인 물품|장소마다/,
+    P05: /손 씻|기침|환기|창문|내 물건|덜어|공|컵|숟가락/, P06: /손 씻|기침|환기|창문|내 물건|덜어|리코더|떡볶이|태블릿/,
+    P07: /손|창문|입|코|음식|컵|줄어/, P08: /손|물건|줄었|줄어/, P09: /환기|창문|손 씻|기침|덜어|내 물건|곳마다/,
   };
   for (const [route, words] of Object.entries(answers)) {
     const s = fresh(), v = viewFresh(); s.route = route as typeof s.route;
@@ -96,7 +96,7 @@ test('카드의 문제와 할 일은 답(고를 것의 이름·결과)을 말하
     if (route === 'P07') states.push(() => { s.experiment.action = 'washHands'; });
     if (route === 'P08') { s.experiment.action = 'washHands'; s.experiment.prediction = 'fewer'; states.push(() => { s.experiment.tick = 5; }, () => { s.experiment.pinned = 'found'; }); }
     if (route === 'P09') states.push(() => { v.action = 'washHands'; }, () => { v.action = ''; s.strategy.placements = [{ actionId: 'washHands', site: 'gym' }]; });
-    for (const [i, set] of states.entries()) { set(); assert.doesNotMatch(lines(missionCard(s, v)).replace('내 예상: 아직 모르겠어요', ''), words, `${route} ${i}`); }
+    for (const [i, set] of states.entries()) { set(); assert.doesNotMatch(lines(missionCard(s, v)).replace('내 예상: 모르겠어요', ''), words, `${route} ${i}`); }
   }
 });
 
@@ -104,7 +104,7 @@ test('직접 실천(P10): 계획 확인 → 장소마다 상황 한 줄, 다 하
   const s = fresh(), v = viewFresh(); s.route = 'P10';
   s.strategy.placements = [{ actionId: 'ventilation', site: 'classroom' }, { actionId: 'washHands', site: 'gym' }];
   let card = missionCard(s, v);
-  assert.match(lines(card), /미션 내가 설계한 계획을 실천해요/); assert.equal(count(card, 'class="next-instruction"'), 1);
+  assert.match(lines(card), /미션 내가 고른 습관을 실천해요/); assert.equal(count(card, 'class="next-instruction"'), 1);
   s.final.phase = 'apply'; card = missionCard(s, v);
   assert.ok(lines(card).includes(APPLY_WHY.ventilation)); assert.ok(card.includes(nextInstruction(s, v)));
   s.final.applied = ['classroom:ventilation']; assert.ok(lines(missionCard(s, v)).includes(APPLY_WHY.washHands));
@@ -120,5 +120,5 @@ test('작전 세우기(P09): 습관 방울을 잡으면 예상 보기를 접고 
   const html = missionCard(s, v);
   assert.doesNotMatch(html, /predict-bar asking/);
   assert.match(html, /data-phase="1"/);
-  assert.match(html, /흔적 벽/);
+  assert.match(html, /병균 벽/);
 });

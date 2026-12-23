@@ -39,7 +39,7 @@ function audit() {
   for(const el of content.querySelectorAll('*')){const cs=getComputedStyle(el);if(el.clientHeight>0&&/auto|scroll/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+2)issues.push({type:'inner-scroll',label:el.className});}
   const within = r => r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
   const visible = el => { const s = getComputedStyle(el); return s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity !== 0 && el.getClientRects().length; };
-  const label = el => (el.getAttribute('aria-label') || el.textContent || el.className || '').trim().replace(/\s+/g, ' ').slice(0, 64);
+  const label = el => (el.getAttribute('aria-label') || el.textContent || el.getAttribute('class') || '').trim().replace(/\s+/g, ' ').slice(0, 64);
   const canScroll = el => {
     for (let p = el.parentElement; p; p = p.parentElement) {
       const s = getComputedStyle(p);

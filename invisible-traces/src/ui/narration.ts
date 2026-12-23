@@ -55,10 +55,11 @@ export function mountNarration(options:{enabled:()=>boolean;quiet:(value:boolean
   if(!overlay&&scope.matches('[inert]')){paint();return;}
   const nextContext=options.context()+(overlay?'|dialog':'');const closing=context===nextContext+'|dialog';
   if(nextContext!==context){stop();seen.clear();current=null;unread=[];context=nextContext;}
-  const scopes=[scope,...(!overlay?[...document.querySelectorAll('#toast.visible')]:[])],found=new Set<string>();
+  const scopes=[scope,...(!overlay?[...document.querySelectorAll('#toast.visible')]:[])],found=new Set<string>(),todo:string[]=[];
   for(const area of scopes)for(const el of [area,...area.querySelectorAll('*')] as HTMLElement[]){if(el.closest('[data-narration-control]')||el.matches('script,style')||!visible(el))continue;
-   const text=(el.textContent??'').replace(/\s+/g,' ').trim();for(const line of lines)if(text.includes(line.text)&&![...el.children].some(child=>(child.textContent??'').replace(/\s+/g,' ').includes(line.text)))found.add(line.id);
+   const text=(el.textContent??'').replace(/\s+/g,' ').trim();for(const line of lines)if(text.includes(line.text)&&![...el.children].some(child=>(child.textContent??'').replace(/\s+/g,' ').includes(line.text))){if(el.closest('.mission-todo'))todo.push(line.id);else found.add(line.id);}
   }
+  for(const id of todo)found.add(id); // 할 일은 결과와 까닭을 다 읽은 뒤 맨 끝에 읽는다
   const added=[...found].filter(id=>!seen.has(id));if(pending&&found.has(pending)){const i=added.indexOf(pending);if(i>=0)added.splice(i,1);added.unshift(pending);}pending=null;if(current&&!found.has(current)&&current!==forced&&!(byId.get(current) as {keep?:boolean}|undefined)?.keep){stop();current=null;}
   queue=queue.filter(id=>found.has(id));seen=found;
   const host=overlay?.querySelector('[data-narration-host]')??overlay??scope.querySelector('.tools');

@@ -15,9 +15,5 @@
   .tracing-lab-play .playback-state { display: none; }
   .tracing-lab-play > .btn { font-size: 1rem; padding-inline: .5rem; }
 }
-@media (max-height: 520px) {
-  /* 낮은 가로 화면(폰 가로 915×412): 18px 글자가 카드 아래로 넘치지 않게 컵 그림을 왼쪽, 글을 오른쪽에 둔다. */
-
-}
 
 /* A prevention move changes the visible contact path; no student is labelled ill. */

@@ -1,32 +1,28 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DATA } from '../src/data/game';
-import { fresh, derive, addPlacement, planResult, planCost, sanitize, canEnter, fixtureFor, applyPlacement, placementKey, nextPlacement, MUSIC_VOLUME, SFX_VOLUME, type State } from '../src/simulation/model';
+import { fresh, derive, addPlacement, planResult, sanitize, canEnter, fixtureFor, applyPlacement, placementKey, nextPlacement, MUSIC_VOLUME, SFX_VOLUME, type State } from '../src/simulation/model';
 
 const solvedPlan = () => [{ actionId: 'ventilation', site: 'classroom' }, { actionId: 'portionFood', site: 'cafeteria' }, { actionId: 'washHands', site: 'gym' }];
 const roundTrip = (s: State) => sanitize(JSON.parse(JSON.stringify(s)));
 
-test('작전 예산: 에너지 5를 넘거나 맞지 않는 장소·중복 배치는 거절한다', () => {
+test('작전 배치: 맞지 않는 장소와 중복 배치는 거절하고, 습관 수로는 막지 않는다', () => {
   const s = fresh();
   assert.equal(addPlacement(s, { actionId: 'ventilation', site: 'gym' }), 'wrong-site');
-  assert.equal(addPlacement(s, { actionId: 'ventilation', site: 'classroom' }), 'ok');
+  for (const p of solvedPlan()) assert.equal(addPlacement(s, p), 'ok');
   assert.equal(addPlacement(s, { actionId: 'ventilation', site: 'classroom' }), 'duplicate');
-  assert.equal(addPlacement(s, { actionId: 'washHands', site: 'gym' }), 'ok');
-  assert.equal(addPlacement(s, { actionId: 'portionFood', site: 'cafeteria' }), 'ok');
-  assert.equal(planCost(s.strategy.placements), 5);
-  assert.equal(addPlacement(s, { actionId: 'coughEtiquette', site: 'classroom' }), 'budget');
-  assert.equal(s.strategy.placements.length, 3);
+  assert.equal(addPlacement(s, { actionId: 'coughEtiquette', site: 'classroom' }), 'ok');
+  assert.equal(planResult(s.strategy.placements).success, true);
+  assert.equal(planResult(s.strategy.placements.filter(p => placementKey(p) !== 'gym:washHands')).success, false, '체육 공간의 손 씻기가 빠졌어요');
 });
 
-test('작전 예산: 행동을 빼면 에너지가 돌아오고 다시 배치할 수 있다', () => {
-  const s = fresh();
-  for (const p of solvedPlan()) addPlacement(s, p);
-  s.strategy.placements = s.strategy.placements.filter(p => placementKey(p) !== 'gym:washHands');
-  assert.equal(planCost(s.strategy.placements), 3);
-  assert.equal(addPlacement(s, { actionId: 'personalItems', site: 'gym' }), 'ok');
-  assert.equal(addPlacement(s, { actionId: 'coughEtiquette', site: 'classroom' }), 'ok');
-  assert.equal(planCost(s.strategy.placements), 5);
-  assert.equal(planResult(s.strategy.placements).success, false, '체육 공간의 손 씻기가 빠졌어요');
+// 2026-12-19 전 계획판에서 만들다 만 저장이 미션 5에서 영영 막히지 않는다.
+test('옛 계획판 저장: 세 곳을 다 맞혀 놓은 기록은 마친 것으로 잇고, 한 곳에 둘을 놓은 기록도 마지막 벽을 열 수 있다', () => {
+  const s = fixtureFor(5, {}); s.route = 'P09'; s.strategy = { asked: [], placements: solvedPlan(), simulated: false };
+  assert.ok(roundTrip(s).completed.includes('P09'));
+  s.strategy.placements = [{ actionId: 'ventilation', site: 'classroom' }, { actionId: 'coughEtiquette', site: 'classroom' }, { actionId: 'washHands', site: 'gym' }];
+  const back = roundTrip(s); assert.ok(!back.completed.includes('P09'));
+  assert.equal(addPlacement(back, { actionId: 'portionFood', site: 'cafeteria' }), 'ok'); assert.equal(planResult(back.strategy.placements).success, true);
 });
 
 test('작전 결과: 세 장소의 핵심 행동이 모두 있어야 성공한다', () => {
@@ -121,6 +117,16 @@ test('저장 복구: 완료된 기록은 저장 후 다시 읽어도 그대로�
     assert.deepEqual(back.evidence, s.evidence, `미션 ${stage}`);
     assert.equal(back.route, s.route);
   }
+});
+
+test('길 잇기: 사진 다섯 장을 모두 놓아야 끝나고, 네 장만 놓고 마쳤던 옛 저장은 마친 채로 남는다', () => {
+  const s = fixtureFor(3, {}); delete s.relations.CL04; derive(s);
+  assert.ok(!s.completed.includes('P03'), '음식 길이 비면 아직 끝나지 않는다');
+  assert.equal(roundTrip(s).relations.CL04, undefined, '하다 만 기록은 대신 놓아 주지 않는다');
+  const full = fixtureFor(5, {}), old = JSON.parse(JSON.stringify(full)); delete old.relations.CL04;
+  const back = sanitize(old);
+  assert.deepEqual([back.completed, back.evidence, back.route], [full.completed, full.evidence, full.route], '2026-12-24 전에는 두 갈래만 이어도 마쳤다');
+  assert.equal(back.relations.CL04, 'meal');
 });
 
 test('진행 잠금: 앞 장을 끝내야 다음 장에 들어간다', () => {

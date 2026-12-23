@@ -15,7 +15,7 @@ test('2026-12-22부터 처음부터 닫힌 화면은 없고, 틀렸을 때만 �
  enterGate('');enterGate('P03');miss(HINT_KEYS.relation('CL01'));assert.equal(gateShut(),true,'P03 틀리면 닫힘');
  enterGate('');enterGate('P05');miss(HINT_KEYS.pair('washHands'));assert.equal(gateShut(),true,'카드 짝을 틀리면 닫힘');
  enterGate('');enterGate('P06');miss(HINT_KEYS.play('recorder'));assert.equal(gateShut(),true,'틀린 습관 카드를 내면 닫힘');
- enterGate('');enterGate('P09');miss(HINT_KEYS.plan);miss(HINT_KEYS.site('washHands'));assert.equal(gateShut(),false,'이미 막힌 활동은 건드리지 않는다');
+ enterGate('');enterGate('P09');miss(HINT_KEYS.site('washHands'));miss(HINT_KEYS.spotHabit('book'));assert.equal(gateShut(),false,'달리기 벽과 새 장소 점검은 닫지 않는다(틀린 습관만 흐려진다)');
  clearMisses();
 });
 

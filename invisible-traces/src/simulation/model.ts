@@ -1,5 +1,6 @@
 import { DATA } from '../data/game';
 import { normalizeMapHits } from '../map-encounter-progress.js';
+import { SPOTS } from '../data/new-places';
 export type Route = 'C00'|'C01'|`P${string}`;
 export interface Placement { actionId:string; site:string }
 export interface State {
@@ -16,6 +17,8 @@ export interface State {
  achievement:{log:Record<string,{tries:number;hints:number}>;again:string[]};
  /** 구역마다 해 보기 전에 고른 예상(2026-12-02 추가 키, 채점하지 않음). 활동 번호 → 보기 id. */
  predictions:Record<string,string>;
+ /** 미션 5 새 장소 점검(2026-12-24 추가 키). 점검한 곳 → 1(처음에 맞힘) · 2(다시 골라 맞힘). 옛 저장에는 없고, 없으면 빈 기록이다. */
+ checks:Record<string,number>;
 }
 /** 배경 음악 크기 기본값(%). 30%가 스위치를 나누기 전의 고정 크기(0.3)와 같다. */
 export const MUSIC_VOLUME=30;
@@ -23,27 +26,27 @@ export const MUSIC_VOLUME=30;
 export const SFX_VOLUME=100;
 // 예상 보기 id(ui/predict.ts와 같은 값). 저장을 읽을 때 모르는 값은 버린다.
 const PREDICT_OPTIONS:Record<string,string[]>={P01:['crowd','empty','unsure'],P04:['me','all','unsure'],P09:['one','each','unsure']};
-export const fresh = ():State => ({version:1,contentVersion:DATA.contentVersion,route:'C00',lastRoute:'C01',settings:{music:true,sfx:true,musicVolume:MUSIC_VOLUME,sfxVolume:SFX_VOLUME,voice:true,reduced:false,large:false},found:[],clues:[],relations:{},impacts:{},cards:{matched:[],played:[]},experiment:{action:'',prediction:'',tick:0,pinned:'',explanation:'',baselineSeen:false,reflection:''},strategy:{asked:[],placements:[],simulated:false},final:{phase:'report',applied:[],hands:[],coreClaimed:false},restoration:{},mapHits:{},completed:[],evidence:[],achievement:{log:{},again:[]},predictions:{}});
+export const fresh = ():State => ({version:1,contentVersion:DATA.contentVersion,route:'C00',lastRoute:'C01',settings:{music:true,sfx:true,musicVolume:MUSIC_VOLUME,sfxVolume:SFX_VOLUME,voice:true,reduced:false,large:false},found:[],clues:[],relations:{},impacts:{},cards:{matched:[],played:[]},experiment:{action:'',prediction:'',tick:0,pinned:'',explanation:'',baselineSeen:false,reflection:''},strategy:{asked:[],placements:[],simulated:false},final:{phase:'report',applied:[],hands:[],coreClaimed:false},restoration:{},mapHits:{},completed:[],evidence:[],achievement:{log:{},again:[]},predictions:{},checks:{}});
 // ── 미션 3 카드 놀이: P05는 교실 카드 다섯 장의 짝, P06은 새 상황 카드에 낼 습관 카드.
 const PAIR_IDS=DATA.p05.pairs.map(p=>p.id);
 export const playKey=(round:string,habit:string)=>`${round}:${habit}`;
 const PLAY_KEYS=DATA.p06.rounds.flatMap(r=>r.habits.map(h=>playKey(r.id,h)));
 /** 지금 나올 상황 카드(낼 카드를 다 낸 장은 건너뛴다). 다 끝냈으면 없다. */
 export const cardRound=(s:State)=>DATA.p06.rounds.find(r=>!r.habits.every(h=>s.cards.played.includes(playKey(r.id,h))));
+const linkAll=(s:State)=>{for(const b of DATA.p03.acceptedBranches)for(const [from,to]of b.requiresAll)s.relations[from]=to;};
 export function branches(s:State) { return DATA.p03.acceptedBranches.filter(b=>b.requiresAll.every(([from,to])=>s.relations[from]===to)).length; }
-export function planCost(p:Placement[]) { return p.reduce((sum,p)=>sum+(DATA.p09.actions.find(a=>a.id===p.actionId)?.cost??99),0); }
 export const placementKey=(p:Placement)=>`${p.site}:${p.actionId}`;
 export function validPlacement(p:Placement){return DATA.p09.actions.some(a=>a.id===p.actionId&&(a.sites as string[]).includes(p.site));}
 export function planResult(p:Placement[]) {
- const keys=p.map(placementKey);const valid=keys.length===new Set(keys).size&&p.every(validPlacement)&&planCost(p)<=DATA.p09.energyBudget;
- // 교실은 환기나 기침 예절 가운데 하나만 놓아도 인정한다(둘 다 교실 단서와 이어지고, 에너지 5로는 둘을 함께 놓을 수 없다).
+ const keys=p.map(placementKey);const valid=keys.length===new Set(keys).size&&p.every(validPlacement);
+ // 교실은 환기나 기침 예절 가운데 하나만 놓아도 인정한다(둘 다 교실 단서와 이어진다).
  const has=(site:string,actionId:string)=>p.some(p=>p.site===site&&p.actionId===actionId),alt:Record<string,string[]>=DATA.p09.alternativeActions;
  const resolved=Object.entries(DATA.p09.requiredActions).filter(([site,actions])=>actions.every(a=>has(site,a))||(alt[site]??[]).some(a=>has(site,a))).map(([site])=>site);
  return {valid,resolved,success:valid&&resolved.length===3};
 }
-export function addPlacement(s:State,p:Placement):'ok'|'duplicate'|'wrong-site'|'budget' {
+export function addPlacement(s:State,p:Placement):'ok'|'duplicate'|'wrong-site' {
  if(!validPlacement(p))return 'wrong-site';if(s.strategy.placements.some(x=>placementKey(x)===placementKey(p)))return 'duplicate';
- if(planCost([...s.strategy.placements,p])>5)return 'budget';s.strategy.placements.push(p);s.strategy.simulated=false;return 'ok';
+ s.strategy.placements.push(p);s.strategy.simulated=false;return 'ok';
 }
 export const nextPlacement=(s:State)=>s.strategy.placements.find(p=>!s.final.applied.includes(placementKey(p)));
 // 화면에 보이던 계획만 적용한다. 연속 탭이 다음 계획까지 적용하지 않게 key를 대조한다.
@@ -52,7 +55,7 @@ export function derive(s:State):State {
  const done:string[]=[]; const pass=(id:string,ok:boolean)=>{if(ok)done.push(id);return ok;};
  const one=pass('P01',DATA.p01.requiredSites.every(x=>s.found.includes(x)));
  const two=pass('P02',one&&s.clues.length===5&&DATA.p02.requiredClues.every(x=>s.clues.includes(x)));
- const three=pass('P03',two&&branches(s)>=2);
+ const three=pass('P03',two&&branches(s)>=DATA.p03.minExplainedBranches);
  const four=pass('P04',three&&DATA.p04.links.every(x=>s.impacts[x.domain]===x.id));
  const five=pass('P05',four&&PAIR_IDS.every(x=>s.cards.matched.includes(x)));
  const six=pass('P06',five&&!cardRound(s));
@@ -83,6 +86,8 @@ export function sanitize(input:unknown):State {
  s.settings=readSettings(r.settings);
  s.found=uniq(r.found,DATA.p01.requiredSites);s.clues=uniq(r.clues,DATA.clues.map(c=>c.id),5);
  for(const [a,b]of Object.entries(record(r.relations)))if(DATA.p03.sourceNodes.includes(a)&&['contact','shared-environment','respiratory','meal'].includes(String(b)))s.relations[a]=String(b);
+ // 2026-12-24 전에는 세 갈래 가운데 둘만 이어도 마쳤다. 그렇게 마친 기록은 남은 사진을 채워 마친 채로 둔다.
+ if(branches(s)>=2&&Array.isArray(r.completed)&&r.completed.includes('P03'))linkAll(s);
  for(const [a,b]of Object.entries(record(r.impacts)))if(DATA.p04.links.some(x=>x.domain===a&&x.id===b))s.impacts[a]=String(b);
  s.cards={matched:uniq(cards.matched,PAIR_IDS),played:uniq(cards.played,PLAY_KEYS)};
  // 카드 놀이 전(2026-12-18 전) 저장에는 cards가 없다. 옛 미션 3을 마친 기록(시작한 곳·손 씻는 때 비교, 다섯 실험·모아 보기)은 마친 것으로 옮기고, 하다 만 기록은 새 활동을 처음부터 한다.
@@ -96,7 +101,8 @@ export function sanitize(input:unknown):State {
  if(action&&s.experiment.pinned===action.differenceEvent&&!s.experiment.explanation)s.experiment.explanation=action.metric;
  s.strategy.asked=uniq(st.asked,DATA.p09.questions.map(q=>q.id),3);
  if(Array.isArray(st.placements))for(const entry of st.placements.slice(0,20)){const p=record(entry);addPlacement(s,{actionId:String(p.actionId),site:String(p.site)});}
- s.strategy.simulated=st.simulated===true;
+ // 옛 계획판에서 세 곳을 다 맞혀 놓고 실행만 안 한 기록은 마친 것으로 잇는다(지금은 마지막 벽이 사라질 때 바로 끝난다).
+ s.strategy.simulated=st.simulated===true||planResult(s.strategy.placements).success;
  s.final.applied=uniq(fin.applied,s.strategy.placements.map(placementKey));s.final.hands=uniq(fin.hands,['palm','back','fingers']);
  s.final.phase=str(fin.phase,['report','apply','restored','ending','certificate'],'report') as State['final']['phase'];
  const pending=nextPlacement(s);
@@ -108,6 +114,7 @@ export function sanitize(input:unknown):State {
  for(const [id,v]of Object.entries(record(ach.log)))if(pageIds.includes(id)){const e=record(v);s.achievement.log[id]={tries:Math.round(num(e.tries,0,999,0)),hints:Math.round(num(e.hints,0,3,0))};}
  s.achievement.again=uniq(ach.again,pageIds);
  for(const [id,v]of Object.entries(record(r.predictions)))if(PREDICT_OPTIONS[id]?.includes(String(v)))s.predictions[id]=String(v);
+ for(const [id,v]of Object.entries(record(r.checks)))if(SPOTS.some(x=>x.id===id)&&(v===1||v===2))s.checks[id]=v;
  s.mapHits=normalizeMapHits(r.mapHits,DATA.stages.flatMap((stage,i)=>s.completed.includes(stage.pages[1])?[String(i)]:[]));
  if(!s.completed.includes('P10')&&['restored','ending','certificate'].includes(s.final.phase))s.final.phase='apply';
  const route=str(r.route,['C00','C01',...DATA.pages.map(p=>p.id)],'C00') as Route;
@@ -117,7 +124,7 @@ export function sanitize(input:unknown):State {
 export function canEnter(s:State,route:Route){if(route==='C00'||route==='C01')return true;const i=DATA.pages.findIndex(p=>p.id===route);return i===0||(i>0&&s.completed.includes(DATA.pages[i-1].id));}
 export function fixtureFor(stage:number,settings:SettingsInput):State {
  const s=fresh();s.settings=readSettings(settings);if(stage>1){s.found=[...DATA.p01.requiredSites];s.clues=[...DATA.p02.requiredClues];}
- if(stage>2){for(const b of DATA.p03.acceptedBranches)for(const [from,to]of b.requiresAll)s.relations[from]=to;for(const x of DATA.p04.links)s.impacts[x.domain]=x.id;}
+ if(stage>2){linkAll(s);for(const x of DATA.p04.links)s.impacts[x.domain]=x.id;}
  if(stage>3)s.cards={matched:[...PAIR_IDS],played:[...PLAY_KEYS]};
  if(stage>4){s.experiment={action:'washHands',prediction:'fewer',tick:5,pinned:'before-meal',explanation:'hand-object-contact',baselineSeen:true,reflection:'matched'};}
  s.route=DATA.stages[stage-1].pages[0] as Route;s.lastRoute=s.route;return derive(s);

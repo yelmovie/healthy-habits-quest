@@ -115,7 +115,7 @@ try {
   ok(true, 'mid: gym villain beaten in three hits and its card filed');
   await page.waitForFunction(() => !document.querySelector('.rc-layer') && !document.querySelector('#app').inert);
   await press('[data-action="map-light"]');
-  await page.waitForFunction(() => /형광/.test(document.querySelector('.map-status')?.textContent || ''), null, { timeout: 8000 });
+  await page.waitForFunction(() => /병균 모형/.test(document.querySelector('.map-status')?.textContent || ''), null, { timeout: 8000 });
   await page.waitForTimeout(700); await shot('mid-light-1');
   await press('[data-action="map-light"]');
   await page.waitForFunction(() => !document.querySelector('[data-action="map-light"]')?.hasAttribute('data-fresh'), null, { timeout: 12000 });

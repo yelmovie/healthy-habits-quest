@@ -12,12 +12,12 @@ export const SCENARIOS: Scenario[] = [
   { id: 'library', evidence: 'E1', name: '도서관', image: 'transfer-library-20261202',
     flow: [['book', '친구 넷이 그림책 한 권을 돌려 봐요.'], ['file', '책장에는 책이 키 순서대로 꽂혀 있어요.'], ['drop', '창밖에 비가 와요.']],
     groups: {
-      where: { title: '① 흔적과 이어지는 단서는?', options: [['book-pass', '그림책을 돌려 보는 것'], ['shelf', '키 순서로 꽂힌 책'], ['rain', '창밖의 비']], wrong: '그림 속 일 가운데 손, 입, 함께 쓰는 물건, 방 안 공기와 이어지는 것을 찾아요.' },
-      action: { title: '② 흔적은 무엇을 타고 옮겨 갈까요?', options: [['hand', '손과 책'], ['order', '책의 순서'], ['weather', '날씨']], wrong: '고른 단서에서 손이 무엇에 닿았는지 다시 봐요.' },
-      reason: { title: '③ 이유 한 가지를 골라 말해요.', options: [['shared', '여러 손이 같은 물건을 차례로 만져서'], ['tidy', '책장이 깔끔해서'], ['wet', '비가 와서 축축해서']], wrong: '흔적이 옮겨 가려면 무엇과 무엇이 닿아야 하는지 생각해요.' },
+      where: { title: '① 병균이 옮을 수 있는 일은?', options: [['book-pass', '그림책을 돌려 보는 것'], ['shelf', '키 순서로 꽂힌 책'], ['rain', '창밖의 비']], wrong: '손이나 입이 닿는 일을 찾아봐요.' },
+      action: { title: '② 병균은 무엇을 타고 옮을까요?', options: [['hand', '손과 책'], ['order', '책의 순서'], ['weather', '날씨']], wrong: '손이 무엇에 닿았는지 다시 봐요.' },
+      reason: { title: '③ 이유 한 가지를 골라 말해요.', options: [['shared', '여러 손이 같은 물건을 차례로 만져서'], ['tidy', '책장이 깔끔해서'], ['wet', '비가 와서 축축해서']], wrong: '병균이 옮으려면 무엇과 무엇이 닿아야 할까요?' },
     },
     answer: { where: 'book-pass', action: 'hand', reason: 'shared' },
-    ok: '여러 손이 같은 책을 차례로 만지면 손에서 책으로, 책에서 다른 손으로 흔적이 옮겨 갈 수 있어요. 고른 이유를 친구에게 말해 봐요.' },
+    ok: '여러 손이 같은 책을 차례로 만지면 병균이 손에서 책으로, 책에서 다른 손으로 옮을 수 있어요. 고른 이유를 친구에게 말해 봐요.' },
   { id: 'group', evidence: 'E2', name: '모둠 친구가 아파요', image: 'transfer-group-20261202',
     flow: [['people', '짝꿍이 독감에 걸려 사흘 동안 학교에 못 와요.'], ['file', '우리 모둠은 내일 발표를 해요.'], ['flag', '짝꿍이 다시 오면 함께 공부해요.']],
     groups: {
@@ -30,21 +30,21 @@ export const SCENARIOS: Scenario[] = [
   { id: 'playground', evidence: 'E3', name: '놀이터', image: 'transfer-playground-20261202',
     flow: [['hand', '놀이터에서 그네 줄을 여러 친구가 번갈아 잡아요.'], ['walk', '수돗가 앞을 지나 벤치로 걸어가요.'], ['plate', '벤치에서 귤을 손으로 까서 나눠 먹어요.']],
     groups: {
-      where: { title: '① 어디서 할까요?', options: [['before-play', '그네를 타기 전'], ['before-eat', '그네를 탄 뒤, 귤을 먹기 전'], ['after-eat', '귤을 다 먹은 뒤']], wrong: '같은 흔적이 앞 장면과 뒤 장면 중 어디로 이어지는지 차례로 따라가 봐요.' },
-      action: { title: '② 어떤 행동을 할까요?', options: [['washHands', '손 씻기'], ['ventilation', '창문 열기'], ['coughEtiquette', '옷소매로 입과 코 가리기']], wrong: '이 장면에서 흔적이 무엇에 묻어 옮겨 가는지 흐름을 다시 살펴봐요.' },
-      reason: { title: '③ 이유 한 가지를 골라 말해요.', options: [['hand', '그네 줄을 잡은 손이 귤에 닿기 때문에'], ['air', '닫힌 곳에 공기가 머물기 때문에'], ['cough', '기침할 때 침방울이 튀기 때문에']], wrong: '고른 행동이 흐름의 어느 순간을 바꾸는지 생각하고 이유를 다시 골라요.' },
+      where: { title: '① 언제 할까요?', options: [['before-play', '그네를 타기 전'], ['before-eat', '그네를 탄 뒤, 귤을 먹기 전'], ['after-eat', '귤을 다 먹은 뒤']], wrong: '손에 묻은 병균이 다음에 어디로 갈지 차례로 따라가 봐요.' },
+      action: { title: '② 어떤 행동을 할까요?', options: [['washHands', '손 씻기'], ['ventilation', '창문 열기'], ['coughEtiquette', '옷소매로 입과 코 가리기']], wrong: '병균이 무엇에 묻어 옮는지 다시 봐요.' },
+      reason: { title: '③ 이유 한 가지를 골라 말해요.', options: [['hand', '그네 줄을 잡은 손이 귤에 닿기 때문에'], ['air', '닫힌 곳에 공기가 머물기 때문에'], ['cough', '기침할 때 침방울이 튀기 때문에']], wrong: '고른 습관이 무엇을 막는지 생각해요.' },
     },
     answer: { where: 'before-eat', action: 'washHands', reason: 'hand' },
-    ok: '먹기 전에 손을 씻으면 손에서 음식으로 흔적이 옮겨 갈 가능성을 줄일 수 있어요. 고른 이유를 친구에게 말해 봐요.' },
+    ok: '먹기 전에 손을 씻으면 병균이 손에서 음식으로 덜 옮아요. 고른 이유를 친구에게 말해 봐요.' },
   { id: 'twoclass', evidence: 'E4', name: '두 반 비교', image: 'transfer-twoclass-20261202',
-    flow: [['window', '1반은 쉬는 시간마다 창문을 열어요. 2반은 닫아 둬요.'], ['hand', '그런데 1반은 손 씻기도 함께 새로 시작했어요.'], ['search', '한 달 뒤, 1반의 흔적 모형이 더 적었어요.']],
+    flow: [['window', '1반은 쉬는 시간마다 창문을 열어요. 2반은 닫아 둬요.'], ['hand', '그런데 1반은 손 씻기도 함께 새로 시작했어요.'], ['search', '한 달 뒤, 1반의 병균 모형이 더 적었어요.']],
     groups: {
-      where: { title: '① 창문을 연 덕분이라고 말할 수 있을까요?', options: [['cannot', '아직 말할 수 없어요'], ['can', '네, 창문 덕분이에요'], ['hands', '손 씻기 덕분이에요']], wrong: '1반은 창문과 손 씻기, 두 가지가 2반과 달라요. 어느 쪽 덕분인지 가를 수 있을까요?' },
-      action: { title: '② 창문의 효과를 알려면 어떻게 비교할까요?', options: [['one', '창문만 다르게, 나머지는 똑같이'], ['more', '두 반 모두 더 많이 바꿔요'], ['none', '아무것도 안 바꿔요']], wrong: '두 하루 실험에서 무엇은 같게 두고 무엇만 바꿨는지 떠올려요.' },
-      reason: { title: '③ 이유 한 가지를 골라 말해요.', options: [['fair', '행동 하나만 달라야 무엇 때문인지 알 수 있어서'], ['big', '많이 바꿀수록 좋아서'], ['same', '두 반은 원래 같아서']], wrong: '고른 비교 방법이 왜 공정한지 생각해요.' },
+      where: { title: '① 창문을 연 덕분이라고 말할 수 있을까요?', options: [['cannot', '아직 말할 수 없어요'], ['can', '네, 창문 덕분이에요'], ['hands', '손 씻기 덕분이에요']], wrong: '1반은 창문과 손 씻기, 두 가지가 2반과 달라요. 어느 쪽 덕분인지 알 수 있을까요?' },
+      action: { title: '② 창문 덕분인지 알려면 어떻게 할까요?', options: [['one', '창문만 다르게, 나머지는 똑같이'], ['more', '두 반 모두 더 많이 바꿔요'], ['none', '아무것도 안 바꿔요']], wrong: '급식실을 두 번 달릴 때 무엇을 똑같이 두었나요?' },
+      reason: { title: '③ 이유 한 가지를 골라 말해요.', options: [['fair', '행동 하나만 달라야 무엇 때문인지 알 수 있어서'], ['big', '많이 바꿀수록 좋아서'], ['same', '두 반은 원래 같아서']], wrong: '고른 방법이 왜 좋은지 생각해요.' },
     },
     answer: { where: 'cannot', action: 'one', reason: 'fair' },
-    ok: '두 가지를 한꺼번에 바꾸면 무엇 때문인지 알 수 없어요. 창문만 다르게 하고 나머지를 같게 두면 창문의 효과를 비교할 수 있어요.' },
+    ok: '두 가지를 한꺼번에 바꾸면 무엇 덕분인지 알 수 없어요. 창문만 다르게 하고 나머지는 똑같이 두면 알 수 있어요.' },
   { id: 'bus', evidence: 'E5', name: '체험학습 버스', image: 'transfer-bus-20261202',
     flow: [['people', '버스에서 30분 동안 친구와 붙어 앉아 가요.'], ['air', '옆 친구가 기침이 나오려고 해요.'], ['plate', '도착해서 도시락을 먹어요.']],
     groups: {
@@ -53,7 +53,7 @@ export const SCENARIOS: Scenario[] = [
       reason: { title: '③ 이유 한 가지를 골라 말해요.', options: [['both', '침방울은 소매가, 손에 묻은 것은 씻기가 막아 줘서'], ['one', '하나만 지키면 다 막을 수 있어서'], ['rule', '버스 규칙이라서']], wrong: '두 행동이 각각 무엇을 막는지 생각해요.' },
     },
     answer: { where: 'sleeve', action: 'wash', reason: 'both' },
-    ok: '기침은 옷소매로 가리고, 먹기 전에는 손을 씻어요. 상황에 맞는 수칙을 함께 지키면 흔적이 옮겨 갈 가능성을 줄일 수 있어요.' },
+    ok: '기침은 옷소매로 가리고, 먹기 전에는 손을 씻어요. 알맞은 습관을 함께 지키면 병균이 덜 옮아요.' },
 ];
 const DEFAULT = 'playground';
 const scenario = (id = DEFAULT) => SCENARIOS.find(x => x.id === id) ?? SCENARIOS.find(x => x.id === DEFAULT)!;
@@ -78,6 +78,6 @@ export function transferScene(pick: TransferPick, checked: boolean, id = DEFAULT
   <ol class="transfer-flow">${sc.flow.map(([name, text], i) => `<li>${icon(name, 26)}<span>${i + 1}. ${text}</span></li>`).join('')}</ol>
   ${group('where')}${group('action')}${group('reason')}
   <p class="transfer-feedback ${result?.ok ? 'ok' : ''}" role="status">${result?.text ?? ''}</p>
-  <small>모형으로 생각해 보는 연습이에요. 실제 감염 여부를 뜻하지 않아요.</small>
+  <small>생각해 보는 연습이에요. 병에 걸렸다는 뜻이 아니에요.</small>
   <div class="modal-actions"><button class="btn secondary" data-modal="records">연구 기록으로</button><button class="btn primary" data-modal="transfer-check">확인하기</button></div>`;
 }

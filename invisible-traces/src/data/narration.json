@@ -1,8 +1,1253 @@
 [
   {
     "id": "intro-1",
-    "text": "보이지 않는 흔적을 함께 찾아보자. 증거를 살펴 감염이 퍼지는 경로를 생각하고, 생활 속에서 실천할 예방 방법을 골라 보자.",
-    "src": "assets/audio/voices/el-intro-1.mp3"
+    "text": "보이지 않는 병균을 함께 찾아보자! 병균이 어떻게 옮아가는지 알아내고, 알맞은 습관으로 막아 보자.",
+    "src": "assets/audio/voices/el-intro-1-v2.mp3"
+  },
+  {
+    "id": "k-brief-p01",
+    "text": "학교 어디에 병균이 숨었을까요?",
+    "src": "assets/audio/voices/el-k-brief-p01.mp3"
+  },
+  {
+    "id": "k-brief-p02",
+    "text": "병균은 왜 퍼졌을까요?",
+    "src": "assets/audio/voices/el-k-brief-p02.mp3"
+  },
+  {
+    "id": "k-brief-p03",
+    "text": "병균은 어떤 길로 옮을까요?",
+    "src": "assets/audio/voices/el-k-brief-p03.mp3"
+  },
+  {
+    "id": "k-brief-p04",
+    "text": "감염병에 걸리면 누가 힘들까요?",
+    "src": "assets/audio/voices/el-k-brief-p04.mp3"
+  },
+  {
+    "id": "k-brief-p05",
+    "text": "어떤 습관이 병균을 막아 줄까요?",
+    "src": "assets/audio/voices/el-k-brief-p05.mp3"
+  },
+  {
+    "id": "k-brief-p06",
+    "text": "처음 보는 일도 막을 수 있을까요?",
+    "src": "assets/audio/voices/el-k-brief-p06.mp3"
+  },
+  {
+    "id": "k-brief-p07",
+    "text": "습관 하나로 병균을 막을 수 있을까요?",
+    "src": "assets/audio/voices/el-k-brief-p07.mp3"
+  },
+  {
+    "id": "k-brief-p08",
+    "text": "습관을 지키면 무엇이 달라질까요?",
+    "src": "assets/audio/voices/el-k-brief-p08.mp3"
+  },
+  {
+    "id": "k-brief-p09",
+    "text": "학교와 새로운 곳을 모두 지켜 볼까요?",
+    "src": "assets/audio/voices/el-k-brief-p09.mp3"
+  },
+  {
+    "id": "k-brief-p10",
+    "text": "내가 고른 습관을 직접 해 볼까요?",
+    "src": "assets/audio/voices/el-k-brief-p10.mp3"
+  },
+  {
+    "id": "k-step-p01-1",
+    "text": "돋보기를 움직여요.",
+    "src": "assets/audio/voices/el-k-step-p01-1.mp3"
+  },
+  {
+    "id": "k-step-p01-2",
+    "text": "보라색 병균을 찾아요.",
+    "src": "assets/audio/voices/el-k-step-p01-2.mp3"
+  },
+  {
+    "id": "k-step-p01-3",
+    "text": "세 곳에서 모두 찾으면 성공!",
+    "src": "assets/audio/voices/el-k-step-p01-3.mp3"
+  },
+  {
+    "id": "k-step-p02-1",
+    "text": "점프해서 단서 방울을 모두 모아요.",
+    "src": "assets/audio/voices/el-k-step-p02-1.mp3"
+  },
+  {
+    "id": "k-step-p02-2",
+    "text": "병균과 상관있는 사진 5장을 골라요.",
+    "src": "assets/audio/voices/el-k-step-p02-2.mp3"
+  },
+  {
+    "id": "k-step-p02-3",
+    "text": "단서 상자에 모두 넣으면 성공!",
+    "src": "assets/audio/voices/el-k-step-p02-3.mp3"
+  },
+  {
+    "id": "k-step-p03-1",
+    "text": "사진 한 장을 골라요.",
+    "src": "assets/audio/voices/el-k-step-p03-1.mp3"
+  },
+  {
+    "id": "k-step-p03-2",
+    "text": "알맞은 길 그림에 놓아요.",
+    "src": "assets/audio/voices/el-k-step-p03-2.mp3"
+  },
+  {
+    "id": "k-step-p03-3",
+    "text": "사진 5장을 다 놓으면 성공!",
+    "src": "assets/audio/voices/el-k-step-p03-3.mp3"
+  },
+  {
+    "id": "k-step-p04-1",
+    "text": "카드에 적힌 일을 읽어요.",
+    "src": "assets/audio/voices/el-k-step-p04-1.mp3"
+  },
+  {
+    "id": "k-step-p04-2",
+    "text": "누구에게 생긴 일인지 그림을 눌러요.",
+    "src": "assets/audio/voices/el-k-step-p04-2.mp3"
+  },
+  {
+    "id": "k-step-p04-3",
+    "text": "카드 3장을 다 맞히면 성공!",
+    "src": "assets/audio/voices/el-k-step-p04-3.mp3"
+  },
+  {
+    "id": "k-step-p05-1",
+    "text": "초록 카드를 눌러 뒤집어요.",
+    "src": "assets/audio/voices/el-k-step-p05-1.mp3"
+  },
+  {
+    "id": "k-step-p05-2",
+    "text": "병균을 막을 수 있는 그림에 놓아요.",
+    "src": "assets/audio/voices/el-k-step-p05-2.mp3"
+  },
+  {
+    "id": "k-step-p05-3",
+    "text": "그림 5장을 다 지키면 성공!",
+    "src": "assets/audio/voices/el-k-step-p05-3.mp3"
+  },
+  {
+    "id": "k-step-p06-1",
+    "text": "주황 카드를 눌러 뒤집어요.",
+    "src": "assets/audio/voices/el-k-step-p06-1.mp3"
+  },
+  {
+    "id": "k-step-p06-2",
+    "text": "병균을 막을 습관 카드를 내요.",
+    "src": "assets/audio/voices/el-k-step-p06-2.mp3"
+  },
+  {
+    "id": "k-step-p06-3",
+    "text": "카드 4장을 다 막으면 성공!",
+    "src": "assets/audio/voices/el-k-step-p06-3.mp3"
+  },
+  {
+    "id": "k-step-p07-2",
+    "text": "깃발까지 달려가요.",
+    "src": "assets/audio/voices/el-k-step-p07-2.mp3"
+  },
+  {
+    "id": "k-step-p07-3",
+    "text": "내 예상을 고르면 성공!",
+    "src": "assets/audio/voices/el-k-step-p07-3.mp3"
+  },
+  {
+    "id": "k-step-p08-1",
+    "text": "같은 길을 두 번 달려요.",
+    "src": "assets/audio/voices/el-k-step-p08-1.mp3"
+  },
+  {
+    "id": "k-step-p08-2",
+    "text": "세면대에서 몸의 병균을 씻어요.",
+    "src": "assets/audio/voices/el-k-step-p08-2.mp3"
+  },
+  {
+    "id": "k-step-p08-3",
+    "text": "달라진 그림을 찾으면 성공!",
+    "src": "assets/audio/voices/el-k-step-p08-3.mp3"
+  },
+  {
+    "id": "k-step-p09-1",
+    "text": "알맞은 습관으로 병균 벽을 없애요.",
+    "src": "assets/audio/voices/el-k-step-p09-1.mp3"
+  },
+  {
+    "id": "k-step-p09-2",
+    "text": "새로운 곳에서 위험한 곳을 찾아요.",
+    "src": "assets/audio/voices/el-k-step-p09-2.mp3"
+  },
+  {
+    "id": "k-step-p09-3",
+    "text": "여섯 곳을 다 막으면 성공!",
+    "src": "assets/audio/voices/el-k-step-p09-3.mp3"
+  },
+  {
+    "id": "k-step-p10-1",
+    "text": "빛나는 단추까지 달려가요.",
+    "src": "assets/audio/voices/el-k-step-p10-1.mp3"
+  },
+  {
+    "id": "k-step-p10-2",
+    "text": "차례로 밟아 습관을 실천해요.",
+    "src": "assets/audio/voices/el-k-step-p10-2.mp3"
+  },
+  {
+    "id": "k-step-p10-3",
+    "text": "모두 밟으면 성공!",
+    "src": "assets/audio/voices/el-k-step-p10-3.mp3"
+  },
+  {
+    "id": "k-ask-p01",
+    "text": "병균은 어디에 많이 숨어 있을까요?",
+    "src": "assets/audio/voices/el-k-ask-p01.mp3"
+  },
+  {
+    "id": "k-ask-p09",
+    "text": "습관 하나로 어디든 지킬 수 있을까요?",
+    "src": "assets/audio/voices/el-k-ask-p09.mp3"
+  },
+  {
+    "id": "k-q-1",
+    "text": "병균은 어디에 숨었을까요?",
+    "src": "assets/audio/voices/el-k-q-1.mp3"
+  },
+  {
+    "id": "k-q-4",
+    "text": "누구에게 생긴 일일까요?",
+    "src": "assets/audio/voices/el-k-q-4.mp3"
+  },
+  {
+    "id": "k-q-5",
+    "text": "병균은 어떻게 될까요?",
+    "src": "assets/audio/voices/el-k-q-5.mp3"
+  },
+  {
+    "id": "k-q-8",
+    "text": "어느 그림에서 병균이 사라졌을까요?",
+    "src": "assets/audio/voices/el-k-q-8.mp3"
+  },
+  {
+    "id": "k-q-9",
+    "text": "내 예상과 같나요?",
+    "src": "assets/audio/voices/el-k-q-9.mp3"
+  },
+  {
+    "id": "k-q-10",
+    "text": "새로운 곳도 지킬 수 있을까요?",
+    "src": "assets/audio/voices/el-k-q-10.mp3"
+  },
+  {
+    "id": "k-q-11",
+    "text": "이곳의 병균은 무엇으로 막을까요?",
+    "src": "assets/audio/voices/el-k-q-11.mp3"
+  },
+  {
+    "id": "k-q-card-1",
+    "text": "이 습관은 어떤 병균을 막을까요?",
+    "src": "assets/audio/voices/el-k-q-card-1.mp3"
+  },
+  {
+    "id": "k-q-card-2",
+    "text": "어떤 습관이 이 병균을 막을까요?",
+    "src": "assets/audio/voices/el-k-q-card-2.mp3"
+  },
+  {
+    "id": "k-todo-1",
+    "text": "단추를 눌러 다음으로 가요.",
+    "src": "assets/audio/voices/el-k-todo-1.mp3"
+  },
+  {
+    "id": "k-todo-2",
+    "text": "병균을 막을 습관을 골라요.",
+    "src": "assets/audio/voices/el-k-todo-2.mp3"
+  },
+  {
+    "id": "k-todo-3",
+    "text": "병균이 옮을 것 같은 곳을 눌러요.",
+    "src": "assets/audio/voices/el-k-todo-3.mp3"
+  },
+  {
+    "id": "k-todo-4",
+    "text": "아래 단추를 눌러요.",
+    "src": "assets/audio/voices/el-k-todo-4.mp3"
+  },
+  {
+    "id": "k-todo-5",
+    "text": "내 생각을 골라요.",
+    "src": "assets/audio/voices/el-k-todo-5.mp3"
+  },
+  {
+    "id": "k-todo-6",
+    "text": "돋보기로 보라색 병균을 찾아봐요.",
+    "src": "assets/audio/voices/el-k-todo-6.mp3"
+  },
+  {
+    "id": "k-todo-7",
+    "text": "상자에서 바꿀 사진을 눌러요.",
+    "src": "assets/audio/voices/el-k-todo-7.mp3"
+  },
+  {
+    "id": "k-todo-8",
+    "text": "병균과 상관없는 사진을 빼고 바꿔요.",
+    "src": "assets/audio/voices/el-k-todo-8.mp3"
+  },
+  {
+    "id": "k-todo-10",
+    "text": "병균과 상관있는 사진 5장을 상자에 넣어요.",
+    "src": "assets/audio/voices/el-k-todo-10.mp3"
+  },
+  {
+    "id": "k-todo-14",
+    "text": "카드를 읽고 알맞은 그림을 눌러요.",
+    "src": "assets/audio/voices/el-k-todo-14.mp3"
+  },
+  {
+    "id": "k-todo-20",
+    "text": "이번에는 습관 카드가 두 장 필요해요.",
+    "src": "assets/audio/voices/el-k-todo-20.mp3"
+  },
+  {
+    "id": "k-todo-23",
+    "text": "앞 달리기에서 습관 방울을 먼저 잡아요.",
+    "src": "assets/audio/voices/el-k-todo-23.mp3"
+  },
+  {
+    "id": "k-todo-24",
+    "text": "세면대에서 몸의 병균을 씻고 깃발까지 가요.",
+    "src": "assets/audio/voices/el-k-todo-24.mp3"
+  },
+  {
+    "id": "k-todo-25",
+    "text": "탁자 위 습관 단추를 밟고 깃발까지 가요.",
+    "src": "assets/audio/voices/el-k-todo-25.mp3"
+  },
+  {
+    "id": "k-todo-27",
+    "text": "아래 줄에서 병균이 없는 그림을 눌러요.",
+    "src": "assets/audio/voices/el-k-todo-27.mp3"
+  },
+  {
+    "id": "k-todo-29",
+    "text": "병균 벽으로 달려가 부딪혀요.",
+    "src": "assets/audio/voices/el-k-todo-29.mp3"
+  },
+  {
+    "id": "k-todo-30",
+    "text": "그림을 보고 알맞은 습관 방울을 잡아요.",
+    "src": "assets/audio/voices/el-k-todo-30.mp3"
+  },
+  {
+    "id": "k-todo-31",
+    "text": "내가 고른 습관을 확인해요.",
+    "src": "assets/audio/voices/el-k-todo-31.mp3"
+  },
+  {
+    "id": "k-todo-32",
+    "text": "빛나는 단추를 차례로 밟아요.",
+    "src": "assets/audio/voices/el-k-todo-32.mp3"
+  },
+  {
+    "id": "k-report-q",
+    "text": "내가 고른 습관을 실천해요",
+    "src": "assets/audio/voices/el-k-report-q.mp3"
+  },
+  {
+    "id": "k-seen-p01",
+    "text": "세 곳 모두 친구들이 모이고 물건을 같이 쓰는 곳이었어요.",
+    "src": "assets/audio/voices/el-k-seen-p01.mp3"
+  },
+  {
+    "id": "k-seen-p04",
+    "text": "아픈 나도, 친구도, 학교도 모두 힘들었어요.",
+    "src": "assets/audio/voices/el-k-seen-p04.mp3"
+  },
+  {
+    "id": "k-seen-p09",
+    "text": "곳마다 병균이 다른 길로 옮아서 막는 습관도 달랐어요.",
+    "src": "assets/audio/voices/el-k-seen-p09.mp3"
+  },
+  {
+    "id": "k-recheck-1",
+    "text": "손, 입, 공기, 같이 쓰는 물건이 나오는 사진을 찾아요.",
+    "src": "assets/audio/voices/el-k-recheck-1.mp3"
+  },
+  {
+    "id": "k-recheck-2",
+    "text": "사진 속 병균이 손, 공기, 기침, 음식 가운데 무엇으로 옮을지 생각해요.",
+    "src": "assets/audio/voices/el-k-recheck-2.mp3"
+  },
+  {
+    "id": "k-recheck-3",
+    "text": "카드에 누가 나오는지 다시 읽어요.",
+    "src": "assets/audio/voices/el-k-recheck-3.mp3"
+  },
+  {
+    "id": "k-recheck-4",
+    "text": "보라색 병균이 어디에 있는지 봐요. 손, 입, 공기, 컵, 숟가락!",
+    "src": "assets/audio/voices/el-k-recheck-4.mp3"
+  },
+  {
+    "id": "k-recheck-5",
+    "text": "손, 입, 공기 가운데 무엇으로 병균이 옮을지 생각해요.",
+    "src": "assets/audio/voices/el-k-recheck-5.mp3"
+  },
+  {
+    "id": "k-recheck-6",
+    "text": "몸에 병균이 붙으면 세면대 앞에 서거나 손소독제를 잡아요.",
+    "src": "assets/audio/voices/el-k-recheck-6.mp3"
+  },
+  {
+    "id": "k-recheck-7",
+    "text": "위 그림과 아래 그림을 하나씩 비교해 봐요.",
+    "src": "assets/audio/voices/el-k-recheck-7.mp3"
+  },
+  {
+    "id": "k-recheck-8",
+    "text": "방울 아래에서 점프하면 잡혀요. 악당은 손소독제로 없애요.",
+    "src": "assets/audio/voices/el-k-recheck-8.mp3"
+  },
+  {
+    "id": "k-recheck-9",
+    "text": "손, 입, 창문, 음식을 잘 살펴봐요.",
+    "src": "assets/audio/voices/el-k-recheck-9.mp3"
+  },
+  {
+    "id": "k-recheck-10",
+    "text": "벽 앞 그림에서 보라색 병균이 어디 있는지 봐요.",
+    "src": "assets/audio/voices/el-k-recheck-10.mp3"
+  },
+  {
+    "id": "k-p01-seen-1",
+    "text": "안 가리고 기침해서 책상에 병균이 묻었어요.",
+    "src": "assets/audio/voices/el-k-p01-seen-1.mp3"
+  },
+  {
+    "id": "k-p01-seen-2",
+    "text": "같이 떠먹는 그릇에 병균이 묻었어요.",
+    "src": "assets/audio/voices/el-k-p01-seen-2.mp3"
+  },
+  {
+    "id": "k-p01-seen-3",
+    "text": "같이 잡은 공에 병균이 묻었어요.",
+    "src": "assets/audio/voices/el-k-p01-seen-3.mp3"
+  },
+  {
+    "id": "k-p01-hint-1",
+    "text": "여기에는 병균이 없어요.",
+    "src": "assets/audio/voices/el-k-p01-hint-1.mp3"
+  },
+  {
+    "id": "k-p01-hint-2",
+    "text": "친구들이 모인 곳이나 같이 쓰는 물건을 살펴봐요.",
+    "src": "assets/audio/voices/el-k-p01-hint-2.mp3"
+  },
+  {
+    "id": "k-p01-hint-3",
+    "text": "어두운 쪽에는 없어요. 밝은 쪽을 살펴봐요.",
+    "src": "assets/audio/voices/el-k-p01-hint-3.mp3"
+  },
+  {
+    "id": "k-p02-gathered",
+    "text": "단서를 다 모았어요!",
+    "src": "assets/audio/voices/el-k-p02-gathered.mp3"
+  },
+  {
+    "id": "k-p02-done",
+    "text": "맞아요! 다섯 장 모두 병균이 옮아가는 순간이에요.",
+    "src": "assets/audio/voices/el-k-p02-done.mp3"
+  },
+  {
+    "id": "k-p02-far-1",
+    "text": "병균과 상관없는 사진이 1장 있어요. 다시 골라 봐요.",
+    "src": "assets/audio/voices/el-k-p02-far-1.mp3"
+  },
+  {
+    "id": "k-p02-far-2",
+    "text": "병균과 상관없는 사진이 2장 있어요. 다시 골라 봐요.",
+    "src": "assets/audio/voices/el-k-p02-far-2.mp3"
+  },
+  {
+    "id": "k-p02-far-3",
+    "text": "병균과 상관없는 사진이 3장 있어요. 다시 골라 봐요.",
+    "src": "assets/audio/voices/el-k-p02-far-3.mp3"
+  },
+  {
+    "id": "k-p02-hint-2",
+    "text": "손, 입, 공기, 같이 쓰는 물건이 나오는 사진인지 봐요.",
+    "src": "assets/audio/voices/el-k-p02-hint-2.mp3"
+  },
+  {
+    "id": "k-p02-hint-3",
+    "text": "흔들리는 사진을 빼고 다른 사진을 골라요.",
+    "src": "assets/audio/voices/el-k-p02-hint-3.mp3"
+  },
+  {
+    "id": "k-hint-path",
+    "text": "다른 길이에요.",
+    "src": "assets/audio/voices/el-k-hint-path.mp3"
+  },
+  {
+    "id": "k-hint-who",
+    "text": "다른 그림이에요.",
+    "src": "assets/audio/voices/el-k-hint-who.mp3"
+  },
+  {
+    "id": "k-hint-pair",
+    "text": "이 습관으로는 못 막아요.",
+    "src": "assets/audio/voices/el-k-hint-pair.mp3"
+  },
+  {
+    "id": "k-hint-play",
+    "text": "여기에는 다른 습관이 필요해요.",
+    "src": "assets/audio/voices/el-k-hint-play.mp3"
+  },
+  {
+    "id": "k-hint-fade-scene",
+    "text": "흐려진 그림은 아니에요. 다른 그림을 골라요.",
+    "src": "assets/audio/voices/el-k-hint-fade-scene.mp3"
+  },
+  {
+    "id": "k-hint-fade-card",
+    "text": "흐려진 카드는 아니에요. 다른 카드를 골라요.",
+    "src": "assets/audio/voices/el-k-hint-fade-card.mp3"
+  },
+  {
+    "id": "k-p03-picked-contact",
+    "text": "「손으로 옮아요」는 손으로 만질 때예요.",
+    "src": "assets/audio/voices/el-k-p03-picked-contact.mp3"
+  },
+  {
+    "id": "k-p03-picked-shared-environment",
+    "text": "「공기로 옮아요」는 같은 방 공기를 마실 때예요.",
+    "src": "assets/audio/voices/el-k-p03-picked-shared-environment.mp3"
+  },
+  {
+    "id": "k-p03-picked-respiratory",
+    "text": "「기침으로 옮아요」는 침방울이 튈 때예요.",
+    "src": "assets/audio/voices/el-k-p03-picked-respiratory.mp3"
+  },
+  {
+    "id": "k-p03-picked-meal",
+    "text": "「음식으로 옮아요」는 음식을 먹을 때예요.",
+    "src": "assets/audio/voices/el-k-p03-picked-meal.mp3"
+  },
+  {
+    "id": "k-p04-picked-self",
+    "text": "「나」 그림은 아파서 집에서 쉬는 모습이에요.",
+    "src": "assets/audio/voices/el-k-p04-picked-self.mp3"
+  },
+  {
+    "id": "k-p04-picked-others",
+    "text": "「친구」 그림은 모둠에 빈자리가 생긴 모습이에요.",
+    "src": "assets/audio/voices/el-k-p04-picked-others.mp3"
+  },
+  {
+    "id": "k-p04-picked-school",
+    "text": "「학교」 그림은 반 전체의 일정이 바뀐 모습이에요.",
+    "src": "assets/audio/voices/el-k-p04-picked-school.mp3"
+  },
+  {
+    "id": "k-p03-ask-cl01",
+    "text": "창문을 닫으면 방 안에 무엇이 갇힐까요?",
+    "src": "assets/audio/voices/el-k-p03-ask-cl01.mp3"
+  },
+  {
+    "id": "k-p03-seen-cl01",
+    "text": "창문을 닫으면 병균이 섞인 공기가 방 안에 머물러요.",
+    "src": "assets/audio/voices/el-k-p03-seen-cl01.mp3"
+  },
+  {
+    "id": "k-p03-ask-cl02",
+    "text": "공은 몸의 어디로 만졌을까요?",
+    "src": "assets/audio/voices/el-k-p03-ask-cl02.mp3"
+  },
+  {
+    "id": "k-p03-seen-cl02",
+    "text": "공을 같이 만지면 병균이 손에서 공으로, 공에서 다른 손으로 옮아요.",
+    "src": "assets/audio/voices/el-k-p03-seen-cl02.mp3"
+  },
+  {
+    "id": "k-p03-ask-cl03",
+    "text": "간식은 몸의 어디로 집었을까요?",
+    "src": "assets/audio/voices/el-k-p03-ask-cl03.mp3"
+  },
+  {
+    "id": "k-p03-seen-cl03",
+    "text": "씻지 않은 손으로 먹으면 손에 묻은 병균이 입으로 들어가요.",
+    "src": "assets/audio/voices/el-k-p03-seen-cl03.mp3"
+  },
+  {
+    "id": "k-p03-ask-cl04",
+    "text": "입에 넣은 숟가락이 어디로 들어갔을까요?",
+    "src": "assets/audio/voices/el-k-p03-ask-cl04.mp3"
+  },
+  {
+    "id": "k-p03-seen-cl04",
+    "text": "입에 넣은 숟가락을 다시 넣으면 병균이 음식으로 옮아요.",
+    "src": "assets/audio/voices/el-k-p03-seen-cl04.mp3"
+  },
+  {
+    "id": "k-p03-ask-cl05",
+    "text": "안 가리고 기침하면 무엇이 튀어나올까요?",
+    "src": "assets/audio/voices/el-k-p03-ask-cl05.mp3"
+  },
+  {
+    "id": "k-p03-seen-cl05",
+    "text": "입을 안 가리고 기침하면 침방울이 멀리 튀어요.",
+    "src": "assets/audio/voices/el-k-p03-seen-cl05.mp3"
+  },
+  {
+    "id": "k-p04-card-self",
+    "text": "나는 독감에 걸려 열이 나요. 집에서 쉬어야 해요.",
+    "src": "assets/audio/voices/el-k-p04-card-self.mp3"
+  },
+  {
+    "id": "k-p04-ask-self",
+    "text": "누가 열이 난다고 했나요?",
+    "src": "assets/audio/voices/el-k-p04-ask-self.mp3"
+  },
+  {
+    "id": "k-p04-why-self",
+    "text": "아프면 놀지도 못하고 학교도 못 가요.",
+    "src": "assets/audio/voices/el-k-p04-why-self.mp3"
+  },
+  {
+    "id": "k-p04-card-others",
+    "text": "수두에 걸린 친구가 못 와서 모둠 놀이를 못 했어요.",
+    "src": "assets/audio/voices/el-k-p04-card-others.mp3"
+  },
+  {
+    "id": "k-p04-ask-others",
+    "text": "누가 못 와서 모둠 놀이를 못 했나요?",
+    "src": "assets/audio/voices/el-k-p04-ask-others.mp3"
+  },
+  {
+    "id": "k-p04-why-others",
+    "text": "친구가 빠지면 같이 하던 일을 못 해요.",
+    "src": "assets/audio/voices/el-k-p04-why-others.mp3"
+  },
+  {
+    "id": "k-p04-card-school",
+    "text": "장염에 걸린 친구가 많아서 체험 학습을 미뤘어요.",
+    "src": "assets/audio/voices/el-k-p04-card-school.mp3"
+  },
+  {
+    "id": "k-p04-ask-school",
+    "text": "체험 학습은 누구와 함께 가나요?",
+    "src": "assets/audio/voices/el-k-p04-ask-school.mp3"
+  },
+  {
+    "id": "k-p04-why-school",
+    "text": "아픈 사람이 많으면 학교 일정이 바뀌어요.",
+    "src": "assets/audio/voices/el-k-p04-why-school.mp3"
+  },
+  {
+    "id": "k-p03-disease-contact",
+    "text": "눈병, 수족구병이 이렇게 옮아요.",
+    "src": "assets/audio/voices/el-k-p03-disease-contact.mp3"
+  },
+  {
+    "id": "k-p03-disease-shared-environment",
+    "text": "수두, 홍역이 이렇게 옮아요.",
+    "src": "assets/audio/voices/el-k-p03-disease-shared-environment.mp3"
+  },
+  {
+    "id": "k-p03-disease-respiratory",
+    "text": "감기, 독감이 이렇게 옮아요.",
+    "src": "assets/audio/voices/el-k-p03-disease-respiratory.mp3"
+  },
+  {
+    "id": "k-p03-disease-meal",
+    "text": "장염, A형 간염이 이렇게 옮아요.",
+    "src": "assets/audio/voices/el-k-p03-disease-meal.mp3"
+  },
+  {
+    "id": "k-p05-path-cough",
+    "text": "「안 가린 기침」 그림에서는 입에서 침방울이 튀어요.",
+    "src": "assets/audio/voices/el-k-p05-path-cough.mp3"
+  },
+  {
+    "id": "k-p05-ask-cough",
+    "text": "소매로 입을 가리면 무엇이 안 튈까요?",
+    "src": "assets/audio/voices/el-k-p05-ask-cough.mp3"
+  },
+  {
+    "id": "k-why-coughEtiquette",
+    "text": "소매로 가리면 침방울이 멀리 튀지 않아요.",
+    "src": "assets/audio/voices/el-k-why-coughEtiquette.mp3"
+  },
+  {
+    "id": "k-p05-path-closed",
+    "text": "「닫힌 창문」 그림에서는 병균이 방 안 공기에 떠 있어요.",
+    "src": "assets/audio/voices/el-k-p05-path-closed.mp3"
+  },
+  {
+    "id": "k-p05-ask-closed",
+    "text": "창문을 열면 방 안의 무엇이 바뀔까요?",
+    "src": "assets/audio/voices/el-k-p05-ask-closed.mp3"
+  },
+  {
+    "id": "k-why-ventilation",
+    "text": "창문을 열면 새 공기가 들어와 병균이 줄어요.",
+    "src": "assets/audio/voices/el-k-why-ventilation.mp3"
+  },
+  {
+    "id": "k-p05-path-ball",
+    "text": "「안 씻은 손」 그림에서는 손에 병균이 묻어 있어요.",
+    "src": "assets/audio/voices/el-k-p05-path-ball.mp3"
+  },
+  {
+    "id": "k-p05-ask-ball",
+    "text": "손을 씻으면 어디에 묻은 병균이 없어질까요?",
+    "src": "assets/audio/voices/el-k-p05-ask-ball.mp3"
+  },
+  {
+    "id": "k-why-washHands",
+    "text": "손을 씻으면 손에 묻은 병균이 씻겨 나가요.",
+    "src": "assets/audio/voices/el-k-why-washHands.mp3"
+  },
+  {
+    "id": "k-p05-path-cup",
+    "text": "「같이 쓰는 컵」 그림에서는 컵 하나에 여러 입이 닿아요.",
+    "src": "assets/audio/voices/el-k-p05-path-cup.mp3"
+  },
+  {
+    "id": "k-p05-ask-cup",
+    "text": "내 물건만 쓰면 다른 친구의 무엇이 안 닿을까요?",
+    "src": "assets/audio/voices/el-k-p05-ask-cup.mp3"
+  },
+  {
+    "id": "k-why-personalItems",
+    "text": "내 물병만 쓰면 병균이 입에서 입으로 덜 옮아요.",
+    "src": "assets/audio/voices/el-k-why-personalItems.mp3"
+  },
+  {
+    "id": "k-p05-path-food",
+    "text": "「함께 떠먹기」 그림에서는 입에 넣은 숟가락이 음식에 들어가요.",
+    "src": "assets/audio/voices/el-k-p05-path-food.mp3"
+  },
+  {
+    "id": "k-p05-ask-food",
+    "text": "덜어 먹으면 내 숟가락이 어디에 안 닿을까요?",
+    "src": "assets/audio/voices/el-k-p05-ask-food.mp3"
+  },
+  {
+    "id": "k-why-portionFood",
+    "text": "덜어 먹으면 내 숟가락이 같이 먹는 음식에 닿지 않아요.",
+    "src": "assets/audio/voices/el-k-why-portionFood.mp3"
+  },
+  {
+    "id": "k-p06-does-washHands",
+    "text": "「손 씻기」는 손에 묻은 병균을 씻어 내요.",
+    "src": "assets/audio/voices/el-k-p06-does-washHands.mp3"
+  },
+  {
+    "id": "k-p06-does-coughEtiquette",
+    "text": "「기침 예절」은 튀는 침방울을 막아요.",
+    "src": "assets/audio/voices/el-k-p06-does-coughEtiquette.mp3"
+  },
+  {
+    "id": "k-p06-does-ventilation",
+    "text": "「창문 열기」는 방 안 공기를 바꿔요.",
+    "src": "assets/audio/voices/el-k-p06-does-ventilation.mp3"
+  },
+  {
+    "id": "k-p06-does-personalItems",
+    "text": "「내 물건 쓰기」는 입에 닿는 물건을 따로 써요.",
+    "src": "assets/audio/voices/el-k-p06-does-personalItems.mp3"
+  },
+  {
+    "id": "k-p06-does-portionFood",
+    "text": "「덜어 먹기」는 같이 먹는 음식을 내 접시에 덜어요.",
+    "src": "assets/audio/voices/el-k-p06-does-portionFood.mp3"
+  },
+  {
+    "id": "k-p06-seen-recorder",
+    "text": "리코더는 입에 닿으니까 내 것만 써요.",
+    "src": "assets/audio/voices/el-k-p06-seen-recorder.mp3"
+  },
+  {
+    "id": "k-p06-seen-party",
+    "text": "덜어 먹으면 내 포크가 같이 먹는 떡볶이에 닿지 않아요.",
+    "src": "assets/audio/voices/el-k-p06-seen-party.mp3"
+  },
+  {
+    "id": "k-p06-seen-tablet",
+    "text": "손을 씻으면 손에 묻은 병균이 간식으로 덜 옮아요.",
+    "src": "assets/audio/voices/el-k-p06-seen-tablet.mp3"
+  },
+  {
+    "id": "k-p06-ask-closed-cough",
+    "text": "막을 것이 두 가지예요. 침방울과 또 무엇일까요?",
+    "src": "assets/audio/voices/el-k-p06-ask-closed-cough.mp3"
+  },
+  {
+    "id": "k-p06-seen-closed-cough",
+    "text": "소매로 침방울을 막고, 창문을 열어 공기를 바꿔요.",
+    "src": "assets/audio/voices/el-k-p06-seen-closed-cough.mp3"
+  },
+  {
+    "id": "k-p07-got-washHands",
+    "text": "「손 씻기」 습관을 골랐어요!",
+    "src": "assets/audio/voices/el-k-p07-got-washHands.mp3"
+  },
+  {
+    "id": "k-p07-got-coughEtiquette",
+    "text": "「기침 예절」 습관을 골랐어요!",
+    "src": "assets/audio/voices/el-k-p07-got-coughEtiquette.mp3"
+  },
+  {
+    "id": "k-p07-got-ventilation",
+    "text": "「창문 열기」 습관을 골랐어요!",
+    "src": "assets/audio/voices/el-k-p07-got-ventilation.mp3"
+  },
+  {
+    "id": "k-p07-got-personalItems",
+    "text": "「내 물건 쓰기」 습관을 골랐어요!",
+    "src": "assets/audio/voices/el-k-p07-got-personalItems.mp3"
+  },
+  {
+    "id": "k-p07-got-portionFood",
+    "text": "「덜어 먹기」 습관을 골랐어요!",
+    "src": "assets/audio/voices/el-k-p07-got-portionFood.mp3"
+  },
+  {
+    "id": "k-p07-ask",
+    "text": "이 습관을 지키면 병균은 어떻게 될까요?",
+    "src": "assets/audio/voices/el-k-p07-ask.mp3"
+  },
+  {
+    "id": "k-p08-stuck",
+    "text": "병균이 몸에 붙었어요! 세면대 앞에 서서 씻어요.",
+    "src": "assets/audio/voices/el-k-p08-stuck.mp3"
+  },
+  {
+    "id": "k-p08-dirty",
+    "text": "몸에 병균이 남았어요. 세면대 앞에 서서 씻어요.",
+    "src": "assets/audio/voices/el-k-p08-dirty.mp3"
+  },
+  {
+    "id": "k-p08-clean",
+    "text": "몸이 깨끗해졌어요! 이제 깃발까지 가요.",
+    "src": "assets/audio/voices/el-k-p08-clean.mp3"
+  },
+  {
+    "id": "k-p08-again",
+    "text": "이번에는 습관을 지키면서 달려요!",
+    "src": "assets/audio/voices/el-k-p08-again.mp3"
+  },
+  {
+    "id": "k-p08-station",
+    "text": "습관을 지켰어요! 무엇이 달라지는지 잘 봐요.",
+    "src": "assets/audio/voices/el-k-p08-station.mp3"
+  },
+  {
+    "id": "k-p08-nopad",
+    "text": "습관 단추를 안 밟았어요. 탁자 위 단추를 밟고 다시 달려요.",
+    "src": "assets/audio/voices/el-k-p08-nopad.mp3"
+  },
+  {
+    "id": "k-p08-safe-washHands",
+    "text": "「손 씻기」 덕분에 병균이 안 붙었어요!",
+    "src": "assets/audio/voices/el-k-p08-safe-washHands.mp3"
+  },
+  {
+    "id": "k-p08-safe-coughEtiquette",
+    "text": "「기침 예절」 덕분에 병균이 안 붙었어요!",
+    "src": "assets/audio/voices/el-k-p08-safe-coughEtiquette.mp3"
+  },
+  {
+    "id": "k-p08-safe-ventilation",
+    "text": "「창문 열기」 덕분에 병균이 안 붙었어요!",
+    "src": "assets/audio/voices/el-k-p08-safe-ventilation.mp3"
+  },
+  {
+    "id": "k-p08-safe-personalItems",
+    "text": "「내 물건 쓰기」 덕분에 병균이 안 붙었어요!",
+    "src": "assets/audio/voices/el-k-p08-safe-personalItems.mp3"
+  },
+  {
+    "id": "k-p08-safe-portionFood",
+    "text": "「덜어 먹기」 덕분에 병균이 안 붙었어요!",
+    "src": "assets/audio/voices/el-k-p08-safe-portionFood.mp3"
+  },
+  {
+    "id": "k-p08-slot-1",
+    "text": "이 그림에는 병균이 아직 있어요. 병균이 없는 그림을 찾아요.",
+    "src": "assets/audio/voices/el-k-p08-slot-1.mp3"
+  },
+  {
+    "id": "k-p08-slot-washHands",
+    "text": "두 번째 달리기에서 「손 씻기」 습관을 지켰어요. 그 모습이 그려진 그림은 어디 있을까요?",
+    "src": "assets/audio/voices/el-k-p08-slot-washHands.mp3"
+  },
+  {
+    "id": "k-p08-slot-coughEtiquette",
+    "text": "두 번째 달리기에서 「기침 예절」 습관을 지켰어요. 그 모습이 그려진 그림은 어디 있을까요?",
+    "src": "assets/audio/voices/el-k-p08-slot-coughEtiquette.mp3"
+  },
+  {
+    "id": "k-p08-slot-ventilation",
+    "text": "두 번째 달리기에서 「창문 열기」 습관을 지켰어요. 그 모습이 그려진 그림은 어디 있을까요?",
+    "src": "assets/audio/voices/el-k-p08-slot-ventilation.mp3"
+  },
+  {
+    "id": "k-p08-slot-personalItems",
+    "text": "두 번째 달리기에서 「내 물건 쓰기」 습관을 지켰어요. 그 모습이 그려진 그림은 어디 있을까요?",
+    "src": "assets/audio/voices/el-k-p08-slot-personalItems.mp3"
+  },
+  {
+    "id": "k-p08-slot-portionFood",
+    "text": "두 번째 달리기에서 「덜어 먹기」 습관을 지켰어요. 그 모습이 그려진 그림은 어디 있을까요?",
+    "src": "assets/audio/voices/el-k-p08-slot-portionFood.mp3"
+  },
+  {
+    "id": "k-p08-reflect-fewer",
+    "text": "처음에 「줄어들어요」를 골랐어요. 병균 그림은 5장에서 4장으로 줄었어요. 다시 골라 봐요.",
+    "src": "assets/audio/voices/el-k-p08-reflect-fewer.mp3"
+  },
+  {
+    "id": "k-p08-reflect-same",
+    "text": "처음에 「똑같아요」를 골랐어요. 병균 그림은 5장에서 4장으로 줄었어요. 다시 골라 봐요.",
+    "src": "assets/audio/voices/el-k-p08-reflect-same.mp3"
+  },
+  {
+    "id": "k-p08-more",
+    "text": "습관을 더 지키면 병균이 더 줄어요!",
+    "src": "assets/audio/voices/el-k-p08-more.mp3"
+  },
+  {
+    "id": "k-p09-open-classroom",
+    "text": "교실의 병균 벽이 사라졌어요!",
+    "src": "assets/audio/voices/el-k-p09-open-classroom.mp3"
+  },
+  {
+    "id": "k-p09-open-cafeteria",
+    "text": "급식실의 병균 벽이 사라졌어요!",
+    "src": "assets/audio/voices/el-k-p09-open-cafeteria.mp3"
+  },
+  {
+    "id": "k-p09-open-gym",
+    "text": "체육관의 병균 벽이 사라졌어요!",
+    "src": "assets/audio/voices/el-k-p09-open-gym.mp3"
+  },
+  {
+    "id": "k-p09-walls",
+    "text": "우리 학교를 지켰어요! 이제 새로운 곳을 점검해요.",
+    "src": "assets/audio/voices/el-k-p09-walls.mp3"
+  },
+  {
+    "id": "k-p09-wall-1",
+    "text": "이 벽에는 다른 습관이 필요해요. 벽 앞 그림을 봐요.",
+    "src": "assets/audio/voices/el-k-p09-wall-1.mp3"
+  },
+  {
+    "id": "k-p09-wall-classroom",
+    "text": "창문이 닫힌 교실이에요. 무엇을 바꿔야 할까요?",
+    "src": "assets/audio/voices/el-k-p09-wall-classroom.mp3"
+  },
+  {
+    "id": "k-p09-wall-cafeteria",
+    "text": "숟가락이 같이 먹는 음식에 들어가요. 어떻게 먹어야 할까요?",
+    "src": "assets/audio/voices/el-k-p09-wall-cafeteria.mp3"
+  },
+  {
+    "id": "k-p09-wall-gym",
+    "text": "손이 더러운데 간식을 먹으려고 해요. 먼저 무엇을 할까요?",
+    "src": "assets/audio/voices/el-k-p09-wall-gym.mp3"
+  },
+  {
+    "id": "k-p09-spot-1",
+    "text": "여기는 괜찮아요. 손, 입, 창문, 음식을 살펴봐요.",
+    "src": "assets/audio/voices/el-k-p09-spot-1.mp3"
+  },
+  {
+    "id": "k-p09-spot-2",
+    "text": "반짝이는 곳을 눌러 봐요.",
+    "src": "assets/audio/voices/el-k-p09-spot-2.mp3"
+  },
+  {
+    "id": "k-p09-name-book",
+    "text": "책 한 권을 여러 손이 만져요.",
+    "src": "assets/audio/voices/el-k-p09-name-book.mp3"
+  },
+  {
+    "id": "k-p09-ask-book",
+    "text": "책을 만진 곳은 몸의 어디일까요?",
+    "src": "assets/audio/voices/el-k-p09-ask-book.mp3"
+  },
+  {
+    "id": "k-p09-seen-book",
+    "text": "책을 본 뒤 손을 씻으면 손에 묻은 병균이 줄어요.",
+    "src": "assets/audio/voices/el-k-p09-seen-book.mp3"
+  },
+  {
+    "id": "k-p09-name-air",
+    "text": "창문이 꼭 닫혀 있어요.",
+    "src": "assets/audio/voices/el-k-p09-name-air.mp3"
+  },
+  {
+    "id": "k-p09-ask-air",
+    "text": "방 안에 계속 머무는 것은 무엇일까요?",
+    "src": "assets/audio/voices/el-k-p09-ask-air.mp3"
+  },
+  {
+    "id": "k-p09-seen-air",
+    "text": "창문을 열면 방 안 공기가 새 공기로 바뀌어요.",
+    "src": "assets/audio/voices/el-k-p09-seen-air.mp3"
+  },
+  {
+    "id": "k-p09-name-cough",
+    "text": "입을 가리지 않고 기침해요.",
+    "src": "assets/audio/voices/el-k-p09-name-cough.mp3"
+  },
+  {
+    "id": "k-p09-ask-cough",
+    "text": "병균이 몸의 어디에서 튀어나올까요?",
+    "src": "assets/audio/voices/el-k-p09-ask-cough.mp3"
+  },
+  {
+    "id": "k-p09-name-bottle",
+    "text": "물병 하나를 같이 마셔요.",
+    "src": "assets/audio/voices/el-k-p09-name-bottle.mp3"
+  },
+  {
+    "id": "k-p09-ask-bottle",
+    "text": "물병은 몸의 어디에 닿을까요?",
+    "src": "assets/audio/voices/el-k-p09-ask-bottle.mp3"
+  },
+  {
+    "id": "k-p09-name-berry",
+    "text": "흙 묻은 손으로 딸기를 집어요.",
+    "src": "assets/audio/voices/el-k-p09-name-berry.mp3"
+  },
+  {
+    "id": "k-p09-ask-berry",
+    "text": "딸기를 집는 손은 지금 깨끗할까요?",
+    "src": "assets/audio/voices/el-k-p09-ask-berry.mp3"
+  },
+  {
+    "id": "k-p09-seen-berry",
+    "text": "먹기 전에 손을 씻으면 병균이 입으로 덜 들어가요.",
+    "src": "assets/audio/voices/el-k-p09-seen-berry.mp3"
+  },
+  {
+    "id": "k-p09-name-stew",
+    "text": "찌개 하나를 같이 떠먹어요.",
+    "src": "assets/audio/voices/el-k-p09-name-stew.mp3"
+  },
+  {
+    "id": "k-p09-ask-stew",
+    "text": "입에 넣은 숟가락이 다시 어디로 들어갈까요?",
+    "src": "assets/audio/voices/el-k-p09-ask-stew.mp3"
+  },
+  {
+    "id": "k-p09-safe-library",
+    "text": "도서관도 더 안전해졌어요!",
+    "src": "assets/audio/voices/el-k-p09-safe-library.mp3"
+  },
+  {
+    "id": "k-p09-safe-bus",
+    "text": "체험 학습 버스도 더 안전해졌어요!",
+    "src": "assets/audio/voices/el-k-p09-safe-bus.mp3"
+  },
+  {
+    "id": "k-p09-safe-camp",
+    "text": "캠핑장도 더 안전해졌어요!",
+    "src": "assets/audio/voices/el-k-p09-safe-camp.mp3"
+  },
+  {
+    "id": "k-p09-all",
+    "text": "우리 학교도 새로운 곳도 지켰어요!",
+    "src": "assets/audio/voices/el-k-p09-all.mp3"
+  },
+  {
+    "id": "k-p09-answer-1",
+    "text": "친구들이 모여 있는데 꼭 닫혀 있었어요.",
+    "src": "assets/audio/voices/el-k-p09-answer-1.mp3"
+  },
+  {
+    "id": "k-p09-answer-2",
+    "text": "같이 먹는 음식을 자기 숟가락으로 떠먹었어요.",
+    "src": "assets/audio/voices/el-k-p09-answer-2.mp3"
+  },
+  {
+    "id": "k-p09-answer-3",
+    "text": "손을 안 씻고 간식을 먹으려고 했어요.",
+    "src": "assets/audio/voices/el-k-p09-answer-3.mp3"
+  },
+  {
+    "id": "k-p09-answer-4",
+    "text": "아니요, 안 가리고 기침했어요.",
+    "src": "assets/audio/voices/el-k-p09-answer-4.mp3"
+  },
+  {
+    "id": "k-p09-answer-5",
+    "text": "여러 친구가 돌아가며 만졌어요.",
+    "src": "assets/audio/voices/el-k-p09-answer-5.mp3"
+  },
+  {
+    "id": "k-p09-answer-6",
+    "text": "종이 끝이 접혀 있었어요.",
+    "src": "assets/audio/voices/el-k-p09-answer-6.mp3"
+  },
+  {
+    "id": "k-promise-1",
+    "text": "나는 간식 먹기 전에 비누로 손을 씻을 거야.",
+    "src": "assets/audio/voices/el-k-promise-1.mp3"
+  },
+  {
+    "id": "k-promise-2",
+    "text": "나는 기침이 나오면 옷소매로 입과 코를 가릴 거야.",
+    "src": "assets/audio/voices/el-k-promise-2.mp3"
+  },
+  {
+    "id": "k-promise-3",
+    "text": "나는 친구들이 모인 교실에서는 창문을 열 거야.",
+    "src": "assets/audio/voices/el-k-promise-3.mp3"
+  },
+  {
+    "id": "k-promise-4",
+    "text": "나는 컵과 리코더는 내 것만 쓸 거야.",
+    "src": "assets/audio/voices/el-k-promise-4.mp3"
+  },
+  {
+    "id": "k-promise-5",
+    "text": "나는 함께 먹는 음식은 내 접시에 덜어 먹을 거야.",
+    "src": "assets/audio/voices/el-k-promise-5.mp3"
+  },
+  {
+    "id": "k-promise-share",
+    "text": "집에 가서 가족에게도 이 약속을 알려 줘요.",
+    "src": "assets/audio/voices/el-k-promise-share.mp3"
+  },
+  {
+    "id": "k-concept-p02",
+    "text": "병을 일으키는 세균과 바이러스예요. 쉽게 병균이라고 불러요.",
+    "src": "assets/audio/voices/el-k-concept-p02.mp3"
+  },
+  {
+    "id": "k-concept-p03",
+    "text": "병균은 손, 공기, 기침, 음식으로 옮아요.",
+    "src": "assets/audio/voices/el-k-concept-p03.mp3"
+  },
+  {
+    "id": "k-concept-p05",
+    "text": "병균은 여러 길로 옮아요. 길마다 막는 습관이 달라요.",
+    "src": "assets/audio/voices/el-k-concept-p05.mp3"
+  },
+  {
+    "id": "k-concept-p06",
+    "text": "손 씻기, 기침 예절, 창문 열기, 내 물건 쓰기, 덜어 먹기로 병균을 막아요.",
+    "src": "assets/audio/voices/el-k-concept-p06.mp3"
+  },
+  {
+    "id": "k-model",
+    "text": "보라색 흔적은 병균이 옮아가는 길을 보여 주는 모형이에요. 병에 걸렸다는 뜻이 아니에요.",
+    "src": "assets/audio/voices/el-k-model.mp3"
+  },
+  {
+    "id": "k-blame",
+    "text": "누구 탓인지 찾는 것이 아니라, 어떤 습관이 필요한지 알아봐요.",
+    "src": "assets/audio/voices/el-k-blame.mp3"
+  },
+  {
+    "id": "k-gel",
+    "text": "진짜 손소독제는 손에만 발라요. 사람에게 뿌리지 않아요.",
+    "src": "assets/audio/voices/el-k-gel.mp3"
+  },
+  {
+    "id": "k-map-light-1",
+    "text": "신호 광장은 여러 친구가 지나는 길이라, 손이 닿은 자리를 비춰 봐요.",
+    "src": "assets/audio/voices/el-k-map-light-1.mp3"
+  },
+  {
+    "id": "k-map-lens-1",
+    "text": "신호 광장에서 다음 장소로 병균이 옮아가는 길을 따라가 봐요.",
+    "src": "assets/audio/voices/el-k-map-lens-1.mp3"
+  },
+  {
+    "id": "k-map-light-2",
+    "text": "체육관에서는 공을 함께 쓴 손이 어디에 닿았는지 비춰 봐요.",
+    "src": "assets/audio/voices/el-k-map-light-2.mp3"
+  },
+  {
+    "id": "k-map-lens-2",
+    "text": "체육관에서 다음 장소로 병균이 옮아가는 길을 따라가 봐요.",
+    "src": "assets/audio/voices/el-k-map-lens-2.mp3"
+  },
+  {
+    "id": "k-map-light-3",
+    "text": "본관 교실에서는 책과 문손잡이처럼 자주 만지는 곳을 비춰 봐요.",
+    "src": "assets/audio/voices/el-k-map-light-3.mp3"
+  },
+  {
+    "id": "k-map-lens-3",
+    "text": "본관 교실에서 다음 장소로 병균이 옮아가는 길을 따라가 봐요.",
+    "src": "assets/audio/voices/el-k-map-lens-3.mp3"
+  },
+  {
+    "id": "k-map-light-4",
+    "text": "급식실에서는 먹기 전의 손이 식판과 수저에 닿는 자리를 비춰 봐요.",
+    "src": "assets/audio/voices/el-k-map-light-4.mp3"
+  },
+  {
+    "id": "k-map-lens-4",
+    "text": "급식실에서 다음 장소로 병균이 옮아가는 길을 따라가 봐요.",
+    "src": "assets/audio/voices/el-k-map-lens-4.mp3"
+  },
+  {
+    "id": "k-map-light-5",
+    "text": "운동장에서는 놀이 기구를 잡았던 손자국이 남았는지 비춰 봐요.",
+    "src": "assets/audio/voices/el-k-map-light-5.mp3"
+  },
+  {
+    "id": "k-recall-1",
+    "text": "병마다 다른 길로 옮아요. 모든 세균이 병을 일으키지는 않아요.",
+    "src": "assets/audio/voices/el-k-recall-1.mp3"
+  },
+  {
+    "id": "k-recall-2",
+    "text": "옷소매로 입과 코를 가리고 기침해요. 교실에서는 창문을 열어 새 공기로 바꿔요.",
+    "src": "assets/audio/voices/el-k-recall-2.mp3"
+  },
+  {
+    "id": "k-recall-3",
+    "text": "길도 친구도 똑같이 두고 습관 하나만 바꿔요. 그래야 무엇 덕분에 달라졌는지 알 수 있어요.",
+    "src": "assets/audio/voices/el-k-recall-3.mp3"
+  },
+  {
+    "id": "k-recall-film",
+    "text": "옷소매로 가리면 침방울이 멀리 못 가요. 완전히 사라지는 건 아니에요.",
+    "src": "assets/audio/voices/el-k-recall-film.mp3"
+  },
+  {
+    "id": "k-recall-limit",
+    "text": "보라색 병균은 옮아가는 길을 보여 주는 모형이에요. 진짜 병균의 수를 뜻하지 않아요.",
+    "src": "assets/audio/voices/el-k-recall-limit.mp3"
+  },
+  {
+    "id": "k-restore-2",
+    "text": "창문을 열어 새 공기로 바꾸는 것을 환기라고 해요. 표지를 붙여 친구들에게 알려 주세요.",
+    "src": "assets/audio/voices/el-k-restore-2.mp3"
+  },
+  {
+    "id": "k-first-photo",
+    "text": "먼저 사진을 한 장 골라요.",
+    "src": "assets/audio/voices/el-k-first-photo.mp3"
+  },
+  {
+    "id": "k-first-green",
+    "text": "초록 카드를 먼저 눌러 뒤집어요.",
+    "src": "assets/audio/voices/el-k-first-green.mp3"
+  },
+  {
+    "id": "k-first-orange",
+    "text": "주황 카드를 먼저 눌러 뒤집어요.",
+    "src": "assets/audio/voices/el-k-first-orange.mp3"
   },
   {
     "id": "title-1",
@@ -10,124 +1255,9 @@
     "src": "assets/audio/voices/el-title-1.mp3"
   },
   {
-    "id": "p01-q",
-    "text": "어디에 신호가 있을까요?",
-    "src": "assets/audio/voices/el-p01-q.mp3"
-  },
-  {
-    "id": "p01-found",
-    "text": "신호 위치를 기록했어요.",
-    "src": "assets/audio/voices/el-p01-found.mp3"
-  },
-  {
-    "id": "p02-q",
-    "text": "사건을 설명할 단서 5개를 골라요.",
-    "src": "assets/audio/voices/el-p02-q.mp3"
-  },
-  {
-    "id": "p02-retry",
-    "text": "사건과 관계가 먼 단서가 섞여 있어요. 다시 비교해 바꿔보세요.",
-    "src": "assets/audio/voices/el-p02-retry.mp3"
-  },
-  {
-    "id": "p02-replace",
-    "text": "바꿀 기존 단서를 골라주세요.",
-    "src": "assets/audio/voices/el-p02-replace.mp3"
-  },
-  {
-    "id": "evidence",
-    "text": "새 연구 기록이 자동으로 정리됐어요.",
-    "src": "assets/audio/voices/el-evidence.mp3"
-  },
-  {
-    "id": "p03-q",
-    "text": "단서를 어떤 생활 상황에 연결할까요?",
-    "src": "assets/audio/voices/el-p03-q.mp3"
-  },
-  {
-    "id": "p03-retry",
-    "text": "이 단서와 더 직접 이어지는 생활 상황을 다시 골라 봐요.",
-    "src": "assets/audio/voices/el-p03-retry.mp3"
-  },
-  {
-    "id": "p04-q",
-    "text": "누구의 생활에 영향을 줄까요?",
-    "src": "assets/audio/voices/el-p04-q.mp3"
-  },
-  {
-    "id": "p04-retry",
-    "text": "이 영향은 누구의 생활과 더 직접 이어질까요?",
-    "src": "assets/audio/voices/el-p04-retry.mp3"
-  },
-  {
     "id": "p08-retry",
     "text": "이 행동과 직접 관련된 변화인지 두 장면을 다시 살펴봐요.",
     "src": "assets/audio/voices/el-p08-retry.mp3"
-  },
-  {
-    "id": "p09-guide",
-    "text": "행동을 고른 뒤 장소를 눌러 배치해요.",
-    "src": "assets/audio/voices/el-p09-guide.mp3"
-  },
-  {
-    "id": "p09-a1",
-    "text": "여럿이 활동하는 동안 닫혀 있었어요.",
-    "src": "assets/audio/voices/el-p09-a1.mp3"
-  },
-  {
-    "id": "p09-a2",
-    "text": "자기 숟가락으로 공용 음식을 바로 떠먹었어요.",
-    "src": "assets/audio/voices/el-p09-a2.mp3"
-  },
-  {
-    "id": "p09-a3",
-    "text": "공을 함께 사용한 뒤 손을 씻지 않고 간식을 먹으려 했어요.",
-    "src": "assets/audio/voices/el-p09-a3.mp3"
-  },
-  {
-    "id": "p09-a4",
-    "text": "입과 코를 가리지 않은 장면이 있었어요.",
-    "src": "assets/audio/voices/el-p09-a4.mp3"
-  },
-  {
-    "id": "p09-a5",
-    "text": "한 사람만 쓰지 않고 여러 친구가 차례로 만졌어요.",
-    "src": "assets/audio/voices/el-p09-a5.mp3"
-  },
-  {
-    "id": "p09-a6",
-    "text": "종이 모서리가 접혔어요.",
-    "src": "assets/audio/voices/el-p09-a6.mp3"
-  },
-  {
-    "id": "p09-wrong-site",
-    "text": "이 행동과 관련된 장소에 놓아주세요.",
-    "src": "assets/audio/voices/el-p09-wrong-site.mp3"
-  },
-  {
-    "id": "p09-budget",
-    "text": "에너지가 부족해요. 기존 행동을 빼거나 바꿔보세요.",
-    "src": "assets/audio/voices/el-p09-budget.mp3"
-  },
-  {
-    "id": "p09-done",
-    "text": "대응안 완성! 에너지는 계획 놀이의 규칙이에요. 생활에서는 기침 예절과 개인 물품 사용도 함께 지켜요.",
-    "src": "assets/audio/voices/el-p09-done.mp3"
-  },
-  {
-    "id": "p10-start",
-    "text": "내가 설계한 계획을 실천해요",
-    "src": "assets/audio/voices/el-p10-start.mp3"
-  },
-  {
-    "id": "p10-wash",
-    "text": "흐르는 물에 비누로 30초 이상 손바닥·손등·손가락 사이를 문질러요. 차례대로 눌러 보세요.",
-    "src": "assets/audio/voices/el-p10-wash.mp3"
-  },
-  {
-    "id": "p10-applied",
-    "text": "계획을 직접 실천했어요.",
-    "src": "assets/audio/voices/el-p10-applied.mp3"
   },
   {
     "id": "ending-1",
@@ -135,89 +1265,14 @@
     "src": "assets/audio/voices/el-ending-1.mp3"
   },
   {
-    "id": "ending-2",
-    "text": "손 씻기·기침 예절·환기·덜어 먹기는 생활에서 모두 함께 실천해요.",
-    "src": "assets/audio/voices/el-ending-2.mp3"
-  },
-  {
     "id": "restore-1",
     "text": "창문을 열어 공기가 드나들게 해 주세요.",
     "src": "assets/audio/voices/el-restore-1.mp3"
   },
   {
-    "id": "restore-2",
-    "text": "환기는 감염병 예방에 도움이 되는 실천이에요. 표지를 붙여 친구들에게 알려 주세요.",
-    "src": "assets/audio/voices/el-restore-2.mp3"
-  },
-  {
     "id": "restore-3",
     "text": "실천 표지를 완성했어요. 손 씻기와 기침 예절도 함께 실천해요.",
     "src": "assets/audio/voices/el-restore-3.mp3"
-  },
-  {
-    "id": "p01-concept",
-    "text": "독감·수두는 감염병이에요. 병원체가 몸에 들어와 병을 일으켜요.",
-    "src": "assets/audio/voices/el-p01-concept.mp3"
-  },
-  {
-    "id": "p02-concept",
-    "text": "병을 일으킬 수 있는 세균·바이러스 등이에요. 생활 속 이동 경로를 찾아요.",
-    "src": "assets/audio/voices/el-p02-concept.mp3"
-  },
-  {
-    "id": "p03-concept",
-    "text": "병원체는 손·물건, 기침, 물·음식 등을 통해 옮겨 갈 수 있어요.",
-    "src": "assets/audio/voices/el-p03-concept.mp3"
-  },
-  {
-    "id": "p04-concept",
-    "text": "감염병은 나와 주변 사람의 건강·생활에 영향을 줄 수 있어요.",
-    "src": "assets/audio/voices/el-p04-concept.mp3"
-  },
-  {
-    "id": "p07-concept",
-    "text": "장소·친구·시간은 같게 두고 행동 하나만 바꿔요.",
-    "src": "assets/audio/voices/el-p07-concept.mp3"
-  },
-  {
-    "id": "p08-concept",
-    "text": "같은 순간의 두 그림을 보고, 무엇이 달라졌는지 설명해요.",
-    "src": "assets/audio/voices/el-p08-concept.mp3"
-  },
-  {
-    "id": "p09-concept",
-    "text": "장소에 맞게 여러 예방 행동을 함께 실천해요. 에너지 5점은 게임 속 계획 규칙이에요.",
-    "src": "assets/audio/voices/el-p09-concept.mp3"
-  },
-  {
-    "id": "p10-concept",
-    "text": "화면에서 연습한 예방 행동을 오늘 생활에서도 실천해요.",
-    "src": "assets/audio/voices/el-p10-concept.mp3"
-  },
-  {
-    "id": "p10-wash-concept",
-    "text": "실제로는 비누와 흐르는 물로 씻어요. 엄지·손끝·손톱 밑도 꼼꼼히!",
-    "src": "assets/audio/voices/el-p10-wash-concept.mp3"
-  },
-  {
-    "id": "recall-1",
-    "text": "감염병은 병원체(병을 일으키는 세균·바이러스 같은 아주 작은 것)가 몸에 들어와 생길 수 있어요. 병원체마다 퍼지는 경로가 달라요. 모든 세균이 병을 일으키는 것은 아니에요.",
-    "src": "assets/audio/voices/el-recall-1.mp3"
-  },
-  {
-    "id": "recall-2",
-    "text": "옷소매로 입과 코를 가리고, 실내에서는 환기로 공기를 바꿔요.",
-    "src": "assets/audio/voices/el-recall-2.mp3"
-  },
-  {
-    "id": "recall-3",
-    "text": "다른 조건은 같게 두고 행동 하나를 바꿔요. 관찰한 차이를 근거로 설명해요.",
-    "src": "assets/audio/voices/el-recall-3.mp3"
-  },
-  {
-    "id": "recall-film",
-    "text": "옷소매로 가리면 비말이 퍼지는 범위가 줄어요. 완전히 사라지는 건 아니에요.",
-    "src": "assets/audio/voices/el-recall-film.mp3"
   },
   {
     "id": "villain-1-1",
@@ -370,61 +1425,6 @@
     "keep": true
   },
   {
-    "id": "brief-p01",
-    "text": "어느 아침, 학교 세 곳에 보랏빛 흔적이 생겼어요. 어디에 숨었는지 찾아요.",
-    "src": "assets/audio/voices/el-brief-p01.mp3"
-  },
-  {
-    "id": "brief-p02",
-    "text": "흔적은 왜 생겼을까요? 그 자리에서 있었던 일 가운데 흔적과 이어지는 단서를 모아요.",
-    "src": "assets/audio/voices/el-brief-p02.mp3"
-  },
-  {
-    "id": "brief-p03",
-    "text": "모은 단서는 어떤 생활 모습일까요? 닮은 장면끼리 이어요.",
-    "src": "assets/audio/voices/el-brief-p03.mp3"
-  },
-  {
-    "id": "brief-p04",
-    "text": "흔적을 따라 감염병이 퍼지면 생활이 어떻게 달라질까요?",
-    "src": "assets/audio/voices/el-brief-p04.mp3"
-  },
-  {
-    "id": "brief-p07",
-    "text": "점심시간에 행동 하나만 바꾸면 흔적이 달라질까요? 먼저 예상해요.",
-    "src": "assets/audio/voices/el-brief-p07.mp3"
-  },
-  {
-    "id": "brief-p08",
-    "text": "행동 하나만 다른 두 하루예요. 어디가 어떻게 달라졌는지 찾아요.",
-    "src": "assets/audio/voices/el-brief-p08.mp3"
-  },
-  {
-    "id": "brief-p09",
-    "text": "세 장소에서 흔적이 이어지지 않게 에너지 5로 계획을 세워요.",
-    "src": "assets/audio/voices/el-brief-p09.mp3"
-  },
-  {
-    "id": "brief-p10",
-    "text": "내가 세운 계획을 손으로 직접 해 봐요.",
-    "src": "assets/audio/voices/el-brief-p10.mp3"
-  },
-  {
-    "id": "predict-p01-q",
-    "text": "흔적은 어디에 많이 숨어 있을까요?",
-    "src": "assets/audio/voices/el-predict-p01-q.mp3"
-  },
-  {
-    "id": "predict-p04-q",
-    "text": "감염병에 걸리면 누구의 생활이 달라질까요?",
-    "src": "assets/audio/voices/el-predict-p04-q.mp3"
-  },
-  {
-    "id": "predict-p09-q",
-    "text": "행동 하나로 세 장소를 모두 지킬 수 있을까요?",
-    "src": "assets/audio/voices/el-predict-p09-q.mp3"
-  },
-  {
     "id": "apply-why-1",
     "text": "창문이 닫힌 교실에 친구들이 모여 있어요.",
     "src": "assets/audio/voices/el-apply-why-1.mp3"
@@ -448,156 +1448,6 @@
     "id": "apply-why-5",
     "text": "운동한 뒤 목이 말라요. 컵 하나를 여럿이 돌려 쓰려고 해요.",
     "src": "assets/audio/voices/el-apply-why-5.mp3"
-  },
-  {
-    "id": "apply-seen-1",
-    "text": "창문을 여니 바깥 공기가 들어와 방 안에 머물던 흔적이 줄었어요.",
-    "src": "assets/audio/voices/el-apply-seen-1.mp3"
-  },
-  {
-    "id": "apply-seen-2",
-    "text": "덜기 도구로 덜어서 내 숟가락이 함께 먹는 음식에 닿지 않았어요.",
-    "src": "assets/audio/voices/el-apply-seen-2.mp3"
-  },
-  {
-    "id": "apply-seen-3",
-    "text": "옷소매로 가리니 침방울이 멀리 퍼지지 않았어요.",
-    "src": "assets/audio/voices/el-apply-seen-3.mp3"
-  },
-  {
-    "id": "apply-seen-4",
-    "text": "내 물병을 쓰니 같은 컵으로 입이 이어지지 않아요.",
-    "src": "assets/audio/voices/el-apply-seen-4.mp3"
-  },
-  {
-    "id": "apply-seen-5",
-    "text": "손을 씻어서 손에 묻은 흔적이 간식으로 옮겨 가지 않아요.",
-    "src": "assets/audio/voices/el-apply-seen-5.mp3"
-  },
-  {
-    "id": "relation-seen-1",
-    "text": "창문이 닫혀 있으면 방 안 공기가 그대로 머물러요.",
-    "src": "assets/audio/voices/el-relation-seen-1.mp3"
-  },
-  {
-    "id": "relation-seen-2",
-    "text": "여러 손이 공을 차례로 만져서 손에서 공으로, 공에서 다른 손으로 이어져요.",
-    "src": "assets/audio/voices/el-relation-seen-2.mp3"
-  },
-  {
-    "id": "relation-seen-3",
-    "text": "공을 만진 손으로 간식을 집으면 손에 묻은 것이 입 가까이 가요.",
-    "src": "assets/audio/voices/el-relation-seen-3.mp3"
-  },
-  {
-    "id": "relation-seen-4",
-    "text": "입에 넣었던 숟가락이 함께 먹는 음식에 닿았어요.",
-    "src": "assets/audio/voices/el-relation-seen-4.mp3"
-  },
-  {
-    "id": "relation-seen-5",
-    "text": "가리지 않은 기침에서 침방울이 주변으로 튀어요.",
-    "src": "assets/audio/voices/el-relation-seen-5.mp3"
-  },
-  {
-    "id": "p02-done",
-    "text": "고른 다섯 단서는 모두 손, 입, 함께 쓰는 물건, 방 안 공기와 이어져요.",
-    "src": "assets/audio/voices/el-p02-done.mp3"
-  },
-  {
-    "id": "p02-done-2",
-    "text": "흔적이 옮겨 갈 수 있는 순간들이에요.",
-    "src": "assets/audio/voices/el-p02-done-2.mp3"
-  },
-  {
-    "id": "p09-done-2",
-    "text": "대응안 완성! 에너지는 계획 놀이의 규칙이에요. 생활에서는 환기와 개인 물품 사용도 함께 지켜요.",
-    "src": "assets/audio/voices/el-p09-done-2.mp3"
-  },
-  {
-    "id": "p09-done-3",
-    "text": "대응안 완성! 에너지는 계획 놀이의 규칙이에요. 생활에서는 환기도 함께 지켜요.",
-    "src": "assets/audio/voices/el-p09-done-3.mp3"
-  },
-  {
-    "id": "p09-done-4",
-    "text": "대응안 완성! 에너지는 계획 놀이의 규칙이에요. 생활에서는 기침 예절도 함께 지켜요.",
-    "src": "assets/audio/voices/el-p09-done-4.mp3"
-  },
-  {
-    "id": "cards-brief-p05",
-    "text": "교실에서 생긴 일 다섯 가지예요. 습관 카드를 뒤집어 흔적의 길을 끊는 짝꿍을 찾아요.",
-    "src": "assets/audio/voices/el-cards-brief-p05.mp3"
-  },
-  {
-    "id": "cards-p05-q",
-    "text": "습관 카드의 짝꿍은 어느 교실 카드일까요?",
-    "src": "assets/audio/voices/el-cards-p05-q.mp3"
-  },
-  {
-    "id": "cards-p05-flip",
-    "text": "습관 카드를 한 장 눌러 뒤집어요.",
-    "src": "assets/audio/voices/el-cards-p05-flip.mp3"
-  },
-  {
-    "id": "cards-p05-pick",
-    "text": "짝꿍인 교실 카드로 끌어 놓아요.",
-    "src": "assets/audio/voices/el-cards-p05-pick.mp3"
-  },
-  {
-    "id": "cards-seen-cough",
-    "text": "옷소매로 가리면 침방울이 퍼지는 범위가 줄어요.",
-    "src": "assets/audio/voices/el-cards-seen-cough.mp3"
-  },
-  {
-    "id": "cards-seen-closed",
-    "text": "창문을 열면 방 안 공기가 바깥 공기와 바뀌어 흔적이 줄어요.",
-    "src": "assets/audio/voices/el-cards-seen-closed.mp3"
-  },
-  {
-    "id": "cards-seen-ball",
-    "text": "손을 씻으면 손에 묻은 흔적이 다른 곳으로 덜 옮겨 가요.",
-    "src": "assets/audio/voices/el-cards-seen-ball.mp3"
-  },
-  {
-    "id": "cards-seen-cup",
-    "text": "내 물병을 쓰면 같은 컵으로 입이 이어지지 않아요.",
-    "src": "assets/audio/voices/el-cards-seen-cup.mp3"
-  },
-  {
-    "id": "cards-seen-food",
-    "text": "덜어 먹으면 내 숟가락이 함께 먹는 음식에 닿지 않아요.",
-    "src": "assets/audio/voices/el-cards-seen-food.mp3"
-  },
-  {
-    "id": "cards-p05-concept",
-    "text": "병원체가 옮겨 가는 길은 상황마다 달라요. 길에 맞는 습관으로 끊어요.",
-    "src": "assets/audio/voices/el-cards-p05-concept.mp3"
-  },
-  {
-    "id": "cards-brief-p06",
-    "text": "이번에는 처음 보는 교실 카드가 나와요. 내 습관 카드에서 알맞은 카드를 골라 내요.",
-    "src": "assets/audio/voices/el-cards-brief-p06.mp3"
-  },
-  {
-    "id": "cards-p06-q",
-    "text": "새 교실 카드에는 어떤 습관 카드를 낼까요?",
-    "src": "assets/audio/voices/el-cards-p06-q.mp3"
-  },
-  {
-    "id": "cards-p06-flip",
-    "text": "카드 더미를 눌러 새 카드를 뒤집어요.",
-    "src": "assets/audio/voices/el-cards-p06-flip.mp3"
-  },
-  {
-    "id": "cards-p06-play",
-    "text": "알맞은 습관 카드를 교실 카드로 끌어 내요.",
-    "src": "assets/audio/voices/el-cards-p06-play.mp3"
-  },
-  {
-    "id": "cards-p06-two",
-    "text": "이 카드는 두 장이 필요해요. 한 장씩 끌어 내요.",
-    "src": "assets/audio/voices/el-cards-p06-two.mp3"
   },
   {
     "id": "cards-p06-more",
@@ -625,346 +1475,6 @@
     "src": "assets/audio/voices/el-cards-round-closed-cough.mp3"
   },
   {
-    "id": "cards-round-seen-recorder",
-    "text": "리코더는 입에 닿는 물건이라 저마다 자기 것을 써요.",
-    "src": "assets/audio/voices/el-cards-round-seen-recorder.mp3"
-  },
-  {
-    "id": "cards-round-seen-party",
-    "text": "덜어 먹으면 입에 넣은 포크가 함께 먹는 음식에 닿지 않아요.",
-    "src": "assets/audio/voices/el-cards-round-seen-party.mp3"
-  },
-  {
-    "id": "cards-round-seen-tablet",
-    "text": "손을 씻으면 태블릿에서 묻은 흔적이 간식으로 덜 옮겨 가요.",
-    "src": "assets/audio/voices/el-cards-round-seen-tablet.mp3"
-  },
-  {
-    "id": "cards-round-seen-closed-cough",
-    "text": "기침 예절은 침방울을, 환기는 방 안 공기를 바꿔요.",
-    "src": "assets/audio/voices/el-cards-round-seen-closed-cough.mp3"
-  },
-  {
-    "id": "cards-p06-concept",
-    "text": "손 씻기, 기침 예절, 환기, 개인 물품 사용, 음식 덜어 먹기는 저마다 다른 길을 끊어요.",
-    "src": "assets/audio/voices/el-cards-p06-concept.mp3"
-  },
-  {
-    "id": "hint-01",
-    "text": "친구들이 모여 있거나 함께 쓰는 물건 가까이를 살펴봐요.",
-    "src": "assets/audio/voices/el-hint-01.mp3"
-  },
-  {
-    "id": "hint-02",
-    "text": "보랏빛이 옅게 비치는 곳을 눌러요.",
-    "src": "assets/audio/voices/el-hint-02.mp3"
-  },
-  {
-    "id": "hint-03",
-    "text": "단서함의 단서를 하나씩 눌러 다시 읽어요. 손, 입, 함께 쓰는 물건, 방 안 공기와 상관없는 일이 섞여 있어요.",
-    "src": "assets/audio/voices/el-hint-03.mp3"
-  },
-  {
-    "id": "hint-08",
-    "text": "남은 두 칸 중에서 A와 그림이 다른 칸이에요.",
-    "src": "assets/audio/voices/el-hint-08.mp3"
-  },
-  {
-    "id": "hint-09",
-    "text": "A에는 있고 B에는 없는 보랏빛을 찾아봐요. 그 보랏빛은 어디에서 어디로 가고 있었나요?",
-    "src": "assets/audio/voices/el-hint-09.mp3"
-  },
-  {
-    "id": "hint-10",
-    "text": "남은 두 보기 가운데 하나예요. 그림에 나온 물건의 이름이 들어 있어요.",
-    "src": "assets/audio/voices/el-hint-10.mp3"
-  },
-  {
-    "id": "hint-55",
-    "text": "흐려진 그림은 답이 아니에요.",
-    "src": "assets/audio/voices/el-hint-55.mp3"
-  },
-  {
-    "id": "hint-11",
-    "text": "단서와 같은 일이 그려진 쪽을 골라요.",
-    "src": "assets/audio/voices/el-hint-11.mp3"
-  },
-  {
-    "id": "hint-12",
-    "text": "밝게 남은 두 그림 가운데 하나예요.",
-    "src": "assets/audio/voices/el-hint-12.mp3"
-  },
-  {
-    "id": "hint-13",
-    "text": "이 행동은 어떤 흔적을 줄일까요? 그 흔적이 보이는 장소 그림을 찾아요.",
-    "src": "assets/audio/voices/el-hint-13.mp3"
-  },
-  {
-    "id": "hint-14",
-    "text": "빛나는 장소에 놓을 수 있어요.",
-    "src": "assets/audio/voices/el-hint-14.mp3"
-  },
-  {
-    "id": "hint-15",
-    "text": "창문이 닫혀 있으면 방 안에 무엇이 그대로 머물까요?",
-    "src": "assets/audio/voices/el-hint-15.mp3"
-  },
-  {
-    "id": "hint-16",
-    "text": "공은 무엇으로 잡았나요?",
-    "src": "assets/audio/voices/el-hint-16.mp3"
-  },
-  {
-    "id": "hint-17",
-    "text": "간식은 무엇으로 집어 먹나요?",
-    "src": "assets/audio/voices/el-hint-17.mp3"
-  },
-  {
-    "id": "hint-18",
-    "text": "입에 넣었던 숟가락이 어디에 닿았나요?",
-    "src": "assets/audio/voices/el-hint-18.mp3"
-  },
-  {
-    "id": "hint-19",
-    "text": "기침할 때 입에서 무엇이 나와 어디로 갈까요?",
-    "src": "assets/audio/voices/el-hint-19.mp3"
-  },
-  {
-    "id": "hint-20",
-    "text": "몸이 아픈 사람은 누구인가요?",
-    "src": "assets/audio/voices/el-hint-20.mp3"
-  },
-  {
-    "id": "hint-21",
-    "text": "함께할 친구가 빠지면 누가 아쉬울까요?",
-    "src": "assets/audio/voices/el-hint-21.mp3"
-  },
-  {
-    "id": "hint-22",
-    "text": "일정은 한 사람의 일일까요, 여럿이 함께하는 일일까요?",
-    "src": "assets/audio/voices/el-hint-22.mp3"
-  },
-  {
-    "id": "hint-23",
-    "text": "교실: 기침이 퍼지거나 공기가 머무는 것을 바꿀 행동이 아직 없어요.",
-    "src": "assets/audio/voices/el-hint-23.mp3"
-  },
-  {
-    "id": "hint-24",
-    "text": "교실에는 「환기」나 「기침 예절」 같은 행동이 어울려요.",
-    "src": "assets/audio/voices/el-hint-24.mp3"
-  },
-  {
-    "id": "hint-25",
-    "text": "급식 공간: 자기 숟가락이 함께 먹는 음식에 닿고 있어요.",
-    "src": "assets/audio/voices/el-hint-25.mp3"
-  },
-  {
-    "id": "hint-26",
-    "text": "급식 공간에는 음식을 따로 덜어 담는 행동이 어울려요.",
-    "src": "assets/audio/voices/el-hint-26.mp3"
-  },
-  {
-    "id": "hint-27",
-    "text": "체육 활동 공간: 공을 만진 손이 곧 간식에 닿아요.",
-    "src": "assets/audio/voices/el-hint-27.mp3"
-  },
-  {
-    "id": "hint-28",
-    "text": "체육 활동 공간에는 먹기 전에 손을 깨끗이 하는 행동이 어울려요.",
-    "src": "assets/audio/voices/el-hint-28.mp3"
-  },
-  {
-    "id": "hint-59",
-    "text": "교실 칸이 비어 있어요. 교실에 놓을 수 있는 카드를 찾아봐요.",
-    "src": "assets/audio/voices/el-hint-59.mp3"
-  },
-  {
-    "id": "hint-60",
-    "text": "「개인 물품 사용」으로는 음식에 닿는 숟가락이 바뀌지 않아요.",
-    "src": "assets/audio/voices/el-hint-60.mp3"
-  },
-  {
-    "id": "hint-61",
-    "text": "「개인 물품 사용」으로는 공을 만진 손이 바뀌지 않아요.",
-    "src": "assets/audio/voices/el-hint-61.mp3"
-  },
-  {
-    "id": "hint-29",
-    "text": "에너지가 모자라면 다른 카드를 빼고 바꿔요.",
-    "src": "assets/audio/voices/el-hint-29.mp3"
-  },
-  {
-    "id": "hint-30",
-    "text": "아직 흔적이 이어지는 장소가 있어요. 돋보기 표시가 붙은 장소 그림을 다시 봐요.",
-    "src": "assets/audio/voices/el-hint-30.mp3"
-  },
-  {
-    "id": "hint-31",
-    "text": "교실 그림에서 기침하는 친구와 닫힌 창문을 살펴봐요.",
-    "src": "assets/audio/voices/el-hint-31.mp3"
-  },
-  {
-    "id": "hint-32",
-    "text": "자기 숟가락이 함께 먹는 음식에 닿는지 살펴봐요.",
-    "src": "assets/audio/voices/el-hint-32.mp3"
-  },
-  {
-    "id": "hint-33",
-    "text": "공을 만진 뒤 음식을 먹기 전의 손을 떠올려요.",
-    "src": "assets/audio/voices/el-hint-33.mp3"
-  },
-  {
-    "id": "hint-34",
-    "text": "「손·물건의 접촉」은 손으로 물건을 만지고 건네는 장면이에요.",
-    "src": "assets/audio/voices/el-hint-34.mp3"
-  },
-  {
-    "id": "hint-35",
-    "text": "「함께 있는 환경」은 여럿이 닫힌 방에 오래 함께 있는 장면이에요.",
-    "src": "assets/audio/voices/el-hint-35.mp3"
-  },
-  {
-    "id": "hint-36",
-    "text": "「기침과 주변 공간」은 기침할 때 입에서 나온 것이 둘레로 가는 장면이에요.",
-    "src": "assets/audio/voices/el-hint-36.mp3"
-  },
-  {
-    "id": "hint-37",
-    "text": "「음식·식기의 사용」은 숟가락과 함께 먹는 음식 장면이에요.",
-    "src": "assets/audio/voices/el-hint-37.mp3"
-  },
-  {
-    "id": "hint-38",
-    "text": "「나」 그림은 아픈 사람이 집에서 쉬는 장면이에요.",
-    "src": "assets/audio/voices/el-hint-38.mp3"
-  },
-  {
-    "id": "hint-39",
-    "text": "「친구·주변 사람」 그림은 함께하던 친구가 빠진 모둠이에요.",
-    "src": "assets/audio/voices/el-hint-39.mp3"
-  },
-  {
-    "id": "hint-40",
-    "text": "「학급·학교생활」 그림은 반 전체의 일정이 바뀌는 장면이에요.",
-    "src": "assets/audio/voices/el-hint-40.mp3"
-  },
-  {
-    "id": "hint-46",
-    "text": "「왼쪽」 칸에는 B에서 바꾼 행동이 없어요.",
-    "src": "assets/audio/voices/el-hint-46.mp3"
-  },
-  {
-    "id": "hint-47",
-    "text": "「가운데」 칸에는 B에서 바꾼 행동이 없어요.",
-    "src": "assets/audio/voices/el-hint-47.mp3"
-  },
-  {
-    "id": "hint-48",
-    "text": "「오른쪽」 칸에는 B에서 바꾼 행동이 없어요.",
-    "src": "assets/audio/voices/el-hint-48.mp3"
-  },
-  {
-    "id": "hint-49",
-    "text": "손에서 물건으로 가는 흔적은 손을 씻을 때 달라져요.",
-    "src": "assets/audio/voices/el-hint-49.mp3"
-  },
-  {
-    "id": "hint-50",
-    "text": "기침할 때 퍼지는 흔적은 옷소매로 가릴 때 달라져요.",
-    "src": "assets/audio/voices/el-hint-50.mp3"
-  },
-  {
-    "id": "hint-51",
-    "text": "방 안 공기에 떠 있는 흔적은 창문을 열 때 달라져요.",
-    "src": "assets/audio/voices/el-hint-51.mp3"
-  },
-  {
-    "id": "hint-52",
-    "text": "같은 컵으로 이어지는 흔적은 컵을 따로 쓸 때 달라져요.",
-    "src": "assets/audio/voices/el-hint-52.mp3"
-  },
-  {
-    "id": "hint-53",
-    "text": "숟가락에서 음식으로 가는 흔적은 음식을 덜어 먹을 때 달라져요.",
-    "src": "assets/audio/voices/el-hint-53.mp3"
-  },
-  {
-    "id": "hint-54",
-    "text": "어두워진 쪽에는 신호가 없어요. 밝은 쪽을 살펴봐요.",
-    "src": "assets/audio/voices/el-hint-54.mp3"
-  },
-  {
-    "id": "hint-58",
-    "text": "흐려진 장소에는 놓을 수 없어요.",
-    "src": "assets/audio/voices/el-hint-58.mp3"
-  },
-  {
-    "id": "cards-hint-pair-1",
-    "text": "이 습관이 끊는 길을 생각하며 다시 골라 봐요.",
-    "src": "assets/audio/voices/el-cards-hint-pair-1.mp3"
-  },
-  {
-    "id": "cards-hint-ask-washHands",
-    "text": "손을 씻으면 어디에 묻은 흔적이 씻겨 나갈까요?",
-    "src": "assets/audio/voices/el-cards-hint-ask-washHands.mp3"
-  },
-  {
-    "id": "cards-hint-ask-coughEtiquette",
-    "text": "옷소매로 입과 코를 가리면 무엇이 덜 퍼질까요?",
-    "src": "assets/audio/voices/el-cards-hint-ask-coughEtiquette.mp3"
-  },
-  {
-    "id": "cards-hint-ask-ventilation",
-    "text": "환기를 하면 방 안의 무엇이 바뀔까요?",
-    "src": "assets/audio/voices/el-cards-hint-ask-ventilation.mp3"
-  },
-  {
-    "id": "cards-hint-ask-personalItems",
-    "text": "내 물건만 쓰면 무엇이 다른 사람과 이어지지 않을까요?",
-    "src": "assets/audio/voices/el-cards-hint-ask-personalItems.mp3"
-  },
-  {
-    "id": "cards-hint-ask-portionFood",
-    "text": "덜어 먹으면 입에 넣은 수저가 어디에 닿지 않게 될까요?",
-    "src": "assets/audio/voices/el-cards-hint-ask-portionFood.mp3"
-  },
-  {
-    "id": "cards-hint-pair-3",
-    "text": "흐려진 카드는 짝꿍이 아니에요. 남은 카드에서 골라요.",
-    "src": "assets/audio/voices/el-cards-hint-pair-3.mp3"
-  },
-  {
-    "id": "cards-hint-path-cough",
-    "text": "「기침이 나와요」 카드에서는 입에서 침방울이 나와요.",
-    "src": "assets/audio/voices/el-cards-hint-path-cough.mp3"
-  },
-  {
-    "id": "cards-hint-path-closed",
-    "text": "「창문이 닫혀 있어요」 카드에서는 방 안 공기가 그대로 머물러요.",
-    "src": "assets/audio/voices/el-cards-hint-path-closed.mp3"
-  },
-  {
-    "id": "cards-hint-path-ball",
-    "text": "「공을 같이 만졌어요」 카드에서는 여러 손이 같은 공에 닿아요.",
-    "src": "assets/audio/voices/el-cards-hint-path-ball.mp3"
-  },
-  {
-    "id": "cards-hint-path-cup",
-    "text": "「컵 하나를 같이 써요」 카드에서는 같은 컵에 여러 입이 닿아요.",
-    "src": "assets/audio/voices/el-cards-hint-path-cup.mp3"
-  },
-  {
-    "id": "cards-hint-path-food",
-    "text": "「내 숟가락으로 같이 먹어요」 카드에서는 입에 넣은 숟가락이 음식에 닿아요.",
-    "src": "assets/audio/voices/el-cards-hint-path-food.mp3"
-  },
-  {
-    "id": "cards-hint-play-1",
-    "text": "이 상황에서 흔적은 어디에서 어디로 갈까요?",
-    "src": "assets/audio/voices/el-cards-hint-play-1.mp3"
-  },
-  {
     "id": "cards-hint-round-recorder",
     "text": "리코더는 몸의 어디에 닿는 물건인가요?",
     "src": "assets/audio/voices/el-cards-hint-round-recorder.mp3"
@@ -980,59 +1490,9 @@
     "src": "assets/audio/voices/el-cards-hint-round-tablet.mp3"
   },
   {
-    "id": "cards-hint-round-closed-cough",
-    "text": "이 교실에는 흔적의 길이 두 가지 있어요. 침방울과 또 무엇일까요?",
-    "src": "assets/audio/voices/el-cards-hint-round-closed-cough.mp3"
-  },
-  {
-    "id": "cards-hint-play-3",
-    "text": "흐려진 카드는 낼 카드가 아니에요. 남은 카드에서 골라요.",
-    "src": "assets/audio/voices/el-cards-hint-play-3.mp3"
-  },
-  {
-    "id": "cards-hint-does-washHands",
-    "text": "「손 씻기」는 손에 묻은 흔적을 씻어 내는 습관이에요.",
-    "src": "assets/audio/voices/el-cards-hint-does-washHands.mp3"
-  },
-  {
-    "id": "cards-hint-does-coughEtiquette",
-    "text": "「기침 예절」은 기침할 때 침방울을 가리는 습관이에요.",
-    "src": "assets/audio/voices/el-cards-hint-does-coughEtiquette.mp3"
-  },
-  {
-    "id": "cards-hint-does-ventilation",
-    "text": "「환기」는 방 안 공기를 바깥 공기와 바꾸는 습관이에요.",
-    "src": "assets/audio/voices/el-cards-hint-does-ventilation.mp3"
-  },
-  {
-    "id": "cards-hint-does-personalItems",
-    "text": "「개인 물품 사용」은 입에 닿는 물건을 따로 쓰는 습관이에요.",
-    "src": "assets/audio/voices/el-cards-hint-does-personalItems.mp3"
-  },
-  {
-    "id": "cards-hint-does-portionFood",
-    "text": "「음식 덜어 먹기」는 함께 먹는 음식을 내 접시에 덜어 먹는 습관이에요.",
-    "src": "assets/audio/voices/el-cards-hint-does-portionFood.mp3"
-  },
-  {
-    "id": "r2-p07-q",
-    "text": "행동 하나만 바꾸면 흔적이 달라질까요?",
-    "src": "assets/audio/voices/el-r2-p07-q.mp3"
-  },
-  {
-    "id": "r2-p07-q2",
-    "text": "흔적이 어떻게 달라질까요?",
-    "src": "assets/audio/voices/el-r2-p07-q2.mp3"
-  },
-  {
     "id": "r2-p07-todo",
     "text": "점프해서 습관 방울 하나를 잡아요.",
     "src": "assets/audio/voices/el-r2-p07-todo.mp3"
-  },
-  {
-    "id": "r2-p07-todo2",
-    "text": "출발 깃발까지 달려가 내 예상을 골라요.",
-    "src": "assets/audio/voices/el-r2-p07-todo2.mp3"
   },
   {
     "id": "r2-p07-wall",
@@ -1040,253 +1500,13 @@
     "src": "assets/audio/voices/el-r2-p07-wall.mp3"
   },
   {
-    "id": "r2-p07-ask",
-    "text": "이 습관 하나만 바꾸면 흔적은?",
-    "src": "assets/audio/voices/el-r2-p07-ask.mp3"
-  },
-  {
-    "id": "r2-p07-item-washHands",
-    "text": "「손 씻기」 하나만 바꿔 볼게요. 출발 깃발로 달려가요.",
-    "src": "assets/audio/voices/el-r2-p07-item-washHands.mp3"
-  },
-  {
-    "id": "r2-p07-item-coughEtiquette",
-    "text": "「기침 예절」 하나만 바꿔 볼게요. 출발 깃발로 달려가요.",
-    "src": "assets/audio/voices/el-r2-p07-item-coughEtiquette.mp3"
-  },
-  {
-    "id": "r2-p07-item-ventilation",
-    "text": "「환기」 하나만 바꿔 볼게요. 출발 깃발로 달려가요.",
-    "src": "assets/audio/voices/el-r2-p07-item-ventilation.mp3"
-  },
-  {
-    "id": "r2-p07-item-personalItems",
-    "text": "「개인 물품 사용」 하나만 바꿔 볼게요. 출발 깃발로 달려가요.",
-    "src": "assets/audio/voices/el-r2-p07-item-personalItems.mp3"
-  },
-  {
-    "id": "r2-p07-item-portionFood",
-    "text": "「음식 덜어 먹기」 하나만 바꿔 볼게요. 출발 깃발로 달려가요.",
-    "src": "assets/audio/voices/el-r2-p07-item-portionFood.mp3"
-  },
-  {
-    "id": "r2-p08-q",
-    "text": "두 달리기는 어디가 다를까요?",
-    "src": "assets/audio/voices/el-r2-p08-q.mp3"
-  },
-  {
-    "id": "r2-p08-q2",
-    "text": "예상과 같았나요?",
-    "src": "assets/audio/voices/el-r2-p08-q2.mp3"
-  },
-  {
-    "id": "r2-p08-todo-a",
-    "text": "악당을 피해 깃발까지 달려요. 흔적 구간을 잘 봐요.",
-    "src": "assets/audio/voices/el-r2-p08-todo-a.mp3"
-  },
-  {
-    "id": "r2-p08-todo-b",
-    "text": "탁자 위 습관 단추를 밟고 깃발까지 달려요.",
-    "src": "assets/audio/voices/el-r2-p08-todo-b.mp3"
-  },
-  {
-    "id": "r2-p08-todo-find",
-    "text": "B 줄에서 A와 달라진 칸을 눌러요.",
-    "src": "assets/audio/voices/el-r2-p08-todo-find.mp3"
-  },
-  {
     "id": "r2-p08-todo-pick",
     "text": "하나 골라요.",
     "src": "assets/audio/voices/el-r2-p08-todo-pick.mp3"
   },
   {
-    "id": "r2-p08-afterA",
-    "text": "이번에는 습관 하나만 바꿔요. 탁자 위 습관 단추를 밟고 달려요.",
-    "src": "assets/audio/voices/el-r2-p08-afterA.mp3"
-  },
-  {
-    "id": "r2-p08-station",
-    "text": "습관 단추를 밟아 실천했어요! 이제 흔적 구간을 지나가요.",
-    "src": "assets/audio/voices/el-r2-p08-station.mp3"
-  },
-  {
-    "id": "r2-p08-retry",
-    "text": "습관 단추를 밟지 않아 흔적이 A와 똑같아요. 단추를 밟고 다시 달려요.",
-    "src": "assets/audio/voices/el-r2-p08-retry.mp3"
-  },
-  {
-    "id": "r2-p08-safe-washHands",
-    "text": "「손 씻기」 덕분에 여기서는 흔적이 묻지 않았어요.",
-    "src": "assets/audio/voices/el-r2-p08-safe-washHands.mp3"
-  },
-  {
-    "id": "r2-p08-safe-coughEtiquette",
-    "text": "「기침 예절」 덕분에 여기서는 흔적이 묻지 않았어요.",
-    "src": "assets/audio/voices/el-r2-p08-safe-coughEtiquette.mp3"
-  },
-  {
-    "id": "r2-p08-safe-ventilation",
-    "text": "「환기」 덕분에 여기서는 흔적이 묻지 않았어요.",
-    "src": "assets/audio/voices/el-r2-p08-safe-ventilation.mp3"
-  },
-  {
-    "id": "r2-p08-safe-personalItems",
-    "text": "「개인 물품 사용」 덕분에 여기서는 흔적이 묻지 않았어요.",
-    "src": "assets/audio/voices/el-r2-p08-safe-personalItems.mp3"
-  },
-  {
-    "id": "r2-p08-safe-portionFood",
-    "text": "「음식 덜어 먹기」 덕분에 여기서는 흔적이 묻지 않았어요.",
-    "src": "assets/audio/voices/el-r2-p08-safe-portionFood.mp3"
-  },
-  {
-    "id": "r2-p08-slot-1",
-    "text": "A 줄과 B 줄을 칸마다 나란히 견줘 봐요.",
-    "src": "assets/audio/voices/el-r2-p08-slot-1.mp3"
-  },
-  {
-    "id": "r2-p08-slot-3",
-    "text": "B 줄에서 흔적이 묻지 않은 칸을 찾아요.",
-    "src": "assets/audio/voices/el-r2-p08-slot-3.mp3"
-  },
-  {
-    "id": "r2-p08-slot2-washHands",
-    "text": "「손 씻기」와 이어지는 구간은 어디였을까요?",
-    "src": "assets/audio/voices/el-r2-p08-slot2-washHands.mp3"
-  },
-  {
-    "id": "r2-p08-slot2-coughEtiquette",
-    "text": "「기침 예절」와 이어지는 구간은 어디였을까요?",
-    "src": "assets/audio/voices/el-r2-p08-slot2-coughEtiquette.mp3"
-  },
-  {
-    "id": "r2-p08-slot2-ventilation",
-    "text": "「환기」와 이어지는 구간은 어디였을까요?",
-    "src": "assets/audio/voices/el-r2-p08-slot2-ventilation.mp3"
-  },
-  {
-    "id": "r2-p08-slot2-personalItems",
-    "text": "「개인 물품 사용」와 이어지는 구간은 어디였을까요?",
-    "src": "assets/audio/voices/el-r2-p08-slot2-personalItems.mp3"
-  },
-  {
-    "id": "r2-p08-slot2-portionFood",
-    "text": "「음식 덜어 먹기」와 이어지는 구간은 어디였을까요?",
-    "src": "assets/audio/voices/el-r2-p08-slot2-portionFood.mp3"
-  },
-  {
-    "id": "r2-p08-found-washHands",
-    "text": "손에서 물건으로 가는 흔적이 줄었어요",
-    "src": "assets/audio/voices/el-r2-p08-found-washHands.mp3"
-  },
-  {
-    "id": "r2-p08-found-coughEtiquette",
-    "text": "기침할 때 퍼지는 흔적이 줄었어요",
-    "src": "assets/audio/voices/el-r2-p08-found-coughEtiquette.mp3"
-  },
-  {
-    "id": "r2-p08-found-ventilation",
-    "text": "방 안 공기에 떠 있던 흔적이 줄었어요",
-    "src": "assets/audio/voices/el-r2-p08-found-ventilation.mp3"
-  },
-  {
-    "id": "r2-p08-found-personalItems",
-    "text": "같은 컵으로 이어지던 흔적이 줄었어요",
-    "src": "assets/audio/voices/el-r2-p08-found-personalItems.mp3"
-  },
-  {
-    "id": "r2-p08-found-portionFood",
-    "text": "숟가락에서 음식으로 가는 흔적이 줄었어요",
-    "src": "assets/audio/voices/el-r2-p08-found-portionFood.mp3"
-  },
-  {
-    "id": "r2-p09-q",
-    "text": "세 장소에 어떤 행동이 필요할까요?",
-    "src": "assets/audio/voices/el-r2-p09-q.mp3"
-  },
-  {
-    "id": "r2-p09-todo",
-    "text": "벽 앞에서 알맞은 습관 방울을 점프해서 잡아요.",
-    "src": "assets/audio/voices/el-r2-p09-todo.mp3"
-  },
-  {
-    "id": "r2-p09-todo2",
-    "text": "흔적 벽으로 달려가 부딪혀요.",
-    "src": "assets/audio/voices/el-r2-p09-todo2.mp3"
-  },
-  {
-    "id": "r2-p09-empty",
-    "text": "벽 앞에서 습관 방울을 점프해서 잡아요.",
-    "src": "assets/audio/voices/el-r2-p09-empty.mp3"
-  },
-  {
-    "id": "r2-p09-budget",
-    "text": "에너지가 부족해요. 에너지가 덜 드는 습관을 찾아봐요.",
-    "src": "assets/audio/voices/el-r2-p09-budget.mp3"
-  },
-  {
-    "id": "r2-p09-wall-1",
-    "text": "이 벽에는 다른 습관이 필요해요. 벽에 적힌 장소 이름을 봐요.",
-    "src": "assets/audio/voices/el-r2-p09-wall-1.mp3"
-  },
-  {
-    "id": "r2-p09-wall2-classroom",
-    "text": "교실에서는 기침이 퍼지고 공기가 머물러요. 그 일을 바꿀 습관 방울을 찾아봐요.",
-    "src": "assets/audio/voices/el-r2-p09-wall2-classroom.mp3"
-  },
-  {
-    "id": "r2-p09-wall2-cafeteria",
-    "text": "급식 공간에서는 자기 숟가락이 함께 먹는 음식에 닿아요. 그 일을 바꿀 습관 방울을 찾아봐요.",
-    "src": "assets/audio/voices/el-r2-p09-wall2-cafeteria.mp3"
-  },
-  {
-    "id": "r2-p09-wall2-gym",
-    "text": "체육 활동 공간에서는 공을 만진 손이 곧 간식에 닿아요. 그 일을 바꿀 습관 방울을 찾아봐요.",
-    "src": "assets/audio/voices/el-r2-p09-wall2-gym.mp3"
-  },
-  {
-    "id": "r2-p09-open-classroom",
-    "text": "교실의 흔적 벽이 사라졌어요!",
-    "src": "assets/audio/voices/el-r2-p09-open-classroom.mp3"
-  },
-  {
-    "id": "r2-p09-open-cafeteria",
-    "text": "급식 공간의 흔적 벽이 사라졌어요!",
-    "src": "assets/audio/voices/el-r2-p09-open-cafeteria.mp3"
-  },
-  {
-    "id": "r2-p09-open-gym",
-    "text": "체육 활동 공간의 흔적 벽이 사라졌어요!",
-    "src": "assets/audio/voices/el-r2-p09-open-gym.mp3"
-  },
-  {
-    "id": "r2-p10-todo",
-    "text": "빛나는 실천 단추를 차례로 밟아요.",
-    "src": "assets/audio/voices/el-r2-p10-todo.mp3"
-  },
-  {
-    "id": "r3-p02-todo-run",
-    "text": "점프해서 현장의 단서 방울을 모두 모아요.",
-    "src": "assets/audio/voices/el-r3-p02-todo-run.mp3"
-  },
-  {
-    "id": "r3-p02-todo-sort",
-    "text": "단서 5개를 골라 단서함으로 끌어 넣어요.",
-    "src": "assets/audio/voices/el-r3-p02-todo-sort.mp3"
-  },
-  {
-    "id": "r3-p02-todo-check",
-    "text": "단서 카드의 글을 다시 읽고, 관계가 먼 단서를 바꿔요.",
-    "src": "assets/audio/voices/el-r3-p02-todo-check.mp3"
-  },
-  {
     "id": "r3-p02-missed",
     "text": "아직 못 모은 단서 방울이 있어요. 왼쪽으로 돌아가 모아요.",
     "src": "assets/audio/voices/el-r3-p02-missed.mp3"
-  },
-  {
-    "id": "r3-p02-run-done",
-    "text": "단서 방울 여덟 개를 다 모았어요! 이제 사건과 이어지는 단서만 단서함에 넣어요.",
-    "src": "assets/audio/voices/el-r3-p02-run-done.mp3"
   }
 ]

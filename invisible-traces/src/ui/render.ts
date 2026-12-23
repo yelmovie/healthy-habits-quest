@@ -4,17 +4,17 @@ import {nextInstruction,progressLabel,progressPips} from './learning-guidance';
 import {openScenarios} from './transfer-scene';
 import {missionCard} from './mission-card';
 import {DATA,STAGES,PAGES,SITES,CLUE_NAMES,asset} from '../data/game';
-import {branches,type State} from '../simulation/model';
+import type {State} from '../simulation/model';
 import {icon} from './icons';
 import {PLACES,TRACE_NOTICE,TRACE_LINE_PAGES,type Point} from '../game/school-map';
-/** card: 미션 3 카드 놀이에서 지금 앞면인 카드(P05는 뒤집은 습관 카드, P06은 놓인 상황 카드). */
+/** card: 지금 펼친 카드(P05는 뒤집은 습관 카드, P06은 놓인 상황 카드, P09는 점검 중인 새 장소). focus: 활동 안의 초점(P09는 찾은 위험한 곳). */
 export interface View {site:string;clue:string;effect:string;card:string;action:string;mapSpot:Point|null;mapOverview:boolean;teacher:boolean;playing:boolean;replacement:string;focus:string;speed:number;autoMode:string;demoStep:number;clueRun:boolean;}
 export const viewFresh=():View=>({site:'classroom',clue:'',effect:'',card:'',action:'',mapSpot:null,mapOverview:false,teacher:false,playing:false,replacement:'',focus:'',speed:1,autoMode:'',demoStep:0,clueRun:false});
 import {btn,chip,image,actionName,CREDIT} from './render-parts';
 export {btn} from './render-parts';
 import {observationPages} from './stages-observation';
 import {cardPages} from './stages-cards';
-import {strategyPages} from './stages-strategy';
+import {strategyPages,checking} from './stages-strategy';
 export {comparisonBoard,comparisonTasks} from './stages-strategy';
 /** 머리글 소리 버튼은 배경 음악과 효과음(목소리 포함)을 함께 켜고 끈다. 둘 중 하나라도 켜져 있으면 켜짐이다. */
 /** 헤더 소리 버튼: 배경 음악·효과음·목소리 중 하나라도 켜져 있으면 「끄기」. */
@@ -23,7 +23,7 @@ export const soundOn=(s:State)=>s.settings.music||s.settings.sfx||s.settings.voi
 export function header(s:State,sandbox:boolean,cards=''){
  const page=PAGES.find(p=>p.id===s.route);
  const onMap=s.route==='C01';
- const tools=`${sandbox&&!onMap?btn(`${icon('undo',20)}<span>본편 복귀</span>`,'exit-replay','small','aria-label="본편 복귀"'):''}${s.route!=='C00'&&!onMap?`<button class="icon-btn" data-action="records" aria-label="연구 기록">${icon('file')}</button>`:''}${cards}<button class="icon-btn" data-action="sound" aria-label="${soundOn(s)?'소리 끄기':'소리 켜기'}" aria-pressed="${soundOn(s)}">${icon(soundOn(s)?'sound':'mute')}</button><button class="icon-btn" data-action="settings" aria-label="설정">${icon('settings')}</button>`;
+ const tools=`${sandbox&&!onMap?btn(`${icon('undo',20)}<span>연습 끝내기</span>`,'exit-replay','small','aria-label="연습 끝내기"'):''}${s.route!=='C00'&&!onMap?`<button class="icon-btn" data-action="records" aria-label="연구 기록">${icon('file')}</button>`:''}${cards}<button class="icon-btn" data-action="sound" aria-label="${soundOn(s)?'소리 끄기':'소리 켜기'}" aria-pressed="${soundOn(s)}">${icon(soundOn(s)?'sound':'mute')}</button><button class="icon-btn" data-action="settings" aria-label="설정">${icon('settings')}</button>`;
  // 좌측 상단: 홈 → 되돌아가기(브라우저 뒤로 가기와 같은 처리) → 지도. 지도 화면에는 지도 버튼을 그리지 않는다.
  const back=`<button class="icon-btn" data-action="back" aria-label="되돌아가기">${icon('back',22)}</button>`;
  if(page)return `<header class="topbar activity-topbar"><div class="topbar-nav"><button class="icon-btn" data-action="home" aria-label="처음 화면으로">${icon('home',22)}</button>${back}<button class="icon-btn" data-action="map" aria-label="조사 지도로 돌아가기">${icon('map',22)}</button></div><div class="activity-heading"><span class="activity-mission">미션 ${Number(page.stage.slice(1))} / 5</span><h1>${page.name}</h1></div><nav class="tools" aria-label="공통 도구">${tools}</nav></header>`;
@@ -52,12 +52,12 @@ export function map(s:State,v:View){const {open,done,next}=mapStatus(s,v);const 
  const abilities=`<section class="map-abilities" aria-label="탐정 도구">${ability('map-light','btn-light','형광 손전등으로 손자국 비추기',done[0],'첫 미션을 마치면')}${ability('map-lens','btn-lens','돋보기로 발자국 따라가기',done[2],'미션 3을 마치면')}</section>`;
  return `<main class="map-page"><div id="pixel-map" role="application" aria-label="학교를 비스듬히 내려다보는 픽셀 지도. 장소 이름표나 길을 누르면 걸어가요. 방향키로도 걷고 Enter로 들어가요." style="background-image:url(${asset('school')})"></div><div class="map-places">${PLACES.map(label).join('')}</div><p class="map-status" role="status"></p>${abilities}<aside class="map-next" aria-label="지도 보기와 다음 조사"><div class="map-view-tools">${btn(icon('hand',24),'map-hand','small map-icon-tool','aria-label="손으로 지도 움직이기" title="손으로 지도 움직이기" aria-pressed="false"')}${btn(icon('map',24),'map-view','small map-icon-tool',`aria-label="${v.mapOverview?'이전 지도 보기로 돌아가기':'지도 한눈에 보기'}" title="${v.mapOverview?'이전 지도 보기로 돌아가기':'지도 한눈에 보기'}" aria-pressed="${v.mapOverview}"`)}</div>${next>=0?`${btn(`${nextPlace.to} 가기 ${icon('arrow',20)}`,'stage','primary map-next-cue',`data-id="${next+1}"`)}`:`${btn(`연구 기록 보기 ${icon('arrow',20)}`,'records','primary')}${btn(`${icon('undo',20)} 게임 다시하기`,'new-game','secondary map-restart')}`}</aside></main>`;}
 // 다 마친 활동의 주 버튼: 「다음」 대신 다음에 할 일을 말한다.
-const NEXT_LABEL:Record<string,string>={P01:'현장 조사하기',P02:'단서 분석하기',P03:'영향 살펴보기',P04:'카드 짝 맞추기',P05:'카드 내기',P06:'조건 실험하기',P07:'두 번 달리기',P08:'작전 세우기',P09:'계획 실천하기'};
+const NEXT_LABEL:Record<string,string>={P01:'단서 모으러 가기',P03:'이야기 카드 보기',P05:'새 카드 막으러 가기',P07:'급식실 달리기',P09:'습관 실천하러 가기'};
 export function shell(s:State,v:View,content:string){
- const done=s.completed.includes(s.route);
+ const done=s.completed.includes(s.route)&&!checking(s,v);
  const following=PAGES.find(p=>p.id===s.route)?.next;
  let advance='';
- if(s.route!=='P10'&&done)advance=btn(`${following==='C01'?'조사 지도':NEXT_LABEL[s.route]??'조사 이어 가기'} ${icon('arrow',20)}`,'next','primary next-target');
+ if(s.route!=='P10'&&done)advance=btn(`${following==='C01'?'지도로 가기':NEXT_LABEL[s.route]} ${icon('arrow',20)}`,'next','primary next-target');
  // P09는 달리기 놀이라(2026-12-19) 세 벽을 없애면 저절로 작전이 끝난다. 옛 「작전 실행」은 새로고침 뒤 반쯤 된 계획을 실행해 버려 뺐다(2026-12-21).
  // 진행은 글 대신 점으로 보여 준다(글은 화면 낭독기용 이름으로만 남긴다).
  const pips=progressPips(s);
@@ -73,4 +73,4 @@ export function pageContent(s:State,v:View):string {
  if(page<=6)return cardPages(s,v);
  return strategyPages(s,v);
 }
-export function records(s:State,mine:State=s){return `<h2>연구 기록</h2>${conceptRecall(s)}<div class="record-list">${DATA.evidence.map(e=>`<div class="record-entry ${s.evidence.includes(e.id)?'ready':''}"><span class="record-icon">${icon(s.evidence.includes(e.id)?'check':'lock',22)}</span><div><b>${e.name}</b><p>${s.evidence.includes(e.id)?e.id==='E1'?s.clues.map(id=>CLUE_NAMES[id]).join(' · '):e.id==='E2'?`설명한 관계 ${branches(s)}가지 · 생활 영향 3영역`:e.id==='E3'?'교실 카드의 짝을 맞히고, 새 상황에 습관 카드를 냈어요.':e.id==='E4'?`${actionName(s.experiment.action)} 전후의 차이를 설명했어요.`:s.strategy.placements.map(p=>`${SITES.find(x=>x.id===p.site)?.name}: ${actionName(p.actionId)}`).join(' · '):'앞으로 탐구하며 채워갈 기록이에요.'}</p></div></div>`).join('')}</div>${achievementPanel(mine)}${openScenarios(s.evidence).length?`<div class="transfer-list"><b>새 장면에 써 보기</b><div class="modal-actions">${openScenarios(s.evidence).map((x,i)=>`<button class="btn ${i?'secondary':'primary'}" data-modal="transfer-open" data-id="${x.id}">${x.name}</button>`).join('')}</div></div>`:''}`;}
+export function records(s:State,mine:State=s){return `<h2>연구 기록</h2>${conceptRecall(s)}<div class="record-list">${DATA.evidence.map(e=>`<div class="record-entry ${s.evidence.includes(e.id)?'ready':''}"><span class="record-icon">${icon(s.evidence.includes(e.id)?'check':'lock',22)}</span><div><b>${e.name}</b><p>${s.evidence.includes(e.id)?e.id==='E1'?s.clues.map(id=>CLUE_NAMES[id]).join(' · '):e.id==='E2'?`병균이 옮는 길 ${new Set(Object.values(s.relations)).size}가지를 찾았어요.`:e.id==='E3'?'다섯 가지 습관으로 병균을 막았어요.':e.id==='E4'?`「${actionName(s.experiment.action)}」 하나로 병균 그림이 5장에서 4장으로 줄었어요.`:s.strategy.placements.map(p=>`${SITES.find(x=>x.id===p.site)?.name}: ${actionName(p.actionId)}`).join(' · '):'미션을 끝내면 채워져요.'}</p></div></div>`).join('')}</div>${achievementPanel(mine)}${openScenarios(s.evidence).length?`<div class="transfer-list"><b>새 장면에 써 보기</b><div class="modal-actions">${openScenarios(s.evidence).map((x,i)=>`<button class="btn ${i?'secondary':'primary'}" data-modal="transfer-open" data-id="${x.id}">${x.name}</button>`).join('')}</div></div>`:''}`;}

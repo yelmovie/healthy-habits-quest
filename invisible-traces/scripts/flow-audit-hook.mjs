@@ -44,7 +44,8 @@ async function sample() {
     const seen = screens.get(v.key) || new Map(); screens.set(v.key, seen);
     const top = Math.max(0, ...[...seen.values()].map(r => r.chars));
     if (!seen.has(sig)) seen.set(sig, { chars, blocks: a.blocks, buttons: v.buttons, longest: a.longestSentence, duplicates: a.duplicates, canvas: a.canvas, toast: v.toast, step: steps.at(-1) || '', texts: v.texts });
-    if (chars > top) await page.screenshot({ path: path.join(out, `text-shots-${width}x${height}`, v.key.replace(/[^\p{L}\p{N}]+/gu, '_') + '.png') });
+    // 새로 고침 순간에 걸린 찍기가 완주 봇의 찍기까지 15초 붙들지 않게 짧게 끊는다(2026-12-24).
+    if (chars > top) await page.screenshot({ path: path.join(out, `text-shots-${width}x${height}`, v.key.replace(/[^\p{L}\p{N}]+/gu, '_') + '.png'), timeout: 2000 });
   } catch { /* 화면이 바뀌는 순간의 실패는 다음 차례에 다시 잰다 */ } finally { busy = false; }
 }
 

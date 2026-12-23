@@ -24,7 +24,8 @@ import('./src/simulation/model.ts').then(async m => { const g = await import('./
   const map = m.fixtureFor(5, { sound: false, reduced: true }); map.route = 'C01';
   const p02 = m.fixtureFor(2, { sound: false, reduced: true }); p02.clues = ['CL01']; m.derive(p02); p02.route = p02.lastRoute = 'P02';
   const p07 = m.fixtureFor(4, { sound: false, reduced: true }); p07.route = p07.lastRoute = 'P07';
-  console.log(JSON.stringify({ notice: g.TRACE_NOTICE, pages: [false, true].map(large => Array.from({ length: 10 }, (_, i) => seed(i + 1, large))), mid, done4, done4L, map, p02, p07 })); });`;
+  const { DATA } = await import('./src/data/game.ts'), map3 = m.fixtureFor(4, { sound: false, reduced: true }); map3.route = map3.lastRoute = 'C01';
+  console.log(JSON.stringify({ map3, pairs: DATA.p05.pairs.map(x => [x.habit, x.id]), rounds: DATA.p06.rounds.map(x => x.habits), notice: g.TRACE_NOTICE, pages: [false, true].map(large => Array.from({ length: 10 }, (_, i) => seed(i + 1, large))), mid, done4, done4L, map, p02, p07 })); });`;
 // npx tsx 는 임시 폴더에 소켓을 만들어 exFAT(외장 SSD) 임시 폴더에서는 실패한다. node --import tsx 로 부른다.
 const F = JSON.parse(execFileSync(process.execPath, ['--import', 'tsx', '-e', seedSrc], { encoding: 'utf8', maxBuffer: 64e6 }));
 if (F.mid.evidence.includes('E4') || !F.done4.evidence.includes('E4')) throw new Error('심은 기록이 기대와 다름(미션 4 도중·마친 뒤)');
@@ -127,11 +128,12 @@ const step3 = () => step('step3', async () => {
     const labels = await page.evaluate(() => [...document.querySelectorAll('.activity-layout span')].filter(x => x.textContent.startsWith('같은 길')).map(x => ({ t: x.textContent, clip: x.scrollWidth > x.clientWidth + 1, r: x.getBoundingClientRect().right, w: innerWidth })));
     if (labels.length !== 2) bad('비교', `「같은 길」 줄이 ${labels.length}개`);
     labels.forEach(l => { if (l.clip || l.r > l.w) bad('비교', `줄 잘림: ${l.t}`); });
-    if (labels[1] && !labels[1].t.includes('손 씻기만 바꿈')) bad('비교', `바꾼 습관 표시가 다름: ${labels[1].t}`);
+    if (labels[1] && !labels[1].t.includes('손 씻기만')) bad('비교', `바꾼 습관 표시가 다름: ${labels[1].t}`);
     await shot('p08-compare');
 });
-// 4) 「행동 바꾸기」: 두 번 톡톡 눌러도 창은 하나, 두 번째 누름이 「다시 실험」을 대신 누르지 않는다
+// 4) 미션 4를 마친 뒤의 「다른 습관으로 해 보기」(2026-12-24부터 마치기 전에는 없다): 두 번 톡톡 눌러도 창은 하나, 두 번째 누름이 「다시 실험」을 대신 누르지 않는다
 const step4 = () => step('step4', async () => {
+    await seed(F.done4);
     const before = JSON.stringify(await save());
     await tapAt('[data-action="re-experiment"]', 2); await page.waitForTimeout(450);
     m = await modalOpen();
@@ -139,7 +141,7 @@ const step4 = () => step('step4', async () => {
     if (await pageNow() !== 'P08') bad('행동 바꾸기 연타', `두 번째 누름이 확인까지 눌러 ${await pageNow()} 로 넘어감`);
     (await page.evaluate(modalAudit)).forEach(x => bad('행동 바꾸기 확인창', x));
     notes.midScope = await scopeText();
-    if (!/바꿀 습관, 내 예상, A·B 달리기/.test(notes.midScope[0] ?? '') || !/미션 1~3/.test(notes.midScope[1] ?? '')) bad('행동 바꾸기 확인창', `범위 글이 다름: ${notes.midScope}`);
+    if (!/바꿀 습관, 내 예상, 1번·2번 달리기/.test(notes.midScope[0] ?? '') || !/지금까지 한 연구 기록/.test(notes.midScope[1] ?? '')) bad('행동 바꾸기 확인창', `범위 글이 다름: ${notes.midScope}`);
     await shot('modal-re-experiment');
     await tapAt('#modal-root [data-modal="close"]'); await page.waitForTimeout(250);
     m = await modalOpen();
@@ -156,14 +158,13 @@ const step5 = () => step('step5', async () => {
     const afterBack = await save();
     if (afterBack.experiment?.action !== 'washHands' || afterBack.experiment?.tick !== 5) bad('뒤로', '뒤로 가기로 실험 기록이 바뀜');
 });
-// 6) 「다시 실험」 두 번 톡톡: 한 번만 넘어가고 본편 기록은 고르기 전까지 그대로
+// 6) 「다시 실험」 두 번 톡톡: 한 번만 넘어간다
 const step6 = () => step('step6', async () => {
-    await seed(F.mid);
+    await seed(F.done4);
     await tapAt('[data-action="re-experiment"]'); await page.waitForTimeout(450);
     await tapAt('#modal-root [data-modal="confirm-re-experiment"]', 2); await page.waitForTimeout(600); await closeBrief();
     m = await modalOpen();
     if (await pageNow() !== 'P07' || m.count || m.inert) bad('다시 실험 연타', `화면 ${await pageNow()}, 창 ${m.count}, 잠김 ${m.inert}`);
-    if (await page.locator('[data-modal="exit-replay"], [data-action="exit-replay"]').count()) bad('다시 실험', '미션 4를 마치기 전인데 연습(본편 복귀) 표시가 뜸');
 });
 // 7) 미션 4를 마친 뒤: 되돌아보기까지 한 화면에 들어오고 「행동 바꾸기」가 가려지지 않는다(큰 글자는 밀어 볼 수 있으면 된다)
 const step7 = () => step('step7', async () => {
@@ -181,14 +182,14 @@ const step7 = () => step('step7', async () => {
     await tapAt('[data-action="re-experiment"]'); await page.waitForTimeout(450);
     (await page.evaluate(modalAudit)).forEach(x => bad('마친 뒤 확인창', x));
     notes.doneScope = await scopeText();
-    if (!/연습 기록/.test(notes.doneScope[0] ?? '') || !/본편 연구 기록.*실험 기록 포함/.test(notes.doneScope[1] ?? '')) bad('마친 뒤 확인창', `범위 글이 다름: ${notes.doneScope}`);
+    if (!/연습 기록/.test(notes.doneScope[0] ?? '') || !/지금까지 한 연구 기록.*달리기 기록 포함/.test(notes.doneScope[1] ?? '')) bad('마친 뒤 확인창', `범위 글이 다름: ${notes.doneScope}`);
     await shot('modal-re-experiment-practice');
     await tapAt('#modal-root [data-modal="confirm-re-experiment"]'); await page.waitForTimeout(500);
     notes.practiceToast = await page.evaluate(() => document.querySelector('#toast.visible')?.textContent ?? '');
     await closeBrief();
     if (await pageNow() !== 'P07') bad('연습', `화면 ${await pageNow()}`);
-    if (!await page.getByText('본편 복귀').count()) bad('연습', '연습 표시(본편 복귀)가 없음');
-    if (!/본편 기록은 그대로예요/.test(notes.practiceToast)) bad('연습', `범위 알림이 없음: ${notes.practiceToast}`);
+    if (!await page.getByText('연습 끝내기').count()) bad('연습', '연습 표시(연습 끝내기)가 없음');
+    if (!/원래 기록은 그대로/.test(notes.practiceToast)) bad('연습', `범위 알림이 없음: ${notes.practiceToast}`);
     if (JSON.stringify(await save()) !== main) bad('연습', '연습으로 넘어갔는데 본편 저장이 바뀜');
     await shot('practice-p07');
 });
@@ -223,7 +224,7 @@ const step9 = () => step('step9', async () => {
 // 10) 끌기 대신 누르기: 단서 카드를 눌러 단서함에 넣는다
 const step10 = () => step('step10', async () => {
     await seed(F.p02);
-    for (const id of ['CL05', 'CL04', 'CL02', 'CL03']) for (let i = 0; i < 2 && !(await save()).clues.includes(id); i++) { await page.locator(`.clue-card[data-id="${id}"]`).tap(); await page.waitForTimeout(300); }
+    for (const id of ['CL05', 'CL04', 'CL02', 'CL03']) for (let i = 0; i < 2 && !(await save()).clues.includes(id); i++) { await page.locator(`.photo-card[data-id="${id}"]`).tap(); await page.waitForTimeout(300); }
     const tapped = await save(); notes.tapClues = tapped.clues;
     if (tapped.clues?.length !== 5 || !tapped.completed?.includes('P02')) bad('누르기 대체', `끌지 않고 누르기만으로 단서 5개를 못 넣음: ${tapped.clues}`);
 });
@@ -234,8 +235,23 @@ const step11 = () => step('step11', async () => {
     if (!(notes.runnerTouch.moved > 0) || !notes.runnerTouch.btnJump) bad('누르기 대체', `달리기 단추가 안 먹음: ${JSON.stringify(notes.runnerTouch)}`);
     if (notes.runnerTouch.sizes.some(x => x < 44)) bad('달리기 단추', `작음 ${notes.runnerTouch.sizes}`);
 });
+// 12) 연습을 하다가 아직 안 끝낸 다음 미션으로 넘어가면, 거기서 한 일은 원래 기록에 저장된다(2026-12-24)
+const step12 = () => step('step12', async () => {
+    await seed(F.map3, '#pixel-map');
+    const place = async (n, route) => { await page.evaluate(n => document.querySelector(`.map-place[data-id="${n}"]`).click(), n); const ok = page.locator('#modal-root [data-modal="replay"]'); if (route === 'P05') await ok.tap(); await page.locator(`.activity-layout[data-page="${route}"]`).waitFor(); await page.waitForTimeout(400); await closeBrief(); };
+    const press = async sel => { await page.locator(sel).first().tap(); await page.waitForTimeout(560); };
+    await place(3, 'P05'); const kept = JSON.stringify(await save());
+    for (const [habit, id] of F.pairs) { await press(`[data-action="card-flip"][data-id="${habit}"]`); await press(`[data-action="card-match"][data-id="${id}"]`); }
+    await press('.actionbar [data-action="next"]'); await page.locator('.activity-layout[data-page="P06"]').waitFor(); await closeBrief();
+    for (const habits of F.rounds) { await press('[data-action="deck-flip"]'); for (const h of habits) await press(`[data-action="card-play"][data-id="${h}"]`); }
+    if (JSON.stringify(await save()) === kept) bad('연습', '미션 3을 다시 해냈는데 「다시 해냄」이 안 더해짐');
+    await press('.actionbar [data-action="next"]'); await page.locator('#pixel-map').waitFor(); await page.waitForTimeout(500);
+    await place(4, 'P07'); const now = await save();
+    if (now.lastRoute !== 'P07' || await page.getByText('연습 끝내기').count()) bad('연습 뒤 다음 미션', `원래 기록으로 돌아오지 않아 저장되지 않음(마지막 화면 ${now.lastRoute})`);
+    if (now.completed?.length !== 6) bad('연습 뒤 다음 미션', `원래 기록이 바뀜 ${now.completed}`);
+});
 await step1();
-if (!baseline) for (const run of [step2, step3, step4, step5, step6, step7, step8, step9, step10, step11]) await run();
+if (!baseline) for (const run of [step2, step3, step4, step5, step6, step7, step8, step9, step10, step11, step12]) await run();
 const result = { size: `${W}x${H}`, baseline, ok: !issues.length && !errors.length, issues, errors: errors.slice(0, 8), notes };
 fs.writeFileSync(path.join(OUT, `trace-scope-${W}x${H}${baseline ? '-baseline' : ''}.json`), JSON.stringify(result, null, 2));
 console.log(JSON.stringify({ size: result.size, ok: result.ok, issues, errors: result.errors }, null, 1));

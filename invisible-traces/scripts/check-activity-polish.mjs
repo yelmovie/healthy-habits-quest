@@ -7,7 +7,7 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 import { openGate, PACE } from './gate-helper.mjs';
-import { playClueRun } from './runner-helper.mjs';
+import { playCafeteria, playFieldPlan, playFieldApply, playClueRun } from './runner-helper.mjs';
 
 const out = path.resolve(process.env.OUT || '.tmp/activity-polish-20261201/after');
 fs.mkdirSync(out, { recursive: true });
@@ -70,7 +70,14 @@ async function predict(route, id) {
   if (!await page.locator('.predict-bar.chosen').count() || (await save()).predictions?.[route] !== id) problems.push(`${route}: 예상을 골라도 기록되지 않음`);
 }
 async function seen(route) { if (!await page.locator('.predict-bar.seen').count()) problems.push(`${route}: 끝낸 뒤 「내 예상 · 해 보니」 줄이 없음`); }
-async function next(route) { await page.locator('.actionbar [data-action="next"]:not([disabled])').click(); await page.locator(`.activity-layout[data-page="${route}"]`).waitFor(); }
+async function next(route) {
+  await page.locator('.actionbar [data-action="next"]:not([disabled])').click();
+  // 미션의 마지막 화면이면 지도로 돌아간다. 지도의 다음 미션 단추로 이어 간다.
+  const target = page.locator(`.activity-layout[data-page="${route}"]`), cue = page.locator('.map-next-cue');
+  await target.or(cue).first().waitFor();
+  if (await cue.isVisible()) { await page.waitForTimeout(1500); await click('.map-next-cue'); }
+  await target.waitFor({ timeout: 20000 });
+}
 async function reloadOn(route) { await page.reload(); await page.locator(`.activity-layout[data-page="${route}"]`).waitFor(); if ((await save()).route !== route) problems.push(`${route}: 새로고침 뒤 다른 화면`); }
 const saves = {};
 let failed = '';
@@ -108,8 +115,8 @@ try {
   // P02: 관계없는 단서를 섞어 세 번 틀린다.
   // 2026-12-22: 먼저 현장 단서 달리기로 방울 여덟 개를 모으고, 단서 카드를 눌러(또는 끌어) 단서함에 넣는다.
   await playClueRun(page, save); await note('P02-sort', true);
-  const clue = id => click(`.clue-card[data-id="${id}"]`);
-  await page.locator('.clue-card[data-id="CL01"]').dblclick(); await page.waitForTimeout(200);
+  const clue = id => click(`.photo-card[data-id="${id}"]`);
+  await page.locator('.photo-card[data-id="CL01"]').dblclick(); await page.waitForTimeout(200);
   { const picked = (await save()).clues; if (picked.length > 1 || picked.some(id => id !== 'CL01')) problems.push(`P02: 같은 단서를 연달아 두 번 누르면 단서함이 어긋남 → ${picked}`);
     for (const id of ['CL01', 'CL05', 'CL06']) if (!picked.includes(id)) await clue(id); }
   await clue('CL04'); await clue('CL07');
@@ -129,7 +136,7 @@ try {
   for (const wrong of ['meal', 'respiratory', 'shared-environment']) { await link('CL02', wrong); p03.push(await note(`P03-wrong-${wrong}`, wrong !== 'respiratory')); }
   ladder('P03', p03);
   // 세 번째 도움은 틀린 보기 하나만 지운다(두 개를 지워 둘만 남기면 답을 좁혀 주는 셈).
-  if (await page.locator('.target-card.obs-ruled-out').count() !== 1) problems.push('P03: 세 번 틀린 뒤 틀린 보기 하나만 지우지 않음');
+  if (await page.locator('.path-card.obs-ruled-out').count() !== 1) problems.push('P03: 세 번 틀린 뒤 틀린 보기 하나만 지우지 않음');
   await click('[data-action="link-target"][data-id="contact"]');
   for (const [c, t] of [['CL03', 'contact'], ['CL01', 'shared-environment'], ['CL05', 'respiratory'], ['CL04', 'meal']]) await link(c, t);
   await note('P03-done', true); await next('P04');
@@ -139,7 +146,7 @@ try {
   await predict('P04', 'me');
   for (const wrong of ['school', 'others', 'school']) { await click(`[data-action="impact-domain"][data-id="${wrong}"]`); p04.push(await note(`P04-wrong-${p04.length + 1}`, p04.length !== 1)); }
   ladder('P04', p04);
-  if (await page.locator('.impact-domain.obs-ruled-out').count() !== 1) problems.push('P04: 세 번 틀린 뒤 그림 하나가 빠지지 않음');
+  if (await page.locator('.who-card.obs-ruled-out').count() !== 1) problems.push('P04: 세 번 틀린 뒤 그림 하나가 빠지지 않음');
   for (const d of ['self', 'others', 'school']) await click(`[data-action="impact-domain"][data-id="${d}"]`);
   await seen('P04'); await note('P04-done', true); await next('P05');
 
@@ -189,55 +196,11 @@ try {
   await click('[data-action="card-play"][data-id="ventilation"]');
   await note('P06-done', true); await next('P07');
 
-  // P07·P08: 기침 예절을 고르고, 다른 칸·다른 결과를 세 번씩 고른다.
-  await note('P07-enter', true);
-  await click('[data-action="experiment-action"][data-id="coughEtiquette"]'); await note('P07-picked', true);
-  await click('[data-action="predict"][data-id="unsure"]');
-  await page.locator('.activity-layout[data-page="P08"]').waitFor();
-  const zone = id => `.experiment-picture [data-action="difference"][data-id="${id}"]`;
-  await page.locator(zone('left')).waitFor({ timeout: 20000 });
-  await click('[data-action="auto-play"]');
-  const p08 = [];
-  for (const wrong of ['right', 'center', 'right']) { if (await visible(zone(wrong))) await click(zone(wrong)); else await click(zone('center')); p08.push(await note(`P08-zone-${p08.length + 1}`, p08.length === 2)); }
-  ladder('P08 달라진 곳', p08);
-  if (await page.locator('.experiment-zone.ruled-out').count() !== 1) problems.push('P08: 세 번 틀린 뒤 칸 하나가 빠지지 않음');
-  await reloadOn('P08');
-  await page.locator('[data-range="comparison"]').fill('5'); await page.locator('[data-range="comparison"]').dispatchEvent('change');
-  await click(zone('left'));
-  // 2026-12-22: 달라진 칸을 찾으면 결과가 바로 적힌다(「무엇이 달라졌나요」 고르기는 없어짐).
-  await click('[data-action="reflect"][data-id="unsure"]');
-  await note('P08-done', true); await next('P09');
-
-  // P09: 맞지 않는 장소 세 번, 교실을 비운 계획으로 세 번 실행한 뒤 기침 예절로 완성한다(환기 대신 인정되는 길).
-  await predict('P09', 'one'); await note('P09-enter', true);
-  await click('[data-action="questions"]'); await click('[data-modal="question"][data-id="Q4"]'); await note('P09-question', true); await click('[data-modal="close"]');
-  const place = async (action, site) => { if (!await page.locator(`[data-action="strategy-action"][data-id="${action}"][aria-pressed="true"]`).count()) await click(`[data-action="strategy-action"][data-id="${action}"]`); await reveal(`[data-action="place"][data-id="${site}"]`, `.strategy-place-tabs [data-action="focus"][data-id="${site}"]`); await click(`[data-action="place"][data-id="${site}"]`); };
-  const sites = [];
-  for (let i = 0; i < 3; i++) { await place('ventilation', 'gym'); sites.push(await note(`P09-site-${i + 1}`, i === 2)); }
-  ladder('P09 장소', sites);
-  if (await page.locator('.strategy-zone.obs-ruled-out').count() !== 1) problems.push('P09: 세 번 틀린 뒤 놓을 수 없는 장소 하나가 흐려지지 않음');
-  await click('[data-action="strategy-action"][data-id="ventilation"]');
-  const plans = [];
-  for (const [action, site] of [['portionFood', 'cafeteria'], ['washHands', 'gym'], ['personalItems', 'gym']]) { await place(action, site); await click('[data-action="simulate"]'); plans.push(await note(`P09-plan-${plans.length + 1}`, true)); }
-  ladder('P09 계획', plans);
-  await reloadOn('P09');
-  await place('ventilation', 'classroom');
-  if (!/에너지가 부족/.test(await note('P09-budget'))) problems.push('P09: 에너지 초과 안내가 없음');
-  await click('[data-action="strategy-action"][data-id="ventilation"]');
-  await place('coughEtiquette', 'classroom'); await click('[data-action="simulate"]');
-  if (!/대응안 완성/.test(await note('P09-done', true))) problems.push('P09: 완성했을 때 정리 말이 없음');
-  if (!(await save()).completed.includes('P09')) throw new Error('P09 did not accept cough etiquette for the classroom');
-  await seen('P09'); await next('P10');
-
-  // P10: 놓은 계획 네 가지를 차례로 실천한다. 중간에 새로고침한다.
-  for (let i = 0; i < 4; i++) {
-    const s = await save(), p = s.strategy.placements.find(p => !s.final.applied.includes(`${p.site}:${p.actionId}`)); if (!p) break;
-    await note(`P10-${p.actionId}`, true);
-    if (i === 1) await reloadOn('P10');
-    await openGate(page);
-    if (p.actionId === 'washHands') { for (const z of ['palm', 'back', 'fingers']) for (let k = 0; k < 3; k++) await click(`[data-action="hand-zone"][data-id="${z}"]`); await note('P10-washHands-done'); }
-    else { const before = s.final.applied.length; await page.locator('.apply-device [data-action="apply"]').first().click({ clickCount: 3, delay: 30 }).catch(() => {}); await page.waitForTimeout(140); await note(`P10-${p.actionId}-applied`, true); await page.waitForTimeout(1500); if (!await toast()) problems.push(`P10 ${p.actionId}: 실천 뒤 본 것을 되짚지 않음`); if ((await save()).final.applied.length !== before + 1) problems.push(`P10 ${p.actionId}: 연타하면 한 번에 여러 계획이 적용됨`); await note(`P10-${p.actionId}-seen`); }
-  }
+  // P07~P10은 달리기 놀이(2026-12-19)라 봇이 달려서 끝낸다. 자세한 규칙은 check-runner.mjs가 보고, 여기서는 장면마다 겹침·잘림·예상 줄을 본다.
+  const see = name => note(name, true);
+  await playCafeteria(page, save, see); await next('P09'); await predict('P09', 'one');
+  await playFieldPlan(page, save, see); await seen('P09'); await next('P10');
+  await playFieldApply(page, save, see);
   await page.locator('.ending-card').waitFor({ timeout: 6000 }); await note('P10-ending', true);
   // 완료 1.6초 뒤 파이널 영상이 열린다. 영상이 떠 있으면 그 안의 「조사 인증서」로, 아니면 엔딩 카드의 버튼으로 간다.
   await page.waitForTimeout(2600);
