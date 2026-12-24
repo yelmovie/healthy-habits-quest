@@ -1,4 +1,4 @@
-// 인증서 디자인(2026-11-22) 확인: 화면 크기마다 종이 크기·한 화면 안·인쇄(손으로 쓸 빈칸 실제 크기)·PNG.
+// 인증서 디자인(2026-11-22) 확인: 화면 크기마다 종이 크기·한 화면 안·인쇄(용지에서 시작하는 자리, 손으로 쓸 빈칸 실제 크기)·PNG.
 // 종이 밖 단추(2026-12-24 「닫기」 추가): 잘림·가림·44px, 닫기 → 새로 고침 → 다시 열기, 두 번 누르기. 어긋나면 종료 코드 1.
 // 사용: 미리보기(또는 운영)를 띄운 뒤 BASE=<주소> OUT=<결과 폴더> node --import tsx scripts/check-cert.mjs
 import { chromium } from 'playwright';
@@ -37,6 +37,8 @@ for (const [w, h] of [[1280, 800], [1024, 768], [1920, 1080], [800, 1280], [844,
   // 인쇄 매체에서 종이는 297mm. 빈칸 밑줄 길이와 밑줄 위 높이를 cm로 잰다.
   r.blanksCm = await page.evaluate(() => { const p = document.querySelector('[data-cert-paper]').getBoundingClientRect(); const mm = p.width / 297;
     return Object.fromEntries([...document.querySelectorAll('.cert-slot')].map(s => { const b = s.querySelector('b').getBoundingClientRect(); return [s.className.split('cert-slot-')[1], { w: +(b.width / mm / 10).toFixed(2), h: +(b.height / mm / 10).toFixed(2) }]; })); });
+  // 종이가 용지 왼쪽 위 모서리에 붙는지(mm). 밀리면 오른쪽·아래 테두리가 잘린다.
+  r.printOffsetMm = await page.evaluate(() => { const p = document.querySelector('[data-cert-paper]').getBoundingClientRect(); return [p.left, p.top].map(v => +(v / 96 * 25.4).toFixed(1)); });
   if (tag === '1280x800') { await page.pdf({ path: `${out}/cert-print.pdf`, preferCSSPageSize: true, printBackground: true }); }
   await page.emulateMedia({ media: 'screen' });
   if (tag === '1280x800') {
@@ -50,7 +52,7 @@ for (const [w, h] of [[1280, 800], [1024, 768], [1920, 1080], [800, 1280], [844,
   await page.reload({ waitUntil: 'load' }); await page.waitForSelector(card); r.reloaded = await saved();
   await page.click(card); await page.waitForSelector('[data-cert-paper]'); r.reopened = await saved();
   const at = await page.locator('[data-action="cert-close"]').boundingBox(); await page.mouse.dblclick(at.x + at.width / 2, at.y + at.height / 2); await page.waitForTimeout(300); r.twice = await saved();
-  r.ok = !errors.length && r.printPanelHidden && r.buttons.length === 4 && r.buttons.every(b => b.ok) && r.closed === 'ending P10' && r.reloaded === 'ending P10' && r.reopened === 'certificate P10' && r.twice === 'ending P10';
+  r.ok = !errors.length && r.printPanelHidden && r.printOffsetMm.every(v => v === 0) && r.buttons.length === 4 && r.buttons.every(b => b.ok) && r.closed === 'ending P10' && r.reloaded === 'ending P10' && r.reopened === 'certificate P10' && r.twice === 'ending P10';
   r.errors = errors; report.push(r); await context.close();
 }
 await browser.close();

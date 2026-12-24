@@ -53,6 +53,7 @@
   @page { size: A4 landscape; margin: 0; }
   html, body { margin: 0; background: #fff; }
   html:has(.cert-paper), html:has(.cert-paper) body { width: 297mm; height: 210mm; overflow: hidden; }
+  html:has(.cert-paper) .page-content { padding: 0; } /* 활동 화면 안쪽 여백이 남으면 종이가 밀려 오른쪽·아래 테두리가 잘린다 */
   .cert-stage .ending-background, .cert-panel { display: none !important; }
   .ending.cert-stage { display: block; min-height: 0; padding: 0; border-radius: 0; background: #fff; }
   .cert-layout { display: block; }
