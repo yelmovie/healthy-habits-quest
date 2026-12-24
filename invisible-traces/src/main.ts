@@ -209,7 +209,7 @@ function settings(){modal(settingsHtml(state,!!archive&&state.route==='C01'),fal
 
 function sealed():boolean{const route=state.route;if(route==='P10')return false;const i=PAGES.findIndex(p=>p.id===route);return i>=0&&state.evidence.includes(`E${Math.floor(i/2)+1}`);}
 root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.target as HTMLElement).closest<HTMLElement>('[data-action]');if(!target||target.hasAttribute('disabled'))return;const a=target.dataset.action!,id=target.dataset.id??'';act(a,id);if(a!=='spot-miss')sound(['observe','scan'].includes(a)?'scan':['select-clue','select-effect','clue','questions','zone-predict','card-flip','deck-flip','spot'].includes(a)?'pick':'tap');
- if(['home','back','map','records','settings','sound','teacher','start','new-start','continue','new-game','next','exit-replay','stage','print','certificate','film','cert-png'].includes(a)){
+ if(['home','back','map','records','settings','sound','teacher','start','new-start','continue','new-game','next','exit-replay','stage','print','certificate','film','cert-png','cert-close'].includes(a)){
  switch(a){case 'home':navigate('C00');return;case 'back':history.back();return;case 'map':navigate('C01');return;case 'records':modal(records(state,archive??state));return;case 'settings':settings();return;case 'teacher':teacher();return;case 'new-game':confirmReset();return;case 'new-start':confirmReset(true);return;
  case 'continue':navigate(state.found.length?state.lastRoute:'C01');return;
  case 'sound':{const on=!soundOn(state);state.settings.music=on;state.settings.sfx=on;state.settings.voice=on;syncSound();persist();return;} // 다시 그리지 않는다(달리는 중이면 처음부터 다시 달리게 된다)
@@ -220,6 +220,7 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
  case 'next':if(state.completed.includes(state.route)&&!checking(state,view)){const p=PAGES.find(p=>p.id===state.route)!;navigate(p.next as Route);}return;
  case 'print':window.print();return;
  case 'cert-png':{const paper=root.querySelector<HTMLElement>('[data-cert-paper]');if(paper)void saveCertificatePng(paper,'학교-과학-조사-인증서.png').then(()=>notify('인증서를 PNG로 저장했어요.','success')).catch(()=>notify('PNG를 만들지 못했어요. 「인증서 인쇄 / PDF 저장」을 써 주세요.'));return;}
+ case 'cert-close':hideToast();update(s=>s.final.phase='ending');return;
  case 'certificate':showCertificate();return;}
  }
  if(a==='auto-play'){play(target.dataset.kind as PlaybackKind);return;}

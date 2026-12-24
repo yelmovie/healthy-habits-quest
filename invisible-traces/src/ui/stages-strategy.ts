@@ -159,7 +159,7 @@ function certificatePage(){
  <small class="cert-credit">${CREDIT}</small>
  </div></section>
  <aside class="cert-panel" aria-label="인증서 저장">
- <div class="ending-actions">${btn(`${icon('print',20)} 인증서 인쇄 / PDF 저장`,'print','primary')}${btn(`${icon('file',20)} PNG로 저장`,'cert-png','secondary')}${btn(`${icon('play',20)} 파이널 영상`,'film','text','data-id="outro"')}</div></aside>
+ <div class="ending-actions">${btn(`${icon('print',20)} 인증서 인쇄 / PDF 저장`,'print','primary')}${btn(`${icon('file',20)} PNG로 저장`,'cert-png','secondary')}${btn(`${icon('close',20)} 닫기`,'cert-close','secondary')}${btn(`${icon('play',20)} 파이널 영상`,'film','text','data-id="outro"')}</div></aside>
  </div></div>`;
 }
 // 인증서 날짜: 인증서를 연 날을 `2026. 11. 22.` 꼴로(저장 구조는 바꾸지 않는다).

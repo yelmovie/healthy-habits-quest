@@ -21,6 +21,7 @@ export function activityFocus(state:State,view:View): string[] {
   P05:['.habit-card'],
   P06:['[data-action="deck-flip"]','.habit-card:not([disabled])'],
   P09:['.habit-pick:not([disabled])'],
+  P10:['.ending-card [data-action="certificate"]'],
  };
  // 활동을 마치면 누르던 카드가 사라지므로 마지막에는 다음 단추로 옮긴다.
  return [same,field,...(next[state.route]??[]),'.actionbar [data-action="next"]'].filter(Boolean);

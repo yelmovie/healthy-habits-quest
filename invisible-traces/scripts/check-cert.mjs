@@ -1,4 +1,5 @@
-// 인증서 디자인(2026-11-22) 확인: 세 화면 크기에서 종이 크기·한 화면 안·인쇄(손으로 쓸 빈칸 실제 크기)·PNG.
+// 인증서 디자인(2026-11-22) 확인: 화면 크기마다 종이 크기·한 화면 안·인쇄(손으로 쓸 빈칸 실제 크기)·PNG.
+// 종이 밖 단추(2026-12-24 「닫기」 추가): 잘림·가림·44px, 닫기 → 새로 고침 → 다시 열기, 두 번 누르기. 어긋나면 종료 코드 1.
 // 사용: 미리보기(또는 운영)를 띄운 뒤 BASE=<주소> OUT=<결과 폴더> node --import tsx scripts/check-cert.mjs
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -13,7 +14,7 @@ s.strategy = { asked: [], placements: [{ site: 'classroom', actionId: 'ventilati
 s.final.applied = s.strategy.placements.map(placementKey); s.final.hands = ['palm', 'back', 'fingers']; derive(s); s.final.phase = 'certificate'; s.route = 'P10'; s.lastRoute = 'P10';
 const browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--mute-audio', '--disable-breakpad'] });
 const report = [];
-for (const [w, h] of [[1280, 800], [1024, 768], [1920, 1080]]) {
+for (const [w, h] of [[1280, 800], [1024, 768], [1920, 1080], [800, 1280], [844, 390]]) {
   const tag = `${w}x${h}`; console.error('size', tag);
   const context = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', acceptDownloads: true });
   const page = await context.newPage(); const errors = [];
@@ -42,7 +43,15 @@ for (const [w, h] of [[1280, 800], [1024, 768], [1920, 1080]]) {
     const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 20000 }), page.click('[data-action="cert-png"]')]);
     const file = `${out}/cert-saved.png`; await dl.saveAs(file); r.png = { name: dl.suggestedFilename(), bytes: fs.statSync(file).size };
   }
+  r.buttons = await page.evaluate(() => [...document.querySelectorAll('.cert-panel .btn')].map(b => { const q = b.getBoundingClientRect(), hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
+    return { text: b.textContent.trim(), w: Math.round(q.width), h: Math.round(q.height), ok: q.height >= 44 && q.top >= 0 && q.left >= 0 && q.bottom <= innerHeight && q.right <= innerWidth && b.contains(hit) }; }));
+  const card = '.ending-card [data-action="certificate"]', saved = () => page.evaluate(k => { const v = JSON.parse(localStorage.getItem(k)); return `${v.final.phase} ${v.completed.includes('P10') ? 'P10' : '-'}`; }, KEY);
+  await page.click('[data-action="cert-close"]'); await page.waitForSelector(card); r.closed = await saved(); await page.screenshot({ path: `${out}/cert-closed-${tag}.png` });
+  await page.reload({ waitUntil: 'load' }); await page.waitForSelector(card); r.reloaded = await saved();
+  await page.click(card); await page.waitForSelector('[data-cert-paper]'); r.reopened = await saved();
+  const at = await page.locator('[data-action="cert-close"]').boundingBox(); await page.mouse.dblclick(at.x + at.width / 2, at.y + at.height / 2); await page.waitForTimeout(300); r.twice = await saved();
+  r.ok = !errors.length && r.printPanelHidden && r.buttons.length === 4 && r.buttons.every(b => b.ok) && r.closed === 'ending P10' && r.reloaded === 'ending P10' && r.reopened === 'certificate P10' && r.twice === 'ending P10';
   r.errors = errors; report.push(r); await context.close();
 }
 await browser.close();
-fs.writeFileSync(`${out}/report.json`, JSON.stringify(report, null, 1)); console.log(JSON.stringify(report, null, 1));
+fs.writeFileSync(`${out}/report.json`, JSON.stringify(report, null, 1)); console.log(JSON.stringify(report, null, 1)); process.exitCode = report.every(r => r.ok) ? 0 : 1;
