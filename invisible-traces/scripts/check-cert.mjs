@@ -31,6 +31,11 @@ for (const [w, h] of [[1280, 800], [1024, 768], [1920, 1080], [800, 1280], [844,
     return { paperW: Math.round(p.width), paperH: Math.round(p.height), widthShare: +(p.width / innerWidth).toFixed(2), inView: p.top >= 0 && p.left >= 0 && p.bottom <= innerHeight && p.right <= innerWidth, overflow: over, contrast, scrollY: document.scrollingElement.scrollHeight > innerHeight };
   });
   const r = { tag, empty: await geom() };
+  // 제작 표기 자리의 테두리 그림에서 종이색과 뚜렷이 다른 점 수. 0보다 크면 비눗방울과 겹친 것이다.
+  r.creditOnArt = await page.evaluate(() => { const f = document.querySelector('.cert-frame'), F = f.getBoundingClientRect(), C = document.querySelector('.cert-credit').getBoundingClientRect(), k = f.naturalWidth / F.width;
+    const g = Object.assign(document.createElement('canvas'), { width: f.naturalWidth, height: f.naturalHeight }).getContext('2d'); g.drawImage(f, 0, 0);
+    const d = g.getImageData((C.left - F.left) * k, (C.top - F.top) * k, C.width * k, C.height * k).data; let n = 0;
+    for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - d[0]) + Math.abs(d[i + 1] - d[1]) + Math.abs(d[i + 2] - d[2]) > 42) n++; return n; });
   await page.screenshot({ path: `${out}/cert-${tag}.png` });
   await page.emulateMedia({ media: 'print' }); await page.screenshot({ path: `${out}/cert-print-${tag}.png`, fullPage: true });
   r.printPanelHidden = await page.evaluate(() => getComputedStyle(document.querySelector('.cert-panel')).display === 'none');
@@ -52,7 +57,7 @@ for (const [w, h] of [[1280, 800], [1024, 768], [1920, 1080], [800, 1280], [844,
   await page.reload({ waitUntil: 'load' }); await page.waitForSelector(card); r.reloaded = await saved();
   await page.click(card); await page.waitForSelector('[data-cert-paper]'); r.reopened = await saved();
   const at = await page.locator('[data-action="cert-close"]').boundingBox(); await page.mouse.dblclick(at.x + at.width / 2, at.y + at.height / 2); await page.waitForTimeout(300); r.twice = await saved();
-  r.ok = !errors.length && r.printPanelHidden && r.printOffsetMm.every(v => v === 0) && r.buttons.length === 4 && r.buttons.every(b => b.ok) && r.closed === 'ending P10' && r.reloaded === 'ending P10' && r.reopened === 'certificate P10' && r.twice === 'ending P10';
+  r.ok = !errors.length && r.creditOnArt === 0 && r.printPanelHidden && r.printOffsetMm.every(v => v === 0) && r.buttons.length === 4 && r.buttons.every(b => b.ok) && r.closed === 'ending P10' && r.reloaded === 'ending P10' && r.reopened === 'certificate P10' && r.twice === 'ending P10';
   r.errors = errors; report.push(r); await context.close();
 }
 await browser.close();

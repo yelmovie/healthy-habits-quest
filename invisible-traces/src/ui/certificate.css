@@ -37,7 +37,7 @@
   background: rgba(239, 234, 253, .9); color: #4b3596; font-size: 1.75cqw; font-weight: 900; line-height: 1.2; transform: rotate(-10deg);
   animation: cert-stamp .5s .55s cubic-bezier(.3, 1.6, .5, 1) both;
 }
-.cert-credit { color: #557477; font-size: .95cqw; }
+.cert-credit { position: relative; bottom: 2cqw; color: #557477; font-size: .95cqw; } /* 테두리 그림의 비눗방울 위로 올린다 */
 .cert-panel {
   display: flex; flex-direction: column; gap: .55rem; width: 230px; flex: none; padding: .9rem; border-radius: var(--radius);
   background: rgba(255, 255, 255, .96); box-shadow: var(--shadow);
