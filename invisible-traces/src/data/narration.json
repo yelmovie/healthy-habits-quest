@@ -1306,62 +1306,62 @@
   },
   {
     "id": "villain-2-1",
-    "text": "체육관에서 흔적이 옮겨간 순서까지 찾았어? 내 가림막을 봤구나!",
-    "src": "assets/audio/voices/el-villain-2-1.mp3",
+    "text": "사진마다 병균이 옮아가는 길을 다 찾았어? 내가 사진을 섞어 놨는데!",
+    "src": "assets/audio/voices/el-villain-2-1-v2.mp3",
     "keep": true
   },
   {
     "id": "villain-2-2",
-    "text": "다음엔 단서판에 내 발자국도 찍을 거야!",
-    "src": "assets/audio/voices/el-villain-2-2.mp3",
+    "text": "다음엔 사진마다 내 얼굴도 몰래 찍어 둘 테다!",
+    "src": "assets/audio/voices/el-villain-2-2-v2.mp3",
     "keep": true
   },
   {
     "id": "villain-2-3",
-    "text": "앗, 체육관 단서가 펼쳐졌어!",
-    "src": "assets/audio/voices/el-villain-2-3.mp3",
+    "text": "앗, 섞어 둔 사진이 제자리로!",
+    "src": "assets/audio/voices/el-villain-2-3-v2.mp3",
     "keep": true
   },
   {
     "id": "villain-2-4",
-    "text": "내가 뒤섞은 순서 카드가 돌아오잖아!",
-    "src": "assets/audio/voices/el-villain-2-4.mp3",
+    "text": "숨긴 이야기 카드까지 찾아냈잖아!",
+    "src": "assets/audio/voices/el-villain-2-4-v2.mp3",
     "keep": true
   },
   {
     "id": "villain-2-5",
-    "text": "쳇, 체육관 단서는 네가 챙겨!",
-    "src": "assets/audio/voices/el-villain-2-5.mp3",
+    "text": "쳇, 체육관 사진은 돌려줄게!",
+    "src": "assets/audio/voices/el-villain-2-5-v2.mp3",
     "keep": true
   },
   {
     "id": "villain-3-1",
-    "text": "교실에서 누가 뭘 만졌는지 기록했어? 내 표식은 못 찾을 줄 알았지!",
-    "src": "assets/audio/voices/el-villain-3-1.mp3",
+    "text": "습관 카드 짝을 다 맞췄어? 내가 몽땅 뒤집어 놨는데!",
+    "src": "assets/audio/voices/el-villain-3-1-v2.mp3",
     "keep": true
   },
   {
     "id": "villain-3-2",
-    "text": "책상 밑에도 내 사인 하나 남겨야겠군!",
-    "src": "assets/audio/voices/el-villain-3-2.mp3",
+    "text": "내 장갑 카드는 왜 없어? 섭섭하다고!",
+    "src": "assets/audio/voices/el-villain-3-2-v2.mp3",
     "keep": true
   },
   {
     "id": "villain-3-3",
-    "text": "앗, 교실 물건에 찍힌 표시가 보여!",
-    "src": "assets/audio/voices/el-villain-3-3.mp3",
+    "text": "앗, 뒤집어 둔 카드가 펼쳐져!",
+    "src": "assets/audio/voices/el-villain-3-3-v2.mp3",
     "keep": true
   },
   {
     "id": "villain-3-4",
-    "text": "숨긴 관찰 카드까지 펼쳐졌어!",
-    "src": "assets/audio/voices/el-villain-3-4.mp3",
+    "text": "마지막에 두 장을 같이 내다니!",
+    "src": "assets/audio/voices/el-villain-3-4-v2.mp3",
     "keep": true
   },
   {
     "id": "villain-3-5",
-    "text": "흥, 교실 기록엔 내 낙서는 지울게!",
-    "src": "assets/audio/voices/el-villain-3-5.mp3",
+    "text": "흥, 습관 카드는 모두 돌려줄게!",
+    "src": "assets/audio/voices/el-villain-3-5-v2.mp3",
     "keep": true
   },
   {
@@ -1396,32 +1396,32 @@
   },
   {
     "id": "villain-5-1",
-    "text": "학교 지도에 모든 단서를 이었어? 내 낙서가 증거가 될 줄은 몰랐지!",
-    "src": "assets/audio/voices/el-villain-5-1.mp3",
+    "text": "운동장 단추를 다 밟았어? 내가 불을 싹 꺼 놨는데!",
+    "src": "assets/audio/voices/el-villain-5-1-v2.mp3",
     "keep": true
   },
   {
     "id": "villain-5-2",
-    "text": "다음엔 내 사인 밑에 ‘절대 증거 아님’이라고 쓰겠어!",
-    "src": "assets/audio/voices/el-villain-5-2.mp3",
+    "text": "오늘의 약속에 ‘도깨비랑 놀기’도 넣어 줘!",
+    "src": "assets/audio/voices/el-villain-5-2-v2.mp3",
     "keep": true
   },
   {
     "id": "villain-5-3",
-    "text": "앗, 내 표식 밑의 지도가 나와!",
-    "src": "assets/audio/voices/el-villain-5-3.mp3",
+    "text": "앗, 꺼 둔 단추에 불이 들어와!",
+    "src": "assets/audio/voices/el-villain-5-3-v2.mp3",
     "keep": true
   },
   {
     "id": "villain-5-4",
-    "text": "운동장 기록까지 다 이어졌잖아!",
-    "src": "assets/audio/voices/el-villain-5-4.mp3",
+    "text": "도서관이랑 캠핑장까지 지켰잖아!",
+    "src": "assets/audio/voices/el-villain-5-4-v2.mp3",
     "keep": true
   },
   {
     "id": "villain-5-5",
-    "text": "흥, 지도를 돌려줄게. 낙서는 이제 내 수첩에만!",
-    "src": "assets/audio/voices/el-villain-5-5.mp3",
+    "text": "흥, 나도 약속할게. 장갑부터 깨끗이 빨 거야!",
+    "src": "assets/audio/voices/el-villain-5-5-v2.mp3",
     "keep": true
   },
   {
