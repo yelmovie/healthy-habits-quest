@@ -1,7 +1,14 @@
 // 「직접 살펴보기」 문(src/ui/tap-gate.ts)을 사람처럼 연다: 그림 위 안개를 끝에서 끝까지 문지른다(시간 막대 화면은 그 막대를 끈다).
 // 닫혀 있지 않으면 아무것도 하지 않는다. 터치 화면은 손가락 끌기(CDP), 그 밖에는 마우스 끌기.
+// 2026-12-26: 틀린 뒤에는 먼저 빛나는 근거 그림(.look-btn)을 한 번 누른다. 잠기자마자 들어온 누름은 받지 않으므로 한 박자 쉰다.
 export async function openGate(page, touch = false) {
-  if (!await page.evaluate(() => document.body.classList.contains('gate-shut'))) return false;
+  const proof = page.locator('.look-btn').first(), again = await proof.count() > 0;
+  if (again) {
+    await page.waitForTimeout(650); const b = await proof.boundingBox(), at = [b.x + b.width / 2, b.y + b.height / 2];
+    if (touch) await page.touchscreen.tap(...at); else await page.mouse.click(...at);
+    await proof.waitFor({ state: 'detached', timeout: 5000 });
+  }
+  if (!await page.evaluate(() => document.body.classList.contains('gate-shut'))) return again;
   // 돋보기 화면은 그림 위의 안개(.gate-fog)를 직접 문지르고, 시간 막대 화면은 그 막대를 끈다.
   const look = await page.evaluate(() => document.body.classList.contains('gate-look'));
   const bar = page.locator(look ? '.gate-fog' : 'body.gate-shut [data-range="comparison"]').first();

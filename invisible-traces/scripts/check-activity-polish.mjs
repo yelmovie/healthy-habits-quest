@@ -144,10 +144,10 @@ try {
   // P04: 첫 카드를 세 번 잘못 놓는다.
   const p04 = [];
   await predict('P04', 'me');
-  for (const wrong of ['school', 'others', 'school']) { await click(`[data-action="impact-domain"][data-id="${wrong}"]`); p04.push(await note(`P04-wrong-${p04.length + 1}`, p04.length !== 1)); }
+  for (const wrong of ['school', 'self', 'school']) { await click(`[data-action="impact-domain"][data-id="${wrong}"]`); p04.push(await note(`P04-wrong-${p04.length + 1}`, p04.length !== 1)); }
   ladder('P04', p04);
   if (await page.locator('.who-card.obs-ruled-out').count() !== 1) problems.push('P04: 세 번 틀린 뒤 그림 하나가 빠지지 않음');
-  for (const d of ['self', 'others', 'school']) await click(`[data-action="impact-domain"][data-id="${d}"]`);
+  for (const d of ['others', 'school', 'self']) await click(`[data-action="impact-domain"][data-id="${d}"]`);
   await seen('P04'); await note('P04-done', true); await next('P05');
 
   // 미션 3. P05(2026-12-25 길 끊기): 습관 그림 하나를 틀린 길에 세 번 놓은 뒤 다섯 길을 막는다.

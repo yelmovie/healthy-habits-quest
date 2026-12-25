@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {tooFast,enterGate,closeGate,gateShut,sweep,wipe,scanStep,scanHeld} from '../src/ui/tap-gate';
+import {tooFast,enterGate,closeGate,gateShut,gateDrop,lookAgain,mustLook,sweep,wipe,scanStep,scanHeld} from '../src/ui/tap-gate';
 import {miss,clearMisses,HINT_KEYS} from '../src/ui/hint-ladder';
+import {DATA} from '../src/data/game';
 
 test('짧은 간격 연타: 1.6초 안 네 번째 누름부터 무시하고, 쉬면 다시 받는다',()=>{
  const t=1_000_000;
@@ -82,4 +83,27 @@ test('그림을 직접 문질러 살펴보기: 누르기만 해서는 안개가 
 test('2026-12-22: 맞히면(힌트 사다리를 지우면) 닫혔던 카드도 다시 열린다',()=>{
  enterGate('');enterGate('P06');miss(HINT_KEYS.play('recorder'));assert.equal(gateShut(),true);
  clearMisses(HINT_KEYS.play('party'));assert.equal(gateShut(),false);clearMisses();
+});
+
+// [활동, 틀린 자리, 채점하는 보기]. P09는 새 장소 점검과 달리기 벽 둘 다 잠근다(벽은 main.ts가 mustLook으로 달리기를 멈춘다).
+const PROOFS=[['P03',HINT_KEYS.relation('CL01'),'link-target'],['P04',HINT_KEYS.impact('IM02'),'impact-domain'],['P05',HINT_KEYS.pair('washHands'),'card-match'],['P06',HINT_KEYS.play('recorder'),'card-play'],['P09',HINT_KEYS.spotHabit('book'),'spot-habit'],['P09',HINT_KEYS.site('washHands'),'spot-habit']] as const;
+test('2026-12-26: 틀리면 근거 그림을 다시 볼 때까지 어떤 보기도 받지 않고, 한 번 보면 바로 열린다',()=>{
+ for(const [page,key,pick] of PROOFS){
+  enterGate('');enterGate(page);assert.equal(mustLook(),false);assert.equal(lookAgain(),false,'틀리기 전에는 잠긴 것이 없다');assert.equal(gateDrop(pick,'first'),false,`${page} 처음에는 그대로 받는다`);
+  miss(key);assert.equal(mustLook(),true);
+  for(let i=0;i<30;i++)assert.equal(gateDrop(pick,`next${i}`),true,`${page} 틀린 뒤 다음 보기를 차례로 놓아도 받지 않는다`);
+  assert.equal(lookAgain(),true);assert.equal(mustLook(),false);assert.equal(gateDrop(pick,'next'),false,`${page} 근거 그림을 한 번 보면 열린다`);
+  miss(key);assert.equal(gateDrop(pick,'other'),true,'또 틀리면 또 본다');
+  enterGate('');enterGate(page);assert.equal(mustLook(),false,'나갔다 오면 처음부터');
+  miss(key);clearMisses(key);assert.equal(mustLook(),false,'맞히면 잠긴 채로 남지 않는다');
+ }
+ clearMisses();
+});
+test('2026-12-26: 근거를 짚어 고르는 곳이 아니면 잠그지 않는다(P01 돋보기, P02 단서 상자, P08 비교, P09 괜찮은 곳 누르기)',()=>{
+ for(const [page,key] of [['P01',HINT_KEYS.scan('gym')],['P02',HINT_KEYS.clues],['P08',HINT_KEYS.zone],['P09',HINT_KEYS.spot('library')]] as const){enterGate('');enterGate(page);miss(key);assert.equal(mustLook(),false,key);}
+ clearMisses();
+});
+test('2026-12-26: P04 소식이 나오는 차례는 그림이 놓인 차례와 한 곳도 겹치지 않는다(왼쪽부터 한 번씩 눌러 끝나지 않게)',()=>{
+ DATA.p04.links.forEach((x,i)=>assert.notEqual(x.domain,DATA.p04.domains[i],x.id));
+ assert.deepEqual(DATA.p04.links.map(x=>x.id).sort(),['IM01','IM02','IM03'],'저장에 쓰는 이름은 그대로');
 });

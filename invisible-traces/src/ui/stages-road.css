@@ -38,9 +38,9 @@ button.road-lane:not([disabled]) { cursor: pointer; }
 
 /* 지금 누를 길: 다른 카드처럼 주황 테두리와 손 표시를 쓰되, 돌이 아니라 그림에만 두른다. */
 body #app:not([inert]) .road-board .road-lane.cue { outline: none; }
-body #app:not([inert]) .road-board .road-lane.cue .scene-pic { border-color: var(--orange); }
+body:where(:not(.gate-again)) #app:not([inert]) .road-board .road-lane.cue .scene-pic { border-color: var(--orange); }
 body #app:not([inert]) .road-board .road-lane.cue::after { content: none; }
-body #app:not([inert]) .road-board .road-lane.cue .scene-pic::after { content: ''; position: absolute; top: .25rem; right: .25rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--orange-strong) var(--cue-hand) center / 62% no-repeat; box-shadow: 0 2px 6px rgba(16, 62, 67, .35); animation: tap-bounce 1.1s ease-in-out infinite; }
+body:where(:not(.gate-again)) #app:not([inert]) .road-board .road-lane.cue .scene-pic::after { content: ''; position: absolute; top: .25rem; right: .25rem; width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--orange-strong) var(--cue-hand) center / 62% no-repeat; box-shadow: 0 2px 6px rgba(16, 62, 67, .35); animation: tap-bounce 1.1s ease-in-out infinite; }
 .reduced .road-lane.cue .scene-pic::after { animation: none !important; }
 .road-board [data-drop].road-lane.drop-hover { outline: none; transform: none; }
 .road-board .road-lane.drop-hover .scene-pic { transform: scale(1.04); box-shadow: 0 0 0 5px var(--teal); }

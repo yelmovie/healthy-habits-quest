@@ -34,6 +34,10 @@ export function mountRunner(host:HTMLElement,level:Level,opts:RunnerOptions):Run
  const burst=(x:number,y:number,color:string,n=10)=>{if(opts.reduced)return;for(let i=0;i<n;i++){const a=Math.PI*2*(i+Math.random()*.6)/n,v=50+Math.random()*110;puffs.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-50,life:.3+Math.random()*.4,color:i%4?color:'#ffffff',size:3+Math.floor(Math.random()*4)});}};
  const say=(text:string,color='#5b3fc4')=>floats.push({x:w.hero.x+HERO.w/2,y:w.hero.y-10,text,color,life:1.1});
 
+ /** 방금 부딪힌 벽 앞 그림의 자리(2026-12-26). 안 맞는 방울이었으면 tap-gate.ts가 여기에 빛나는 단추를 올리고, 다시 눌러 볼 때까지 달리기가 멈춘다. */
+ const proof=document.createElement('i');proof.className='wall-proof';let struck:Level['walls'][number]|undefined;
+ const placeProof=()=>{if(!struck)return;const k=canvas.clientHeight/VIEW_H;Object.assign(proof.style,{left:`${canvas.offsetLeft+(struck.x-126-cam)*k}px`,top:`${canvas.offsetTop+76*k}px`,width:`${104*k}px`,height:`${80*k}px`});}; // 아래 framed로 그린 벽 앞 그림과 같은 자리
+
  const controller=new AbortController(),{signal}=controller;
  const live=()=>!closed&&host.isConnected&&!opts.paused();
  addEventListener('keydown',e=>{const k=KEYS[e.code||e.key];if(!k||!live()||(e.target as HTMLElement).closest?.(`input,select,textarea${e.code==='Space'?',button:not(.runner-btn)':''}`))return;input[k]=true;tapped.add(k);e.preventDefault();},{signal});
@@ -72,6 +76,7 @@ export function mountRunner(host:HTMLElement,level:Level,opts:RunnerOptions):Run
   if(ev.type==='clean'||ev.type==='gel'&&ev.id==='0'){proud=1;say('몸이 깨끗해요!','#0b7a74');burst(cx,cy,'#9fe8ff',14);}
   if(ev.type==='pad'||ev.type==='station')burst(cx,cy,'#58d6c8',ev.type==='station'?18:8);
   if(ev.type==='station'&&ev.id.startsWith('habit:'))say('실천했어요!','#0b7a74');
+  if(ev.type==='wall'){struck=level.walls.find(x=>x.id===ev.id);if(struck){placeProof();host.append(proof);}}
   opts.onEvent(ev);
  }
  const tile=(sheet:HTMLImageElement|undefined,i:number,x:number,y:number,size:number)=>{if(sheet&&ready(sheet))ctx.drawImage(sheet,i*PROP_CELL,0,PROP_CELL,PROP_CELL,Math.round(x-size/2),Math.round(y-size/2),size,size);};
@@ -122,6 +127,7 @@ export function mountRunner(host:HTMLElement,level:Level,opts:RunnerOptions):Run
    else cell(prop('check'),x.x+WALL_W/2,GROUND-70+bob(1),34);
    framed(sceneArt(x.habit,x.open),x.x-74,80,96,x.open?'#0b7a74':'#7556d4');label(x.label,x.x-74,166,x.open?'#dff8f3':'#efe6ff'); // 그 장소에서 생긴 일을 그림으로 보여 준다(2026-12-24)
   }
+  placeProof();
   // 습관 방울
   level.items.forEach((it,i)=>{if(!seen(it.x))return;const y=it.y+bob(i),held=w.held===it.id;
    ctx.beginPath();ctx.arc(it.x,y,25,0,Math.PI*2);ctx.fillStyle=held?'rgba(88,214,200,.55)':'rgba(255,255,255,.78)';ctx.fill();ctx.lineWidth=held?4:2.5;ctx.strokeStyle=held?'#0b7a74':'#2a2540';ctx.stroke();

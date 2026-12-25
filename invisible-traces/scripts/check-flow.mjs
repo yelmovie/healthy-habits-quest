@@ -106,8 +106,10 @@ try {
   }
   await shot('P03'); await next('P04');
 
-  // 2026-12-22: 틀리면 그 카드 한 장에만 안개가 낀다. 그 카드는 다시 눌러도 받지 않고, 다른 카드는 그대로 고를 수 있다.
+  const cardData = JSON.parse(fs.readFileSync(new URL('../src/data/content.json', import.meta.url), 'utf8'));
+  // 2026-12-22: 틀리면 그 카드 한 장에만 안개가 낀다. 2026-12-26: 근거 그림을 다시 보기 전에는 맞는 보기도 받지 않는다(held).
   const tapIt = sel => page.locator(sel).first()[touch ? 'tap' : 'click']();
+  const held = async (sel, part) => { const before = JSON.stringify((await save())[part]); await tapIt(sel); await page.waitForTimeout(PACE); if (JSON.stringify((await save())[part]) !== before) throw new Error(`accepted before looking again: ${sel}`); steps.push(`held ${sel}`); };
   await tapIt('[data-action="impact-domain"][data-id="school"]'); await page.waitForTimeout(PACE);
   if (Object.keys((await save()).impacts).length) throw new Error('P04 accepted a wrong pick');
   const fog = await page.evaluate(() => { const f = document.querySelector('.gate-fog.one-card')?.getBoundingClientRect(), c = document.querySelector('[data-action="impact-domain"][data-id="school"]')?.getBoundingClientRect(); return f && c ? Math.abs(f.left - c.left) + Math.abs(f.width - c.width) : -1; });
@@ -115,14 +117,14 @@ try {
   await tapIt('[data-action="impact-domain"][data-id="school"]'); await page.waitForTimeout(PACE);
   if (Object.keys((await save()).impacts).length) throw new Error('P04 accepted the fogged card');
   steps.push('P04 fog on one card');
-  for (const [effect, domain] of [['IM01', 'self'], ['IM02', 'others'], ['IM03', 'school']]) {
+  await held('[data-action="impact-domain"][data-id="others"]', 'impacts');
+  for (const { id: effect, domain } of cardData.p04.links) {
     await click(`[data-action="impact-domain"][data-id="${domain}"]`, `P04 → ${domain}`);
     if ((await save()).impacts[domain] !== effect) throw new Error(`P04 failed to connect ${effect} to ${domain}`);
   }
   await shot('P04'); await next('P05');
 
   // 미션 3. P05(2026-12-25 길 끊기): 습관 그림을 고르고 막을 길을 누른다. 짝은 content.json 에서 읽는다.
-  const cardData = JSON.parse(fs.readFileSync(new URL('../src/data/content.json', import.meta.url), 'utf8'));
   await click('[data-action="card-match"][data-id="cough"]', 'P05 road before habit');
   if ((await save()).cards.matched.length) throw new Error('P05 closed a road before any habit was picked');
   let wrongDone = false;
@@ -133,6 +135,7 @@ try {
       await click(`[data-action="card-match"][data-id="${other}"]`, `P05 wrong ${other}`);
       if ((await save()).cards.matched.length) throw new Error('P05 accepted a wrong pair');
       if (await page.locator('.road-lane.missed .road-stop').count() !== 1 || !await page.locator('.road-bottom .stone.run').count()) throw new Error('P05 does not show how far the trace went');
+      await held(`[data-action="card-match"][data-id="${pair.id}"]`, 'cards');
       wrongDone = true;
     }
     await click(`[data-action="card-match"][data-id="${pair.id}"]`, `P05 match ${pair.id}`);
@@ -149,6 +152,7 @@ try {
       const wrong = ['washHands', 'ventilation'].find(h => !round.habits.includes(h));
       await click(`[data-action="card-play"][data-id="${wrong}"]`, `P06 wrong ${wrong}`);
       if ((await save()).cards.played.length) throw new Error('P06 accepted a wrong habit card');
+      await held(`[data-action="card-play"][data-id="${round.habits[0]}"]`, 'cards');
     }
     for (const [n, habit] of round.habits.entries()) {
       await click(`[data-action="card-play"][data-id="${habit}"]`, `P06 ${round.id} ${habit}`);

@@ -22,7 +22,7 @@ import {installHistory} from './history-nav';
 import {createMapMount} from './map-mount';
 import {RELATION_SEEN,HABIT_WHY,P02_DONE,SEALED_NOTE,WALLS_DONE,GEL_NOTE} from './data/feedback-lines';
 import {actionName} from './ui/render-parts';
-import {gateDrop} from './ui/tap-gate';
+import {gateDrop,mustLook} from './ui/tap-gate';
 import {nudgeHit,clickSuppressed,addRub,clearRub,installRub,installDragDrop,installSwipe} from './ui/pointer-input';
 import {readSave,writeSave,resetSave,saveError} from './state/storage';
 import {icon} from './ui/icons';
@@ -64,6 +64,9 @@ function act(a:string,id:string){hit=[a,id];if(toastRoot.classList.contains('mis
 // 성취 카드 소리는 앞 소리(악당 퇴장, 카드 등장)를 끊지 않고 겹쳐 낸다. 지도 파이널은 완성 징글이 끝난 뒤에 열리고(encounterHold),
 // 열릴 때 남은 효과음을 정리해 파이널 음악과 겹치지 않게 한다.
 bindRewardSound(cue=>void researchAudio.play(cue,true));
+// 틀린 뒤 근거 그림을 다시 눌렀을 때(ui/tap-gate.ts): 그 그림의 문장을 다시 읽는다. 길 끊기는 흔적이 친구에게 가는 모습을, 읽을 문장이 없는 사진은 사라진 안내를 다시 보여 준다.
+document.addEventListener('look-again',()=>{sound('pick');const line=root.querySelector('.news-card b,.table-card .card-text,.place-ask b')?.textContent,board=root.querySelector<HTMLElement>('.road-board.just-run');
+ if(line)narration.announce(line);else if(board){board.classList.remove('just-run');void board.offsetWidth;board.classList.add('just-run');}else if(state.route==='P03'&&!toastRoot.className)notify(toastRoot.textContent!,'miss');});
 document.addEventListener('map-finale-music',e=>{if((e as CustomEvent<boolean>).detail)researchAudio.stop();});
 function persist(){if(archive||protectedSave)return;if(!writeSave(state)&&!saveWarning){saveWarning=true;notify(saveError()??'이 기기에 저장하지 못했어요. 창을 닫으면 기록이 사라질 수 있어요.');}}
 // 성취 기록: 틀릴 때마다 횟수와 도움 단계를 남긴다. 다시 하기(archive) 중에는 다시 하기 기록에만 남는다.
@@ -121,7 +124,7 @@ function render(keepTimer=false){
 let runner:RunnerHandle|null=null,runSeen:string[]=[];
 const reducedMotion=()=>state.settings.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches;
 function mountRun(){const host=root.querySelector<HTMLElement>('[data-runner]'),level=host&&levelFor(state);if(!host||!level)return;runSeen=[];
- runner=mountRunner(host,level,{held:state.route==='P07'?state.experiment.action:view.action,reduced:reducedMotion(),paused:()=>root.inert||document.hidden||!!host.querySelector('.runner-predict:not([hidden])'),onEvent:runEvent});}
+ runner=mountRunner(host,level,{held:state.route==='P07'?state.experiment.action:view.action,reduced:reducedMotion(),paused:()=>root.inert||document.hidden||mustLook()||!!host.querySelector('.runner-predict:not([hidden])'),onEvent:runEvent});}
 function paintRun(){const hud=root.querySelector('.runner-hud');if(hud)hud.innerHTML=runnerHud(state,view.action,runSeen);const card=root.querySelector('.mission-card');if(card)card.outerHTML=missionCard(state,view);}
 // 한 판이 끝난 뒤 다음 화면은 연출이 보이도록 조금 뒤에 그린다(그 사이 화면이 바뀌었으면 그리지 않는다).
 function afterRun(fn:()=>void,ms=900){const now=epoch;setTimeout(()=>{if(now===epoch)fn();},ms);}

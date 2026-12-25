@@ -1,6 +1,7 @@
 // P05 습관 그림과 P06 습관 카드를 손가락으로 끌어 놓아 길 끊기·카드 내기가 되는지 본다. 사용: dev 서버를 띄운 뒤 OUT=<결과 폴더> URL=<주소> node scripts/check-card-drag.mjs [너비] [높이]
 import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
+import { openGate } from './gate-helper.mjs';
 const OUT = process.env.OUT, [W, H] = [Number(process.argv[2] || 1024), Number(process.argv[3] || 768)];
 const KEY = 'invisible-traces-science-save-v1';
 const fixture = JSON.parse(execFileSync(process.execPath, ['--import', 'tsx', '-e', "import('./src/simulation/model.ts').then(m=>console.log(JSON.stringify(m.fixtureFor(3,{}))))"], { encoding: 'utf8' }));
@@ -29,6 +30,10 @@ if ((await save()).cards.matched.length) throw new Error('wrong drop accepted');
 if (await page.locator('.road-lane.missed .road-stop').count() !== 1 || !await page.locator('.road-bottom .stone.run').count()) throw new Error('P05: 못 막은 길이 그림으로 안 보임');
 log.push('P05 wrong drop shown on road ' + wrongScene.id);
 await page.screenshot({ path: `${OUT}/p05-wrong-${W}.png` });
+// 2026-12-26: 친구 그림을 다시 보기 전에는 맞는 길에 끌어 놓아도 받지 않는다
+await drag(`[data-action="card-flip"][data-id="${p0.habit}"]`, `[data-action="card-match"][data-id="${p0.id}"]`);
+if ((await save()).cards.matched.length) throw new Error('P05: 근거를 다시 보기 전에 끌어 놓기를 받음');
+if (!await openGate(page, true)) throw new Error('P05: 다시 볼 친구 그림이 표시되지 않음');
 for (const p of data.p05.pairs) {
   await page.waitForTimeout(1600);
   await drag(`[data-action="card-flip"][data-id="${p.habit}"]`, `[data-action="card-match"][data-id="${p.id}"]`);
