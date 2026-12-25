@@ -22,7 +22,7 @@ export const NEW_PLACES: NewPlace[] = [
     { id: 'air', habit: 'ventilation', box: [65, 3, 30, 33], germs: [[70, 14], [81, 24], [92, 12]], name: '창문이 꼭 닫혀 있어요.', ask: '방 안에 계속 머무는 것은 무엇일까요?', seen: '창문을 열면 방 안 공기가 새 공기로 바뀌어요.' },
   ] },
   { id: 'bus', name: '체험 학습 버스', image: 'place-bus-20261224', alt: '버스에서 한 친구가 입을 가리지 않고 기침하고, 다른 두 친구가 물병 하나를 건네는 모습', spots: [
-    { id: 'cough', habit: 'coughEtiquette', box: [4, 25, 21, 32], germs: [[20, 46], [24, 50], [28, 45]], name: '입을 가리지 않고 기침해요.', ask: '병균이 몸의 어디에서 튀어나올까요?', seen: '소매로 가리면 침방울이 멀리 튀지 않아요.' },
+    { id: 'cough', habit: 'coughEtiquette', box: [4, 25, 21, 32], germs: [[20, 46], [24, 50], [23.5, 41]], name: '입을 가리지 않고 기침해요.', ask: '병균이 몸의 어디에서 튀어나올까요?', seen: '소매로 가리면 침방울이 멀리 튀지 않아요.' },
     { id: 'bottle', habit: 'personalItems', box: [64, 45, 24, 25], germs: [[73, 52], [77, 60], [80, 51]], name: '물병 하나를 같이 마셔요.', ask: '물병은 몸의 어디에 닿을까요?', seen: '내 물병만 쓰면 병균이 입에서 입으로 덜 옮아요.' },
   ] },
   { id: 'camp', name: '캠핑장', image: 'place-camp-20261224', alt: '캠핑장에서 한 친구가 흙 묻은 손으로 딸기를 집고, 친구들이 찌개 하나를 같이 떠먹는 모습', spots: [
