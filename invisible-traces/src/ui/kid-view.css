@@ -4,7 +4,7 @@
 
 /* ── 병균 모형·픽셀 그림·장면 그림 ── */
 .sprite { display: block; width: 100%; height: 100%; background-repeat: no-repeat; image-rendering: pixelated; }
-.germ { display: inline-block; flex: none; width: 1.6rem; height: 1.6rem; background: url("/assets/run-props.webp") 54.5455% 0 / 1200% 100% no-repeat; image-rendering: pixelated; }
+.germ { display: inline-block; flex: none; width: 1.6rem; height: 1.6rem; background: url("/assets/run-props-20261225.webp") 54.5455% 0 / 1200% 100% no-repeat; image-rendering: pixelated; }
 .germs { position: absolute; inset: 0; pointer-events: none; }
 .germs > .germ { position: absolute; width: 15%; height: auto; aspect-ratio: 1; translate: -50% -50%; animation: germ-bob 1.5s ease-in-out calc(var(--i, 0) * -.5s) infinite; }
 @keyframes germ-bob { 0%, 100% { transform: translateY(6%) rotate(-5deg); } 50% { transform: translateY(-8%) rotate(5deg); } }

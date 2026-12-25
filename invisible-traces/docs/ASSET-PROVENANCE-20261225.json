@@ -1,0 +1,136 @@
+{
+ "date": "2026-12-25",
+ "method": "AI generated with the Codex built-in image tool (GPT image) via the gpt-imagegen skill, one image at a time. ImageMagick for slicing, trimming and WebP conversion.",
+ "sharedStyle": "기존 게임 그림을 참고 그림으로 붙여 화풍, 크기, 자리를 맞춤. No text, no letters, no numbers, no logos.",
+ "rules": "병원체를 악당으로 그리지 않는다. 병균은 표정이 없는 보라색 모형이다(2026-12-25 사용자 결정).",
+ "license": "확인 필요: 생성 당시 ChatGPT 계정 이용 조건은 다른 AI 생성 그림과 같이 납품 때 대조한다. 원본 PNG는 asset-bank/original(Git 제외)에 둔다.",
+ "assets": [
+  {
+   "file": "public/assets/run-props-20261225.webp",
+   "original": [
+    "asset-bank/original/runner-20261219/props-sheet.png",
+    "asset-bank/original/germ-20261225/germ-b.png"
+   ],
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "sprite sheet",
+   "usage": "달리기 소품 12칸과 화면 곳곳의 병균 모형. 7번째 칸(병균)만 새 그림이고 나머지 11칸은 run-props.webp와 같다",
+   "promptSummary": "Edit of the earlier purple germ sprite: same body, knobs, size, place and golden sparkles. No face at all: no eyes, eyebrows, mouth or expression; a neutral science-book model. Pixel art, transparent background, no text.",
+   "processing": "새 병균의 몸통을 옛 병균의 크기·자리에 맞춰 96x96 칸에 넣음, WebP 무손실",
+   "dimensions": [
+    1152,
+    96
+   ],
+   "bytes": 97002,
+   "sha256": "888e9eb523e4cdffcda53eb264e5642f6d8e5a2f44dbf0b75609a36d729b7d19"
+  },
+  {
+   "file": "public/assets/run-wash-20261225.webp",
+   "original": [
+    "asset-bank/original/runner-spray-20261224/wash-props.png",
+    "asset-bank/original/germ-20261225/germ-b.png",
+    "asset-bank/original/germ-20261225/fall.png"
+   ],
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "sprite sheet",
+   "usage": "급식실 길의 세면대·문·떨어지는 병균 8칸. 5·6번째 칸(병균)만 새 그림이고 나머지 6칸은 run-wash.webp와 같다",
+   "promptSummary": "The same faceless germ tumbling down with short motion lines. No face at all: no eyes, eyebrows, mouth or expression; a neutral science-book model. Pixel art, transparent background, no text.",
+   "processing": "병균 두 칸만 갈아 끼움, WebP 무손실",
+   "dimensions": [
+    768,
+    96
+   ],
+   "bytes": 77206,
+   "sha256": "266b0884751e10820302b3b35933178eab82b350496ccfb2a0acaa3bc9c06c05"
+  },
+  {
+   "file": "public/assets/road-sick-20261225.webp",
+   "original": "asset-bank/original/road-20261225/sick.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "character",
+   "usage": "미션 3 「옮는 길 끊기」의 아픈 친구(P05)",
+   "promptSummary": "Two half-body drawings of the same child as in the reference picture, transparent background, no text.",
+   "processing": "두 그림을 나눠 자르고 높이 480으로 줄여 WebP로 저장",
+   "dimensions": [
+    338,
+    480
+   ],
+   "bytes": 35372,
+   "sha256": "d0112bf2afa459dd50d399e40c7e44859fcb11786865b4d456df29281dcf601a"
+  },
+  {
+   "file": "public/assets/road-sick-good-20261225.webp",
+   "original": "asset-bank/original/road-20261225/sick.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "character",
+   "usage": "미션 3 「옮는 길 끊기」의 다 나아 웃는 친구(P05)",
+   "promptSummary": "Two half-body drawings of the same child as in the reference picture, transparent background, no text.",
+   "processing": "두 그림을 나눠 자르고 높이 480으로 줄여 WebP로 저장",
+   "dimensions": [
+    338,
+    480
+   ],
+   "bytes": 34516,
+   "sha256": "51587c6dae14476897c26d5f2516486333103859712329b0cca4fd4efe65650d"
+  },
+  {
+   "file": "public/assets/road-friend-20261225.webp",
+   "original": "asset-bank/original/road-20261225/friend.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "character",
+   "usage": "미션 3 「옮는 길 끊기」의 지켜 줄 친구(P05)",
+   "promptSummary": "Two half-body drawings of the same child as in the reference picture, transparent background, no text.",
+   "processing": "두 그림을 나눠 자르고 높이 480으로 줄여 WebP로 저장",
+   "dimensions": [
+    400,
+    480
+   ],
+   "bytes": 40696,
+   "sha256": "b5662afdb581b0daf67410cb9ae1bbada49552c8af2ca91652fc334a59e6c80d"
+  },
+  {
+   "file": "public/assets/road-friend-good-20261225.webp",
+   "original": "asset-bank/original/road-20261225/friend.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "character",
+   "usage": "미션 3 「옮는 길 끊기」의 지켜 낸 친구(P05)",
+   "promptSummary": "Two half-body drawings of the same child as in the reference picture, transparent background, no text.",
+   "processing": "두 그림을 나눠 자르고 높이 480으로 줄여 WebP로 저장",
+   "dimensions": [
+    400,
+    480
+   ],
+   "bytes": 39806,
+   "sha256": "2219737c224243e7fd35ac46e5fb2f6abc0c9f81cfef5160eae290cacb130584"
+  },
+  {
+   "file": "public/assets/road-stones-20261225.webp",
+   "original": "asset-bank/original/road-20261225/stones.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "object",
+   "usage": "「옮는 길 끊기」의 돌길 여섯 칸(깨끗한 돌 3, 보랏빛 돌 3)",
+   "promptSummary": "Six flat stepping stones, three clean and three glowing violet, transparent background.",
+   "processing": "칸마다 잘라 한 장으로 다시 놓음",
+   "dimensions": [
+    432,
+    221
+   ],
+   "bytes": 29932,
+   "sha256": "197633d9c03e8b64be57d855fae76c9abf7f2e299cf0c7bbde04793f03c5ac6e"
+  },
+  {
+   "file": "public/assets/road-lawn-20261225.webp",
+   "original": "asset-bank/original/road-20261225/lawn.png",
+   "source": "imagegen built-in (Codex, ChatGPT login) via gpt-imagegen skill",
+   "kind": "background",
+   "usage": "「옮는 길 끊기」의 잔디 바탕",
+   "promptSummary": "Soft light green school lawn seen from above, plain middle area.",
+   "processing": "1440x810으로 줄여 WebP로 저장",
+   "dimensions": [
+    1440,
+    810
+   ],
+   "bytes": 51030,
+   "sha256": "8c5342710ae24c09a3f7ca8407b28e1e5915e01598669cda0bef394017186064"
+  }
+ ]
+}

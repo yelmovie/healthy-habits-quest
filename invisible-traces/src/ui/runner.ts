@@ -5,21 +5,21 @@ import {createWorld,step,GROUND,VIEW_H,HERO,WALL_W,SPRAY,LEAVE,SINK,type Level,t
 
 export interface RunnerHandle{destroy():void;openWall(id:string):void;setHeld(id:string):void}
 export interface RunnerOptions{held:string;reduced:boolean;paused:()=>boolean;onEvent:(ev:Ev)=>void}
-// 스프라이트 시트(public/assets/run-*.webp, GPT 픽셀아트). 주인공 8칸·소품 12칸(96px, 2026-12-19), 뿌리기·씻기 동작 3칸씩(128x96)과 분사·씻는 곳 8칸씩(96px, 2026-12-24).
+// 스프라이트 시트(public/assets/run-*.webp, GPT 픽셀아트). 주인공 8칸·소품 12칸(96px, 2026-12-19), 뿌리기·씻기 동작 3칸씩(128x96)과 분사·씻는 곳 8칸씩(96px, 2026-12-24). 병균 칸은 표정이 없다(2026-12-25).
 const HERO_CELL=96,PROP_CELL=96;
 export const PROPS=['star','washHands','coughEtiquette','ventilation','personalItems','portionFood','germ','flag','table','platform','slime','check'] as const;
 const prop=(name:string)=>PROPS.indexOf(name as typeof PROPS[number]);
 // e.code로 읽는다: 한글 입력 상태에서도 글자 단추(A·D·W·J·F)가 그대로 먹는다.
 const KEYS:Record<string,keyof Input>={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump',KeyJ:'fire',KeyF:'fire'};
 /** 분사 그림 칸(run-spray)과 씻는 곳 칸(run-wash). */
-const FX={bottle:0,puff:1,cone:2,cloud:3,foam:5,shine:6,bubbles:7},WASH={sink:0,sinkOn:1,gate:2,gateOpen:3,germ:4,dizzy:5,pop:6,clean:7};
+const FX={bottle:0,puff:1,cone:2,cloud:3,foam:5,shine:6,bubbles:7},WASH={sink:0,sinkOn:1,gate:2,gateOpen:3,germ:4,fall:5,pop:6,clean:7};
 const load=(src:string)=>{const i=new Image();i.src=src;return i;};
 const ready=(i:HTMLImageElement)=>i.complete&&i.naturalWidth>0;
 
 export function mountRunner(host:HTMLElement,level:Level,opts:RunnerOptions):RunnerHandle{
  const canvas=host.querySelector('canvas')!,ctx=canvas.getContext('2d')!,stars=host.querySelector('[data-runner-stars]'),onBody=host.querySelector('[data-runner-germs]');
  const w=createWorld(level,opts.held),input:Required<Input>={left:false,right:false,jump:false,fire:false},tapped=new Set<keyof Input>(); // tapped: 한 장면보다 짧게 톡 누른 단추도 다음 장면에 한 번은 전한다
- const art={bg:load(asset(`run-bg-${level.theme}`)),hero:load(asset('run-hero')),props:load(asset('run-props')),spray:load(asset('run-hero-spray')),fxs:load(asset('run-spray')),...(level.needClean?{washing:load(asset('run-hero-wash')),wash:load(asset('run-wash'))}:{}),foe:load(asset('map-encounters/villain-redraw').replace(/\.webp$/,'.png'))};
+ const art={bg:load(asset(`run-bg-${level.theme}`)),hero:load(asset('run-hero')),props:load(asset('run-props-20261225')),spray:load(asset('run-hero-spray')),fxs:load(asset('run-spray')),...(level.needClean?{washing:load(asset('run-hero-wash')),wash:load(asset('run-wash-20261225'))}:{}),foe:load(asset('map-encounters/villain-redraw').replace(/\.webp$/,'.png'))};
  const font=getComputedStyle(host).fontFamily;
  // 단서 방울(P02)과 상황 그림(급식실 구간·병균 벽)은 같은 이름의 사진을 불러 그린다.
  const photos=new Map<string,HTMLImageElement>(),photo=(name:string)=>{let i=photos.get(name);if(!i)photos.set(name,i=load(asset(name)));return i;};
@@ -159,7 +159,7 @@ export function mountRunner(host:HTMLElement,level:Level,opts:RunnerOptions):Run
    if(washing)tile(art.fxs,FX.bubbles,h.x+HERO.w/2+(h.face*16),h.y-2-(opts.reduced?0:t/40%14),26);
    if(w.spray>0){const k=1-w.spray/SPRAY,size=[58,84,104][Math.min(2,Math.floor(k*3))];ctx.save();ctx.translate(h.x+HERO.w/2+h.face*34,h.y+HERO.h-40);if(h.face<0)ctx.scale(-1,1);tile(art.fxs,FX.puff+Math.min(2,Math.floor(k*3)),size/2-2,0,size);ctx.restore();}
   }
-  for(const d of drops){ctx.globalAlpha=Math.min(1,d.life*2.5);if(art.wash)tile(art.wash,WASH.dizzy,d.x,d.y,24);else cell(prop('germ'),d.x,d.y,18);}
+  for(const d of drops){ctx.globalAlpha=Math.min(1,d.life*2.5);if(art.wash)tile(art.wash,WASH.fall,d.x,d.y,24);else cell(prop('germ'),d.x,d.y,18);}
   ctx.globalAlpha=1;
   fx?.draw(ctx,t);
   for(const p of puffs){ctx.globalAlpha=Math.min(1,Math.max(0,p.life*3));ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x),Math.round(p.y),p.size,p.size);}

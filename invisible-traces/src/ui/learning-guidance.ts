@@ -21,7 +21,7 @@ export const BRIEFS: Record<string, string> = {
   P09: '학교와 새로운 곳을 모두 지켜 볼까요?',
   P10: '내가 고른 습관을 직접 해 볼까요?',
 };
-const win = `<span class="brief-win">${sprite('run-props', 0, 12)}</span>`, cardBack = (kind: string, name: string) => `<span class="brief-card ${kind}">${icon(name, 44)}</span>`, bubble = (inner: string) => `<span class="brief-bubble">${inner}</span>`;
+const win = `<span class="brief-win">${sprite('run-props-20261225', 0, 12)}</span>`, cardBack = (kind: string, name: string) => `<span class="brief-card ${kind}">${icon(name, 44)}</span>`, bubble = (inner: string) => `<span class="brief-bubble">${inner}</span>`;
 /** 하는 법 세 걸음 [그림, 말](2026-12-24): 무엇을 하는지 → 어떻게 하는지 → 무엇을 하면 성공인지. 한 줄에 한 가지만 말하고, 줄마다 목소리가 있다. */
 export const STEPS: Record<string, readonly (readonly [art: string, text: string])[]> = {
   P01: [[`${image('site-gym-20261201')}<span class="brief-lens">${icon('search', 40)}</span>`, '돋보기를 움직여요.'], [`${image('site-cafeteria-20261201')}${germs([[38, 70], [50, 80], [60, 66]])}`, '보라색 병균을 찾아요.'], [win, '세 곳에서 모두 찾으면 성공!']],
@@ -30,9 +30,9 @@ export const STEPS: Record<string, readonly (readonly [art: string, text: string
   P04: [[cardBack('note', 'file'), '카드에 적힌 일을 읽어요.'], [image('impact-others-20261116'), '누구에게 생긴 일인지 그림을 눌러요.'], [win, '카드 3장을 다 맞히면 성공!']],
   P05: [[image(HABIT_ART.washHands), '습관 그림 하나를 골라요.'], [`<span class="brief-road"><i class="stone hot" style="--n:0"></i><i class="stone hot" style="--n:2"></i><i class="stone"></i><span class="road-stop">${image(HABIT_ART.coughEtiquette)}</span></span>`, '병균을 막을 수 있는 길에 놓아요.'], [win, '길 5개를 다 막으면 성공!']],
   P06: [[cardBack('orange', 'window'), '주황 카드를 눌러 뒤집어요.'], [image(HABIT_ART.portionFood), '병균을 막을 습관 카드를 내요.'], [win, '카드 4장을 다 막으면 성공!']],
-  P07: [[bubble(sprite('run-props', 1, 12)), '점프해서 습관 방울 하나를 잡아요.'], [sprite('run-props', 7, 12), '깃발까지 달려가요.'], [win, '내 예상을 고르면 성공!']],
-  P08: [[`${sprite('run-hero', 2, 8)}<b class="brief-times">×2</b>`, '같은 길을 두 번 달려요.'], [sprite('run-wash', 1, 8), '세면대에서 몸의 병균을 씻어요.'], [win, '달라진 그림을 찾으면 성공!']],
-  P09: [[sprite('run-props', 10, 12), '알맞은 습관으로 병균 벽을 없애요.'], [image('place-library-20261224'), '새로운 곳에서 위험한 곳을 찾아요.'], [win, '여섯 곳을 다 막으면 성공!']],
+  P07: [[bubble(sprite('run-props-20261225', 1, 12)), '점프해서 습관 방울 하나를 잡아요.'], [sprite('run-props-20261225', 7, 12), '깃발까지 달려가요.'], [win, '내 예상을 고르면 성공!']],
+  P08: [[`${sprite('run-hero', 2, 8)}<b class="brief-times">×2</b>`, '같은 길을 두 번 달려요.'], [sprite('run-wash-20261225', 1, 8), '세면대에서 몸의 병균을 씻어요.'], [win, '달라진 그림을 찾으면 성공!']],
+  P09: [[sprite('run-props-20261225', 10, 12), '알맞은 습관으로 병균 벽을 없애요.'], [image('place-library-20261224'), '새로운 곳에서 위험한 곳을 찾아요.'], [win, '여섯 곳을 다 막으면 성공!']],
   P10: [[`<span class="brief-pad"></span>`, '빛나는 단추까지 달려가요.'], [sprite('run-hero', 5, 8), '차례로 밟아 습관을 실천해요.'], [win, '모두 밟으면 성공!']],
 };
 const stepList = (route: string) => `<h2 class="brief-goal">${BRIEFS[route]}</h2><ol class="brief-steps">${STEPS[route].map(([art, text]) => `<li><span class="brief-art">${art}</span><b>${text}</b></li>`).join('')}</ol>`;
