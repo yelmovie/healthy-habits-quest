@@ -505,6 +505,11 @@
     "src": "assets/audio/voices/el-k-hint-fade-scene.mp3"
   },
   {
+    "id": "k-hint-fade-road",
+    "text": "흐려진 길은 아니에요. 다른 길을 골라요.",
+    "src": "assets/audio/voices/el-k-hint-fade-road.mp3"
+  },
+  {
     "id": "k-hint-fade-card",
     "text": "흐려진 카드는 아니에요. 다른 카드를 골라요.",
     "src": "assets/audio/voices/el-k-hint-fade-card.mp3"

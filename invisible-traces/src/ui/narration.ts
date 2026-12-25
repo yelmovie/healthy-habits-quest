@@ -60,6 +60,7 @@ export function mountNarration(options:{enabled:()=>boolean;quiet:(value:boolean
    const text=(el.textContent??'').replace(/\s+/g,' ').trim();for(const line of lines)if(text.includes(line.text)&&![...el.children].some(child=>(child.textContent??'').replace(/\s+/g,' ').includes(line.text))){if(el.closest('.mission-todo'))todo.push(line.id);else found.add(line.id);}
   }
   for(const id of todo)found.add(id); // 할 일은 결과와 까닭을 다 읽은 뒤 맨 끝에 읽는다
+  if(document.querySelector('#toast.later'))for(const id of found)if(!seen.has(id))found.delete(id); // 곧 나올 알림(main.ts notifyAfterTrace)이 있으면 새 글은 그 뒤에 읽는다
   const added=[...found].filter(id=>!seen.has(id));if(pending&&found.has(pending)){const i=added.indexOf(pending);if(i>=0)added.splice(i,1);added.unshift(pending);}pending=null;if(current&&!found.has(current)&&current!==forced&&!(byId.get(current) as {keep?:boolean}|undefined)?.keep){stop();current=null;}
   queue=queue.filter(id=>found.has(id));seen=found;
   const host=overlay?.querySelector('[data-narration-host]')??overlay??scope.querySelector('.tools');

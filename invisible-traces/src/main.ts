@@ -37,9 +37,10 @@ import {setMissListener,miss,missStep,clearMisses,HINT_KEYS,scanHint,cluesHint a
 import {rewardSlotsHtml,bindRewardSound} from './reward-card-set';
 const root=document.querySelector<HTMLDivElement>('#app')!,modalRoot=document.querySelector<HTMLDivElement>('#modal-root')!,toastRoot=document.querySelector<HTMLDivElement>('#toast')!;
 const loaded=readSave();let state=loaded.state,protectedSave=!!loaded.error;let archive:State|null=null;let view:View=viewFresh();let epoch=0;let travelRequest=0,travellingStage=0;let toastTimer:ReturnType<typeof setTimeout>|null=null;let focusBefore:HTMLElement|null=null;let saveWarning=false;
-function hideToast(){toastRoot.className='';if(toastTimer)clearTimeout(toastTimer);toastTimer=null;}
+let later:(()=>void)|null=null;
+function hideToast(){toastRoot.className='';if(toastTimer)clearTimeout(toastTimer);toastTimer=later=null;}
 // 「…」와 바로 붙은 조사는 한 덩어리로 줄바꿈을 막는다(줄 첫머리에 조사만 남지 않게).
-function notify(text:string,tone=''){toastRoot.replaceChildren(...text.split(/(「[^」]*」\S*)/).map(part=>{if(!part.startsWith('「'))return part;const span=document.createElement('span');span.style.whiteSpace='nowrap';span.textContent=part;return span;}));toastRoot.className=`visible ${tone}`;narration.announce(text);if(toastTimer)clearTimeout(toastTimer);const finish=()=>{if(narration.isToastPlaying())toastTimer=setTimeout(finish,250);else toastRoot.className='';};toastTimer=setTimeout(finish,3700);}
+function notify(text:string,tone=''){later=null;/* 진행 점(●●○)을 덮지 않게 그 오른쪽에서 시작한다. */toastRoot.style.setProperty('--after-pips',`${Math.ceil(root.querySelector('.activity-status>.progress-pips:last-child')?.getBoundingClientRect().right??0)+24}px`);toastRoot.replaceChildren(...text.split(/(「[^」]*」\S*)/).map(part=>{if(!part.startsWith('「'))return part;const span=document.createElement('span');span.style.whiteSpace='nowrap';span.textContent=part;return span;}));toastRoot.className=`visible ${tone}`;narration.announce(text);if(toastTimer)clearTimeout(toastTimer);const finish=()=>{if(narration.isToastPlaying())toastTimer=setTimeout(finish,250);else toastRoot.className='';};toastTimer=setTimeout(finish,3700);}
 // 설정의 「효과음」은 효과음과 안내 목소리를, 「배경 음악」과 그 크기는 배경 음악만 맡는다. 머리글 소리 버튼은 둘을 함께 켜고 끈다.
 // 효과음 크기(기본 100%)는 효과음 갈래 전체(UI·전투·보상·발자국)에 곱한다.
 const researchAudio=createResearchAudio(()=>state.settings.sfx,import.meta.env.BASE_URL,()=>state.settings.sfxVolume/100);
@@ -53,7 +54,9 @@ const mapView=createMapMount({root,modalRoot,researchAudio,state:()=>state,view:
 function syncSound(){researchAudio.sync();music.sync();narration.sync();const on=soundOn(state),button=root.querySelector('[data-action="sound"]');if(button&&button.getAttribute('aria-pressed')!==String(on)){button.setAttribute('aria-label',on?'소리 끄기':'소리 켜기');button.setAttribute('aria-pressed',String(on));button.innerHTML=icon(on?'sound':'mute');}}
 function sound(kind:Cue='tap'){void researchAudio.play(kind);}
 // 틀렸을 때: 부드러운 아쉬움 소리와 단계에 맞는 안내. 벌점이나 실패 화면은 없다.
-function wrong(text:string){streak=0;sound('miss');notify(text,'miss');nudge('miss');}
+function wrong(text:string,say=notify){streak=0;sound('miss');say(text,'miss');nudge('miss');}
+/** 그림이 먼저, 말은 그 뒤(P05, 2026-12-25): 흔적이 친구에게 닿거나 돌이 깨끗해지는 움직임(1.5초)이 끝나면 알린다. 기다리는 동안 새로 나온 글도 읽지 않는다(ui/narration.ts의 .later). */
+function notifyAfterTrace(text:string,tone=''){if(reducedMotion()){notify(text,tone);return;}hideToast();toastRoot.className=`later ${tone}`;later=()=>notify(text,tone);toastTimer=setTimeout(later,1500);}
 let hit:[string,string]=['',''],streak=0;
 const nudge=(kind:'ok'|'miss')=>nudgeHit(root,hit,kind);
 // 틀린 안내는 아이가 다시 무언가를 누르면 내린다(맞힌 뒤에도 틀린 안내가 남아 헷갈리지 않게). 내려가면 그 안내 목소리도 멈춘다.
@@ -242,7 +245,7 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
  case 'link-target':if(!view.clue){if(!state.completed.includes('P03'))notify('먼저 사진을 한 장 골라요.');return;}linkRelation(view.clue,id);return;
  case 'select-effect':view.effect=id;view.focus='domains';render();return;
  case 'impact-domain':linkImpact(id);return;
- case 'card-flip':view.card=view.card===id?'':id;view.focus='';hideToast();render();flipped('.habit-card.flipped');return;
+ case 'card-flip':view.card=view.card===id?'':id;view.focus='';if(later)later();else hideToast();render();flipped('.habit-card.flipped');return;
  case 'card-match':cardMatch(id);return;
  case 'deck-flip':{const round=cardRound(state);view.card=round?.id??'';hideToast();render();flipped('.table-card');if(round)narration.announce(round.text);return;} // 앞 알림을 걷고 상황 문장부터 읽는다
  case 'card-play':cardPlay(id);return;
@@ -283,8 +286,8 @@ const cleaned=(card:string)=>{if(!reducedMotion())root.querySelector(card)?.clas
 // 오락실 손맛(2026-12-22): 틀리지 않고 이어 맞히면 「연속 N」이 튀어 오른다. 틀려도 벌점은 없고 다시 1부터.
 function combo(){streak++;if(streak<2)return;if(streak>=3)sound('cardSlot');if(reducedMotion())return;const el=document.createElement('div');el.className='combo-pop';el.setAttribute('aria-hidden','true');el.innerHTML=`<b>연속 ${streak}</b><span>${'★'.repeat(Math.min(streak,5))}</span>`;document.body.append(el);setTimeout(()=>el.remove(),1200);}
 function cardMatch(id:string){const habit=view.card,pair=DATA.p05.pairs.find(p=>p.id===id);if(!pair||state.cards.matched.includes(id))return;if(!habit){notify('습관 그림 하나를 골라요.');return;}
- if(pair.habit!==habit){const step=miss(HINT_KEYS.pair(habit));wrong(pairHint(step,habit,id,state.cards.matched));view.focus=id;render();if(!reducedMotion())root.querySelector('.road-board')?.classList.add('just-run');return;}
- clearMisses(HINT_KEYS.pair(habit));sound('place');nudge('ok');view.card=view.focus='';const marks=()=>[...root.querySelectorAll('.stone,.road-kid .germ')],hot=marks().map(x=>x.classList.contains('hot'));update(s=>{s.cards.matched.push(id);});cleaned(`[data-action="card-match"][data-id="${id}"]`);if(!reducedMotion())marks().forEach((x,i)=>x.classList.toggle('cooling',hot[i]&&!x.classList.contains('hot')));notify(pair.seen,'success');}
+ if(pair.habit!==habit){const step=miss(HINT_KEYS.pair(habit));wrong(pairHint(step,habit,id,state.cards.matched),notifyAfterTrace);view.focus=id;render();if(!reducedMotion())root.querySelector('.road-board')?.classList.add('just-run');return;}
+ clearMisses(HINT_KEYS.pair(habit));sound('place');nudge('ok');view.card=view.focus='';const marks=()=>[...root.querySelectorAll('.stone,.road-kid .germ')],hot=marks().map(x=>x.classList.contains('hot'));update(s=>{s.cards.matched.push(id);});cleaned(`[data-action="card-match"][data-id="${id}"]`);if(!reducedMotion())marks().forEach((x,i)=>x.classList.toggle('cooling',hot[i]&&!x.classList.contains('hot')));notifyAfterTrace(pair.seen,'success');}
 function cardPlay(habit:string){const round=cardRound(state);if(!round)return;if(view.card!==round.id){notify('주황 카드를 먼저 눌러 뒤집어요.');return;}const key=playKey(round.id,habit);if(state.cards.played.includes(key))return;
  if(!round.habits.includes(habit)){const step=miss(HINT_KEYS.play(round.id));wrong(playHint(step,round.id,habit));if(step===3)render();return;}
  sound('place');nudge('ok');update(s=>{s.cards.played.push(key);});cleaned('.table-card');if(cardRound(state)?.id!==round.id){clearMisses(HINT_KEYS.play(round.id));notify(round.seen,'success');}}

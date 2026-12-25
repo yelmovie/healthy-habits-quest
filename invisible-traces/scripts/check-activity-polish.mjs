@@ -43,7 +43,7 @@ const inspect = () => page.evaluate(() => {
   const seen = el => { const r = box(el); return frame && el.closest('#page-content') ? { left: Math.max(r.left, frame.left), right: Math.min(r.right, frame.right), top: Math.max(r.top, frame.top), bottom: Math.min(r.bottom, frame.bottom) } : r; };
   const scrolls = el => { for (let p = el.parentElement; p; p = p.parentElement) { const s = getComputedStyle(p); if (/auto|scroll/.test(s.overflowY + s.overflowX) && (p.scrollHeight > p.clientHeight + 2 || p.scrollWidth > p.clientWidth + 2)) return true; } return false; };
   const toast = document.querySelector('#toast.visible');
-  if (toast && shown(toast)) for (const el of document.querySelectorAll('#page-content button, #page-content .device-result, .actionbar .btn')) if (shown(el) && hit(box(toast), seen(el))) found.push(`알림이 가림: ${el.className.toString().slice(0, 40)} "${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 16)}"`);
+  if (toast && shown(toast)) for (const el of document.querySelectorAll('#page-content button, #page-content .device-result, .actionbar .btn, .activity-status .progress-pips')) if (shown(el) && hit(box(toast), seen(el))) found.push(`알림이 가림: ${el.className.toString().slice(0, 40)} "${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 16)}"`);
   for (const el of document.querySelectorAll('#page-content button, .actionbar button')) { if (!shown(el) || scrolls(el)) continue; const r = box(el); if (r.right > innerWidth + 2 || r.left < -2 || r.bottom > innerHeight + 2 || r.top < -2) found.push(`화면 밖: ${el.className.toString().slice(0, 40)}`); }
   for (const img of document.querySelectorAll('#page-content img')) {
     if (!shown(img)) continue;
@@ -157,13 +157,15 @@ try {
   if ((await save()).cards.matched.length) problems.push('P05: 습관 그림을 고르기 전에 길이 막힘');
   await click('[data-action="card-flip"][data-id="coughEtiquette"]');
   const p05 = [];
-  for (const wrong of ['closed', 'ball', 'cup']) { await click(`[data-action="card-match"][data-id="${wrong}"]`); p05.push(await note(`P05-wrong-${wrong}`, wrong !== 'ball')); }
+  // 그림이 먼저, 말은 그 뒤(2026-12-25): 놓은 직후에는 말이 없고, 흔적이 다 간 뒤에 나온다.
+  const afterTrace = async () => { if (!process.env.REDUCED && await toast()) problems.push('P05: 흔적이 다 가기 전에 말이 먼저 나옴'); await page.waitForSelector('#toast.visible', { timeout: 5000 }).catch(() => problems.push('P05: 흔적이 다 간 뒤에도 말이 없음')); };
+  for (const wrong of ['closed', 'ball', 'cup']) { await click(`[data-action="card-match"][data-id="${wrong}"]`); await afterTrace(); p05.push(await note(`P05-wrong-${wrong}`, wrong !== 'ball')); }
   ladder('P05 길 끊기', p05);
   if (await page.locator('.road-lane.missed[data-id="cup"] .road-stop').count() !== 1 || !await page.locator('.road-bottom .stone.run').count()) problems.push('P05: 못 막은 길로 흔적이 어디까지 갔는지 보이지 않음');
   // 세 번째 도움은 틀린 길 하나만 흐리게 지운다. 맞는 길을 지우거나 대신 막아 주지 않는다.
   if (await page.locator('.scene-card.obs-ruled-out').count() !== 1) problems.push('P05: 세 번 틀려도 틀린 길 하나를 지우지 않음');
   if (await page.locator('.scene-card.obs-ruled-out[data-id="cough"]').count() || (await save()).cards.matched.length) problems.push('P05: 세 번 틀리면 맞는 길을 지우거나 대신 막아 줌');
-  await click('[data-action="card-match"][data-id="cough"]');
+  await click('[data-action="card-match"][data-id="cough"]'); await afterTrace();
   if (!await note('P05-match-cough', true)) problems.push('P05: 길을 막은 뒤 왜 막히는지 되짚지 않음');
   await click('[data-action="card-flip"][data-id="ventilation"]'); await click('[data-action="card-match"][data-id="closed"]');
   await reloadOn('P05');

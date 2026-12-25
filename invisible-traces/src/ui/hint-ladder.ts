@@ -65,7 +65,7 @@ const HABIT_IDS = DATA.p07.actionPool.map(a => a.id);
 type Habit = keyof typeof DATA.p05.habitAsk;
 /** P05 3번째에 흐리게 지우는 틀린 교실 카드 하나(맨 뒤). 틀린 카드가 하나만 남았으면 지우지 않는다(지우면 답이 드러난다). */
 export function pairRuledOut(habit: string, matched: string[]): string { const wrong = DATA.p05.pairs.filter(p => p.habit !== habit && !matched.includes(p.id)); return wrong.length > 1 ? wrong.at(-1)!.id : ''; }
-export const pairHint = (step: number, habit: string, picked: string, matched: string[]) => withPicked(pairRuledOut(habit, matched) ? step : Math.min(step, 2), ['이 습관으로는 못 막아요.', DATA.p05.habitAsk[habit as Habit] ?? '', '흐려진 그림은 아니에요. 다른 그림을 골라요.'], DATA.p05.pairs.find(p => p.id === picked)?.path);
+export const pairHint = (step: number, habit: string, picked: string, matched: string[]) => withPicked(pairRuledOut(habit, matched) ? step : Math.min(step, 2), ['이 습관으로는 못 막아요.', DATA.p05.habitAsk[habit as Habit] ?? '', '흐려진 길은 아니에요. 다른 길을 골라요.'], DATA.p05.pairs.find(p => p.id === picked)?.path);
 /** P06 3번째에 흐리게 지우는 틀린 습관 카드 하나(손에는 틀린 카드가 늘 셋 이상 있다). */
 export const playRuledOut = (answers: string[]) => HABIT_IDS.filter(h => !answers.includes(h)).at(-1)!;
 export const playHint = (step: number, round: string, habit: string) => withPicked(step, ['여기에는 다른 습관이 필요해요.', DATA.p06.rounds.find(r => r.id === round)?.ask ?? '', '흐려진 카드는 아니에요. 다른 카드를 골라요.'], DATA.p06.habitDoes[habit as Habit]);

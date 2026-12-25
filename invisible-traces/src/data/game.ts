@@ -14,8 +14,8 @@ export const HABIT_ART: Record<string,string> = {washHands:'handwashing-20261112
 /** 다섯 상황의 앞뒤 그림(2026-12-24). now: 병균이 옮는 모습, good: 습관을 지킨 모습. 카드(미션 3)·달리기와 찾기(미션 4)·병균 벽(미션 5)이 같은 그림을 써서 아이가 처음부터 끝까지 같은 장면으로 알아본다. */
 const SCENE_ART: Record<string,string> = {washHands:'hand',coughEtiquette:'cough',ventilation:'window',personalItems:'cup',portionFood:'food'};
 export const sceneArt = (habit:string,good=false) => `${good?'good':'now'}-${SCENE_ART[habit]}-20261224`;
-/** 앞 그림 위에 병균 모형을 얹는 자리(그림 기준 %): 손, 입 앞, 방 안 공기, 컵, 숟가락. 사람 얼굴 위에는 두지 않는다. */
-export const SCENE_GERMS: Record<string,[number,number][]> = {washHands:[[30,60],[39,70],[48,74]],coughEtiquette:[[45,44],[52,50],[46,57]],ventilation:[[22,20],[51,14],[80,22]],personalItems:[[45,50],[51,58],[46,65]],portionFood:[[41,63],[53,60],[57,73]]};
+/** 앞 그림 위에 병균 모형을 얹는 자리(그림 기준 %): 손, 입 앞, 방 안 공기, 컵 둘레(컵을 가리지 않게), 숟가락. 사람 얼굴 위에는 두지 않는다. */
+export const SCENE_GERMS: Record<string,[number,number][]> = {washHands:[[30,60],[39,70],[48,74]],coughEtiquette:[[45,44],[52,50],[46,57]],ventilation:[[22,20],[51,14],[80,22]],personalItems:[[48,34],[58.5,41],[49,78]],portionFood:[[41,63],[53,60],[57,73]]};
 export const SCENE_ALT: Record<string,[string,string]> = {washHands:['씻지 않은 손으로 과자를 집는 모습','비누로 손을 씻는 모습'],coughEtiquette:['입을 가리지 않고 기침하는 모습','소매로 입과 코를 가리고 기침하는 모습'],ventilation:['창문이 닫힌 방에 친구들이 모인 모습','창문을 활짝 열어 바람이 들어오는 모습'],personalItems:['컵 하나를 친구와 같이 쓰는 모습','저마다 자기 물병으로 마시는 모습'],portionFood:['그릇 하나를 여럿이 숟가락으로 떠먹는 모습','집게로 내 접시에 덜어 먹는 모습']};
 /** 단서 사진(2026-12-24). 달리기 방울·단서판·단서 상자·길 잇기가 같은 사진을 쓴다. */
 export const clueArt = (id:string) => `clue-${id.toLowerCase()}-20261224`;

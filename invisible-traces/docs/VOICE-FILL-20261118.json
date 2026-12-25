@@ -10485,6 +10485,26 @@
    "peakDbtp": -1.71,
    "file": "el-k-first-orange.mp3",
    "sha256": "c2e5da7b34bdbe9ad5f19329c2dedd27dfd2b279b6db19f12fcf9a9ef20d6f62"
+  },
+  {
+   "key": "k-hint-fade-road",
+   "speaker": "관찰 담당 친구(돋보기)/과학 조사원",
+   "voiceId": "IQt4I2Udet4gAwcFGAlU",
+   "voiceName": "oki",
+   "model": "eleven_v4",
+   "provider": "ElevenLabs API",
+   "requestId": "MkSU7tpXAqMqXoZdVFa6",
+   "date": "2026-12-25",
+   "text": "흐려진 길은 아니에요. 다른 길을 골라요.",
+   "prompt": "[curious] 흐려진 길은 아니에요. 다른 길을 골라요.",
+   "asr": "흐려진 길은 아니에요. 다른 길을 골라요.",
+   "match": 1.0,
+   "end": 1.0,
+   "duration": 3.6,
+   "lufs": -16.73,
+   "peakDbtp": -1.44,
+   "file": "el-k-hint-fade-road.mp3",
+   "sha256": "d6bbb9cada30c60a0ee9ac304a8eafeba05b171992184c03798a9c7caea66d46"
   }
  ],
  "wiring": "src/data/narration.json 화면 글자 정확 일치 스캔(src/ui/narration.ts). 개념 설명은 learning-focus 설명 글·연구 기록 세 장면·기침 영상 설명을 읽는다(앞에 용어·제목을 같이 읽음). 지도 악당 말풍선 줄은 keep:true — 말풍선이 먼저 사라져도 그 줄은 끝까지 읽는다.",

@@ -7,13 +7,18 @@
 }
 
 /* 알림은 아래 안내 줄 자리에 뜬다(조작 대상과 결과 글을 가리지 않게). 그동안 안내 글 대신 알림을 읽는다. */
-body.on-activity #toast { left: 80px; right: auto; bottom: calc(4px + env(safe-area-inset-bottom)); max-width: min(860px, calc(100% - 290px)); min-height: 48px; padding: .3rem 1rem; line-height: 1.3; display: flex; align-items: center; text-align: left; z-index: 40; }
+body.on-activity #toast { --x: max(80px, var(--after-pips, 0px)); left: var(--x); right: auto; bottom: calc(4px + env(safe-area-inset-bottom)); max-width: min(860px, calc(100% - var(--x) - 13rem)); min-height: 48px; padding: .3rem 1rem; line-height: 1.3; display: flex; align-items: center; text-align: left; z-index: 40; }
+/* 다음 단추가 없을 때는 오른쪽 끝까지 쓴다(세로 태블릿에서 세 줄로 늘지 않게). */
+body.on-activity:not(:has(.actionbar > .btn)) #toast { max-width: min(860px, calc(100% - var(--x) - 20px)); }
 /* 알림이 아래 안내 줄을 덮는 동안 그 줄 글은 숨긴다(한 번에 한 안내만). */
 body.on-activity:has(#toast.visible) .next-instruction { visibility: hidden; }
 /* 좁은 화면: 오른쪽 「다음 조사」 버튼 자리를 비워 둔다. */
 /* 「…」 조각(줄바꿈 금지 span)이 따로 놓여 좁은 화면에서 글이 세 칸으로 갈라지지 않게, 앞뒤 글과 한 문단으로 흐르게 한다. */
 body.on-activity #toast > span { display: contents; }
-@media (max-width: 760px) { body.on-activity #toast { left: 64px; max-width: calc(100% - 64px - 170px); font-size: .95rem; } }
+@media (max-width: 760px) {
+  body.on-activity #toast { --x: 64px; max-width: calc(100% - var(--x) - 170px); font-size: .95rem; }
+  body.on-activity:has(#toast.visible) .activity-status { visibility: hidden; } /* 옆에 둘 자리가 없어 진행 점을 잠깐 접는다 */
+}
 
 /* 세 번 틀리면 보기를 줄인다: 빠진 보기는 흐리게, 누를 수 없게. */
 .obs-ruled-out { opacity: .32; filter: grayscale(.7); pointer-events: none; }
