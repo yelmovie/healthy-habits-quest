@@ -24,7 +24,7 @@ const sizes = phase === 'target' ? [[1024,600],[915,412],[740,360],[800,270]] : 
   ? [[1280, 800], [1024, 600], [915, 412], [390, 844]]
   : [[1920, 1080], [1366, 768], [1280, 800], [1024, 768], [1024, 600], [915, 412], [740, 360], [800, 270], [390, 844], [360, 740]];
 const cases = Array.from({ length: 10 }, (_, i) => ({ route: `P${String(i + 1).padStart(2, '0')}` }));
-// 미션 3 카드 놀이(2026-12-18): 기본 P05는 시작, 기본 P06은 다 낸 화면이다. 그 사이 상태를 더한다(뒤집은 카드는 저장되지 않아 덮인 모습으로 본다).
+// 미션 3: 기본 P05(길 끊기)는 시작, 기본 P06(카드 내기)은 다 낸 화면이다. 그 사이 상태를 더한다(손에 든 습관 그림과 뒤집은 카드는 저장되지 않는다).
 cases.push({ route: 'P05', matched: ['cough', 'ball'] }, { route: 'P05', matched: ['cough', 'closed', 'ball', 'cup', 'food'] }, { route: 'P06', played: [] }, { route: 'P06', played: ['recorder:personalItems'] });
 for (const action of ['coughEtiquette', 'ventilation', 'personalItems', 'portionFood']) cases.push({ route: 'P08', action });
 cases.push({ route: 'P10', apply: 'ventilation' }, { route: 'P10', apply: 'portionFood' }, { route: 'P10', apply: 'washHands' }, { route: 'P10', certificate: true });

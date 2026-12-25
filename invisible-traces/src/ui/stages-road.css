@@ -88,8 +88,7 @@ body #app:not([inert]) .road-board .road-lane.cue .scene-pic::after { content: '
 @media (orientation: landscape) { .stone.up:not(.run)::after { content: none; } }
 /* 세로 태블릿: 길 다섯 개를 가로로 눕혀 위에서 아래로 쌓고, 아픈 친구의 길은 왼쪽을 따라 올라간다. */
 @media (orientation: portrait) {
-  .cards-activity.road-board { --foot: 13rem; grid-template: minmax(0, 1fr) var(--foot) / 2.9rem minmax(0, 1fr) 2.9rem; padding: .5rem .4rem 0; }
-  .large-text .cards-activity.road-board { --foot: 16rem; } /* 이름이 두 줄이 되어도 습관 그림이 작아지지 않게 */
+  .cards-activity.road-board { --foot: 15.5rem; grid-template: minmax(0, 1fr) var(--foot) / 2.9rem minmax(0, 1fr) 2.9rem; padding: .5rem .4rem 0; }
   .road-board > * { --dock: var(--foot); --pic: calc((100cqh - var(--foot)) / 5 - .7rem); }
   .road-left { display: none; }
   .road-top, .road-bottom { grid-template: repeat(15, minmax(0, 1fr)) / minmax(0, 1fr); }
@@ -112,7 +111,7 @@ body #app:not([inert]) .road-board .road-lane.cue .scene-pic::after { content: '
   .road-kid.sick { grid-area: 2 / 1 / 3 / -1; justify-self: start; }
   .road-kid.friend { grid-area: 2 / 1 / 3 / -1; justify-self: end; }
   .road-tray, .road-board > .cards-learned { grid-area: 2 / 1 / 3 / -1; margin: .4rem 11.4rem .5rem 9.6rem; }
-  .road-tray { height: calc(var(--foot) - 1rem); grid-template: repeat(2, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr)); }
+  .road-tray { height: calc(var(--foot) - 1rem); /* 이름이 두 줄이어도 그림이 작아지지 않는 높이 */ grid-template: repeat(2, minmax(0, 1fr)) / repeat(6, minmax(0, 1fr)); }
   .road-tray > * { grid-column: span 2; }
   .road-tray > :nth-child(4) { grid-column: 2 / span 2; }
 }
