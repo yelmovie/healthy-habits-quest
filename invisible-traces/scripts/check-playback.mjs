@@ -21,7 +21,7 @@ async function seed(route,{apply=false}={}){
   const {fixtureFor,derive}=await import('/src/simulation/model.ts');
   const s=fixtureFor(route==='P01'?1:5,{sound:false,reduced:true,large:false});
   if(route==='P08'){s.experiment={action:'washHands',prediction:'unsure',tick:0,pinned:'',explanation:'',baselineSeen:true};}
-  if(apply){s.strategy={asked:[],placements:[{site:'classroom',actionId:'ventilation'},{site:'cafeteria',actionId:'portionFood'},{site:'gym',actionId:'washHands'}],simulated:true};s.final.phase='apply';}
+  if(apply){s.strategy={asked:[],placements:[{site:'classroom',actionId:'ventilation'},{site:'cafeteria',actionId:'portionFood'},{site:'gym',actionId:'washHands'}],simulated:true};s.checks={book:1,air:1,cough:1,bottle:1,berry:1,stew:1};s.final.phase='apply';}
   derive(s);s.route=route;s.lastRoute=route;localStorage.setItem(key,JSON.stringify(s));
  },{route,apply,key});await p.reload();await p.locator('.page-content').waitFor();
 }

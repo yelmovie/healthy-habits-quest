@@ -101,7 +101,7 @@ const savedStates = await page.evaluate(async cases => {
           s.experiment = { action: a.id, prediction: 'fewer', tick: 5, pinned: c.pinned ? a.differenceEvent : '', explanation: '', baselineSeen: true };
         }
         if (n === 10) {
-          s.strategy = { asked: [], placements: [{ site: 'classroom', actionId: 'ventilation' }, { site: 'cafeteria', actionId: 'portionFood' }, { site: 'gym', actionId: 'washHands' }], simulated: true };
+          s.strategy = { asked: [], placements: [{ site: 'classroom', actionId: 'ventilation' }, { site: 'cafeteria', actionId: 'portionFood' }, { site: 'gym', actionId: 'washHands' }], simulated: true }; s.checks = { book: 1, air: 1, cough: 1, bottle: 1, berry: 1, stew: 1 };
           if (c.apply) { s.final.phase = 'apply'; for (const p of s.strategy.placements) { if (p.actionId === c.apply) break; s.final.applied.push(placementKey(p)); } }
           if (c.certificate) { s.final.applied = s.strategy.placements.map(placementKey); s.final.phase = 'certificate'; }
         }

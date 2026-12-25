@@ -97,7 +97,7 @@ export async function playCafeteria(page, save, note = async () => {}) {
   return { action, hint, dirty };
 }
 
-/** 운동장 흔적 벽(P09): 빈손·안 맞는 방울로 한 번씩 부딪혀 본 뒤, 세 벽을 알맞은 방울로 없앤다(E5). */
+/** 운동장 흔적 벽(P09): 빈손·안 맞는 방울로 한 번씩 부딪혀 본 뒤, 세 벽을 알맞은 방울로 없앤다. 새 장소 점검까지 해야 끝난다(E5). */
 export async function playFieldPlan(page, save, note = async () => {}) {
   const bot = runnerBot(page, save);
   await bot.stage('P09'); await note('p09-start');
@@ -116,8 +116,9 @@ export async function playFieldPlan(page, save, note = async () => {}) {
   await bot.section(0, [475], 1); await note('p09-wall-1');
   await bot.section(1050, [475], 2);
   await bot.section(2100, [250], 3); await page.waitForTimeout(1200);
-  const s = await save(); if (!s.evidence.includes('E5')) throw new Error(`P09: E5가 기록되지 않음 ${JSON.stringify(s.strategy)}`);
+  if ((await save()).evidence.includes('E5')) throw new Error('P09: 새 장소 점검을 하기 전에 끝난 것으로 기록됨');
   const check = await playPlaceCheck(page, save, note);
+  const s = await save(); if (!s.evidence.includes('E5')) throw new Error(`P09: E5가 기록되지 않음 ${JSON.stringify([s.strategy, s.checks])}`);
   await page.waitForSelector('.actionbar [data-action="next"]'); await note('p09-done');
   return { emptyHint, wrongHint, check, placements: s.strategy.placements };
 }

@@ -51,6 +51,8 @@ export function addPlacement(s:State,p:Placement):'ok'|'duplicate'|'wrong-site' 
 export const nextPlacement=(s:State)=>s.strategy.placements.find(p=>!s.final.applied.includes(placementKey(p)));
 // 화면에 보이던 계획만 적용한다. 연속 탭이 다음 계획까지 적용하지 않게 key를 대조한다.
 export function applyPlacement(s:State,key:string):boolean {const p=nextPlacement(s);if(!p||placementKey(p)!==key)return false;s.final.applied.push(key);s.final.hands=[];return true;}
+/** 미션 5 앞부분: 세 곳의 병균 벽을 다 열었다. 활동을 마친 것은 새 장소 점검까지 한 뒤다. */
+export const wallsDone=(s:State)=>s.strategy.simulated&&planResult(s.strategy.placements).success;
 export function derive(s:State):State {
  const done:string[]=[]; const pass=(id:string,ok:boolean)=>{if(ok)done.push(id);return ok;};
  const one=pass('P01',DATA.p01.requiredSites.every(x=>s.found.includes(x)));
@@ -62,7 +64,8 @@ export function derive(s:State):State {
  const action=DATA.p07.actionPool.find(a=>a.id===s.experiment.action);
  const seven=pass('P07',six&&!!action&&['fewer','same','unsure'].includes(s.experiment.prediction)&&s.experiment.baselineSeen);
  const eight=pass('P08',seven&&!!action&&s.experiment.pinned===action.differenceEvent&&s.experiment.explanation===action.metric&&(s.experiment.reflection===undefined||['matched','different','unsure'].includes(s.experiment.reflection)));
- const nine=pass('P09',eight&&s.strategy.simulated&&planResult(s.strategy.placements).success);
+ // 2026-12-26: 세 벽을 연 뒤 새 장소 점검까지 해야 끝난다. 세 벽만으로 이미 끝낸 기록은 끝낸 채로 둔다.
+ const nine=pass('P09',eight&&wallsDone(s)&&(s.completed.includes('P09')||SPOTS.every(x=>s.checks[x.id])));
  const ten=pass('P10',nine&&s.strategy.placements.every(p=>s.final.applied.includes(placementKey(p))));
  s.completed=done;s.evidence=[two?'E1':'',four?'E2':'',six?'E3':'',eight?'E4':'',nine?'E5':''].filter(Boolean);
  if(ten){s.final.coreClaimed=true;if(s.final.phase==='apply'||s.final.phase==='report')s.final.phase='restored';}
@@ -101,8 +104,11 @@ export function sanitize(input:unknown):State {
  if(action&&s.experiment.pinned===action.differenceEvent&&!s.experiment.explanation)s.experiment.explanation=action.metric;
  s.strategy.asked=uniq(st.asked,DATA.p09.questions.map(q=>q.id),3);
  if(Array.isArray(st.placements))for(const entry of st.placements.slice(0,20)){const p=record(entry);addPlacement(s,{actionId:String(p.actionId),site:String(p.site)});}
- // 옛 계획판에서 세 곳을 다 맞혀 놓고 실행만 안 한 기록은 마친 것으로 잇는다(지금은 마지막 벽이 사라질 때 바로 끝난다).
+ // 옛 계획판에서 세 곳을 다 맞혀 놓고 실행만 안 한 기록은 세 벽을 다 연 것으로 잇는다(지금은 마지막 벽이 사라질 때 바로 적힌다).
  s.strategy.simulated=st.simulated===true||planResult(s.strategy.placements).success;
+ for(const [id,v]of Object.entries(record(r.checks)))if(SPOTS.some(x=>x.id===id)&&(v===1||v===2))s.checks[id]=v;
+ // 2026-12-26 전에는 세 벽만 열면 마쳤다. 그렇게 마친 기록은 마친 채로 두고, 하지 않은 점검은 채우지 않는다.
+ if(Array.isArray(r.completed)&&r.completed.includes('P09'))s.completed=['P09'];
  s.final.applied=uniq(fin.applied,s.strategy.placements.map(placementKey));s.final.hands=uniq(fin.hands,['palm','back','fingers']);
  s.final.phase=str(fin.phase,['report','apply','restored','ending','certificate'],'report') as State['final']['phase'];
  const pending=nextPlacement(s);
@@ -114,7 +120,6 @@ export function sanitize(input:unknown):State {
  for(const [id,v]of Object.entries(record(ach.log)))if(pageIds.includes(id)){const e=record(v);s.achievement.log[id]={tries:Math.round(num(e.tries,0,999,0)),hints:Math.round(num(e.hints,0,3,0))};}
  s.achievement.again=uniq(ach.again,pageIds);
  for(const [id,v]of Object.entries(record(r.predictions)))if(PREDICT_OPTIONS[id]?.includes(String(v)))s.predictions[id]=String(v);
- for(const [id,v]of Object.entries(record(r.checks)))if(SPOTS.some(x=>x.id===id)&&(v===1||v===2))s.checks[id]=v;
  s.mapHits=normalizeMapHits(r.mapHits,DATA.stages.flatMap((stage,i)=>s.completed.includes(stage.pages[1])?[String(i)]:[]));
  if(!s.completed.includes('P10')&&['restored','ending','certificate'].includes(s.final.phase))s.final.phase='apply';
  const route=str(r.route,['C00','C01',...DATA.pages.map(p=>p.id)],'C00') as Route;

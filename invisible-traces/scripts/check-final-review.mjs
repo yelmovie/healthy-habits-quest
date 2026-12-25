@@ -28,7 +28,7 @@ async function run(name,seed,fn,{size=[1024,768],large=false,failedVideo=false}=
  console.log(JSON.stringify(results.at(-1)));
 }
 function stage(n,route){const s=fixtureFor(n,settings);s.route=route;s.lastRoute=route;if(route==='P06'){s.cards.matched=['cough','closed','ball','cup','food'];derive(s);}return s;}
-function finalSeed(){const s=stage(5,'P10');s.strategy={asked:[],placements:[{site:'classroom',actionId:'ventilation'},{site:'cafeteria',actionId:'portionFood'},{site:'gym',actionId:'washHands'}],simulated:true};s.final.applied=s.strategy.placements.slice(0,2).map(placementKey);s.final.hands=['palm','back'];s.final.phase='apply';return derive(s);}
+function finalSeed(){const s=stage(5,'P10');s.strategy={asked:[],placements:[{site:'classroom',actionId:'ventilation'},{site:'cafeteria',actionId:'portionFood'},{site:'gym',actionId:'washHands'}],simulated:true};s.checks={book:1,air:1,cough:1,bottle:1,berry:1,stew:1};s.final.applied=s.strategy.placements.slice(0,2).map(placementKey);s.final.hands=['palm','back'];s.final.phase='apply';return derive(s);}
 async function finish({page}){await openGate(page,true);await page.locator('[data-action="hand-zone"][data-id="fingers"]').focus();await page.keyboard.press('Enter');await page.locator('.ending-card').waitFor();}
 async function certificateStays({page,save,shot}){await page.locator('[data-cert-paper]').waitFor();await page.waitForTimeout(1900);assert.equal(await page.locator('.story-film-dialog').count(),0);assert.equal((await save()).final.phase,'certificate');assert.equal((await save()).evidence.length,5);assert.ok((await save()).completed.includes('P10'));await shot();}
 try{

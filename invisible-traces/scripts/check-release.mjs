@@ -24,7 +24,7 @@ async function seed(page, route, settings = {}) {
     const { fixtureFor, derive } = await import('/src/simulation/model.ts');
     const n = route.startsWith('P') ? Number(route.slice(1)) : 1;
     const s = fixtureFor(Math.min(5, Math.ceil(n / 2) + (n % 2 === 0 ? 1 : 0)), { sound: false, reduced: true, large: false, ...settings });
-    if (route === 'P10') s.strategy = { asked: [], placements: [{ site: 'classroom', actionId: 'ventilation' }, { site: 'cafeteria', actionId: 'portionFood' }, { site: 'gym', actionId: 'washHands' }], simulated: true };
+    if (route === 'P10') { s.strategy = { asked: [], placements: [{ site: 'classroom', actionId: 'ventilation' }, { site: 'cafeteria', actionId: 'portionFood' }, { site: 'gym', actionId: 'washHands' }], simulated: true }; s.checks = { book: 1, air: 1, cough: 1, bottle: 1, berry: 1, stew: 1 }; }
     derive(s); s.route = route; s.lastRoute = route;
     localStorage.setItem(KEY, JSON.stringify(s));
   }, { route, settings, KEY });

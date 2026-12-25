@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DATA} from '../src/data/game';
+import {SPOTS} from '../src/data/new-places';
 import {fresh,fixtureFor,derive,sanitize,addPlacement} from '../src/simulation/model';
 import {observationPages} from '../src/ui/stages-observation';
 import type {View} from '../src/ui/render';
@@ -34,13 +35,13 @@ test('예측 세 가지와 돌아보기 세 가지는 정오 판정 없이 비�
 test('기존 완료 기록과 인증서 단계는 새 돌아보기 항목이 없어도 유지한다',()=>{
  const s=fixtureFor(5,{});delete s.experiment.reflection;derive(s);
  const restored=sanitize(s);assert.deepEqual(restored.evidence,s.evidence);assert.ok(restored.completed.includes('P08'));
- restored.strategy.placements=[{site:'classroom',actionId:'ventilation'},{site:'cafeteria',actionId:'portionFood'},{site:'gym',actionId:'washHands'}];restored.strategy.simulated=true;
+ restored.strategy.placements=[{site:'classroom',actionId:'ventilation'},{site:'cafeteria',actionId:'portionFood'},{site:'gym',actionId:'washHands'}];restored.strategy.simulated=true;restored.completed.push('P09');
  restored.final.applied=restored.strategy.placements.map(p=>`${p.site}:${p.actionId}`);restored.final.phase='certificate';derive(restored);
  assert.equal(sanitize(restored).final.phase,'certificate');assert.ok(sanitize(restored).completed.includes('P10'));
 });
 
 test('인증서에는 종이 밖에 인쇄·PNG·닫기 단추가 있고, 닫은 저장에서도 마친 기록과 다시 여는 단추가 남는다',()=>{
- const s=fixtureFor(5,{});s.route='P10';s.strategy.placements=[{site:'classroom',actionId:'ventilation'},{site:'cafeteria',actionId:'portionFood'},{site:'gym',actionId:'washHands'}];s.strategy.simulated=true;
+ const s=fixtureFor(5,{});s.route='P10';s.strategy.placements=[{site:'classroom',actionId:'ventilation'},{site:'cafeteria',actionId:'portionFood'},{site:'gym',actionId:'washHands'}];s.strategy.simulated=true;s.checks=Object.fromEntries(SPOTS.map(x=>[x.id,1]));
  s.final.applied=s.strategy.placements.map(p=>`${p.site}:${p.actionId}`);derive(s);s.final.phase='certificate';
  const html=strategyPages(s,viewFresh()),paper=html.slice(html.indexOf('data-cert-paper'),html.indexOf('</section>'));
  assert.deepEqual([...html.matchAll(/data-action="([^"]+)"/g)].map(m=>m[1]),['print','cert-png','cert-close','film']);assert.doesNotMatch(paper,/<button|닫기/);

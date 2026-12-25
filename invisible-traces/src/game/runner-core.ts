@@ -2,7 +2,7 @@
 // 악당에 닿아도 실패는 없다(잠깐 밀려날 뿐). 흔적 구간·흔적 벽·실천 단추가 학습 기록과 이어진다.
 // 2026-12-24: 손소독제 공격(모든 길), 급식실의 씻는 곳·손소독제·깃발 문. 몸에 붙은 병균(stuck)은 놀이용 수이고, 두 달리기를 견주는 기록(traces)과 따로 센다.
 import {DATA,SITES,CLUE_NAMES,clueArt} from '../data/game';
-import {placementKey,planResult,type State} from '../simulation/model';
+import {placementKey,planResult,wallsDone,type State} from '../simulation/model';
 
 export const GROUND=300,VIEW_H=360,HERO={w:26,h:46},WALL_W=30;
 const SPEED=200,JUMP=580,BOUNCE=860,GRAV=1600,HURT=1.2,KNOCK=HURT-.35;
@@ -162,7 +162,7 @@ export function levelFor(s:State):Level|null{
 // 두 트램펄린은 한 번 튄 거리(약 214)보다 멀리 두어, 연달아 튀다 엉뚱한 방울을 잡지 않게 한다.
 const BUBBLE_X=[330,440,560,720,830];
  if(s.route==='P09'){
-  if(s.evidence.includes('E5'))return null;
+  if(wallsDone(s))return null;
   const L=empty('field',3480,3330);L.stomp=true;const resolved=planResult(s.strategy.placements).resolved,ids=habits();
   SITES.forEach((site,k)=>{
    const base=k*1050;

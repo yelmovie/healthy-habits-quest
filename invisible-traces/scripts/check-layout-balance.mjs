@@ -33,7 +33,7 @@ const states = await page.evaluate(async routes => {
     const n = Number(route.slice(1));
     const s = make(Math.min(5, Math.ceil(n / 2) + (n % 2 === 0 ? 1 : 0)), route);
     if (n === 8) { const a = DATA.p07.actionPool.find(a => a.id === 'washHands'); s.experiment = { action: a.id, prediction: 'fewer', tick: 5, pinned: '', explanation: '', baselineSeen: true }; }
-    if (n === 10) s.strategy = { asked: [], placements: [{ site: 'classroom', actionId: 'ventilation' }, { site: 'cafeteria', actionId: 'portionFood' }, { site: 'gym', actionId: 'washHands' }], simulated: true };
+    if (n === 10) { s.strategy = { asked: [], placements: [{ site: 'classroom', actionId: 'ventilation' }, { site: 'cafeteria', actionId: 'portionFood' }, { site: 'gym', actionId: 'washHands' }], simulated: true }; s.checks = { book: 1, air: 1, cough: 1, bottle: 1, berry: 1, stew: 1 }; }
     derive(s); s.route = route; s.lastRoute = route;
     res[route] = s;
   }

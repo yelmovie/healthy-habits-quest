@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DATA } from '../src/data/game';
 import { derive, fixtureFor, planResult, sanitize } from '../src/simulation/model';
-import { BRIEFS } from '../src/ui/learning-guidance';
+import { BRIEFS, nextInstruction, progressPips } from '../src/ui/learning-guidance';
+import { pageStep } from '../src/ui/mission-card';
+import { strategyPages } from '../src/ui/stages-strategy';
+import type { View } from '../src/ui/render';
 import { RELATION_PICKED, IMPACT_PICKED, miss, missStep, clearMisses, cluesHint, relationHint, relationRuledOut, relationTarget, impactHint, pairHint, pairRuledOut, playHint, playRuledOut, scanHint, spotHabitHint, spotHint, wallHint } from '../src/ui/hint-ladder';
 import { NEW_PLACES, SPOTS, nextPlace, placeDone } from '../src/data/new-places';
 import { TARGETS } from '../src/data/game';
@@ -14,7 +17,7 @@ test('P09 교실은 환기나 기침 예절 가운데 하나를 놓으면 인정
   assert.equal(planResult(plan('coughEtiquette')).success, true, '기침 단서가 있는 교실에 기침 예절을 놓은 계획');
   assert.equal(planResult(plan('coughEtiquette').slice(1)).success, false, '교실에 아무것도 없으면 남는다');
   assert.equal(planResult([...plan('coughEtiquette').slice(0, 2), { actionId: 'personalItems', site: 'gym' }]).success, false, '체육 공간 손 씻기는 대신할 수 없다');
-  const old = fixtureFor(5, {}); old.strategy = { asked: [], placements: plan('ventilation'), simulated: true }; derive(old);
+  const old = fixtureFor(5, {}); old.strategy = { asked: [], placements: plan('ventilation'), simulated: true }; old.completed.push('P09');
   assert.ok(sanitize(JSON.parse(JSON.stringify(old))).completed.includes('P09'));
 });
 
@@ -122,6 +125,14 @@ test('새 장소 점검(P09): 여섯 곳은 다섯 습관을 모두 쓰고, 누�
   const got: Record<string, number> = {}; assert.equal(nextPlace(got), NEW_PLACES[0]);
   for (const p of NEW_PLACES) { assert.equal(nextPlace(got), p); for (const x of p.spots) { assert.ok(!placeDone(p, got)); got[x.id] = 1; } }
   assert.ok(NEW_PLACES.every(p => placeDone(p, got))); assert.equal(nextPlace(got), undefined);
+});
+
+test('새 장소 점검(P09): 세 벽을 다 열면 점검부터 이어지고, 여섯 곳을 다 막은 뒤에야 마친 화면이 나온다', () => {
+  const s = fixtureFor(5, {}), v = { card: '', focus: '', action: '' } as View; s.strategy = { asked: [], placements: plan('ventilation'), simulated: true }; derive(s);
+  assert.match(strategyPages(s, v), /place-check/); assert.deepEqual(progressPips(s), [0, SPOTS.length]); assert.equal(pageStep(s, v)![1], 2, '「새 장소 점검」 단계');
+  for (const x of SPOTS) s.checks[x.id] = 1; derive(s);
+  v.card = NEW_PLACES.at(-1)!.id; assert.match(strategyPages(s, v), /점검 결과 보기/, '방금 막은 마지막 장소는 단추를 누를 때까지 남는다');
+  v.card = ''; assert.match(strategyPages(s, v), /check-done/); assert.equal(nextInstruction(s, v), '아래 단추를 눌러요.');
 });
 
 test('새 장소 점검 기록은 있는 자리의 1·2만 저장하고, 옛 저장은 빈 기록으로 읽는다', () => {

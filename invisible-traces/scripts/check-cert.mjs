@@ -10,7 +10,7 @@ const out = path.resolve(process.env.OUT || '../.tmp/cert-design-20261122/after'
 const base = process.env.BASE || 'http://127.0.0.1:5433/';
 const KEY = 'invisible-traces-science-save-v1';
 const s = fixtureFor(5, { music: false, sfx: false, voice: false, reduced: true, large: false });
-s.strategy = { asked: [], placements: [{ site: 'classroom', actionId: 'ventilation' }, { site: 'cafeteria', actionId: 'portionFood' }, { site: 'gym', actionId: 'washHands' }], simulated: true };
+s.strategy = { asked: [], placements: [{ site: 'classroom', actionId: 'ventilation' }, { site: 'cafeteria', actionId: 'portionFood' }, { site: 'gym', actionId: 'washHands' }], simulated: true }; s.checks = { book: 1, air: 1, cough: 1, bottle: 1, berry: 1, stew: 1 };
 s.final.applied = s.strategy.placements.map(placementKey); s.final.hands = ['palm', 'back', 'fingers']; derive(s); s.final.phase = 'certificate'; s.route = 'P10'; s.lastRoute = 'P10';
 const browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--mute-audio', '--disable-breakpad'] });
 const report = [];

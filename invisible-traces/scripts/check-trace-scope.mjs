@@ -17,7 +17,7 @@ const seedSrc = `
 import('./src/simulation/model.ts').then(async m => { const g = await import('./src/game/school-map.ts');
   const seed = (n, large) => { const s = m.fixtureFor(Math.min(5, Math.ceil(n / 2) + (n % 2 === 0 ? 1 : 0)), { sound: false, reduced: true, large });
     if (n === 8) s.experiment = { ...s.experiment, action: 'washHands', prediction: 'fewer', tick: 5, pinned: '', explanation: '', reflection: '' };
-    if (n === 10) s.strategy = { asked: [], placements: [{ site: 'classroom', actionId: 'ventilation' }, { site: 'cafeteria', actionId: 'portionFood' }, { site: 'gym', actionId: 'washHands' }], simulated: true };
+    if (n === 10) { s.strategy = { asked: [], placements: [{ site: 'classroom', actionId: 'ventilation' }, { site: 'cafeteria', actionId: 'portionFood' }, { site: 'gym', actionId: 'washHands' }], simulated: true }; s.checks = { book: 1, air: 1, cough: 1, bottle: 1, berry: 1, stew: 1 }; }
     m.derive(s); s.route = s.lastRoute = 'P' + String(n).padStart(2, '0'); return s; };
   const mid = m.fixtureFor(5, { sound: false, reduced: true }); mid.experiment = { ...mid.experiment, action: 'washHands', prediction: 'fewer', tick: 5, pinned: '', explanation: '', reflection: '' }; m.derive(mid); mid.route = mid.lastRoute = 'P08';
   const [done4, done4L] = [false, true].map(large => { const s = m.fixtureFor(5, { sound: false, reduced: true, large }); s.route = s.lastRoute = 'P08'; return s; });

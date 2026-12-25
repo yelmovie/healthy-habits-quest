@@ -1,10 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DATA } from '../src/data/game';
+import { SPOTS } from '../src/data/new-places';
 import { fresh, derive, addPlacement, planResult, sanitize, canEnter, fixtureFor, applyPlacement, placementKey, nextPlacement, MUSIC_VOLUME, SFX_VOLUME, type State } from '../src/simulation/model';
 
 const solvedPlan = () => [{ actionId: 'ventilation', site: 'classroom' }, { actionId: 'portionFood', site: 'cafeteria' }, { actionId: 'washHands', site: 'gym' }];
 const roundTrip = (s: State) => sanitize(JSON.parse(JSON.stringify(s)));
+/** 미션 5: 세 벽을 다 연 기록(새 장소 점검은 아직). */
+const wallsOpen = () => { const s = fixtureFor(5, {}); for (const p of solvedPlan()) addPlacement(s, p); s.strategy.simulated = true; return derive(s); };
+const allChecked = () => Object.fromEntries(SPOTS.map(x => [x.id, 1 as const]));
 
 test('작전 배치: 맞지 않는 장소와 중복 배치는 거절하고, 습관 수로는 막지 않는다', () => {
   const s = fresh();
@@ -17,12 +21,38 @@ test('작전 배치: 맞지 않는 장소와 중복 배치는 거절하고, 습�
 });
 
 // 2026-12-19 전 계획판에서 만들다 만 저장이 미션 5에서 영영 막히지 않는다.
-test('옛 계획판 저장: 세 곳을 다 맞혀 놓은 기록은 마친 것으로 잇고, 한 곳에 둘을 놓은 기록도 마지막 벽을 열 수 있다', () => {
+test('옛 계획판 저장: 세 곳을 다 맞혀 놓은 기록은 벽을 다 연 것으로 잇고, 한 곳에 둘을 놓은 기록도 마지막 벽을 열 수 있다', () => {
   const s = fixtureFor(5, {}); s.route = 'P09'; s.strategy = { asked: [], placements: solvedPlan(), simulated: false };
-  assert.ok(roundTrip(s).completed.includes('P09'));
+  assert.equal(roundTrip(s).strategy.simulated, true);
   s.strategy.placements = [{ actionId: 'ventilation', site: 'classroom' }, { actionId: 'coughEtiquette', site: 'classroom' }, { actionId: 'washHands', site: 'gym' }];
-  const back = roundTrip(s); assert.ok(!back.completed.includes('P09'));
+  const back = roundTrip(s); assert.equal(back.strategy.simulated, false);
   assert.equal(addPlacement(back, { actionId: 'portionFood', site: 'cafeteria' }), 'ok'); assert.equal(planResult(back.strategy.placements).success, true);
+});
+
+// 2026-12-26: 세 벽만 열면 끝나던 미션 5 첫 활동을 새 장소 점검까지 해야 끝나게 했다.
+test('미션 5 첫 활동: 세 벽을 다 열어도 새 장소 여섯 곳을 다 점검해야 끝나고, 그때 실천 활동이 열린다', () => {
+  const s = wallsOpen();
+  assert.ok(!s.completed.includes('P09'), '벽만 열었다'); assert.ok(!s.evidence.includes('E5')); assert.equal(canEnter(s, 'P10'), false);
+  SPOTS.forEach((x, i) => { s.checks[x.id] = i % 2 ? 1 : 2; derive(s); assert.equal(s.completed.includes('P09'), i === SPOTS.length - 1, `${i + 1}곳 점검`); });
+  assert.ok(s.evidence.includes('E5')); assert.equal(canEnter(s, 'P10'), true);
+});
+
+test('저장 복구: 점검을 하다 만 기록은 하던 곳에서 이어지고, 다 한 기록은 마친 채로 열린다', () => {
+  const s = wallsOpen(); s.checks = { book: 1, air: 2 };
+  const half = roundTrip(s);
+  assert.deepEqual(half.checks, { book: 1, air: 2 }); assert.equal(half.route, 'P09'); assert.ok(!half.completed.includes('P09'));
+  s.checks = allChecked(); derive(s); s.route = 'P10';
+  const all = roundTrip(s); assert.ok(all.completed.includes('P09')); assert.equal(all.route, 'P10');
+});
+
+test('저장 복구: 세 벽만 열면 마치던 때의 기록은 마친 채로 남고, 하지 않은 점검 기록을 만들지 않는다', () => {
+  const old = JSON.parse(JSON.stringify(wallsOpen()));
+  old.completed = DATA.pages.slice(0, 9).map(p => p.id); old.evidence = ['E1', 'E2', 'E3', 'E4', 'E5']; old.route = 'P10';
+  const back = roundTrip(sanitize(old));
+  assert.ok(back.completed.includes('P09') && back.evidence.includes('E5')); assert.equal(back.route, 'P10'); assert.deepEqual(back.checks, {});
+  const cert = roundTrip(sanitize({ ...old, completed: DATA.pages.map(p => p.id), final: { phase: 'certificate', applied: solvedPlan().map(placementKey), hands: [], coreClaimed: true } }));
+  assert.ok(cert.completed.includes('P10')); assert.equal(cert.final.phase, 'certificate'); assert.deepEqual(cert.checks, {});
+  assert.ok(!sanitize({ ...old, strategy: { ...old.strategy, placements: solvedPlan().slice(0, 2) } }).completed.includes('P09'), '벽을 다 열지 않은 기록은 마쳤다고 적혀 있어도 받지 않는다');
 });
 
 test('작전 결과: 세 장소의 핵심 행동이 모두 있어야 성공한다', () => {
@@ -34,6 +64,7 @@ test('최종 실천: 보이던 계획만 적용되고 연속 탭이 다음 계�
   const s = fixtureFor(5, fresh().settings);
   for (const p of solvedPlan()) addPlacement(s, p);
   s.strategy.simulated = true;
+  s.checks = allChecked();
   derive(s);
   assert.ok(s.completed.includes('P09'));
   const first = placementKey(nextPlacement(s)!);
@@ -53,6 +84,7 @@ test('저장 복구: 손 씻기의 마지막 그림에서 중단한 이전 기�
   s.route = 'P10';
   s.strategy.placements = solvedPlan();
   s.strategy.simulated = true;
+  s.completed.push('P09');
   s.final.phase = 'apply';
   s.final.applied = s.strategy.placements.filter(p => p.actionId !== 'washHands').map(placementKey);
   s.final.hands = ['palm', 'back'];

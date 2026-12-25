@@ -11,7 +11,7 @@ let disposeNpc: (()=>void) | undefined;
 import {learningGuide,missionBrief} from './ui/learning-guidance';
 import {DATA,PAGES,STAGES,SITES} from './data/game';
 import {SPOTS,placeDone} from './data/new-places';
-import {fresh,derive,canEnter,fixtureFor,nextPlacement,addPlacement,placementKey,applyPlacement,planResult,cardRound,playKey,noteStart,noteMiss,type State,type Route} from './simulation/model';
+import {fresh,derive,canEnter,fixtureFor,nextPlacement,addPlacement,placementKey,applyPlacement,planResult,wallsDone,cardRound,playKey,noteStart,noteMiss,type State,type Route} from './simulation/model';
 import {confirmResetHtml,replayConfirmHtml,reExperimentHtml,teacherHtml,settingsHtml,questionsHtml,VOLUME_KEY} from './ui/modal-content';
 import {PREDICTS,canPredict} from './ui/predict';
 import {playbackSpeed,type PlaybackKind} from './simulation/playback';
@@ -179,7 +179,7 @@ function breakWall(actionId:string,site:string){
  let result='';update(s=>{result=addPlacement(s,{actionId,site});if(result==='ok'&&planResult(s.strategy.placements).success)s.strategy.simulated=true;},false);
  if(result!=='ok')return;
  clearMisses(HINT_KEYS.site(actionId));sound('place');view.action='';runner?.setHeld('');runner?.openWall(site);paintRun();
- if(state.completed.includes('P09')){clearMisses('P09');afterRun(()=>{render();notify(WALLS_DONE,'success');},1100);}
+ if(wallsDone(state)){hideToast();clearMisses('P09');afterRun(()=>{render();notify(WALLS_DONE,'success');},1100);}
  else notify(`${SITES.find(x=>x.id===site)?.name}의 병균 벽이 사라졌어요!`,'success');
 }
 function cancelMapTravel(){travelRequest++;travellingStage=0;mapView.handle()?.cancel();const b=root.querySelector<HTMLButtonElement>('.map-next-cue');if(b){b.disabled=false;b.removeAttribute('aria-busy');}}

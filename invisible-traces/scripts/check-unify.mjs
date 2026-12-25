@@ -17,7 +17,7 @@ console.error('step', '  const context = await browser.newConte', new Date().toI
   page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) errors.push(m.text()); });
   await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 30000 });
   const cert = (() => { const s = fixtureFor(5, { music: false, sfx: false, voice: false, reduced: true, large: false });
-    s.strategy = { asked: [], placements: [{ site: 'classroom', actionId: 'ventilation' }, { site: 'cafeteria', actionId: 'portionFood' }, { site: 'gym', actionId: 'washHands' }], simulated: true };
+    s.strategy = { asked: [], placements: [{ site: 'classroom', actionId: 'ventilation' }, { site: 'cafeteria', actionId: 'portionFood' }, { site: 'gym', actionId: 'washHands' }], simulated: true }; s.checks = { book: 1, air: 1, cough: 1, bottle: 1, berry: 1, stew: 1 };
     s.final.applied = s.strategy.placements.map(placementKey); s.final.hands = ['palm','back','fingers']; derive(s); s.final.phase = 'certificate'; s.route = 'P10'; s.lastRoute = 'P10'; return s; })();
   await page.evaluate(([k, s]) => localStorage.setItem(k, JSON.stringify(s)), [KEY, cert]);
   await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 30000 }); await page.waitForTimeout(1200);

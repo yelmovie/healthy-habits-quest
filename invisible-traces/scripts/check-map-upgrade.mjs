@@ -15,7 +15,7 @@ const quiet = s => { s.settings = { ...s.settings, music: false, sfx: false, voi
 // 중간: 미션 1·2 완료. 완료: 다섯 미션과 학교 대응안까지, 카드 넷(운동장 악당만 남음).
 const mid = quiet(fixtureFor(3, {}));
 const done = fixtureFor(5, {});
-done.strategy = { asked: [], placements: [{ site: 'classroom', actionId: 'ventilation' }, { site: 'cafeteria', actionId: 'portionFood' }, { site: 'gym', actionId: 'washHands' }], simulated: true };
+done.strategy = { asked: [], placements: [{ site: 'classroom', actionId: 'ventilation' }, { site: 'cafeteria', actionId: 'portionFood' }, { site: 'gym', actionId: 'washHands' }], simulated: true }; done.checks = { book: 1, air: 1, cough: 1, bottle: 1, berry: 1, stew: 1 };
 derive(done);
 done.final = { phase: 'certificate', applied: done.strategy.placements.map(placementKey), hands: ['palm', 'back', 'fingers'], coreClaimed: false };
 derive(done); quiet(done); done.mapHits = { 0: 3, 1: 3, 2: 3, 3: 3 };

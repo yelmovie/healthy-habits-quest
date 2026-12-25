@@ -3,7 +3,7 @@ import { DATA, PAGES, HABIT_ART, asset, clueArt } from '../data/game';
 import { GEL_NOTE } from '../data/feedback-lines';
 import { SPOTS, placeDone } from '../data/new-places';
 import { TRACE_NOTICE } from '../game/school-map';
-import { cardRound, playKey, type State } from '../simulation/model';
+import { cardRound, playKey, wallsDone, type State } from '../simulation/model';
 import { germs, image, sprite } from './render-parts';
 import { checking } from './stages-strategy';
 import type { View } from './render';
@@ -70,7 +70,7 @@ export function progressPips(s: State): [number, number] | null {
     case 'P05': return [s.cards.matched.length, DATA.p05.pairs.length];
     case 'P06': return [roundsDone(s), DATA.p06.rounds.length];
     // 새 장소 점검이 생기기 전에 P10까지 마친 저장에는 점검 기록이 없다. 빈 점을 보여 주지 않는다.
-    case 'P09': return s.evidence.includes('E5') && (Object.keys(s.checks).length || !s.completed.includes('P10')) ? [Object.keys(s.checks).length, SPOTS.length] : null;
+    case 'P09': return wallsDone(s) && (Object.keys(s.checks).length || !s.completed.includes('P10')) ? [Object.keys(s.checks).length, SPOTS.length] : null;
     case 'P10': return [s.final.applied.length, s.strategy.placements.length];
     default: return null;
   }

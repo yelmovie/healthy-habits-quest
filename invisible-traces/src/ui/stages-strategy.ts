@@ -1,7 +1,7 @@
 import { labAssets } from '../data/lab-assets';
 import {DATA,SITES,HABIT_ART,sceneArt} from '../data/game';
 import {NEW_PLACES,SPOTS,nextPlace,placeDone,type NewPlace} from '../data/new-places';
-import {nextPlacement,type State} from '../simulation/model';
+import {nextPlacement,wallsDone,type State} from '../simulation/model';
 import {EVENT_LABELS} from '../game/runner-core';
 import {missStep,HINT_KEYS} from './hint-ladder';
 import {icon} from './icons';
@@ -38,7 +38,7 @@ const predictOverlay=()=>`<aside class="runner-predict prediction-panel" hidden 
 
 // ── 미션 5 새 장소 점검(2026-12-24): 벽을 다 없앤 뒤, 학교 밖 새로운 그림에서 위험한 곳을 찾고 알맞은 습관을 고른다.
 /** 지금 점검할 장소. 방금 다 막은 장소는 단추를 누를 때까지 그대로 둔다(v.card). 점검이 끝났거나 P10까지 마친 기록이면 없다. */
-export const checking=(s:State,v:View):NewPlace|undefined=>s.route==='P09'&&s.evidence.includes('E5')&&!s.completed.includes('P10')?NEW_PLACES.find(p=>p.id===v.card)??nextPlace(s.checks):undefined;
+export const checking=(s:State,v:View):NewPlace|undefined=>s.route==='P09'&&wallsDone(s)&&!s.completed.includes('P10')?NEW_PLACES.find(p=>p.id===v.card)??nextPlace(s.checks):undefined;
 const habitChip=(id:string,solo=false)=>`<span class="habit-chip">${image(HABIT_ART[id])}<b>${actionName(id)}</b>${solo?'<i aria-label="혼자 해냈어요">★</i>':icon('check',16)}</span>`;
 const spotBox=([x,y,w,h]:number[])=>`style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"`;
 function placeCheck(p:NewPlace,s:State,v:View):string{
@@ -75,7 +75,7 @@ export function strategyPages(s:State,v:View):string {
   if(s.experiment.tick<5)return runnerStage(s,v);
   return `<div class="strategy-activity run-result ${s.experiment.pinned?'is-found':''}">${comparisonBoard(s)}<div class="comparison-tasks strategy-tasks">${comparisonTasks(s)}</div></div>`;
  }
- case 'P09': {const p=checking(s,v);return p?placeCheck(p,s,v):s.evidence.includes('E5')?planDone(s):runnerStage(s,v);}
+ case 'P09': {const p=checking(s,v);return p?placeCheck(p,s,v):wallsDone(s)?planDone(s):runnerStage(s,v);}
  case 'P10': return finalPage(s,v);
  default:return '';
  }
