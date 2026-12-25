@@ -6,6 +6,7 @@ import { TRACE_NOTICE } from '../game/school-map';
 import { cardRound, playKey, wallsDone, type State } from '../simulation/model';
 import { germs, image, sprite } from './render-parts';
 import { checking } from './stages-strategy';
+import { mustLook } from './tap-gate';
 import type { View } from './render';
 
 /** 활동을 여는 물음. 설명 창과 힌트 창 맨 위에 크게 보인다. 답이나 결과는 넣지 않는다. */
@@ -105,7 +106,8 @@ export function nextInstruction(s: State, v: View): string {
       return s.experiment.pinned ? '하나 골라요.' : '아래 줄에서 병균이 없는 그림을 눌러요.';
     }
     case 'P09': return !s.predictions.P09 && !s.strategy.placements.length && !v.action ? '내 생각을 골라요.'
-      : v.action ? '병균 벽으로 달려가 부딪혀요.' : '그림을 보고 알맞은 습관 방울을 잡아요.';
+      : mustLook() ? '반짝이는 곳을 눌러 봐요.' // 벽 앞 그림을 다시 볼 때까지 달리기가 멈춰 있다
+      : v.action && v.action !== v.focus ? '병균 벽으로 달려가 부딪혀요.' : '그림을 보고 알맞은 습관 방울을 잡아요.'; // focus: 방금 이 벽에 안 맞은 방울
     case 'P10': return s.final.phase === 'report' ? '내가 고른 습관을 확인해요.' : '빛나는 단추를 차례로 밟아요.';
     default: return '';
   }

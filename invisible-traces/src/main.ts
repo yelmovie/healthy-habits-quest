@@ -64,9 +64,9 @@ function act(a:string,id:string){hit=[a,id];if(toastRoot.classList.contains('mis
 // 성취 카드 소리는 앞 소리(악당 퇴장, 카드 등장)를 끊지 않고 겹쳐 낸다. 지도 파이널은 완성 징글이 끝난 뒤에 열리고(encounterHold),
 // 열릴 때 남은 효과음을 정리해 파이널 음악과 겹치지 않게 한다.
 bindRewardSound(cue=>void researchAudio.play(cue,true));
-// 틀린 뒤 근거 그림을 다시 눌렀을 때(ui/tap-gate.ts): 그 그림의 문장을 다시 읽는다. 길 끊기는 흔적이 친구에게 가는 모습을, 읽을 문장이 없는 사진은 사라진 안내를 다시 보여 준다.
+// 틀린 뒤 근거 그림을 다시 눌렀을 때(ui/tap-gate.ts): 그 그림의 문장을 다시 읽는다. 길 끊기는 흔적이 친구에게 가는 모습을, 읽을 문장이 없는 사진은 사라진 안내를 다시 보여 준다. 병균 벽은 할 일을 바꾼다.
 document.addEventListener('look-again',()=>{sound('pick');const line=root.querySelector('.news-card b,.table-card .card-text,.place-ask b')?.textContent,board=root.querySelector<HTMLElement>('.road-board.just-run');
- if(line)narration.announce(line);else if(board){board.classList.remove('just-run');void board.offsetWidth;board.classList.add('just-run');}else if(state.route==='P03'&&!toastRoot.className)notify(toastRoot.textContent!,'miss');});
+ if(line)narration.announce(line);else if(board){board.classList.remove('just-run');void board.offsetWidth;board.classList.add('just-run');}else if(state.route==='P09')paintRun();else if(state.route==='P03'&&!toastRoot.className)notify(toastRoot.textContent!,'miss');});
 document.addEventListener('map-finale-music',e=>{if((e as CustomEvent<boolean>).detail)researchAudio.stop();});
 function persist(){if(archive||protectedSave)return;if(!writeSave(state)&&!saveWarning){saveWarning=true;notify(saveError()??'이 기기에 저장하지 못했어요. 창을 닫으면 기록이 사라질 수 있어요.');}}
 // 성취 기록: 틀릴 때마다 횟수와 도움 단계를 남긴다. 다시 하기(archive) 중에는 다시 하기 기록에만 남는다.
@@ -175,10 +175,10 @@ function runEvent(ev:Ev){
 // 병균 벽: 그 장소의 병균을 막는 습관(필수 또는 대신 인정하는 습관)일 때만 벽이 사라지고 계획에 적힌다.
 function breakWall(actionId:string,site:string){
  const need=DATA.p09.requiredActions as Record<string,string[]>,alt=DATA.p09.alternativeActions as Record<string,string[]>;
- if(![...(need[site]??[]),...(alt[site]??[])].includes(actionId)){const step=miss(HINT_KEYS.site(actionId));wrong(wallHint(step,site));return;}
+ if(![...(need[site]??[]),...(alt[site]??[])].includes(actionId)){const step=miss(HINT_KEYS.site(actionId));view.focus=actionId;wrong(wallHint(step,site));paintRun();return;}
  let result='';update(s=>{result=addPlacement(s,{actionId,site});if(result==='ok'&&planResult(s.strategy.placements).success)s.strategy.simulated=true;},false);
  if(result!=='ok')return;
- clearMisses(HINT_KEYS.site(actionId));sound('place');view.action='';runner?.setHeld('');runner?.openWall(site);paintRun();
+ clearMisses(HINT_KEYS.site(actionId));sound('place');view.action=view.focus='';runner?.setHeld('');runner?.openWall(site);paintRun();
  if(wallsDone(state)){hideToast();clearMisses('P09');afterRun(()=>{render();notify(WALLS_DONE,'success');},1100);}
  else notify(`${SITES.find(x=>x.id===site)?.name}의 병균 벽이 사라졌어요!`,'success');
 }

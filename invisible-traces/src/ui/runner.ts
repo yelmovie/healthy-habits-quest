@@ -153,7 +153,7 @@ export function mountRunner(host:HTMLElement,level:Level,opts:RunnerOptions):Run
   for(const f of w.foes){const gone=f.hitAt?w.time-f.hitAt:0;if(f.out&&(!f.hitAt||gone>LEAVE)||!seen(f.x)||!ready(art.foe))continue;const frame=!f.hitAt?Math.floor(t/220)%3:gone<.2?3:gone<.5?4:5,cx=f.x+f.w/2;ctx.save();ctx.globalAlpha=f.hitAt?Math.min(1,(LEAVE-gone)*3):1;ctx.translate(cx,0);if(f.dir>0)ctx.scale(-1,1);ctx.drawImage(art.foe,frame*112,0,112,112,-34,GROUND-66,68,68);ctx.restore();if(f.hitAt){tile(art.fxs,FX.foam,cx,GROUND-14,62);if(gone>.3)tile(art.fxs,FX.shine,cx,GROUND-54-gone*26,54);}}
   // 주인공: 0 서기, 1~4 달리기, 5 뛰기, 6 내려오기, 7 놀람
   const h=w.hero,frame=h.hurt>.5?7:!h.ground?(h.vy<0?5:6):h.vx?1+Math.floor(t/90)%4:0;
-  if(!(h.hurt>0&&Math.floor(t/80)%2)||opts.reduced){
+  if(!(h.hurt>0&&live()&&Math.floor(t/80)%2)||opts.reduced){ // 멈춰 있는 동안(벽 앞 그림을 다시 볼 때까지)에는 깜빡이지 않는다
    const sq=opts.reduced?0:squash;ctx.save();ctx.translate(h.x+HERO.w/2,h.y+HERO.h);ctx.scale((h.face<0?-1:1)*(1+sq),1-sq);
    // 뿌리는 중이면 팔을 뻗은 모습, 세면대 앞에 서 있으면 손을 비비는 모습, 다 씻었으면 두 손을 들어 보인다.
    const washing=w.stuck>0&&h.ground&&!h.vx&&level.sinks.some(k=>Math.abs(k.x-h.x-HERO.w/2)<SINK),pose=w.spray>0?[art.spray,1] as const:washing?[art.washing,Math.floor(t/170)%2] as const:proud>0&&h.ground&&!h.vx?[level.needClean?art.washing:art.spray,2] as const:null;

@@ -77,7 +77,8 @@ export function step(w:World,inp:Input,elapsed:number):Ev[]{
  if(shut())blocks.push({x:L.goal,y:0,w:WALL_W,h:GROUND,wall:'goal'});
  for(const b of blocks)if(nx<b.x+b.w&&nx+HERO.w>b.x&&h.y<b.y+b.h&&h.y+HERO.h>b.y){
   nx=px+HERO.w<=b.x+1?b.x-HERO.w:px>=b.x+b.w-1?b.x+b.w:nx;
-  if(b.wall&&w.time>=w.wallAt){w.wallAt=w.time+1.2;ev.push({type:'wall',id:b.wall});}
+  // 악당에게 부딪혀 밀리는 동안(아이가 움직일 수 없는 동안) 닿은 것은 달려가 부딪힌 것이 아니다.
+  if(b.wall&&h.hurt<=KNOCK&&w.time>=w.wallAt){w.wallAt=w.time+1.2;ev.push({type:'wall',id:b.wall});}
  }
  h.x=nx;
  let ny=h.y+h.vy*dt,floor=GROUND;h.ground=false;

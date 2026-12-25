@@ -6,7 +6,8 @@ import type { View } from '../src/ui/render';
 import { DATA, PAGES } from '../src/data/game';
 import { missionCard, pageStep, APPLY_WHY, CARD_PROBLEMS } from '../src/ui/mission-card';
 import { cardPages } from '../src/ui/stages-cards';
-import { pairHint, playHint } from '../src/ui/hint-ladder';
+import { clearMisses, miss, pairHint, playHint, HINT_KEYS } from '../src/ui/hint-ladder';
+import { enterGate, lookAgain } from '../src/ui/tap-gate';
 import { BRIEFS, nextInstruction } from '../src/ui/learning-guidance';
 import { PREDICTS } from '../src/ui/predict';
 
@@ -121,4 +122,14 @@ test('작전 세우기(P09): 습관 방울을 잡으면 예상 보기를 접고 
   assert.doesNotMatch(html, /predict-bar asking/);
   assert.match(html, /data-phase="1"/);
   assert.match(html, /병균 벽/);
+});
+
+// 2026-12-26: 안 맞는 방울로 잠긴 동안에도 할 일이 「병균 벽으로 달려가 부딪혀요.」로 남아 있었다.
+test('병균 벽(P09)의 할 일: 잠기면 빛나는 그림, 보고 나면 알맞은 방울, 새 방울을 잡으면 다시 벽이다. 모두 녹음된 문장이다', () => {
+  const voiced = (JSON.parse(readFileSync(new URL('../src/data/narration.json', import.meta.url), 'utf8')) as { text: string }[]).map(l => l.text);
+  const s = fresh(), v = viewFresh(), todo = () => { const line = nextInstruction(s, v); assert.ok(voiced.includes(line), line); return line; };
+  s.route = 'P09'; v.action = 'washHands'; assert.equal(todo(), '병균 벽으로 달려가 부딪혀요.');
+  enterGate('P09'); miss(HINT_KEYS.site('washHands')); v.focus = 'washHands'; assert.equal(todo(), '반짝이는 곳을 눌러 봐요.');
+  lookAgain(); assert.equal(todo(), '그림을 보고 알맞은 습관 방울을 잡아요.', '들고 있는 방울은 방금 안 맞았다');
+  v.action = 'ventilation'; assert.equal(todo(), '병균 벽으로 달려가 부딪혀요.'); clearMisses();
 });

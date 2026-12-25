@@ -110,9 +110,15 @@ export async function playFieldPlan(page, save, note = async () => {}) {
   // 2026-12-26: 안 맞는 방울이면 벽 앞 그림을 다시 눌러 볼 때까지 달리기가 멈춘다.
   const stopped = await bot.x(); await page.keyboard.down('ArrowLeft'); await page.waitForTimeout(500); await page.keyboard.up('ArrowLeft');
   if (await bot.x() !== stopped) throw new Error('P09: 벽 앞 그림을 다시 보지 않았는데 달림');
+  const todo = async want => { const line = await page.textContent('.mission-todo .next-instruction'); if (line !== want) throw new Error(`P09: 할 일이 「${want}」가 아니라 「${line}」`); };
+  await todo('반짝이는 곳을 눌러 봐요.');
   // 터치 화면은 손가락으로, 그 밖에는 키보드로 연다. 초점은 이미 그 그림에 있고, 점프 글쇠(Space)로 눌러도 뛰지 않고 열린다.
   if (!await page.locator('.wall-proof .look-btn').evaluate(b => b === document.activeElement)) throw new Error('P09: 다시 볼 벽 앞 그림에 초점이 없음');
   if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await openGate(page, true); else { await page.keyboard.press('Space'); await page.waitForSelector('.look-btn', { state: 'detached', timeout: 3000 }); }
+  // 그림을 보고 가만히 생각하는 동안 악당이 와서 밀어도 다시 잠기지 않는다. pushed: 정말 밀려 떠올랐는지(벽 앞 악당을 밟아 없앤 판이면 false).
+  const pushed = await page.evaluate(() => new Promise(done => { const c = document.querySelector('.runner-canvas'), end = performance.now() + 4500; let up = false; const tick = () => { up ||= c.dataset.air === '1'; if (performance.now() < end) requestAnimationFrame(tick); else done(up); }; tick(); }));
+  if (await page.locator('.look-btn').count()) throw new Error('P09: 벽 앞에 가만히 서 있었는데 다시 잠김');
+  await todo('그림을 보고 알맞은 습관 방울을 잡아요.');
   await bot.section(0, [475], 1); await note('p09-wall-1');
   await bot.section(1050, [475], 2);
   await bot.section(2100, [250], 3); await page.waitForTimeout(1200);
@@ -120,7 +126,7 @@ export async function playFieldPlan(page, save, note = async () => {}) {
   const check = await playPlaceCheck(page, save, note);
   const s = await save(); if (!s.evidence.includes('E5')) throw new Error(`P09: E5가 기록되지 않음 ${JSON.stringify([s.strategy, s.checks])}`);
   await page.waitForSelector('.actionbar [data-action="next"]'); await note('p09-done');
-  return { emptyHint, wrongHint, check, placements: s.strategy.placements };
+  return { emptyHint, wrongHint, pushed, check, placements: s.strategy.placements };
 }
 
 /** 새 장소 점검(P09): 그림에서 위험한 곳을 찾고 막을 습관을 고른다. 첫 장소에서 괜찮은 곳과 안 맞는 습관을 한 번씩 일부러 고른다. */

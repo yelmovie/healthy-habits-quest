@@ -89,6 +89,16 @@ test('미션 5: 흔적 벽은 막고 서 있고, 풀린 벽 다음에서 이어 
   assert.deepEqual(got, keys);
 });
 
+// 2026-12-26: 벽 앞 그림을 보며 생각하는 동안 악당에게 밀려 벽에 닿으면 또 틀린 것으로 잠겼다.
+test('미션 5: 벽 앞에 가만히 서 있으면 악당이 밀어도 부딪힌 것으로 세지 않고, 밀린 뒤 스스로 달려가면 바로 센다', () => {
+  const w = createWorld(levelFor(fixtureFor(5, {}))!, 'washHands'); w.hero.x = w.level.walls[0].x - HERO.w;
+  const rest: Ev[] = []; for (let i = 0; i < 600; i++) rest.push(...step(w, idle, 1 / 60));
+  assert.ok(rest.filter(e => e.type === 'bump').length > 2, '악당은 그대로 와서 부딪힌다'); assert.equal(rest.filter(e => e.type === 'wall').length, 0, '밀려서 닿은 것은 세지 않는다');
+  while (!step(w, idle, 1 / 60).some(e => e.type === 'bump')); // 막 부딪힌 순간부터 벽 쪽으로 달린다
+  let t = 0; while (t < 2 && !step(w, { ...idle, right: true }, 1 / 60).some(e => e.type === 'wall')) t += 1 / 60;
+  assert.ok(t > .3 && t < .5, `다시 움직일 수 있게 되자마자 센다(${t.toFixed(2)}초)`);
+});
+
 test('미션 1 현장 단서 달리기: 단서 방울 여덟 개를 점프로 모으면 길에서 사라지고, 다 모아야 깃발에 닿는다. 단서를 담은 옛 기록은 달리지 않는다', () => {
   const s = fixtureFor(2, {}); s.clues = []; s.route = 'P02'; derive(s);
   const L = levelFor(s)!; assert.equal(L.items.length, DATA.clues.length); assert.ok(L.collect && L.needAll);

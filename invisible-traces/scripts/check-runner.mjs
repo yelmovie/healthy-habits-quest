@@ -33,10 +33,10 @@ const { action, hint, dirty } = await playCafeteria(page, save, note);
 // 미션을 마치면 지도로 돌아간다(악당이 미션마다 하나씩 나오는 곳). 여기서는 기록만 운동장으로 옮겨 이어 간다(지도 흐름은 check-flow가 본다).
 await page.click('.actionbar [data-action="next"]'); await page.waitForSelector('#pixel-map canvas'); await page.waitForTimeout(1500); await shot('map-after-4');
 await page.evaluate(k => { const s = JSON.parse(localStorage.getItem(k)); s.route = 'P09'; s.lastRoute = 'P09'; s.predictions.P09 = 'each'; localStorage.setItem(k, JSON.stringify(s)); }, KEY); await page.reload();
-const { emptyHint, wrongHint, check, placements } = await playFieldPlan(page, save, note);
+const { emptyHint, wrongHint, pushed, check, placements } = await playFieldPlan(page, save, note);
 await page.click('.actionbar [data-action="next"]');
 await playFieldApply(page, save, note);
 await page.waitForSelector('.ending-card, .story-film, dialog[open]', { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(1500); await shot('p10-done');
-console.log(JSON.stringify({ size: `${width}x${height}`, touch, action, hint, dirty, emptyHint, wrongHint, check, placements, completed: (await save()).completed.length, errors }, null, 1));
+console.log(JSON.stringify({ size: `${width}x${height}`, touch, action, hint, dirty, emptyHint, wrongHint, pushed, check, placements, completed: (await save()).completed.length, errors }, null, 1));
 await browser.close();
 if (errors.length) process.exit(1);
