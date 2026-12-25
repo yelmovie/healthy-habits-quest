@@ -31,8 +31,8 @@ test('단서와 영향 연결은 선택 전후에 맞는 다음 조작을 알려
 
 test('카드 놀이 안내는 지금 누를 것을 한 가지씩 말한다', () => {
   const s = fresh(), v = viewFresh(); s.route = 'P05';
-  assert.match(nextInstruction(s, v), /초록 카드를 눌러 뒤집어요/);
-  v.card = 'washHands'; assert.match(nextInstruction(s, v), /막을 수 있는 그림에 놓아요/);
+  assert.match(nextInstruction(s, v), /습관 그림 하나를 골라요/);
+  v.card = 'washHands'; assert.match(nextInstruction(s, v), /막을 수 있는 길에 놓아요/);
   s.route = 'P06'; v.card = '';
   assert.match(nextInstruction(s, v), /주황 카드를 눌러 뒤집어요/);
   v.card = DATA.p06.rounds[0].id; assert.match(nextInstruction(s, v), /병균을 막을 습관 카드를 내요/);

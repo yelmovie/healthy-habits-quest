@@ -242,7 +242,7 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
  case 'link-target':if(!view.clue){if(!state.completed.includes('P03'))notify('먼저 사진을 한 장 골라요.');return;}linkRelation(view.clue,id);return;
  case 'select-effect':view.effect=id;view.focus='domains';render();return;
  case 'impact-domain':linkImpact(id);return;
- case 'card-flip':view.card=view.card===id?'':id;hideToast();render();flipped('.habit-card.flipped');return;
+ case 'card-flip':view.card=view.card===id?'':id;view.focus='';hideToast();render();flipped('.habit-card.flipped');return;
  case 'card-match':cardMatch(id);return;
  case 'deck-flip':{const round=cardRound(state);view.card=round?.id??'';hideToast();render();flipped('.table-card');if(round)narration.announce(round.text);return;} // 앞 알림을 걷고 상황 문장부터 읽는다
  case 'card-play':cardPlay(id);return;
@@ -276,15 +276,15 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
 });
 // 단서와 생활 상황은 근거가 맞을 때만 잇는다. 틀린 연결에 완료 표시가 붙어 오개념이 남지 않게 한다.
 function linkRelation(clue:string,target:string){if(!DATA.p03.acceptedBranches.some(b=>b.requiresAll.some(([from,to])=>from===clue&&to===target))){view.clue=clue;wrong(relationHint(miss(HINT_KEYS.relation(clue)),clue,target));render();return;}clearMisses(HINT_KEYS.relation(clue));sound('place');nudge('ok');combo();update(s=>{s.relations[clue]=target;view.clue='';view.focus='';});if(RELATION_SEEN[clue])notify(RELATION_SEEN[clue],'success');}
-// 미션 3 카드 놀이: 틀리면 단계 안내(짝은 말하지 않는다), 맞으면 왜 짝인지 한 문장으로 되짚는다. 방금 뒤집은 카드만 뒤집히는 움직임을 낸다.
+// 미션 3: P05는 습관 그림을 길에 놓고(누르고 놓기도 된다), P06은 습관 카드를 낸다. 틀리면 단계 안내(맞는 짝은 말하지 않는다), 맞으면 왜 막히는지 한 문장으로 되짚는다. 방금 뒤집은 카드만 뒤집히는 움직임을 낸다.
 const flipped=(card:string)=>root.querySelector(card)?.classList.add('just-flipped');
 // 맞는 습관을 대면 그 교실 카드의 보랏빛 흔적이 흩어져 사라진다(2026-12-22, 결과가 눈에 보이게).
 const cleaned=(card:string)=>{if(!reducedMotion())root.querySelector(card)?.classList.add('just-cleaned');combo();};
 // 오락실 손맛(2026-12-22): 틀리지 않고 이어 맞히면 「연속 N」이 튀어 오른다. 틀려도 벌점은 없고 다시 1부터.
 function combo(){streak++;if(streak<2)return;if(streak>=3)sound('cardSlot');if(reducedMotion())return;const el=document.createElement('div');el.className='combo-pop';el.setAttribute('aria-hidden','true');el.innerHTML=`<b>연속 ${streak}</b><span>${'★'.repeat(Math.min(streak,5))}</span>`;document.body.append(el);setTimeout(()=>el.remove(),1200);}
-function cardMatch(id:string){const habit=view.card,pair=DATA.p05.pairs.find(p=>p.id===id);if(!pair||state.cards.matched.includes(id))return;if(!habit){notify('초록 카드를 먼저 눌러 뒤집어요.');return;}
- if(pair.habit!==habit){const step=miss(HINT_KEYS.pair(habit));wrong(pairHint(step,habit,id,state.cards.matched));if(step===3)render();return;}
- clearMisses(HINT_KEYS.pair(habit));sound('place');nudge('ok');view.card='';update(s=>{s.cards.matched.push(id);});cleaned(`[data-action="card-match"][data-id="${id}"]`);notify(pair.seen,'success');}
+function cardMatch(id:string){const habit=view.card,pair=DATA.p05.pairs.find(p=>p.id===id);if(!pair||state.cards.matched.includes(id))return;if(!habit){notify('습관 그림 하나를 골라요.');return;}
+ if(pair.habit!==habit){const step=miss(HINT_KEYS.pair(habit));wrong(pairHint(step,habit,id,state.cards.matched));view.focus=id;render();if(!reducedMotion())root.querySelector('.road-board')?.classList.add('just-run');return;}
+ clearMisses(HINT_KEYS.pair(habit));sound('place');nudge('ok');view.card=view.focus='';const marks=()=>[...root.querySelectorAll('.stone,.road-kid .germ')],hot=marks().map(x=>x.classList.contains('hot'));update(s=>{s.cards.matched.push(id);});cleaned(`[data-action="card-match"][data-id="${id}"]`);if(!reducedMotion())marks().forEach((x,i)=>x.classList.toggle('cooling',hot[i]&&!x.classList.contains('hot')));notify(pair.seen,'success');}
 function cardPlay(habit:string){const round=cardRound(state);if(!round)return;if(view.card!==round.id){notify('주황 카드를 먼저 눌러 뒤집어요.');return;}const key=playKey(round.id,habit);if(state.cards.played.includes(key))return;
  if(!round.habits.includes(habit)){const step=miss(HINT_KEYS.play(round.id));wrong(playHint(step,round.id,habit));if(step===3)render();return;}
  sound('place');nudge('ok');update(s=>{s.cards.played.push(key);});cleaned('.table-card');if(cardRound(state)?.id!==round.id){clearMisses(HINT_KEYS.play(round.id));notify(round.seen,'success');}}
@@ -373,7 +373,7 @@ modalRoot.addEventListener('change',e=>{const input=e.target as HTMLInputElement
 modalRoot.addEventListener('input',e=>{const input=e.target as HTMLInputElement;if(!('settingVolume' in input.dataset))return;const key=VOLUME_KEY[input.dataset.settingVolume==='sfx'?'sfx':'music'],value=Math.max(0,Math.min(100,Number(input.value)||0));state.settings[key]=value;const output=input.parentElement?.querySelector('output');if(output)output.textContent=`${value}%`;if(key==='musicVolume')music.sync();else researchAudio.sync();});
 document.addEventListener('keydown',e=>{if(!modalRoot.firstChild)return;if(e.key==='Escape'){closeModal();return;}if(e.key==='Tab'){const focusable=Array.from(modalRoot.querySelectorAll<HTMLElement>('button,input,select,[tabindex="0"]')).filter(x=>!x.hasAttribute('disabled'));const first=focusable[0],last=focusable.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}});
 function dropOn(d:{kind:string;id:string},el:HTMLElement){
- // 미션 3 카드(2026-12-22): 뒤집은 습관 카드를 교실 카드에 끌어 놓기, 손에 든 습관 카드를 놓인 교실 카드에 끌어 내기. 누르기도 그대로 된다.
+ // 미션 3: 습관 그림을 길에 끌어 놓기(P05), 손에 든 습관 카드를 놓인 교실 카드에 끌어 내기(P06). 누르기도 그대로 된다.
  if(d.kind==='pair'){if(gateDrop('card-match',el.dataset.id!))return;act('card-match',el.dataset.id!);if(view.card!==d.id)view.card=d.id;cardMatch(el.dataset.id!);return;}
  if(d.kind==='play'){if(gateDrop('card-play',d.id))return;act('card-play',d.id);cardPlay(d.id);return;}
  if(d.kind==='clue'){if(gateDrop('clue',d.id))return;act('clue',d.id);if(el.dataset.action==='remove-clue'&&state.clues.length===5){view.replacement=d.id;removeClue(el.dataset.id!);}else pickClue(d.id);return;}

@@ -264,23 +264,23 @@
     {
       "id": "P05",
       "stage": "S3",
-      "name": "습관 카드 짝 맞추기",
+      "name": "옮는 길 끊기",
       "render": "2d",
       "interaction": "card-match",
-      "success": "교실 상황 카드 다섯 장을 습관 카드와 모두 짝짓기",
+      "success": "병균이 옮는 길 다섯 개를 알맞은 습관으로 모두 막기",
       "next": "P06",
       "standards": [
         "4과08-02"
       ],
       "learningObjectives": [
-        "병균이 옮는 길마다 알맞은 습관을 짝지을 수 있어요."
+        "병균이 옮는 길마다 알맞은 습관으로 막을 수 있어요."
       ],
       "concept": {
         "term": "막는 방법",
         "description": "병균은 여러 길로 옮아요. 길마다 막는 습관이 달라요."
       },
       "reflection": "기침과 닫힌 창문은 왜 막는 습관이 서로 다를까요?",
-      "evidence": "습관 카드 다섯 장으로 다섯 그림을 지켜요."
+      "evidence": "습관 다섯 가지로 병균이 옮는 길 다섯 개를 막아요."
     },
     {
       "id": "P06",
@@ -565,7 +565,7 @@
     ]
   },
   "p05": {
-    "note": "병균이 옮는 상황 그림 다섯 장과 습관 카드(뒷면) 다섯 장의 짝. 그림은 data/game.ts의 sceneArt(습관)가 정한다. habitOrder는 덮인 습관 카드가 놓이는 순서(짝과 같은 칸에 오지 않게).",
+    "note": "병균이 옮는 길 다섯 개와 그 길을 막는 습관 다섯 가지의 짝. 그림은 data/game.ts의 sceneArt(습관)가 정한다. habitOrder는 습관 그림이 놓이는 순서(막을 길과 같은 칸에 오지 않게).",
     "habitOrder": [
       "ventilation",
       "portionFood",

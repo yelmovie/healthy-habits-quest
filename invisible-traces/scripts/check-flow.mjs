@@ -121,17 +121,18 @@ try {
   }
   await shot('P04'); await next('P05');
 
-  // 미션 3 카드 놀이(2026-12-18). P05: 습관 카드를 뒤집고 짝꿍인 교실 카드를 누른다. 짝은 content.json 에서 읽는다.
+  // 미션 3. P05(2026-12-25 길 끊기): 습관 그림을 고르고 막을 길을 누른다. 짝은 content.json 에서 읽는다.
   const cardData = JSON.parse(fs.readFileSync(new URL('../src/data/content.json', import.meta.url), 'utf8'));
-  await click('[data-action="card-match"][data-id="cough"]', 'P05 scene before flip');
-  if ((await save()).cards.matched.length) throw new Error('P05 matched a classroom card before any habit card was flipped');
+  await click('[data-action="card-match"][data-id="cough"]', 'P05 road before habit');
+  if ((await save()).cards.matched.length) throw new Error('P05 closed a road before any habit was picked');
   let wrongDone = false;
   for (const pair of cardData.p05.pairs) {
-    await click(`[data-action="card-flip"][data-id="${pair.habit}"]`, `P05 flip ${pair.habit}`);
+    await click(`[data-action="card-flip"][data-id="${pair.habit}"]`, `P05 pick ${pair.habit}`);
     if (!wrongDone) {
       const other = cardData.p05.pairs.find(x => x.id !== pair.id).id;
       await click(`[data-action="card-match"][data-id="${other}"]`, `P05 wrong ${other}`);
       if ((await save()).cards.matched.length) throw new Error('P05 accepted a wrong pair');
+      if (await page.locator('.road-lane.missed .road-stop').count() !== 1 || !await page.locator('.road-bottom .stone.run').count()) throw new Error('P05 does not show how far the trace went');
       wrongDone = true;
     }
     await click(`[data-action="card-match"][data-id="${pair.id}"]`, `P05 match ${pair.id}`);

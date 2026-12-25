@@ -116,18 +116,18 @@
   },
   {
     "id": "k-step-p05-1",
-    "text": "초록 카드를 눌러 뒤집어요.",
-    "src": "assets/audio/voices/el-k-step-p05-1.mp3"
+    "text": "습관 그림 하나를 골라요.",
+    "src": "assets/audio/voices/el-k-step-p05-1-v2.mp3"
   },
   {
     "id": "k-step-p05-2",
-    "text": "병균을 막을 수 있는 그림에 놓아요.",
-    "src": "assets/audio/voices/el-k-step-p05-2.mp3"
+    "text": "병균을 막을 수 있는 길에 놓아요.",
+    "src": "assets/audio/voices/el-k-step-p05-2-v2.mp3"
   },
   {
     "id": "k-step-p05-3",
-    "text": "그림 5장을 다 지키면 성공!",
-    "src": "assets/audio/voices/el-k-step-p05-3.mp3"
+    "text": "길 5개를 다 막으면 성공!",
+    "src": "assets/audio/voices/el-k-step-p05-3-v2.mp3"
   },
   {
     "id": "k-step-p06-1",
@@ -243,11 +243,6 @@
     "id": "k-q-11",
     "text": "이곳의 병균은 무엇으로 막을까요?",
     "src": "assets/audio/voices/el-k-q-11.mp3"
-  },
-  {
-    "id": "k-q-card-1",
-    "text": "이 습관은 어떤 병균을 막을까요?",
-    "src": "assets/audio/voices/el-k-q-card-1.mp3"
   },
   {
     "id": "k-q-card-2",
@@ -1240,11 +1235,6 @@
     "src": "assets/audio/voices/el-k-first-photo.mp3"
   },
   {
-    "id": "k-first-green",
-    "text": "초록 카드를 먼저 눌러 뒤집어요.",
-    "src": "assets/audio/voices/el-k-first-green.mp3"
-  },
-  {
     "id": "k-first-orange",
     "text": "주황 카드를 먼저 눌러 뒤집어요.",
     "src": "assets/audio/voices/el-k-first-orange.mp3"
@@ -1336,8 +1326,8 @@
   },
   {
     "id": "villain-3-1",
-    "text": "습관 카드 짝을 다 맞췄어? 내가 몽땅 뒤집어 놨는데!",
-    "src": "assets/audio/voices/el-villain-3-1-v2.mp3",
+    "text": "길 다섯 개를 다 막았어? 카드도 내가 몽땅 뒤집어 놨는데!",
+    "src": "assets/audio/voices/el-villain-3-1-v3.mp3",
     "keep": true
   },
   {

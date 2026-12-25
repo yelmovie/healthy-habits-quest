@@ -18,3 +18,4 @@ import './stages-cards.css';
 import './achievement.css';
 import './tap-gate.css';
 import './kid-view.css';
+import './stages-road.css';

@@ -12,8 +12,8 @@ const tag = (name: string, label: string) => `<span class="mission-tag">${icon(n
 // 녹음된 문장(p01-q, p03-q, p04-q, p05-q, p06-q, predict-p01·p04·p09-q, p10-start)은 글자 그대로 넣어 목소리가 읽게 한다.
 // 실천 화면(P10)의 문제는 그 장소의 상황 한 줄이다(왜 이 행동을 하는지).
 export const APPLY_WHY: Record<string, string> = { ventilation: '창문이 닫힌 교실에 친구들이 모여 있어요.', coughEtiquette: '교실에서 기침이 나오려고 해요.', portionFood: '자기 숟가락으로 함께 먹는 음식을 떠먹고 있어요.', washHands: '공을 만진 손으로 간식을 집으려고 해요.', personalItems: '운동한 뒤 목이 말라요. 컵 하나를 여럿이 돌려 쓰려고 해요.' };
-/** 미션 3 카드 놀이의 문제(화면 맨 위 카드). */
-export const CARD_PROBLEMS = { P05: '이 습관은 어떤 병균을 막을까요?', P06: '어떤 습관이 이 병균을 막을까요?' };
+/** 미션 3의 문제(화면 맨 위 카드). */
+export const CARD_PROBLEMS = { P05: '어떤 습관이 병균을 막아 줄까요?', P06: '어떤 습관이 이 병균을 막을까요?' };
 // 작전 세우기(P09)는 행동 카드를 집으면 할 일이 「놓을 장소」로 넘어가므로 예상 보기를 접는다.
 const asks = (s: State, v: View) => canPredict(s) && !(s.route === 'P09' && !!v.action);
 /** 화면마다 [단계 이름들, 지금 단계(다 끝냈으면 단계 수), 문제]. 카드를 두지 않는 화면은 null. */
@@ -24,7 +24,7 @@ export function pageStep(s: State, v: View): [string[], number, string] | null {
     case 'P02': return [['달리기', '고르기', '확인'], done ? 3 : s.clues.length === 5 ? 2 : s.clues.length || v.clueRun ? 1 : 0, '병균은 왜 퍼졌을까요?'];
     case 'P03': return [['고르기', '놓기'], done ? 2 : v.clue ? 1 : 0, '병균은 어떤 길로 옮을까요?'];
     case 'P04': return [['예상', '맞히기'], done ? 2 : ask ? 0 : 1, ask ? q : '누구에게 생긴 일일까요?'];
-    case 'P05': return [['뒤집기', '막기'], done ? 2 : v.card ? 1 : 0, CARD_PROBLEMS.P05];
+    case 'P05': return [['고르기', '막기'], done ? 2 : v.card ? 1 : 0, CARD_PROBLEMS.P05];
     case 'P06': return [['뒤집기', '막기'], done ? 2 : v.card === cardRound(s)?.id ? 1 : 0, CARD_PROBLEMS.P06];
     case 'P07': return [['잡기', '예상'], done ? 2 : s.experiment.action ? 1 : 0, s.experiment.action ? '병균은 어떻게 될까요?' : '습관 하나로 병균을 막을 수 있을까요?'];
     case 'P08': {

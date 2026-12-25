@@ -38,12 +38,12 @@ test('미션 3 카드 놀이의 글은 글자 그대로 녹음되어 있다(글�
 
 test('누를 곳 표시는 후보 모두에 똑같이 붙는다(답만 가리키지 않는다)', () => {
   const s = fresh(), v = viewFresh(); s.route = 'P05';
-  // 뒤집기 전: 덮인 습관 카드 다섯 장 모두. 뒤집은 뒤: 아직 짝이 없는 교실 카드 모두(짝꿍 한 장만이 아니다).
+  // 고르기 전: 습관 그림 다섯 장 모두. 고른 뒤: 아직 열린 길 모두(맞는 길 하나만이 아니다).
   let page = cardPages(s, v);
-  assert.equal(count(page, 'habit-card cue'), 5); assert.equal(count(page, 'scene-card cue'), 0);
+  assert.equal(count(page, 'habit-card cue'), 5); assert.equal(count(page, 'road-lane cue'), 0);
   v.card = 'washHands'; page = cardPages(s, v);
-  assert.equal(count(page, 'scene-card cue'), 5); assert.equal(count(page, 'habit-card cue'), 0);
-  s.cards.matched = ['cough']; assert.equal(count(cardPages(s, v), 'scene-card cue'), 4);
+  assert.equal(count(page, 'road-lane cue'), 5); assert.equal(count(page, 'habit-card cue'), 0);
+  s.cards.matched = ['cough']; assert.equal(count(cardPages(s, v), 'road-lane cue'), 4);
   // 카드 내기: 더미를 뒤집기 전에는 더미 하나, 뒤집은 뒤에는 내 카드 다섯 장 모두.
   s.route = 'P06'; v.card = ''; page = cardPages(s, v);
   assert.equal(count(page, 'card-deck cue'), 1); assert.equal(count(page, 'habit-card flipped cue'), 0);

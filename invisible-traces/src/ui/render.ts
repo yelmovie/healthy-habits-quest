@@ -7,7 +7,7 @@ import {DATA,STAGES,PAGES,SITES,CLUE_NAMES,asset} from '../data/game';
 import type {State} from '../simulation/model';
 import {icon} from './icons';
 import {PLACES,TRACE_NOTICE,TRACE_LINE_PAGES,type Point} from '../game/school-map';
-/** card: 지금 펼친 카드(P05는 뒤집은 습관 카드, P06은 놓인 상황 카드, P09는 점검 중인 새 장소). focus: 활동 안의 초점(P09는 찾은 위험한 곳). */
+/** card: 지금 펼친 카드(P05는 손에 든 습관 그림, P06은 놓인 상황 카드, P09는 점검 중인 새 장소). focus: 활동 안의 초점(P05는 습관이 못 막은 길, P09는 찾은 위험한 곳). */
 export interface View {site:string;clue:string;effect:string;card:string;action:string;mapSpot:Point|null;mapOverview:boolean;teacher:boolean;playing:boolean;replacement:string;focus:string;speed:number;autoMode:string;demoStep:number;clueRun:boolean;}
 export const viewFresh=():View=>({site:'classroom',clue:'',effect:'',card:'',action:'',mapSpot:null,mapOverview:false,teacher:false,playing:false,replacement:'',focus:'',speed:1,autoMode:'',demoStep:0,clueRun:false});
 import {btn,chip,image,actionName,CREDIT} from './render-parts';

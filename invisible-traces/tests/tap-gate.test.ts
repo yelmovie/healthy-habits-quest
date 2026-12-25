@@ -13,7 +13,7 @@ test('짧은 간격 연타: 1.6초 안 네 번째 누름부터 무시하고, 쉬
 test('2026-12-22부터 처음부터 닫힌 화면은 없고, 틀렸을 때만 닫힌다',()=>{
  for(const [key,shut] of [['P04',false],['P07',false],['P08',false],['P10',false],['P03',false],['P05',false],['P06',false],['P09',false]] as const){enterGate('');enterGate(key);assert.equal(gateShut(),shut,key);}
  enterGate('');enterGate('P03');miss(HINT_KEYS.relation('CL01'));assert.equal(gateShut(),true,'P03 틀리면 닫힘');
- enterGate('');enterGate('P05');miss(HINT_KEYS.pair('washHands'));assert.equal(gateShut(),true,'카드 짝을 틀리면 닫힘');
+ enterGate('');enterGate('P05');miss(HINT_KEYS.pair('washHands'));assert.equal(gateShut(),false,'길 끊기는 틀려도 덮지 않는다(흔적이 어디까지 갔는지 보여야 한다)');
  enterGate('');enterGate('P06');miss(HINT_KEYS.play('recorder'));assert.equal(gateShut(),true,'틀린 습관 카드를 내면 닫힘');
  enterGate('');enterGate('P09');miss(HINT_KEYS.site('washHands'));miss(HINT_KEYS.spotHabit('book'));assert.equal(gateShut(),false,'달리기 벽과 새 장소 점검은 닫지 않는다(틀린 습관만 흐려진다)');
  clearMisses();
@@ -80,6 +80,6 @@ test('그림을 직접 문질러 살펴보기: 누르기만 해서는 안개가 
 });
 
 test('2026-12-22: 맞히면(힌트 사다리를 지우면) 닫혔던 카드도 다시 열린다',()=>{
- enterGate('');enterGate('P05');miss(HINT_KEYS.pair('washHands'));assert.equal(gateShut(),true);
- clearMisses(HINT_KEYS.pair('ventilation'));assert.equal(gateShut(),false);clearMisses();
+ enterGate('');enterGate('P06');miss(HINT_KEYS.play('recorder'));assert.equal(gateShut(),true);
+ clearMisses(HINT_KEYS.play('party'));assert.equal(gateShut(),false);clearMisses();
 });

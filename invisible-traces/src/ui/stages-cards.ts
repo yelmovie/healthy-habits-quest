@@ -6,9 +6,8 @@ import { missStep, HINT_KEYS, pairRuledOut, playRuledOut } from './hint-ladder';
 import type { View } from './render';
 
 // 미션 3 「본관 교실」 카드 놀이(2026-12-18). 설계: docs/CLASSROOM-CARDS-20261218.md
-// P05 교실 카드 짝 맞추기: 습관 카드를 뒤집고(한 번에 한 장만 앞면), 짝꿍인 교실 카드를 누른다.
 // P06 습관 카드 내기: 처음 보는 상황 카드를 한 장씩 뒤집고, 습관 카드를 낸다(마지막 장은 두 장).
-// 짝은 아이가 고른다. 덮인 카드의 이름은 화면에도 낭독기 이름에도 쓰지 않는다.
+// 막을 습관은 아이가 고른다. 덮인 카드의 이름은 화면에도 낭독기 이름에도 쓰지 않는다.
 const HABITS = DATA.p07.actionPool.map(a => a.id);
 const face = (id: string) => `<span class="card-art">${image(HABIT_ART[id])}</span><b class="card-name">${actionName(id)}</b>`;
 const back = (name: string, label: string) => `<span class="card-back" aria-hidden="true">${icon(name, 30)}<small>${label}</small></span>`;
@@ -17,20 +16,29 @@ const row = (cls: string, name: string, cards: string) => `<section class="card-
 /** 다 마친 뒤 아래 줄 자리에 두는 한 줄: 이 활동에서 알아본 개념. */
 export const learned = (route: string) => { const c = PAGES.find(p => p.id === route)!.concept; return `<p class="cards-learned">${icon('check', 22)}<span><b>${c.term}</b> ${c.description}</span></p>`; };
 
-function matchPage(s: State, v: View): string {
-  const { pairs, habitOrder } = DATA.p05, got = (id: string) => s.cards.matched.includes(id);
+// P05 「옮는 길 끊기」(2026-12-25): 아픈 친구에게서 나온 형광 흔적이 길 다섯 개를 지나 친구에게 간다. 습관 그림을 길에 놓으면 그 자리에서 멈춘다.
+// 길의 모습은 저장된 기록(cards.matched)만 보고 그린다. 엉뚱한 길에 놓은 습관(view.focus)은 저장하지 않고, 흔적이 끝까지 간 자리를 그대로 보여 준다.
+/** 디딤돌 하나. n: 아픈 친구에게서 몇 번째인지(흐르는 순서), hot: 흔적이 지나가는 돌, run: 방금 놓은 습관이 못 막아 흔적이 지나간 돌(up은 세로 화면에서 지나간 돌: 아픈 친구가 아래에 있어 거꾸로 올라간다). 돌 수는 늘 같다(main.ts가 막기 전후를 견준다). */
+const stone = (n: number, hot: boolean, run = false, up = false) => `<i class="stone${hot ? ' hot' : ''}${run ? ' run' : ''}${up ? ' up' : ''}" style="--n:${n}"></i>`;
+const stones = (count: number, make: (i: number) => string) => Array.from({ length: count }, (_, i) => make(i)).join('');
+const kid = (cls: string, art: string, alt: string, name: string, marks = '') => `<figure class="road-kid ${cls}">${image(art, '', alt)}${marks}<figcaption>${name}</figcaption></figure>`;
+/** 길로 병균이 닿은 자리(친구 그림 기준 %). 열린 길 수만큼 묻어 있다. */
+const FRIEND_GERMS: [number, number][] = [[15, 65], [57, 73], [36, 74], [73, 60], [9, 82]];
+function roadPage(s: State, v: View): string {
+  const { pairs, habitOrder } = DATA.p05, open = pairs.map(p => !s.cards.matched.includes(p.id)), left = open.filter(Boolean).length;
   const out = v.card && missStep(HINT_KEYS.pair(v.card)) >= 3 ? pairRuledOut(v.card, s.cards.matched) : '';
-  const scenes = pairs.map(p => {
-    const on = got(p.id), dim = out === p.id;
-    return `<button type="button" class="play-card scene-card${on ? ' paired' : ''}${dim ? ' obs-ruled-out' : ''}${v.card && !on && !dim ? ' cue' : ''}" data-action="card-match" data-id="${p.id}"${on || dim ? ' disabled' : ' data-drop="pair"'} aria-label="${p.name}${on ? `, 짝꿍 ${actionName(p.habit)}` : ''}"><span class="card-art">${scene(p.habit, on)}</span><b class="card-name">${p.name}</b>${on ? mate(p.habit) : ''}</button>`;
+  const at = v.card ? pairs.findIndex((p, i) => open[i] && p.id === v.focus) : -1, run = at >= 0;
+  const lanes = pairs.map((p, i) => {
+    const on = !open[i], dim = out === p.id, missed = at === i, stop = on ? p.habit : missed ? v.card : '';
+    return `<button type="button" class="scene-card road-lane${on ? ' paired' : ''}${missed ? ' missed' : ''}${dim ? ' obs-ruled-out' : ''}${v.card && !on && !dim && !missed ? ' cue' : ''}" data-action="card-match" data-id="${p.id}"${on || dim ? ' disabled' : ' data-drop="pair"'} aria-label="${p.name} 길, ${on ? `${actionName(p.habit)}로 막았어요` : '열려 있어요'}"><span class="road-in">${stones(2, () => stone(7 + i * 3, true, missed))}${stop ? `<span class="road-stop">${image(HABIT_ART[stop])}</span>` : ''}</span><span class="card-art">${scene(p.habit, on)}</span><b class="card-name">${on ? `${icon('check', 18)}${actionName(p.habit)}` : p.name}</b><span class="road-out">${stones(2, () => stone(9 + i * 3, !on, missed))}</span></button>`;
   }).join('');
-  if (pairs.every(p => got(p.id))) return `<div class="cards-activity card-match is-done">${row('scenes', '병균 그림', scenes)}${learned('P05')}</div>`;
-  const habits = habitOrder.map((id, i) => {
-    if (got(pairs.find(p => p.habit === id)!.id)) return '<span class="play-card card-gone" aria-hidden="true"></span>';
-    const open = v.card === id;
-    return `<button type="button" class="play-card habit-card${open ? ' flipped' : v.card ? '' : ' cue'}" data-action="card-flip" data-id="${id}"${open ? ' data-drag="pair" draggable="true"' : ''} aria-pressed="${open}" aria-label="${open ? `${actionName(id)} 카드, 뒤집었어요` : `덮인 습관 카드 ${i + 1}`}">${open ? face(id) : back('hand', '습관 카드')}</button>`;
+  const tray = habitOrder.map(id => {
+    if (!open[pairs.findIndex(p => p.habit === id)]) return '<span class="play-card card-gone" aria-hidden="true"></span>';
+    const held = v.card === id;
+    return `<button type="button" class="play-card habit-card${held ? ' flipped' : v.card ? '' : ' cue'}" data-action="card-flip" data-id="${id}" data-drag="pair" draggable="true" aria-pressed="${held}" aria-label="${actionName(id)} 그림">${face(id)}</button>`;
   }).join('');
-  return `<div class="cards-activity card-match">${row('scenes', '병균 그림', scenes)}${row('habits', '습관 카드', habits)}</div>`;
+  // 길 하나에 돌 세 칸. 위 길은 다섯째 길 앞에서 끝나고, 아래 길은 첫째 길에서 시작해 친구에게 간다. 아래 길의 돌은 그 앞에 열린 길이 하나라도 있으면 보랏빛이다.
+  return `<div class="cards-activity card-match road-board${left ? '' : ' is-done'}"><span class="road road-left" aria-hidden="true">${stones(5, i => stone(i, true, run))}</span><span class="road road-top" aria-hidden="true">${stones(14, i => stone(5 + i, true, run && i <= at * 3 + 1, run && i <= 13 - at * 3))}</span><section class="road-lanes" aria-label="병균이 옮는 길">${lanes}</section><span class="road road-bottom" aria-hidden="true">${stones(14, i => stone(11 + i, open.some((o, lane) => o && lane * 3 <= i), run && i >= at * 3))}</span>${kid('sick', `road-sick${left ? '' : '-good'}-20261225`, left ? '감기에 걸려 휴지를 든 친구' : '마음이 놓여 웃는 아픈 친구', '아픈 친구')}${left ? `<section class="road-tray" aria-label="습관 그림">${tray}</section>` : learned('P05')}${kid('friend', `road-friend${left ? '' : '-good'}-20261225`, left ? '병균이 올까 봐 걱정하는 친구' : '병균이 닿지 않아 기뻐하는 친구', '지켜 줄 친구', germs(FRIEND_GERMS).replace(/class="germ"/g, (() => { let i = 0; return () => `class="germ${i++ < left ? ' hot' : ''}"`; })()))}</div>`;
 }
 
 // 새 상황 그림(2026-12-24): 낼 습관마다 그 습관이 막는 병균의 자리(그림 기준 %). 카드를 내면 그 병균이 사라지고, 다 막으면 습관을 지킨 그림(-good)으로 바뀐다.
@@ -63,4 +71,4 @@ function playPage(s: State, v: View): string {
   return `<div class="cards-activity card-play">${row('scenes four', '새 카드', table)}${row('habits hand', '습관 카드', hand)}</div>`;
 }
 
-export const cardPages = (s: State, v: View): string => s.route === 'P05' ? matchPage(s, v) : playPage(s, v);
+export const cardPages = (s: State, v: View): string => s.route === 'P05' ? roadPage(s, v) : playPage(s, v);

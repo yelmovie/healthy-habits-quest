@@ -150,26 +150,27 @@ try {
   for (const d of ['self', 'others', 'school']) await click(`[data-action="impact-domain"][data-id="${d}"]`);
   await seen('P04'); await note('P04-done', true); await next('P05');
 
-  // 미션 3 카드 놀이(2026-12-18). P05: 습관 카드 한 장에 틀린 교실 카드를 세 번 고른 뒤 다섯 짝을 맞춘다.
+  // 미션 3. P05(2026-12-25 길 끊기): 습관 그림 하나를 틀린 길에 세 번 놓은 뒤 다섯 길을 막는다.
   // 옛 미션 3 점검(되감기·손 씻는 때 예상과 안내·결론 고르기)은 2026-12-18 활동이 카드 놀이로 바뀌어 뺐다.
   await note('P05-enter', true);
   await click('[data-action="card-match"][data-id="cough"]');
-  if ((await save()).cards.matched.length) problems.push('P05: 습관 카드를 뒤집기 전에 교실 카드가 짝지어짐');
+  if ((await save()).cards.matched.length) problems.push('P05: 습관 그림을 고르기 전에 길이 막힘');
   await click('[data-action="card-flip"][data-id="coughEtiquette"]');
   const p05 = [];
   for (const wrong of ['closed', 'ball', 'cup']) { await click(`[data-action="card-match"][data-id="${wrong}"]`); p05.push(await note(`P05-wrong-${wrong}`, wrong !== 'ball')); }
-  ladder('P05 짝 맞추기', p05);
-  // 세 번째 도움은 틀린 교실 카드 한 장만 흐리게 지운다. 짝꿍 카드를 지우거나 대신 맞춰 주지 않는다.
-  if (await page.locator('.scene-card.obs-ruled-out').count() !== 1) problems.push('P05: 세 번 틀려도 틀린 교실 카드 한 장을 지우지 않음');
-  if (await page.locator('.scene-card.obs-ruled-out[data-id="cough"]').count() || (await save()).cards.matched.length) problems.push('P05: 세 번 틀리면 짝꿍 카드를 지우거나 대신 맞춰 줌');
+  ladder('P05 길 끊기', p05);
+  if (await page.locator('.road-lane.missed[data-id="cup"] .road-stop').count() !== 1 || !await page.locator('.road-bottom .stone.run').count()) problems.push('P05: 못 막은 길로 흔적이 어디까지 갔는지 보이지 않음');
+  // 세 번째 도움은 틀린 길 하나만 흐리게 지운다. 맞는 길을 지우거나 대신 막아 주지 않는다.
+  if (await page.locator('.scene-card.obs-ruled-out').count() !== 1) problems.push('P05: 세 번 틀려도 틀린 길 하나를 지우지 않음');
+  if (await page.locator('.scene-card.obs-ruled-out[data-id="cough"]').count() || (await save()).cards.matched.length) problems.push('P05: 세 번 틀리면 맞는 길을 지우거나 대신 막아 줌');
   await click('[data-action="card-match"][data-id="cough"]');
-  if (!await note('P05-match-cough', true)) problems.push('P05: 짝을 맞힌 뒤 왜 짝인지 되짚지 않음');
+  if (!await note('P05-match-cough', true)) problems.push('P05: 길을 막은 뒤 왜 막히는지 되짚지 않음');
   await click('[data-action="card-flip"][data-id="ventilation"]'); await click('[data-action="card-match"][data-id="closed"]');
   await reloadOn('P05');
-  if ((await save()).cards.matched.join() !== 'cough,closed' || await page.locator('.scene-card.paired').count() !== 2) problems.push('P05: 새로고침 뒤 맞춘 짝이 그대로가 아님');
-  if (await page.locator('.actionbar [data-action="next"]').count()) problems.push('P05: 다섯 짝을 다 맞추기 전에 다음 버튼이 나옴');
+  if ((await save()).cards.matched.join() !== 'cough,closed' || await page.locator('.scene-card.paired').count() !== 2) problems.push('P05: 새로고침 뒤 막은 길이 그대로가 아님');
+  if (await page.locator('.actionbar [data-action="next"]').count()) problems.push('P05: 다섯 길을 다 막기 전에 다음 버튼이 나옴');
   for (const [habit, scene] of [['washHands', 'ball'], ['personalItems', 'cup'], ['portionFood', 'food']]) { await click(`[data-action="card-flip"][data-id="${habit}"]`); await click(`[data-action="card-match"][data-id="${scene}"]`); }
-  if (!await page.locator('.cards-activity.is-done .cards-learned').count()) problems.push('P05: 다 맞춘 뒤 알아본 개념 한 줄이 없음');
+  if (!await page.locator('.cards-activity.is-done .cards-learned').count()) problems.push('P05: 다 막은 뒤 알아본 개념 한 줄이 없음');
   await note('P05-done', true); saves.mid = await save();
   await next('P06');
 

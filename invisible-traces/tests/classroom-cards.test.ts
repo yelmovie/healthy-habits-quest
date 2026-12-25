@@ -3,14 +3,16 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { DATA, HABIT_ART, sceneArt } from '../src/data/game';
 import { fresh, derive, sanitize, fixtureFor, cardRound, playKey, type State } from '../src/simulation/model';
+import { cardPages } from '../src/ui/stages-cards';
+import type { View } from '../src/ui/render';
 
-// 미션 3 「본관 교실」(2026-12-18): 교실 카드 짝 맞추기(P05)와 습관 카드 내기(P06).
+// 미션 3 「본관 교실」: 옮는 길 끊기(P05, 2026-12-25)와 습관 카드 내기(P06, 2026-12-18).
 const HABITS = DATA.p07.actionPool.map(a => a.id);
 const atStage3 = () => fixtureFor(3, fresh().settings);
 const roundTrip = (s: State) => sanitize(JSON.parse(JSON.stringify(s)));
 const file = (name: string) => new URL(`../public/assets/${name}.webp`, import.meta.url);
 
-test('카드 데이터: 다섯 교실 카드는 다섯 습관과 하나씩 짝이고, 덮인 카드는 짝과 같은 칸에 놓이지 않는다', () => {
+test('카드 데이터: 다섯 길은 다섯 습관과 하나씩 짝이고, 습관 그림은 막을 길과 같은 칸에 놓이지 않는다', () => {
   const pairs = DATA.p05.pairs;
   assert.equal(pairs.length, 5);
   assert.deepEqual(pairs.map(p => p.habit).sort(), [...HABITS].sort());
@@ -32,13 +34,34 @@ test('카드 데이터: 화면에 나오는 글은 80자를 넘지 않고 그림
   for (const name of [...DATA.p05.pairs.flatMap(p => [sceneArt(p.habit), sceneArt(p.habit, true)]), ...DATA.p06.rounds.flatMap(r => [r.image, r.image.replace('-2026', '-good-2026')]), ...Object.values(HABIT_ART)]) assert.ok(existsSync(file(name)), `${name}.webp가 없어요`);
 });
 
-test('P05: 다섯 짝을 모두 맞혀야 끝난다', () => {
+test('P05: 다섯 길을 모두 막아야 끝난다', () => {
   const s = atStage3();
   s.cards.matched = DATA.p05.pairs.slice(0, 4).map(p => p.id); derive(s);
   assert.ok(!s.completed.includes('P05'));
   s.cards.matched.push(DATA.p05.pairs[4].id); derive(s);
   assert.ok(s.completed.includes('P05'));
   assert.ok(!s.completed.includes('P06') && !s.evidence.includes('E3'));
+});
+
+test('P05 길 그림: 못 막은 습관은 저장하지 않고 흔적이 친구에게 간 길을 보여 준다. 막은 길 뒤의 돌만 깨끗해진다', () => {
+  const s = atStage3(); s.route = 'P05';
+  const page = (matched: string[], card = '', focus = '') => { s.cards.matched = matched; return cardPages(s, { card, focus } as View); };
+  // 아래 길의 돌(친구에게 가는 길)마다 보랏빛인지. 길 하나에 돌 세 칸이다.
+  const bottom = (html: string) => [...html.split('road road-bottom')[1].split('</span>')[0].matchAll(/class="stone([^"]*)"/g)].map(m => m[1].includes('hot') ? '1' : '0').join('');
+  const all = DATA.p05.pairs.map(p => p.id), count = (html: string, re: RegExp) => (html.match(re) || []).length;
+  assert.equal(bottom(page([])), '1'.repeat(14));
+  assert.equal(bottom(page(['cough'])), '000' + '1'.repeat(11), '첫 길을 막으면 다음 열린 길까지 깨끗하다');
+  assert.equal(bottom(page(['closed'])), '1'.repeat(14), '앞 길이 열려 있으면 흔적은 그대로 지나간다');
+  assert.equal(bottom(page(all.slice(0, 4))), '0'.repeat(12) + '11');
+  assert.equal(bottom(page(all)), '0'.repeat(14));
+  assert.match(page(all), /is-done/);
+  // 엉뚱한 길에 놓으면: 그 길에 흐린 스티커가 남고, 아픈 친구 → 그 길 → 친구까지 지나간 돌이 표시된다. 막은 길 수는 그대로다.
+  const miss = page(['cough'], 'personalItems', 'closed');
+  assert.equal(count(miss, /road-lane missed/g), 1); assert.equal(count(miss, /road-lane paired/g), 1); assert.deepEqual(s.cards.matched, ['cough']);
+  assert.equal(count(miss.split('road road-bottom')[1].split('</span>')[0], / run/g), 11, '둘째 길부터 친구까지');
+  assert.equal(count(page(['cough'], '', 'closed'), / run| missed/g), 0, '습관을 내려놓으면 표시도 사라진다');
+  // 막기 전후를 같은 자리끼리 견주므로(main.ts) 돌과 친구에게 묻은 병균 표시의 수는 늘 같다.
+  for (const html of [page([]), page(['closed']), miss, page(all)]) { assert.equal(count(html, /class="stone/g), 53); assert.equal(count(html.split('road-kid friend')[1], /class="germ[ "]/g), 5); }
 });
 
 test('P06: 상황 카드는 차례로 나오고, 마지막 장은 두 장을 다 내야 끝난다', () => {

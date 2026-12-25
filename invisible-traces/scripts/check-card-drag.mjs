@@ -1,4 +1,4 @@
-// P05·P06 카드를 손가락으로 끌어 놓아 짝 맞추기·카드 내기가 되는지 본다. 사용: dev 서버를 띄운 뒤 OUT=<결과 폴더> URL=<주소> node scripts/check-card-drag.mjs [너비] [높이]
+// P05 습관 그림과 P06 습관 카드를 손가락으로 끌어 놓아 길 끊기·카드 내기가 되는지 본다. 사용: dev 서버를 띄운 뒤 OUT=<결과 폴더> URL=<주소> node scripts/check-card-drag.mjs [너비] [높이]
 import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
 const OUT = process.env.OUT, [W, H] = [Number(process.argv[2] || 1024), Number(process.argv[3] || 768)];
@@ -22,17 +22,15 @@ async function drag(from, to) {
 }
 const log = [];
 await page.waitForSelector('[data-action="card-flip"]'); await page.waitForTimeout(800);
-// 먼저 틀린 곳에 한 번 끌어 놓기 → 그 카드만 안개, 저장 안 됨
+// 먼저 틀린 길에 한 번 끌어 놓기(미리 누르지 않는다) → 저장되지 않고, 흔적이 지나간 길이 보인다
 const p0 = data.p05.pairs[0], wrongScene = data.p05.pairs[1];
-await page.locator(`[data-action="card-flip"][data-id="${p0.habit}"]`).tap(); await page.waitForTimeout(700);
 await drag(`[data-action="card-flip"][data-id="${p0.habit}"]`, `[data-action="card-match"][data-id="${wrongScene.id}"]`);
 if ((await save()).cards.matched.length) throw new Error('wrong drop accepted');
-log.push('P05 wrong drop rejected, fog=' + await page.locator('.gate-fog.one-card').count());
+if (await page.locator('.road-lane.missed .road-stop').count() !== 1 || !await page.locator('.road-bottom .stone.run').count()) throw new Error('P05: 못 막은 길이 그림으로 안 보임');
+log.push('P05 wrong drop shown on road ' + wrongScene.id);
 await page.screenshot({ path: `${OUT}/p05-wrong-${W}.png` });
 for (const p of data.p05.pairs) {
   await page.waitForTimeout(1600);
-  const card = page.locator(`[data-action="card-flip"][data-id="${p.habit}"]`);
-  if (!(await card.getAttribute('class')).includes('flipped')) { await card.tap(); await page.waitForTimeout(700); }
   await drag(`[data-action="card-flip"][data-id="${p.habit}"]`, `[data-action="card-match"][data-id="${p.id}"]`);
   if (!(await save()).cards.matched.includes(p.id)) { await page.screenshot({ path: `${OUT}/fail-${p.id}.png` }); throw new Error('P05 drag failed ' + p.id); }
   const combo = await page.locator('.combo-pop').count();

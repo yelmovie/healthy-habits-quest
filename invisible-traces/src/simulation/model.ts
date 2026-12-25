@@ -7,7 +7,7 @@ export interface State {
  version:1; contentVersion:string; route:Route; lastRoute:Route;
  settings:{music:boolean;sfx:boolean;musicVolume:number;sfxVolume:number;voice:boolean;reduced:boolean;large:boolean};
  found:string[]; clues:string[]; relations:Record<string,string>; impacts:Record<string,string>;
- /** 미션 3 카드 놀이(2026-12-18 추가 키). matched: 짝을 맞힌 교실 카드 id(P05). played: 맞게 낸 카드 「상황:습관」(P06). */
+ /** 미션 3 카드 놀이(2026-12-18 추가 키). matched: 막은 길 id(P05, 2026-12-25부터 「옮는 길 끊기」. 그 전 저장은 짝을 맞힌 교실 카드로 id가 같다). played: 맞게 낸 카드 「상황:습관」(P06). */
  cards:{matched:string[];played:string[]};
  experiment:{action:string;prediction:string;tick:number;pinned:string;explanation:string;baselineSeen:boolean;reflection?:string};
  strategy:{asked:string[];placements:Placement[];simulated:boolean};
@@ -27,7 +27,7 @@ export const SFX_VOLUME=100;
 // 예상 보기 id(ui/predict.ts와 같은 값). 저장을 읽을 때 모르는 값은 버린다.
 const PREDICT_OPTIONS:Record<string,string[]>={P01:['crowd','empty','unsure'],P04:['me','all','unsure'],P09:['one','each','unsure']};
 export const fresh = ():State => ({version:1,contentVersion:DATA.contentVersion,route:'C00',lastRoute:'C01',settings:{music:true,sfx:true,musicVolume:MUSIC_VOLUME,sfxVolume:SFX_VOLUME,voice:true,reduced:false,large:false},found:[],clues:[],relations:{},impacts:{},cards:{matched:[],played:[]},experiment:{action:'',prediction:'',tick:0,pinned:'',explanation:'',baselineSeen:false,reflection:''},strategy:{asked:[],placements:[],simulated:false},final:{phase:'report',applied:[],hands:[],coreClaimed:false},restoration:{},mapHits:{},completed:[],evidence:[],achievement:{log:{},again:[]},predictions:{},checks:{}});
-// ── 미션 3 카드 놀이: P05는 교실 카드 다섯 장의 짝, P06은 새 상황 카드에 낼 습관 카드.
+// ── 미션 3 카드 놀이: P05는 병균이 옮는 길 다섯 개를 막을 습관, P06은 새 상황 카드에 낼 습관 카드.
 const PAIR_IDS=DATA.p05.pairs.map(p=>p.id);
 export const playKey=(round:string,habit:string)=>`${round}:${habit}`;
 const PLAY_KEYS=DATA.p06.rounds.flatMap(r=>r.habits.map(h=>playKey(r.id,h)));

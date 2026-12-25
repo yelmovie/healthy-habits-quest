@@ -17,7 +17,7 @@ export function activityFocus(state:State,view:View): string[] {
   P02:view.replacement?['.case-photo']:['[data-action="clue"]'],
   P03:['.path-card','.path-photo'],
   P04:['.who-card','.news-card'],
-  // 짝을 맞힌 교실 카드와 낸 카드는 눌리지 않게 되므로 다음에 누를 카드로 옮긴다.
+  // 막은 길과 낸 카드는 눌리지 않게 되므로 다음에 누를 그림으로 옮긴다.
   P05:['.habit-card'],
   P06:['[data-action="deck-flip"]','.habit-card:not([disabled])'],
   P09:['.habit-pick:not([disabled])'],

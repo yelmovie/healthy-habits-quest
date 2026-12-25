@@ -139,7 +139,7 @@ try {
   // 2-2) 미션 3을 방금 마치고 지도로 돌아오는 순간: 본관 안개가 걷히고, 소품이 솟고, 돋보기가 열리고, 악당이 나타난다.
   await open({ ...mid, route: 'P05', lastRoute: 'P05' });
   await page.locator('.activity-layout[data-page="P05"]').waitFor();
-  // 미션 3 카드 놀이(2026-12-18): 틀리지 않고 다섯 짝을 맞추고 네 상황에 카드를 낸다. 채점하는 누름 뒤에는 한 박자 쉰다(1.6초 안 네 번째 누름은 무시된다).
+  // 미션 3: 틀리지 않고 다섯 길을 막고 네 상황에 카드를 낸다. 채점하는 누름 뒤에는 한 박자 쉰다(1.6초 안 네 번째 누름은 무시된다).
   const grade = async sel => { await press(sel); await page.waitForTimeout(PACE); };
   for (const [habit, scene] of [['coughEtiquette', 'cough'], ['ventilation', 'closed'], ['washHands', 'ball'], ['personalItems', 'cup'], ['portionFood', 'food']]) { await press(`[data-action="card-flip"][data-id="${habit}"]`); await grade(`[data-action="card-match"][data-id="${scene}"]`); }
   await page.locator('.actionbar [data-action="next"]:not([disabled])').click();

@@ -4,7 +4,7 @@ import { GEL_NOTE } from '../data/feedback-lines';
 import { SPOTS, placeDone } from '../data/new-places';
 import { TRACE_NOTICE } from '../game/school-map';
 import { cardRound, playKey, type State } from '../simulation/model';
-import { germs, image, scene, sprite } from './render-parts';
+import { germs, image, sprite } from './render-parts';
 import { checking } from './stages-strategy';
 import type { View } from './render';
 
@@ -28,7 +28,7 @@ export const STEPS: Record<string, readonly (readonly [art: string, text: string
   P02: [[bubble(image(clueArt('CL02'))), '점프해서 단서 방울을 모두 모아요.'], [image(clueArt('CL05')), '병균과 상관있는 사진 5장을 골라요.'], [win, '단서 상자에 모두 넣으면 성공!']],
   P03: [[image(clueArt('CL02')), '사진 한 장을 골라요.'], [image('rel-contact-20261116'), '알맞은 길 그림에 놓아요.'], [win, '사진 5장을 다 놓으면 성공!']],
   P04: [[cardBack('note', 'file'), '카드에 적힌 일을 읽어요.'], [image('impact-others-20261116'), '누구에게 생긴 일인지 그림을 눌러요.'], [win, '카드 3장을 다 맞히면 성공!']],
-  P05: [[cardBack('teal', 'hand'), '초록 카드를 눌러 뒤집어요.'], [scene('washHands'), '병균을 막을 수 있는 그림에 놓아요.'], [win, '그림 5장을 다 지키면 성공!']],
+  P05: [[image(HABIT_ART.washHands), '습관 그림 하나를 골라요.'], [`<span class="brief-road"><i class="stone hot" style="--n:0"></i><i class="stone hot" style="--n:2"></i><i class="stone"></i><span class="road-stop">${image(HABIT_ART.coughEtiquette)}</span></span>`, '병균을 막을 수 있는 길에 놓아요.'], [win, '길 5개를 다 막으면 성공!']],
   P06: [[cardBack('orange', 'window'), '주황 카드를 눌러 뒤집어요.'], [image(HABIT_ART.portionFood), '병균을 막을 습관 카드를 내요.'], [win, '카드 4장을 다 막으면 성공!']],
   P07: [[bubble(sprite('run-props', 1, 12)), '점프해서 습관 방울 하나를 잡아요.'], [sprite('run-props', 7, 12), '깃발까지 달려가요.'], [win, '내 예상을 고르면 성공!']],
   P08: [[`${sprite('run-hero', 2, 8)}<b class="brief-times">×2</b>`, '같은 길을 두 번 달려요.'], [sprite('run-wash', 1, 8), '세면대에서 몸의 병균을 씻어요.'], [win, '달라진 그림을 찾으면 성공!']],
@@ -53,7 +53,7 @@ export function progressLabel(s: State): string {
     case 'P02': return `단서 사진 ${s.clues.length} / 5`;
     case 'P03': return `놓은 사진 ${Object.keys(s.relations).length} / ${s.clues.length}`;
     case 'P04': return `맞힌 카드 ${Object.keys(s.impacts).length} / 3`;
-    case 'P05': return `지킨 그림 ${s.cards.matched.length} / ${DATA.p05.pairs.length}`;
+    case 'P05': return `막은 길 ${s.cards.matched.length} / ${DATA.p05.pairs.length}`;
     case 'P06': return `막은 카드 ${roundsDone(s)} / ${DATA.p06.rounds.length}`;
     case 'P09': return `지킨 새 장소 ${Object.keys(s.checks).length} / ${SPOTS.length}`;
     case 'P10': return `실천 ${s.final.applied.length} / ${s.strategy.placements.length}`;
@@ -89,7 +89,7 @@ export function nextInstruction(s: State, v: View): string {
       : !s.clues.length && !v.clueRun ? '점프해서 단서 방울을 모두 모아요.' : '병균과 상관있는 사진 5장을 상자에 넣어요.';
     case 'P03': return v.clue ? '알맞은 길 그림에 놓아요.' : '사진 한 장을 골라요.';
     case 'P04': return !s.predictions.P04 && !Object.keys(s.impacts).length ? '내 생각을 골라요.' : '카드를 읽고 알맞은 그림을 눌러요.';
-    case 'P05': return v.card ? '병균을 막을 수 있는 그림에 놓아요.' : '초록 카드를 눌러 뒤집어요.';
+    case 'P05': return v.card ? '병균을 막을 수 있는 길에 놓아요.' : '습관 그림 하나를 골라요.';
     case 'P06': {
       const r = cardRound(s);
       if (!r || v.card !== r.id) return '주황 카드를 눌러 뒤집어요.';
