@@ -8,17 +8,18 @@
 .stone.hot::before { opacity: 1; animation: stone-flow 1.7s ease-in-out calc(var(--n) * .12s - 5s) infinite; }
 @keyframes stone-flow { 0%, 100% { opacity: .5; } 45% { opacity: 1; transform: scale(1.12); } }
 
-.cards-activity.road-board { container-type: size; position: relative; gap: 0; padding: .4rem .6rem 0; grid-template: 2.1rem auto 2.1rem minmax(0, 1fr) / 2.8rem auto minmax(0, 1fr) auto; overflow: hidden; border-radius: var(--radius); background: linear-gradient(rgba(255, 255, 255, .3), rgba(255, 255, 255, .3)), url("/assets/road-lawn-20261225.webp") center / cover; box-shadow: var(--shadow-sm); }
-/* 그림은 칸 너비만큼 크게(4:3), 낮은 화면에서는 판 높이의 58%까지만. 남는 높이는 두 친구와 습관 그림이 쓴다. */
-.road-board > * { --lanes: min(calc((100cqw - 2.8rem) * .15 + 5.2rem), 58cqh); --dock: calc(100cqh - var(--lanes) - 4.6rem); }
+.cards-activity.road-board { container-type: size; position: relative; gap: 0; padding: .4rem .6rem 0; grid-template: auto auto auto minmax(0, 1fr) / 2.8rem auto minmax(0, 1fr) auto; overflow: hidden; border-radius: var(--radius); background: linear-gradient(rgba(255, 255, 255, .3), rgba(255, 255, 255, .3)), url("/assets/road-lawn-20261225.webp") center / cover; box-shadow: var(--shadow-sm); }
+/* 그림은 칸 너비만큼 크게(4:3). 판이 낮으면 돌부터 작아지고, 두 친구와 습관 그림이 있는 아래 칸(--dock)은 끝까지 남긴다. */
+.road-board > * { --stone: min(2.6rem, 10.5cqh); --row: min(2.1rem, 7cqh); --hop: min(2rem, 6cqh); --lanes: min(calc((100cqw - 2.8rem) * .15 + 2 * var(--hop) + 1.2rem), calc(99cqh - 2 * var(--row) - max(4rem, 26cqh))); --dock: calc(99cqh - 2 * var(--row) - var(--lanes)); }
 .road { display: grid; place-items: center; }
+.road-top, .road-bottom { height: var(--row); }
 .road-top { grid-area: 1 / 2 / 2 / -1; grid-template-columns: repeat(15, minmax(0, 1fr)); }
 .road-bottom { grid-area: 3 / 2 / 4 / -1; grid-template-columns: repeat(15, minmax(0, 1fr)); }
 .road-bottom::before { content: ''; } /* 첫째 칸은 비운다: 아래 길은 첫째 길 밑에서 시작한다. */
 .road-left { grid-area: 1 / 1 / 4 / 2; display: flex; flex-direction: column-reverse; align-items: center; justify-content: space-between; padding: .05rem 0 .2rem; }
 .road-lanes { grid-area: 2 / 2 / 3 / -1; height: var(--lanes); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 
-.road-lane { position: relative; min-width: 0; min-height: 0; margin: 0; padding: 0 .3rem; display: grid; grid-template: 2rem minmax(0, 1fr) auto 2rem / minmax(0, 1fr); justify-items: center; border: 0; background: none; color: var(--ink); font: inherit; touch-action: manipulation; }
+.road-lane { position: relative; min-width: 0; min-height: 0; margin: 0; padding: 0 .3rem; display: grid; grid-template: var(--hop) minmax(0, 1fr) auto var(--hop) / minmax(0, 1fr); justify-items: center; border: 0; background: none; color: var(--ink); font: inherit; touch-action: manipulation; }
 button.road-lane:not([disabled]) { cursor: pointer; }
 .road-lane > * { pointer-events: none; }
 .road-in, .road-out { position: relative; display: grid; place-items: center; }
@@ -26,11 +27,11 @@ button.road-lane:not([disabled]) { cursor: pointer; }
 .road-lane .card-art { width: 100%; overflow: visible; }
 .road-lane .scene-pic { width: min(100cqw, calc(100cqh * 1.33333)); border: 4px solid #fff; border-radius: 14px; box-shadow: 0 4px 0 rgba(16, 62, 67, .2); transition: transform .14s ease-out; }
 .road-lane .card-name { position: relative; z-index: 1; margin-top: -.75rem; padding: .1rem .8rem; border-radius: 999px; background: #fff; box-shadow: 0 2px 0 rgba(16, 62, 67, .2); font-size: 1.1rem; font-weight: 800; line-height: 1.3; white-space: nowrap; }
-.road-lane.paired, .scene-card.road-lane.paired { grid-template-rows: 2rem minmax(0, 1fr) auto 2rem; background: none; }
+.road-lane.paired, .scene-card.road-lane.paired { grid-template-rows: var(--hop) minmax(0, 1fr) auto var(--hop); background: none; }
 .road-lane.paired .scene-pic { border-color: var(--teal); }
 .road-lane.paired .card-name { display: flex; align-items: center; gap: .25rem; background: var(--teal-strong); color: #fff; }
 /* 습관 그림 스티커: 흔적이 들어오는 자리에 붙어 길을 막는다. 못 막은 습관은 흐리게 남고 흔적이 지나간다. */
-.road-stop { position: absolute; z-index: 2; left: 50%; top: 50%; translate: -50% -42%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); width: 3.9rem; aspect-ratio: 1; padding: .3rem; border: 4px solid var(--teal); border-radius: 50%; background: #fff; box-shadow: 0 3px 0 rgba(16, 62, 67, .25); }
+.road-stop { position: absolute; z-index: 2; left: 50%; top: 50%; translate: -50% -42%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); width: min(3.9rem, 17cqh); aspect-ratio: 1; padding: .3rem; border: 4px solid var(--teal); border-radius: 50%; background: #fff; box-shadow: 0 3px 0 rgba(16, 62, 67, .25); }
 .road-stop img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .missed .road-stop { border-color: var(--purple); border-style: dashed; }
 .missed .road-stop img { opacity: .5; }
@@ -54,8 +55,15 @@ body #app:not([inert]) .road-board .road-lane.cue .scene-pic::after { content: '
 .road-kid .germ { width: 17%; }
 .road-kid .germ:not(.hot) { opacity: 0; animation: none; }
 
-.road-tray { grid-area: 4 / 3 / 5 / 4; align-self: center; height: min(calc(var(--dock) - .5rem), 11rem); min-width: 0; margin: 0 .6rem .4rem; padding: .5rem; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; border-radius: var(--radius); background: rgba(255, 255, 255, .8); }
+.road-tray { container-type: size; grid-area: 4 / 3 / 5 / 4; align-self: center; height: min(calc(var(--dock) - .5rem), 11rem); min-width: 0; margin: 0 .6rem .4rem; padding: .5rem; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; border-radius: var(--radius); background: rgba(255, 255, 255, .8); }
 .road-tray .habit-card .card-name { font-size: 1.1rem; line-height: 1.2; }
+/* 칸이 낮으면 이름을 그림 옆에 두어 그림이 작아지지 않게 한다. */
+@container (max-height: 5.5rem) and (min-aspect-ratio: 5 / 1) {
+  .road-tray .habit-card { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; align-items: center; }
+  .road-tray .habit-card .card-art { height: 100%; }
+  .road-tray .habit-card .card-name { max-width: 3.6em; font-size: min(1rem, 3.3cqw); line-height: 1.15; }
+  body #app:not([inert]) .road-board .road-tray .habit-card.cue::after { top: -.5rem; right: auto; left: -.4rem; width: 1.4rem; height: 1.4rem; } /* 이름을 가리지 않게 그림 쪽 모서리에 */
+}
 .road-board .just-flipped { animation: none; }
 .road-board > .cards-learned { grid-area: 4 / 3 / 5 / 4; align-self: center; justify-self: center; margin: 0 .8rem .4rem; padding: 1rem 1.6rem; border: 4px solid var(--teal); background: #fff; font-size: 1.4rem; text-align: center; text-wrap: balance; }
 .road-board > .cards-learned b { display: block; margin: 0; }
@@ -89,9 +97,9 @@ body #app:not([inert]) .road-board .road-lane.cue .scene-pic::after { content: '
 /* 세로 태블릿: 길 다섯 개를 가로로 눕혀 위에서 아래로 쌓고, 아픈 친구의 길은 왼쪽을 따라 올라간다. */
 @media (orientation: portrait) {
   .cards-activity.road-board { --foot: 15.5rem; grid-template: minmax(0, 1fr) var(--foot) / 2.9rem minmax(0, 1fr) 2.9rem; padding: .5rem .4rem 0; }
-  .road-board > * { --dock: var(--foot); --pic: calc((100cqh - var(--foot)) / 5 - .7rem); }
+  .road-board > * { --stone: 2.6rem; --dock: var(--foot); --pic: calc((100cqh - var(--foot)) / 5 - .7rem); }
   .road-left { display: none; }
-  .road-top, .road-bottom { grid-template: repeat(15, minmax(0, 1fr)) / minmax(0, 1fr); }
+  .road-top, .road-bottom { height: auto; grid-template: repeat(15, minmax(0, 1fr)) / minmax(0, 1fr); }
   .road-top { grid-area: 1 / 1; transform: scaleY(-1); }
   .road-top > .stone { transform: scaleY(-1); }
   .road-bottom { grid-area: 1 / 3; }
@@ -117,8 +125,8 @@ body #app:not([inert]) .road-board .road-lane.cue .scene-pic::after { content: '
 }
 /* 좁은 화면(폰 세로): 길 → 두 친구 → 습관 그림 한 줄로 나눈다. */
 @media (max-width: 700px) and (orientation: portrait) {
-  .cards-activity.road-board { grid-template: minmax(0, 1fr) 4.8rem 6.6rem / 1.6rem minmax(0, 1fr) 1.6rem; padding: .3rem .3rem .3rem; --stone: 1.45rem; }
-  .road-board > * { --dock: 4.8rem; --pic: calc((100cqh - 11.4rem) / 5 - .35rem); }
+  .page-content > .cards-activity.road-board { grid-template: minmax(0, 1fr) auto auto / 1.6rem minmax(0, 1fr) 1.6rem; gap: 0; padding: .3rem; }
+  .road-board > * { --stone: 1.45rem; --dock: min(4.8rem, 17cqh); --shelf: min(6.6rem, 25cqh); --pic: calc((100cqh - var(--dock) - var(--shelf)) / 5 - .35rem); }
   .road-lane, .scene-card.road-lane.paired { grid-template-columns: 1.7rem calc(var(--pic) * 1.33333) minmax(0, 1fr) 1.7rem; padding: .17rem 0; }
   .road-in > .stone:nth-child(2), .road-out > .stone:nth-child(2) { display: none; }
   .road-lane .scene-pic { border-width: 3px; border-radius: 9px; }
@@ -130,27 +138,28 @@ body #app:not([inert]) .road-board .road-lane.cue .scene-pic::after { content: '
   .road-kid.friend figcaption { left: auto; right: 100%; translate: -.2rem 0; }
   .large-text .road-kid.sick figcaption { top: .2rem; bottom: auto; } /* 큰 글씨에서 두 이름표가 겹치지 않게 */
   .road-tray, .road-board > .cards-learned { grid-area: 3 / 1 / 4 / -1; margin: .3rem 0 0; }
-  .road-tray { height: auto; align-self: stretch; padding: .25rem; gap: .25rem; grid-template: minmax(0, 1fr) / repeat(5, minmax(0, 1fr)); }
+  .road-tray { height: calc(var(--shelf) - .3rem); padding: .25rem; gap: .25rem; grid-template: minmax(0, 1fr) / repeat(5, minmax(0, 1fr)); }
   .road-tray > *, .road-tray > :nth-child(4) { grid-column: auto; }
-  .road-tray .habit-card .card-name { font-size: .85rem; line-height: 1.1; }
+  .road-tray .habit-card .card-name { font-size: min(.85rem, 4.4cqw); line-height: 1.1; }
+  body #app:not([inert]) .road-board .road-tray .habit-card.cue::after { top: -.5rem; right: -.1rem; width: 1.3rem; height: 1.3rem; }
   .road-board > .cards-learned { padding: .3rem .8rem; border-width: 3px; font-size: 1.05rem; line-height: 1.3; }
 }
-/* 낮은 화면(폰 가로) */
-@media (max-height: 560px) {
-  .cards-activity.road-board { grid-template-rows: 1.1rem auto 1.1rem minmax(0, 1fr); padding: .2rem .4rem 0; --stone: 1.5rem; }
-  .road-board > * { --lanes: 48cqh; --dock: calc(100cqh - var(--lanes) - 2.4rem); }
-  .road-lane, .scene-card.road-lane.paired { grid-template-rows: .7rem minmax(0, 1fr) auto .7rem; }
-  .road-lane .scene-pic { border-width: 3px; border-radius: 9px; }
-  .road-lane .card-name { margin-top: -.9rem; padding: 0 .5rem; font-size: 1rem; line-height: 1.2; }
-  .road-stop { width: 2.4rem; border-width: 3px; padding: .15rem; translate: -190% -20%; }
-  body #app:not([inert]) .road-board .road-lane.cue .scene-pic::after { width: 1.5rem; height: 1.5rem; }
-  .road-kid.sick { min-width: 4.4rem; } .road-kid.friend { min-width: 5.8rem; }
+/* 낮은 화면(주소창이 있는 태블릿, 폰 가로): 이름표를 모서리에 맞춰 잘리지 않게 한다. */
+@media (max-height: 680px) and (orientation: landscape) {
+  .road-kid.sick { min-width: 5rem; } .road-kid.friend { min-width: 6.4rem; }
   .road-kid.friend > img { margin-left: auto; }
   .road-kid.friend .germs { left: auto; aspect-ratio: 400 / 480; }
-  .road-kid figcaption { left: 0; translate: none; padding: 0 .3rem; font-size: .9rem; bottom: .1rem; }
+  .road-kid figcaption { left: 0; bottom: .1rem; translate: none; padding: 0 .4rem; font-size: 1rem; }
   .road-kid.friend figcaption { left: auto; right: 0; }
   .road-tray { margin: 0 .4rem .2rem; padding: .25rem; gap: .3rem; }
-  .road-tray .habit-card { grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto; align-items: center; }
-  .road-tray .habit-card .card-art { height: 100%; }
-  .road-tray .habit-card .card-name { max-width: 3.6rem; font-size: 1rem; line-height: 1.15; }
+  .road-board > .cards-learned { padding: .5rem 1.2rem; font-size: 1.25rem; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .cards-activity.road-board { min-height: 9.5rem; padding: .2rem .4rem 0; }
+  .road-lane .scene-pic { border-width: 3px; border-radius: 9px; }
+  .road-lane .card-name { margin-top: -.9rem; padding: 0 .5rem; font-size: 1rem; line-height: 1.2; }
+  .road-stop { border-width: 3px; padding: .15rem; translate: -190% -20%; }
+  .road-board > .cards-learned { padding: .3rem .8rem; border-width: 3px; font-size: 1.05rem; line-height: 1.3; }
+  .road-board > .cards-learned b { display: inline; margin-right: .4rem; }
+  body #app:not([inert]) .road-board .road-lane.cue .scene-pic::after { width: 1.5rem; height: 1.5rem; }
 }
