@@ -102,11 +102,13 @@
 /* 낮은 가로 화면(폰): 단추가 바닥을 다 덮어 출발할 때 주인공이 안 보인다. 양쪽 단추 사이에만 길을 그린다. */
 @media (max-height: 520px) and (min-width: 640px) { .runner-stage .runner-canvas { left: 11.4rem; width: calc(100% - 26.2rem); } }
 
-/* ── 미션 1 찾기: 찾은 자리에 병균 모형 셋 ── */
+/* ── 미션 1 찾기: 찾은 자리에 병균 모형 셋. 둘째는 자국 한가운데(책상·음식·공 위)에 둔다. 오른쪽 위는 체크 표시 자리다. ── */
 .observation-p01 .signal-spot.found > .germ { position: absolute; width: clamp(26px, 3vw, 50px); height: clamp(26px, 3vw, 50px); translate: -50% -50%; animation: pop-in .4s ease-out both; }
 .observation-p01 .signal-spot.found > .germ:nth-child(1) { left: 8%; top: 42%; }
-.observation-p01 .signal-spot.found > .germ:nth-child(2) { left: 78%; top: 18%; animation-delay: .12s; }
+.observation-p01 .signal-spot.found > .germ:nth-child(2) { left: 45%; top: 54%; animation-delay: .12s; }
 .observation-p01 .signal-spot.found > .germ:nth-child(3) { left: 84%; top: 82%; animation-delay: .24s; }
+/* 낮은 화면은 설명 글이 책상과 그릇 자국까지 올라온다. 공은 안 닿는다. */
+@media (max-height: 560px) { .observation-p01 [data-scan]:not([data-scan="gym"]) .signal-spot.found > .germ:nth-child(2) { top: 42%; } }
 .observation-p01 .signal-caption { font-size: 1.1rem; font-weight: 800; }
 
 /* ── 사진 한 장(폴라로이드): 단서판·단서 상자·길 잇기가 같은 사진을 쓴다 ── */
