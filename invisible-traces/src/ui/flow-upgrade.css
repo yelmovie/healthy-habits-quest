@@ -73,7 +73,7 @@ body.on-activity.has-stage-bg .page-content { background: transparent; }
 .signal-spot { position: absolute; left: var(--hx); top: var(--hy); z-index: 1; width: 26%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle, rgba(170,140,255,.55) 0%, rgba(117,86,212,.28) 40%, rgba(117,86,212,0) 70%); opacity: .45; pointer-events: none; animation: spot-breathe 2.4s ease-in-out infinite; }
 .signal-spot.found { opacity: 1; width: 34%; animation: none; background: radial-gradient(circle, rgba(200,180,255,.9) 0%, rgba(117,86,212,.5) 38%, rgba(117,86,212,0) 70%); }
 @keyframes spot-breathe { 0%, 100% { opacity: .25; } 50% { opacity: .6; } }
-.reduced .signal-spot { animation: none; opacity: .45; }
+.reduced .signal-spot { animation: none; }
 
 /* P04 빠른 분류: 지금 분류할 카드를 크게 띄운다. */
 
