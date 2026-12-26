@@ -268,8 +268,16 @@ button:is(.photo-card, .case-photo) > * { pointer-events: none; }
 .card-play .card-row.scenes span.card-deck { opacity: .55; }
 .table-card .card-text { font-size: 1.6rem; } @media (orientation: landscape) and (max-width: 1200px) { .table-card .card-text { font-size: 1.25rem; } }
 .table-card .card-slots .card-slot { flex: 1 1 0; max-width: 14rem; min-height: 3.4rem; font-size: 1.5rem; }
-/* 큰 글씨 가로 화면: 습관이 두 장 필요한 카드에서 쌓인 두 칸이 상황 글을 밀어 올려 첫 줄이 잘리지 않게 칸을 낮춘다. */
-@media (orientation: landscape) and (min-width: 701px) and (min-height: 561px) { .large-text .table-card .card-slots .card-slot:not(:only-child) { min-height: 2.4rem; } }
+/* 습관이 두 장 필요한 카드: 큰 글씨 가로 화면에서는 두 칸을 놓인 이름표만큼 낮추고, 낮은 화면에서는 두 칸을 나란히 놓고 이름을 그림 아래에 적어 상황 글 자리를 지킨다. 빈칸과 이름표의 높이가 같아야 카드를 놓을 때 줄이 안 움직인다. */
+@media (orientation: landscape) and (min-width: 701px) and (min-height: 561px) { .large-text .table-card .card-slots .card-slot:not(:only-child) { min-height: calc(2.34rem + 4px); } }
+@media (orientation: landscape) and (min-width: 701px) and (min-height: 661px) and (max-height: 740px) {
+  .table-card .card-slots > :not(:only-child) { border-radius: 14px; }
+  .table-card .card-slots > .card-mate:not(:only-child) { position: relative; flex-direction: column; gap: 0; } .table-card .card-slots > .card-mate:not(:only-child) > svg { position: absolute; top: .2rem; right: .3rem; }
+  .card-play .table-card .card-slots > .card-slot:not(:only-child) { min-width: 3rem; min-height: calc(3.54rem + 4px); }
+}
+/* 폰 가로: 그림은 높이만큼만 커지니 남는 너비를 글에 주어 두 줄에 담는다. 가장 낮은 화면은 줄 여백과 큰 글씨도 조금 줄인다. */
+@media (max-height: 480px) { .card-play .card-row.scenes .table-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); } }
+@media (max-height: 400px) { .card-play .card-row { padding-block: .12rem; } .large-text .table-card .card-text { font-size: .9rem; } }
 .card-play.is-done .card-row.scenes .card-name { font-size: 1.08rem; }
 .round-pair { position: relative; min-height: 0; display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: .5rem; }
 .round-pair > svg { position: absolute; left: 50%; top: 50%; z-index: 2; width: 2.2rem; height: 2.2rem; padding: .3rem; border: 3px solid #fff; border-radius: 50%; background: var(--teal-strong); color: #fff; translate: -50% -50%; rotate: 90deg; }
@@ -442,7 +450,7 @@ button.spot { cursor: pointer; }
   .play-card { aspect-ratio: auto; padding: .22rem; border-width: 2px; border-radius: 12px; }
   .play-card .card-name, .card-play.is-done .card-row.scenes .card-name { font-size: .9rem; line-height: 1.2; } .habit-card .card-name, .card-back small { font-size: .8rem; line-height: 1.15; } .card-back svg { width: 22px; height: 22px; }
   .card-mate, .card-slots .card-mate { justify-content: center; gap: .15rem; padding: .05rem .4rem; font-size: .84rem; white-space: nowrap; } .card-mate > :is(img, svg) { display: none; }
-  .table-card { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } .table-card .card-art { grid-row: 1 / -1; } .table-card .card-text { font-size: 1.1rem; line-height: 1.35; }
+  .table-card { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } .table-card .card-art { grid-row: 1 / -1; } .table-card .card-text { font-size: 1.1rem; line-height: 1.35; } .large-text .table-card .card-text { line-height: 1.25; }
   .table-card .card-slots { gap: .25rem; } .table-card .card-slots .card-slot { min-width: 3rem; min-height: 1.9rem; font-size: 1.05rem; }
   .round-pair { grid-template-rows: minmax(0, 1fr); } .round-pair > :not(:last-child) { display: none; }
   .cards-learned { padding: .4rem .7rem; font-size: 1rem; line-height: 1.4; }
