@@ -52,6 +52,11 @@ export function mountRunner(host:HTMLElement,level:Level,opts:RunnerOptions):Run
   b.addEventListener('contextmenu',e=>e.preventDefault(),{signal});
  }
 
+ // 손가락 둘이 닿아 있으면 브라우저가 click을 내지 않는다(엄지로 ▶를 누른 채 다른 손가락으로 누를 때). 벽 앞 그림과 예상 보기는 그 손가락을 뗄 때 대신 눌러 준다.
+ let two=false;
+ host.addEventListener('pointerdown',e=>{two=!e.isPrimary;},{signal});
+ host.addEventListener('pointerup',e=>{const b=two?document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('button:not([data-run])'):null;if(b?.contains(e.target as Node))b.click();},{signal});
+
  canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!live())return;e.preventDefault();input.jump=true;setTimeout(()=>{input.jump=false;},220);},{signal});
  // 픽셀 효과(pixelfx)는 이 놀이에서만 쓰므로 따로 불러온다. 다 불러오기 전이나 움직임 줄이기에서는 네모 입자만 나온다.
  let fx:ReturnType<typeof import('../vendor/pixelfx/run-fx.js').createRunFx>|null=null;

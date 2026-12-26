@@ -329,7 +329,9 @@ button:is(.photo-card, .case-photo) > * { pointer-events: none; }
 }
 
 /* ── 미션 5 새 장소 점검 ── */
-.place-check { display: grid; grid-template-columns: min(66%, calc(150vh - 17rem)) minmax(17rem, 1fr); gap: .7rem; }
+.place-check { display: grid; grid-template-columns: minmax(0, min(66%, calc(150vh - 17rem))) minmax(var(--side, 17rem), 1fr); gap: .7rem; }
+/* 2026-12-26: 다 막은 뒤에는 까닭 글이 먼저다. 글이 제목과 단추에 가려지지 않게 글 칸을 넓힌다. */
+.place-check:has(.place-why) { --side: 22rem; } .large-text .place-check:has(.place-why) { --side: 24rem; }
 .place-scene { container-type: size; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
 .place-frame { position: relative; width: min(100cqw, 150cqh); aspect-ratio: 3 / 2; overflow: hidden; border: 6px solid #fff; border-radius: 22px; box-shadow: 0 8px 20px rgba(16, 62, 67, .28); }
 .place-frame > img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -370,15 +372,21 @@ button.spot { cursor: pointer; }
   .habit-pick:nth-child(4) { grid-column: span 2; } .habit-pick:nth-child(5) { grid-column: 2 / span 2; }
 }
 @media (max-width: 900px) and (orientation: portrait) {
-  .place-check { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-  .place-scene { width: 100%; aspect-ratio: 3 / 2; max-height: 60vh; }
+  /* 글 칸이 필요한 만큼 먼저 받고, 그림(3:2)은 남은 자리에 맞춰 줄어든다. */
+  .place-check { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, calc((100vw - 1rem) / 1.5)) minmax(min-content, 1fr); }
+  .place-why { flex-basis: auto; } .habit-picks { min-height: 10rem; }
 }
+/* 큰 글씨에서 자리가 모자라면 이름표 줄을 접어 그림과 카드에 준다. */
+@media (max-height: 767px), (max-width: 900px) and (max-height: 1100px) and (orientation: portrait) { .large-text .place-slots { display: none; } }
+/* 카드가 작으면 손 표시가 습관 이름을 덮으니 모서리에 걸친다. */
+@media (max-width: 1100px) { body #app:not([inert]) .habit-pick.cue::after { top: -.5rem; right: -.35rem; width: 1.5rem; height: 1.5rem; } }
 @media (max-height: 560px) {
   .place-check { grid-template-columns: minmax(0, 1fr) minmax(14rem, 54%); }
   .place-side { gap: .3rem; padding: .4rem .5rem; } .place-steps li { padding: .1rem .3rem; font-size: .82rem; } .place-slots li { min-height: 2.3rem; border-width: 2px; } .place-ask { font-size: 1.05rem; }
   .habit-chip { font-size: .85rem; } .habit-chip > img { width: 1.5rem; height: 1.5rem; }
   .place-check:has(.habit-picks) .place-slots { display: none; } .habit-picks { gap: .25rem; } .habit-pick .card-name { font-size: .92rem; } .place-why { gap: .25rem; } .place-why li { grid-template-columns: 2.2rem minmax(0, 1fr); gap: .4rem; padding: .15rem .5rem; font-size: .92rem; line-height: 1.25; }
   .place-frame { border-width: 4px; border-radius: 16px; }
+  .large-text .place-check:has(.place-why) .place-steps { display: none; }
 }
 /* 다 지킨 뒤: 메달과 여섯 곳 */
 .check-done { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: .7rem; }
@@ -399,6 +407,7 @@ button.spot { cursor: pointer; }
 }
 
 /* ── 낮은 화면(작은 태블릿·폰 가로): 고를 것과 단추가 접히지 않게 한 화면에 모은다 ── */
+@media (max-height: 719px) { .place-check:has(.place-why) .place-slots { display: none; } }
 @media (max-height: 660px) {
   .card-play:not(.is-done) .card-mate > b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .table-card .card-slots .card-slot { min-width: 3.4rem; min-height: 2.4rem; }
@@ -445,12 +454,12 @@ button.spot { cursor: pointer; }
   /* 그림이 작아도 누를 자리는 손가락만 하게, 모형 안내는 단추 위 한 줄로 */
   button.spot::before { content: ''; position: absolute; inset: -8px; }
   .activity-layout .actionbar:has(> .btn) > .activity-status:has(.trace-model-line) { order: -1; grid-column: 1 / -1; justify-self: stretch; } .activity-layout .actionbar:has(.trace-model-line) > .btn { grid-column: 3; }
-  .place-side { gap: .4rem; padding: .5rem; } .place-check:has(:is(.habit-picks:not(.locked), .place-why)) .place-slots, .habit-picks.locked { display: none; } .habit-pick .card-name { font-size: .92rem; }
+  .place-side { gap: .4rem; padding: .5rem; } .place-check:has(:is(.habit-picks:not(.locked), .place-why)) .place-slots, .habit-picks.locked { display: none; } .habit-picks { min-height: 0; } .habit-pick .card-name { font-size: .92rem; }
   .place-why { gap: .35rem; } .place-why li { grid-template-columns: 2.8rem minmax(0, 1fr); gap: .5rem; padding: .3rem .6rem; font-size: 1.05rem; line-height: 1.3; }
   .check-done > header { gap: .6rem; padding: .3rem .6rem; } .check-done > header > img { width: 3.2rem; } .check-done header p { font-size: 1rem; white-space: nowrap; }
   .check-cards > li > b { font-size: .95rem; top: .25rem; left: .25rem; } .check-cards > li > span { gap: 0 .5rem; padding: .15rem .2rem; } .check-cards .habit-chip { gap: .1rem; font-size: .82rem; } .check-cards .habit-chip > img { display: none; }
 }
-@media (max-width: 700px) and (max-height: 780px) { .place-scene { max-height: 22vh; } .place-side { gap: .25rem; padding: .4rem; } .place-why { gap: .25rem; } .place-why li { padding: .1rem .5rem; font-size: .96rem; line-height: 1.2; } .place-side > .btn { min-height: 46px; padding-block: .3rem; } }
+@media (max-width: 700px) and (max-height: 780px) { .place-check { grid-template-rows: minmax(0, 22vh) minmax(min-content, 1fr); } .place-check:has(.place-why) .place-steps { display: none; } .place-side { gap: .25rem; padding: .4rem; } .place-why { gap: .25rem; } .place-why li { padding: .1rem .5rem; font-size: .96rem; line-height: 1.2; } .place-side > .btn { min-height: 46px; padding-block: .3rem; } }
 
 /* 움직임을 줄인 설정에서는 되풀이하는 움직임을 멈춘다 */
 .reduced :is(.germ, .brief-steps li, .brief-win > .sprite, .brief-bubble, .brief-lens, .brief-pad, .drag-hand, .shaky, .runner-germs, .spot) { animation: none !important; }

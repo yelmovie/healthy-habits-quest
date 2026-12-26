@@ -74,13 +74,24 @@ export async function touchCheck(page) {
   return touch;
 }
 
+/** 태블릿처럼 엄지로 ▶를 누른 채 다른 손가락으로 누르고 그 손가락만 뗀다(손가락 둘이 닿아 있으면 브라우저가 click을 내지 않는다). 눌리면 엄지를 떼기 전에 그 단추가 화면에서 없어진다. touchEnd에 적은 손가락만 떨어지고, 빈 목록이면 모두 떨어진다. */
+async function tapHolding(page, sel) {
+  const cdp = await page.context().newCDPSession(page), send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  const at = async (s, id) => { const b = await page.locator(s).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, id }; };
+  const thumb = await at('[data-run="right"]', 0), finger = await at(sel, 1);
+  await send('touchStart', [thumb]); await send('touchStart', [thumb, finger]); await page.waitForTimeout(80); await send('touchEnd', [finger]);
+  const ok = await page.waitForSelector(sel, { state: 'detached', timeout: 3000 }).then(() => true, () => false); await send('touchEnd', []); await cdp.detach();
+  if (!ok) throw new Error(`▶를 누른 채 다른 손가락으로 누르면 안 눌림: ${sel}`);
+}
+const hasTouch = page => page.evaluate(() => navigator.maxTouchPoints > 0);
+
 /** 급식실(미션 4): 준비 달리기(손소독제로 악당 없애기) → 두 번 달리기(문 앞 세면대에서 씻기, 2번은 탁자 위 습관 단추를 밟아야 기록) → 비교(틀린 칸 한 번) → 견주기. E4까지 기록한다. note(이름)은 화면마다 불린다. */
 export async function playCafeteria(page, save, note = async () => {}) {
   const bot = runnerBot(page, save);
   await bot.stage('P07'); await note('p07-start'); await bot.spray(1075); await note('p07-spray');
   await bot.roam(async () => !(await page.locator('.runner-predict').isHidden()));
   if (!(await save()).experiment.action) throw new Error('P07: 습관이 기록되지 않음');
-  await note('p07-predict'); await page.click('.runner-predict [data-id="fewer"]');
+  await note('p07-predict'); if (await hasTouch(page)) await tapHolding(page, '.runner-predict [data-id="fewer"]'); else await page.click('.runner-predict [data-id="fewer"]');
   await bot.stage('P08'); await note('p08-a');
   const dirty = await bot.lap(async () => (await save()).experiment.tick >= 2.5); await note('p08-a-end');
   await page.waitForFunction(() => document.querySelector('.runner-hud')?.textContent?.includes('2번'));
@@ -114,7 +125,7 @@ export async function playFieldPlan(page, save, note = async () => {}) {
   await todo('반짝이는 곳을 눌러 봐요.');
   // 터치 화면은 손가락으로, 그 밖에는 키보드로 연다. 초점은 이미 그 그림에 있고, 점프 글쇠(Space)로 눌러도 뛰지 않고 열린다.
   if (!await page.locator('.wall-proof .look-btn').evaluate(b => b === document.activeElement)) throw new Error('P09: 다시 볼 벽 앞 그림에 초점이 없음');
-  if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await openGate(page, true); else { await page.keyboard.press('Space'); await page.waitForSelector('.look-btn', { state: 'detached', timeout: 3000 }); }
+  if (await hasTouch(page)) await tapHolding(page, '.look-btn'); else { await page.keyboard.press('Space'); await page.waitForSelector('.look-btn', { state: 'detached', timeout: 3000 }); }
   // 그림을 보고 가만히 생각하는 동안 악당이 와서 밀어도 다시 잠기지 않는다. pushed: 정말 밀려 떠올랐는지(벽 앞 악당을 밟아 없앤 판이면 false).
   const pushed = await page.evaluate(() => new Promise(done => { const c = document.querySelector('.runner-canvas'), end = performance.now() + 4500; let up = false; const tick = () => { up ||= c.dataset.air === '1'; if (performance.now() < end) requestAnimationFrame(tick); else done(up); }; tick(); }));
   if (await page.locator('.look-btn').count()) throw new Error('P09: 벽 앞에 가만히 서 있었는데 다시 잠김');
@@ -129,6 +140,26 @@ export async function playFieldPlan(page, save, note = async () => {}) {
   return { emptyHint, wrongHint, pushed, check, placements: s.strategy.placements };
 }
 
+/** 새 장소 점검의 글 칸: 습관을 고를 때는 손 표시가 카드 이름을 덮지 않는지, 다 막은 뒤에는 제목·까닭 글·단추가 서로 가리지 않는지, 칸과 화면 안에 있는지, 여러 화면 크기와 큰 글씨에서 본다. */
+async function placeTextFits(page) {
+  const back = page.viewportSize(), bad = [];
+  for (const [width, height] of [[1280, 800], [1280, 672], [1024, 768], [1024, 640], [800, 1280], [768, 1024], [915, 412], [390, 664]]) for (const big of [false, true]) {
+    await page.setViewportSize({ width, height });
+    const over = await page.evaluate(async b => {
+      await new Promise(r => setTimeout(r, 90)); // 화면 크기가 바뀐 뒤 자리를 잡을 때까지
+      const on = document.body.classList, had = on.contains('large-text'), box = s => document.querySelector(s).getBoundingClientRect(); on.toggle('large-text', b);
+      // 카드 이름을 손 표시(::after)가 덮은 만큼. 가로·세로가 다 겹쳐야 덮은 것이다.
+      const hand = card => { const c = card.getBoundingClientRect(), a = getComputedStyle(card, '::after'), px = k => parseFloat(a[k]), name = document.createRange(); name.selectNodeContents(card.querySelector('.card-name')); const t = name.getBoundingClientRect();
+        return Math.min(t.right - (c.right - card.clientLeft - px('right') - px('width')), c.top + card.clientTop + px('top') + px('height') - t.top); };
+      const side = box('.place-side'), title = box('.place-ask b'), done = !!document.querySelector('.place-why'), [first, last, end] = (done ? ['.place-why li:first-child', '.place-why li:last-child', '[data-action="spot-next"]'] : ['.habit-pick:first-child', '.habit-pick:last-child', '.habit-pick:last-child']).map(box), fixed = getComputedStyle(document.querySelector('.page-content')).overflowY === 'hidden';
+      const px = { 제목: title.bottom - first.top, 까닭: done ? last.bottom - end.top : 0, 손표시: Math.max(0, ...[...document.querySelectorAll('.habit-pick.cue')].map(hand)), 단추: end.bottom - side.bottom, 화면밖: fixed ? side.bottom - innerHeight : 0, 오른쪽: side.right - innerWidth }; on.toggle('large-text', had);
+      return Object.entries(px).filter(([, n]) => n > 1).map(([k, n]) => `${k} ${Math.round(n)}`);
+    }, big);
+    if (over.length) bad.push(`${width}x${height}${big ? ' 큰 글씨' : ''}(${over.join(', ')})`);
+  }
+  await page.setViewportSize(back); if (bad.length) throw new Error(`P09: 새 장소 점검의 글이 가려짐 ${bad.join(' ')}`);
+}
+
 /** 새 장소 점검(P09): 그림에서 위험한 곳을 찾고 막을 습관을 고른다. 첫 장소에서 괜찮은 곳과 안 맞는 습관을 한 번씩 일부러 고른다. */
 const CHECKS = { book: 'washHands', air: 'ventilation', cough: 'coughEtiquette', bottle: 'personalItems', berry: 'washHands', stew: 'portionFood' };
 export async function playPlaceCheck(page, save, note = async () => {}) {
@@ -140,8 +171,9 @@ export async function playPlaceCheck(page, save, note = async () => {}) {
     if (!n) { await page.waitForTimeout(700); await page.click('.habit-pick[data-id="portionFood"]'); habitHint = await page.textContent('#toast'); if ((await save()).checks?.[id]) throw new Error('P09: 안 맞는 습관이 기록됨');
       await page.waitForTimeout(700); await page.click(`.habit-pick[data-id="${CHECKS[id]}"]`); if ((await save()).checks?.[id]) throw new Error('P09: 찾은 곳을 다시 보기 전에 습관을 받음');
       if (!await openGate(page)) throw new Error('P09: 다시 볼 찾은 곳이 표시되지 않음'); }
+    if (n % 2) await placeTextFits(page);
     await page.waitForTimeout(700); await page.click(`.habit-pick[data-id="${CHECKS[id]}"]`); if (n < 2) await note(`p09-check-${n + 1}`);
-    if (n % 2) { await page.waitForTimeout(700); await page.click('[data-action="spot-next"]'); }
+    if (n % 2) { await placeTextFits(page); await page.waitForTimeout(700); await page.click('[data-action="spot-next"]'); }
   }
   await page.waitForSelector('.check-done'); return { safeHint, habitHint, checks: (await save()).checks };
 }
