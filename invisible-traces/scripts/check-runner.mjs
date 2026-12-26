@@ -23,6 +23,19 @@ page.setDefaultTimeout(15000);
 const save = () => page.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), KEY);
 const shot = name => page.screenshot({ path: path.join(out, `${width}x${height}-${name}.png`) });
 const fits = async name => { const bad = await page.evaluate(() => [...document.querySelectorAll('.runner-stage, .runner-btn, .runner-hud > *, .run-slot, .actionbar .btn')].filter(el => { const r = el.getBoundingClientRect(); return r.width && (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1); }).map(el => el.className)); if (bad.length) throw new Error(`${name}: 화면 밖 ${bad.join(', ')}`); };
+// 달리기 다섯을 새로 연다. 화면을 여는 데 오래 걸려 시계가 그리는 시각보다 앞서 있어도, 주인공은 땅에 서서 시작하고 악당은 하나도 저절로 사라지지 않는다.
+const runs = JSON.parse(execFileSync(process.execPath, ['--import', 'tsx', '-e', `Promise.all(['simulation/model','game/runner-core','data/new-places'].map(f=>import('./src/'+f+'.ts'))).then(([{fixtureFor,derive},{levelFor},{SPOTS}])=>{
+ const at=(n,route,change=()=>{})=>{const s=fixtureFor(n,{});s.route=s.lastRoute=route;change(s);derive(s);return [route,s,levelFor(s).foes.length];};
+ console.log(JSON.stringify([at(2,'P02',s=>{s.clues=[];}),at(4,'P07'),at(4,'P08',s=>Object.assign(s.experiment,{action:'washHands',prediction:'fewer',baselineSeen:true})),at(5,'P09'),
+  at(5,'P10',s=>{s.strategy={placements:[['ventilation','classroom'],['portionFood','cafeteria'],['washHands','gym']].map(([actionId,site])=>({actionId,site})),simulated:true};s.final.phase='apply';s.checks=Object.fromEntries(SPOTS.map(x=>[x.id,1]));})]));})`], { encoding: 'utf8' }));
+const late = await (await browser.newContext({ viewport: { width, height } })).newPage();
+await late.addInitScript(() => { const now = performance.now.bind(performance); performance.now = () => now() + 200; window.seen = []; new MutationObserver(() => { const c = document.querySelector('.runner-canvas[data-foes]'); if (c) window.seen.push([Number(c.dataset.foes), c.dataset.air]); }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-foes'] }); });
+await late.goto(url);
+for (const [route, s, foes] of runs) {
+  await late.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [KEY, s]); await late.reload(); await late.waitForSelector(`[data-runner="${route}"] canvas[data-foes]`); await late.waitForTimeout(400);
+  const bad = await late.evaluate(n => window.seen.find(([left, air]) => left !== n || air), foes); if (bad) throw new Error(`${route}: 달리기를 열자마자 주인공이 저절로 뛰거나 악당이 사라짐(악당 ${foes} 가운데 ${bad[0]}, 공중 ${bad[1] || '아님'})`);
+}
+await late.context().close();
 await page.goto(url); await page.evaluate(([k, s]) => localStorage.setItem(k, JSON.stringify(s)), [KEY, fixture]); await page.reload();
 // 화면마다 찍고, 놀이 화면·조작 단추·기록 칸·다음 단추가 화면 안에 있는지 본다
 const note = async name => { await shot(name); await fits(name); };

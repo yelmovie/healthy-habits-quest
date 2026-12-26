@@ -181,7 +181,7 @@ export function mountRunner(host:HTMLElement,level:Level,opts:RunnerOptions):Run
  }
  function frame(t:number){
   if(closed)return;raf=requestAnimationFrame(frame);
-  const dt=(t-last)/1000;last=t;
+  const dt=Math.max(0,(t-last)/1000);last=t; // 여는 데 오래 걸리면 첫 장면의 t가 last보다 앞선다. 거꾸로 흐르면 점프와 분사가 저절로 켜진다
   if(live()){
    const now={...input};for(const k of tapped)now[k]=true;tapped.clear();
    for(const ev of step(w,now,dt)){if(closed)return;on(ev);}

@@ -142,10 +142,10 @@ export async function playFieldPlan(page, save, note = async () => {}) {
   return { emptyHint, wrongHint, pushed, check, placements: s.strategy.placements };
 }
 
-/** 새 장소 점검의 글 칸: 습관을 고를 때는 손 표시가 카드 이름을 덮지 않는지, 다 막은 뒤에는 제목·까닭 글·단추가 서로 가리지 않는지, 칸과 화면 안에 있는지, 여러 화면 크기와 큰 글씨에서 본다. */
+/** 새 장소 점검의 글 칸: 습관을 고를 때는 손 표시가 카드 이름을 덮지 않는지, 다 막은 뒤에는 제목·까닭 글·단추가 서로 가리지 않는지, 칸과 화면 안에 있는지, 여러 화면 크기와 큰 글씨에서 본다. 큰 글씨 태블릿 가로에서는 습관 그림이 알아볼 만큼(56px) 큰지도 본다. */
 async function placeTextFits(page) {
   const back = page.viewportSize(), bad = [];
-  for (const [width, height] of [[1280, 800], [1280, 672], [1024, 768], [1024, 640], [800, 1280], [768, 1024], [915, 412], [390, 664]]) for (const big of [false, true]) {
+  for (const [width, height] of [[1280, 800], [1280, 672], [1180, 820], [1024, 768], [1024, 690], [1024, 640], [800, 1280], [768, 1024], [915, 412], [390, 664]]) for (const big of [false, true]) {
     await page.setViewportSize({ width, height });
     const over = await page.evaluate(async b => {
       await new Promise(r => setTimeout(r, 90)); // 화면 크기가 바뀐 뒤 자리를 잡을 때까지
@@ -154,12 +154,12 @@ async function placeTextFits(page) {
       const hand = card => { const c = card.getBoundingClientRect(), a = getComputedStyle(card, '::after'), px = k => parseFloat(a[k]), name = document.createRange(); name.selectNodeContents(card.querySelector('.card-name')); const t = name.getBoundingClientRect();
         return Math.min(t.right - (c.right - card.clientLeft - px('right') - px('width')), c.top + card.clientTop + px('top') + px('height') - t.top); };
       const side = box('.place-side'), title = box('.place-ask b'), done = !!document.querySelector('.place-why'), [first, last, end] = (done ? ['.place-why li:first-child', '.place-why li:last-child', '[data-action="spot-next"]'] : ['.habit-pick:first-child', '.habit-pick:last-child', '.habit-pick:last-child']).map(box), fixed = getComputedStyle(document.querySelector('.page-content')).overflowY === 'hidden';
-      const px = { 제목: title.bottom - first.top, 까닭: done ? last.bottom - end.top : 0, 손표시: Math.max(0, ...[...document.querySelectorAll('.habit-pick.cue')].map(hand)), 단추: end.bottom - side.bottom, 화면밖: fixed ? side.bottom - innerHeight : 0, 오른쪽: side.right - innerWidth }; on.toggle('large-text', had);
+      const px = { 제목: title.bottom - first.top, 까닭: done ? last.bottom - end.top : 0, 손표시: Math.max(0, ...[...document.querySelectorAll('.habit-pick.cue')].map(hand)), 단추: end.bottom - side.bottom, 화면밖: fixed ? side.bottom - innerHeight : 0, 오른쪽: side.right - innerWidth, 작은그림: b && innerWidth > innerHeight && innerHeight > 660 ? 57 - Math.min(...[...document.querySelectorAll('.habit-pick img')].map(i => Math.min(i.clientWidth, i.clientHeight))) : 0 }; on.toggle('large-text', had);
       return Object.entries(px).filter(([, n]) => n > 1).map(([k, n]) => `${k} ${Math.round(n)}`);
     }, big);
     if (over.length) bad.push(`${width}x${height}${big ? ' 큰 글씨' : ''}(${over.join(', ')})`);
   }
-  await page.setViewportSize(back); if (bad.length) throw new Error(`P09: 새 장소 점검의 글이 가려짐 ${bad.join(' ')}`);
+  await page.setViewportSize(back); if (bad.length) throw new Error(`P09: 새 장소 점검의 글이 가려지거나 그림이 작음 ${bad.join(' ')}`);
 }
 
 /** 새 장소 점검(P09): 그림에서 위험한 곳을 찾고 막을 습관을 고른다. 첫 장소에서 괜찮은 곳과 안 맞는 습관을 한 번씩 일부러 고른다. */

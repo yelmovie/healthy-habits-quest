@@ -378,8 +378,9 @@ button.spot { cursor: pointer; }
 .place-why li { display: grid; grid-template-columns: clamp(3.4rem, 7vw, 7rem) minmax(0, 1fr); align-items: center; gap: .9rem; padding: .5rem .9rem; border-radius: 18px; background: var(--teal-soft); font-size: 1.25rem; font-weight: 800; line-height: 1.4; }
 .place-why img { width: 100%; aspect-ratio: 1; object-fit: contain; }
 @media (max-width: 1499px) and (min-aspect-ratio: 5 / 4) {
-  .habit-picks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .habit-pick:nth-child(4) { grid-column: span 2; } .habit-pick:nth-child(5) { grid-column: 2 / span 2; }
+  /* 큰 글씨는 이 두 장씩 세 줄을 쓰지 않는다. 이름이 줄 높이를 다 차지해 그림이 점처럼 작아진다(2026-12-26). */
+  :where(body:not(.large-text)) .habit-picks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  :where(body:not(.large-text)) .habit-pick:nth-child(4) { grid-column: span 2; } :where(body:not(.large-text)) .habit-pick:nth-child(5) { grid-column: 2 / span 2; }
 }
 @media (max-width: 900px) and (orientation: portrait) {
   /* 글 칸이 필요한 만큼 먼저 받고, 그림(3:2)은 남은 자리에 맞춰 줄어든다. */
@@ -388,8 +389,12 @@ button.spot { cursor: pointer; }
 }
 /* 큰 글씨에서 자리가 모자라면 이름표 줄을 접어 그림과 카드에 준다. */
 @media (max-height: 767px), (max-width: 900px) and (max-height: 1100px) and (orientation: portrait) { .large-text .place-slots { display: none; } }
-/* 카드가 작으면 손 표시가 습관 이름을 덮으니 모서리에 걸친다. */
+@media (max-width: 1200px) and (min-aspect-ratio: 5 / 4) { .large-text .place-check:has(.habit-picks) .place-slots { display: none; } }
+@media (max-width: 1100px) and (max-height: 719px) { .large-text .place-check:has(.habit-picks) .place-steps { display: none; } }
+.large-text .habit-pick { padding-inline: .15rem; }
+/* 카드가 작으면 손 표시가 습관 이름이나 그림을 덮으니 모서리에 걸친다. */
 @media (max-width: 1100px) { body #app:not([inert]) .habit-pick.cue::after { top: -.5rem; right: -.35rem; width: 1.5rem; height: 1.5rem; } }
+body:where(.large-text) #app:not([inert]) .habit-pick.cue::after { top: -.5rem; right: -.35rem; width: 1.5rem; height: 1.5rem; }
 @media (max-height: 560px) {
   .place-check { grid-template-columns: minmax(0, 1fr) minmax(14rem, 54%); }
   .place-side { gap: .3rem; padding: .4rem .5rem; } .place-steps li { padding: .1rem .3rem; font-size: .82rem; } .place-slots li { min-height: 2.3rem; border-width: 2px; } .place-ask { font-size: 1.05rem; }
