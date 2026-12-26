@@ -133,3 +133,14 @@ test('병균 벽(P09)의 할 일: 잠기면 빛나는 그림, 보고 나면 알�
   lookAgain(); assert.equal(todo(), '그림을 보고 알맞은 습관 방울을 잡아요.', '들고 있는 방울은 방금 안 맞았다');
   v.action = 'ventilation'; assert.equal(todo(), '병균 벽으로 달려가 부딪혀요.'); clearMisses();
 });
+
+// 2026-12-26: 새 장소 점검은 잠겨서 습관 카드가 안 눌리는 동안에도 할 일이 「병균을 막을 습관을 골라요.」였다.
+test('새 장소 점검(P09)의 할 일: 잠기면 빛나는 그림, 보고 나면 다시 습관 고르기다', () => {
+  const s = fresh(), v = viewFresh(), key = HINT_KEYS.spotHabit('book'); s.route = 'P09'; s.strategy.simulated = true;
+  s.strategy.placements = [{ actionId: 'ventilation', site: 'classroom' }, { actionId: 'portionFood', site: 'cafeteria' }, { actionId: 'washHands', site: 'gym' }];
+  assert.equal(nextInstruction(s, v), '병균이 옮을 것 같은 곳을 눌러요.');
+  v.focus = 'book'; assert.equal(nextInstruction(s, v), '병균을 막을 습관을 골라요.');
+  enterGate(''); enterGate('P09'); miss(key); assert.equal(nextInstruction(s, v), '반짝이는 곳을 눌러 봐요.');
+  lookAgain(); assert.equal(nextInstruction(s, v), '병균을 막을 습관을 골라요.'); clearMisses(key);
+  s.checks = { book: 2, air: 1 }; v.card = 'library'; assert.equal(nextInstruction(s, v), '단추를 눌러 다음으로 가요.'); clearMisses();
+});

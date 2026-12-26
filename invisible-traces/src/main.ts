@@ -64,9 +64,9 @@ function act(a:string,id:string){hit=[a,id];if(toastRoot.classList.contains('mis
 // 성취 카드 소리는 앞 소리(악당 퇴장, 카드 등장)를 끊지 않고 겹쳐 낸다. 지도 파이널은 완성 징글이 끝난 뒤에 열리고(encounterHold),
 // 열릴 때 남은 효과음을 정리해 파이널 음악과 겹치지 않게 한다.
 bindRewardSound(cue=>void researchAudio.play(cue,true));
-// 틀린 뒤 근거 그림을 다시 눌렀을 때(ui/tap-gate.ts): 그 그림의 문장을 다시 읽는다. 길 끊기는 흔적이 친구에게 가는 모습을, 읽을 문장이 없는 사진은 사라진 안내를 다시 보여 준다. 병균 벽은 할 일을 바꾼다.
-document.addEventListener('look-again',()=>{sound('pick');const line=root.querySelector('.news-card b,.table-card .card-text,.place-ask b')?.textContent,board=root.querySelector<HTMLElement>('.road-board.just-run');
- if(line)narration.announce(line);else if(board){board.classList.remove('just-run');void board.offsetWidth;board.classList.add('just-run');}else if(state.route==='P09')paintRun();else if(state.route==='P03'&&!toastRoot.className)notify(toastRoot.textContent!,'miss');});
+// 틀린 뒤 근거 그림을 다시 눌렀을 때(ui/tap-gate.ts): 그 그림의 문장을 다시 읽는다. 길 끊기는 흔적이 친구에게 가는 모습을, 읽을 문장이 없는 사진은 사라진 안내를 다시 보여 준다. 병균 벽과 새 장소 점검은 할 일을 바꾼다.
+document.addEventListener('look-again',()=>{sound('pick');if(state.route==='P09')paintRun();const line=root.querySelector('.news-card b,.table-card .card-text,.place-ask b')?.textContent,board=root.querySelector<HTMLElement>('.road-board.just-run');
+ if(line)narration.announce(line);else if(board){board.classList.remove('just-run');void board.offsetWidth;board.classList.add('just-run');}else if(state.route==='P03'&&!toastRoot.className)notify(toastRoot.textContent!,'miss');});
 document.addEventListener('map-finale-music',e=>{if((e as CustomEvent<boolean>).detail)researchAudio.stop();});
 function persist(){if(archive||protectedSave)return;if(!writeSave(state)&&!saveWarning){saveWarning=true;notify(saveError()??'이 기기에 저장하지 못했어요. 창을 닫으면 기록이 사라질 수 있어요.');}}
 // 성취 기록: 틀릴 때마다 횟수와 도움 단계를 남긴다. 다시 하기(archive) 중에는 다시 하기 기록에만 남는다.
@@ -272,7 +272,7 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
   const frame=root.querySelector<HTMLElement>('.place-frame'),r=frame?.getBoundingClientRect();if(!frame||!r||!me.detail)return;
   const ok=document.createElement('span');ok.className='spot-ok';ok.textContent='괜찮아요';ok.style.left=`${(me.clientX-r.left)/r.width*100}%`;ok.style.top=`${(me.clientY-r.top)/r.height*100}%`;frame.append(ok);setTimeout(()=>ok.remove(),1100);return;}
  case 'spot-habit':{const spot=SPOTS.find(x=>x.id===view.focus);if(!spot||state.checks[spot.id])return;const key=HINT_KEYS.spotHabit(spot.id);
-  if(id!==spot.habit){const step=miss(key);wrong(spotHabitHint(step,spot.ask));if(step>1)render();return;}
+  if(id!==spot.habit){const step=miss(key);wrong(spotHabitHint(step,spot.ask));if(step>1)render();else paintRun();return;}
   const solo=missStep(key)?2:1;clearMisses(key);sound('place');nudge('ok');view.focus='';update(s=>{s.checks[spot.id]=solo;});cleaned(`[data-spot="${spot.id}"]`);const place=checking(state,view)!;if(placeDone(place,state.checks)){sound('success');narration.announce(`${place.name}도 더 안전해졌어요!`);}else notify(spot.seen,'success');return;}
  case 'spot-next':view.card='';view.focus='';hideToast();render();if(!checking(state,view)){sound('success');narration.announce('우리 학교도 새로운 곳도 지켰어요!');}return;
  case 'begin-apply':update(s=>s.final.phase='apply');return;

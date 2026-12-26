@@ -80,7 +80,7 @@ export function progressPips(s: State): [number, number] | null {
 // Keep the instruction tied to the learner's state without identifying an answer.
 export function nextInstruction(s: State, v: View): string {
   const place = checking(s, v);
-  if (place) return placeDone(place, s.checks) ? '단추를 눌러 다음으로 가요.' : v.focus ? '병균을 막을 습관을 골라요.' : '병균이 옮을 것 같은 곳을 눌러요.';
+  if (place) return placeDone(place, s.checks) ? '단추를 눌러 다음으로 가요.' : mustLook() ? '반짝이는 곳을 눌러 봐요.' : v.focus ? '병균을 막을 습관을 골라요.' : '병균이 옮을 것 같은 곳을 눌러요.';
   if (s.completed.includes(s.route) && s.route !== 'P10') return '아래 단추를 눌러요.';
   switch (s.route) {
     // 예상이 있는 화면(P01·P04·P09)은 시작하기 전에 먼저 예상을 묻는다(predict.ts canPredict와 같은 조건).

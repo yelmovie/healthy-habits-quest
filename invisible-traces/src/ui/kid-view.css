@@ -332,6 +332,8 @@ button:is(.photo-card, .case-photo) > * { pointer-events: none; }
 .place-check { display: grid; grid-template-columns: minmax(0, min(66%, calc(150vh - 17rem))) minmax(var(--side, 17rem), 1fr); gap: .7rem; }
 /* 2026-12-26: 다 막은 뒤에는 까닭 글이 먼저다. 글이 제목과 단추에 가려지지 않게 글 칸을 넓힌다. */
 .place-check:has(.place-why) { --side: 22rem; } .large-text .place-check:has(.place-why) { --side: 24rem; }
+/* 잠기면 할 일 글이 한 글자 짧아진다. 그만큼 자리를 남겨서 위 카드의 줄 수가 바뀌거나 그림이 밀리지 않게 한다. */
+.gate-again .page-content:has(> .place-check) .next-instruction { padding-right: .95em; }
 .place-scene { container-type: size; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
 .place-frame { position: relative; width: min(100cqw, 150cqh); aspect-ratio: 3 / 2; overflow: hidden; border: 6px solid #fff; border-radius: 22px; box-shadow: 0 8px 20px rgba(16, 62, 67, .28); }
 .place-frame > img { display: block; width: 100%; height: 100%; object-fit: cover; }

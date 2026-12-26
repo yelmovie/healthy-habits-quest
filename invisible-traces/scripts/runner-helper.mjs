@@ -166,11 +166,14 @@ export async function playPlaceCheck(page, save, note = async () => {}) {
   await page.waitForSelector('.place-check'); await note('p09-check'); const frame = await page.locator('.place-frame').boundingBox();
   await page.waitForTimeout(700); await page.mouse.click(frame.x + frame.width * .5, frame.y + frame.height * .95); const safeHint = await page.textContent('#toast');
   let habitHint = '';
+  // 할 일 글과, 글이 바뀔 때 그림·습관 카드 묶음이 밀렸는지 볼 자리(카드 한 장은 마우스를 올리면 떠서 재지 않는다)
+  const todo = () => page.evaluate(() => ({ text: document.querySelector('.next-instruction').textContent, at: ['.place-frame', '.habit-picks'].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return `${Math.round(r.top)} ${Math.round(r.height)}`; }).join(' / ') }));
   for (let n = 0; n < 6; n++) {
     await page.waitForTimeout(700); const id = await page.locator('.spot[data-action="spot"]').first().getAttribute('data-id'); await page.click(`.spot[data-id="${id}"]`);
-    if (!n) { await page.waitForTimeout(700); await page.click('.habit-pick[data-id="portionFood"]'); habitHint = await page.textContent('#toast'); if ((await save()).checks?.[id]) throw new Error('P09: 안 맞는 습관이 기록됨');
+    if (!n) { await page.waitForTimeout(700); const before = await todo(); await page.click('.habit-pick[data-id="portionFood"]'); habitHint = await page.textContent('#toast'); const shut = await todo(); if ((await save()).checks?.[id]) throw new Error('P09: 안 맞는 습관이 기록됨');
       await page.waitForTimeout(700); await page.click(`.habit-pick[data-id="${CHECKS[id]}"]`); if ((await save()).checks?.[id]) throw new Error('P09: 찾은 곳을 다시 보기 전에 습관을 받음');
-      if (!await openGate(page)) throw new Error('P09: 다시 볼 찾은 곳이 표시되지 않음'); }
+      if (!await openGate(page)) throw new Error('P09: 다시 볼 찾은 곳이 표시되지 않음'); const after = await todo();
+      if (shut.text !== '반짝이는 곳을 눌러 봐요.' || after.text !== before.text || shut.at !== before.at || after.at !== before.at) throw new Error(`P09: 잠기고 열릴 때 할 일 글이 안 맞거나 화면이 밀림 ${JSON.stringify([before, shut, after])}`); }
     if (n % 2) await placeTextFits(page);
     await page.waitForTimeout(700); await page.click(`.habit-pick[data-id="${CHECKS[id]}"]`); if (n < 2) await note(`p09-check-${n + 1}`);
     if (n % 2) { await placeTextFits(page); await page.waitForTimeout(700); await page.click('[data-action="spot-next"]'); }
