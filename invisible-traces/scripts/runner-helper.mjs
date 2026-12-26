@@ -142,10 +142,10 @@ export async function playFieldPlan(page, save, note = async () => {}) {
   return { emptyHint, wrongHint, pushed, check, placements: s.strategy.placements };
 }
 
-/** 새 장소 점검의 글 칸: 습관을 고를 때는 손 표시가 카드 이름을 덮지 않는지, 다 막은 뒤에는 제목·까닭 글·단추가 서로 가리지 않는지, 칸과 화면 안에 있는지, 여러 화면 크기와 큰 글씨에서 본다. 큰 글씨 태블릿 가로에서는 습관 그림이 알아볼 만큼(56px) 큰지도 본다. */
+/** 새 장소 점검의 글 칸: 습관을 고를 때는 손 표시가 카드 이름을 덮지 않는지, 다 막은 뒤에는 제목·까닭 글·단추가 서로 가리지 않는지, 칸과 화면 안에 있는지, 여러 화면 크기와 큰 글씨에서 본다. 태블릿 가로에서는 습관 그림이 알아볼 만큼(56px) 큰지도 본다. */
 async function placeTextFits(page) {
   const back = page.viewportSize(), bad = [];
-  for (const [width, height] of [[1280, 800], [1280, 672], [1180, 820], [1024, 768], [1024, 690], [1024, 640], [800, 1280], [768, 1024], [915, 412], [390, 664]]) for (const big of [false, true]) {
+  for (const [width, height] of [[1280, 800], [1280, 672], [1133, 670], [1180, 820], [1024, 768], [1024, 690], [1024, 640], [800, 1280], [768, 1024], [915, 412], [390, 664]]) for (const big of [false, true]) {
     await page.setViewportSize({ width, height });
     const over = await page.evaluate(async b => {
       const rest = ms => new Promise(r => setTimeout(r, ms)); for (let i = 0; i < 50 && Math.abs(parseFloat(document.documentElement.style.getPropertyValue('--app-height')) - innerHeight) > 1; i++) await rest(20); await rest(90); // 앱이 바뀐 화면 높이를 받아 자리를 잡을 때까지
@@ -154,7 +154,7 @@ async function placeTextFits(page) {
       const hand = card => { const c = card.getBoundingClientRect(), a = getComputedStyle(card, '::after'), px = k => parseFloat(a[k]), name = document.createRange(); name.selectNodeContents(card.querySelector('.card-name')); const t = name.getBoundingClientRect();
         return Math.min(t.right - (c.right - card.clientLeft - px('right') - px('width')), c.top + card.clientTop + px('top') + px('height') - t.top); };
       const side = box('.place-side'), title = box('.place-ask b'), done = !!document.querySelector('.place-why'), [first, last, end] = (done ? ['.place-why li:first-child', '.place-why li:last-child', '[data-action="spot-next"]'] : ['.habit-pick:first-child', '.habit-pick:last-child', '.habit-pick:last-child']).map(box), fixed = getComputedStyle(document.querySelector('.page-content')).overflowY === 'hidden';
-      const px = { 제목: title.bottom - first.top, 까닭: done ? last.bottom - end.top : 0, 손표시: Math.max(0, ...[...document.querySelectorAll('.habit-pick.cue')].map(hand)), 단추: end.bottom - side.bottom, 화면밖: fixed ? side.bottom - innerHeight : 0, 오른쪽: side.right - innerWidth, 작은그림: b && innerWidth > innerHeight && innerHeight > 660 ? 57 - Math.min(...[...document.querySelectorAll('.habit-pick img')].map(i => Math.min(i.clientWidth, i.clientHeight))) : 0 }; on.toggle('large-text', had);
+      const px = { 제목: title.bottom - first.top, 까닭: done ? last.bottom - end.top : 0, 손표시: Math.max(0, ...[...document.querySelectorAll('.habit-pick.cue')].map(hand)), 단추: end.bottom - side.bottom, 화면밖: fixed ? side.bottom - innerHeight : 0, 오른쪽: side.right - innerWidth, 작은그림: innerWidth > innerHeight && innerHeight > 660 ? 57 - Math.min(...[...document.querySelectorAll('.habit-pick img')].map(i => Math.min(i.clientWidth, i.clientHeight))) : 0 }; on.toggle('large-text', had);
       return Object.entries(px).filter(([, n]) => n > 1).map(([k, n]) => `${k} ${Math.round(n)}`);
     }, big);
     if (over.length) bad.push(`${width}x${height}${big ? ' 큰 글씨' : ''}(${over.join(', ')})`);
@@ -176,7 +176,7 @@ export async function playPlaceCheck(page, save, note = async () => {}) {
       await page.waitForTimeout(700); await page.click(`.habit-pick[data-id="${CHECKS[id]}"]`); if ((await save()).checks?.[id]) throw new Error('P09: 찾은 곳을 다시 보기 전에 습관을 받음');
       if (!await openGate(page)) throw new Error('P09: 다시 볼 찾은 곳이 표시되지 않음'); const after = await todo();
       if (shut.text !== '반짝이는 곳을 눌러 봐요.' || after.text !== before.text || shut.at !== before.at || after.at !== before.at) throw new Error(`P09: 잠기고 열릴 때 할 일 글이 안 맞거나 화면이 밀림 ${JSON.stringify([before, shut, after])}`); }
-    if (n % 2) await placeTextFits(page);
+    if (n % 2 || n === 4) await placeTextFits(page); // 4는 캠핑장의 딸기: 물음이 가장 길어 카드 자리가 가장 좁다
     await page.waitForTimeout(700); await page.click(`.habit-pick[data-id="${CHECKS[id]}"]`); if (n < 2) await note(`p09-check-${n + 1}`);
     if (n % 2) { await placeTextFits(page); await page.waitForTimeout(700); await page.click('[data-action="spot-next"]'); }
   }
