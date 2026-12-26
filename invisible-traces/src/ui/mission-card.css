@@ -25,6 +25,10 @@ ol.mission-steps > li.done { padding: .35rem .6rem; background: var(--teal-soft)
 .mission-todo { display: flex; align-items: center; gap: .55rem; width: fit-content; max-width: 100%; margin: 0; padding: .3rem .9rem .3rem .3rem; border-radius: 16px; background: var(--orange-soft); font-size: 1.12rem; line-height: 1.35; }
 .mission-todo .mission-tag { background: var(--orange-strong); }
 .mission-todo .next-instruction { min-width: 0; color: var(--ink); font-weight: 800; }
+/* 잠기고 열리며 할 일 글이 바뀌어도 카드와 활동이 밀리지 않게, 그동안 나오는 가장 긴 글을 보이지 않게 겹쳐 자리를 잡는다(learning-guidance.ts instructionRoom) */
+.mission-todo[data-room] { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+.mission-todo[data-room] > .next-instruction, .mission-todo[data-room]::after { grid-area: 1 / 2; }
+.mission-todo[data-room]::after { content: attr(data-room); visibility: hidden; font-weight: 800; }
 /* 알림은 아래 막대에 뜨므로 카드의 할 일은 숨기지 않는다 */
 body.on-activity:has(#toast.visible) .mission-card .next-instruction { visibility: visible; }
 

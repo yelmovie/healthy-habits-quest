@@ -6,7 +6,7 @@
 // (5) 2026-12-18: 미션 3은 길 막기(card-match)와 카드 내기(card-play)만 채점한다. 습관 그림 고르기와 카드 뒤집기는 막지 않는다.
 // (6) 2026-12-22(150점 2차): 활동 전체를 덮던 안개를 방금 틀린 그 카드 한 장에만 낀다. 다른 카드는 그대로 해 볼 수 있고, 그 카드는 문질러 다시 살펴봐야 다시 고를 수 있다. P04도 처음부터 닫지 않는다.
 // (8) 2026-12-26: 틀리면 근거 그림(PROOF)을 한 번 다시 눌러 볼 때까지 어떤 보기도 받지 않는다. 틀린 뒤 다음 보기를 차례로 눌러 끝내는 것을 막는다. 안개는 그대로 틀린 카드 한 장에만 낀다.
-// 상태는 저장하지 않는다(활동을 나갔다 오면 처음부터). 누름은 캡처 단계에서 먼저 받는다. main.ts는 끌어 놓기(gateDrop)와 달리기 멈춤(mustLook)만 묻고, 다시 봤다는 알림(look-again)을 듣는다.
+// 상태는 저장하지 않는다(활동을 나갔다 오면 처음부터). 누름은 캡처 단계에서 먼저 받는다. main.ts는 끌어 놓기(gateDrop)와 달리기 멈춤(mustLook)만 묻고, 잠기고 열렸다는 알림(gate-again)과 다시 봤다는 알림(look-again)을 듣는다.
 import { SAVE_KEY } from '../state/storage';
 const GATED = new Set(['link-target', 'impact-domain', 'card-match', 'card-play', 'predict', 'difference', 'spot-habit', 'begin-apply', 'apply']);
 /** 닫혀 있을 때만 막는다(손 씻기는 같은 곳을 이어서 눌러야 해서 연타 무시에서 뺀다). */
@@ -124,8 +124,8 @@ function paint() {
   enterGate(route);
   // 활동을 마쳤으면(다음 단추가 나왔으면) 닫아 둘 보기가 없다.
   if (layout?.querySelector('.actionbar [data-action="next"]')) shut = again = false;
-  const body = document.body, proof = proofEl();
-  body.classList.toggle('gate-again', !!proof);
+  const body = document.body, proof = proofEl(), was = body.classList.contains('gate-again');
+  if (body.classList.toggle('gate-again', !!proof) !== was) document.dispatchEvent(new Event('gate-again')); // 잠기고 열릴 때마다 할 일 글이 바뀐다
   if (!proof) look?.remove();
   else if (!proof.contains(look)) {
     const inside = proof.matches('button');

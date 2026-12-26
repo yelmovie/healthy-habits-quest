@@ -1,7 +1,7 @@
 import type { State } from '../simulation/model';
 import type { View } from './render';
 import { icon } from './icons';
-import { nextInstruction } from './learning-guidance';
+import { instructionRoom, nextInstruction } from './learning-guidance';
 import { PREDICTS, predictBar, canPredict } from './predict';
 import { nextPlacement, cardRound } from '../simulation/model';
 import { checking } from './stages-strategy';
@@ -49,7 +49,8 @@ export function missionCard(s: State, v: View): string {
   // 끝낸 뒤에는 문제를 접는다. 예상을 골랐던 화면만 「알아낸 것」을 내 예상과 나란히 본다. 실천 계획 확인은 문제가 아니라 머리말이다.
   const problem = done ? p && mine ? `<h2 class="mission-problem is-found">${tag('check', '알아낸 것')}<b>${p.seen}</b></h2>` : ''
     : `<h2 class="mission-problem">${s.route === 'P10' && at === 0 ? tag('flag', '미션') : tag('search', '문제')}<b>${text}</b></h2>`;
-  const todo = `<p class="mission-todo" role="status">${tag('hand', '할 일')}<b class="next-instruction">${nextInstruction(s, v)}</b></p>`;
+  const line = nextInstruction(s, v), room = instructionRoom(s, v);
+  const todo = `<p class="mission-todo" role="status"${room === line ? '' : ` data-room="${room}"`}>${tag('hand', '할 일')}<b class="next-instruction">${line}</b></p>`;
   const asking = asks(s, v);
   const chip = !asking && mine && !checking(s, v) ? `<p class="predict-bar ${done ? 'seen' : 'chosen'} mission-mine">내 예상: <b>${mine}</b></p>` : '';
   return `<section class="mission-card mission-card-row" data-phase="${done ? 'done' : at}" aria-label="문제와 할 일">${steps}<div class="mission-lines">${problem}${todo}${chip}</div>${asking ? predictBar(s, true) : ''}</section>`;

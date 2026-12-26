@@ -77,10 +77,19 @@ export function progressPips(s: State): [number, number] | null {
   }
 }
 
+const LOOK = '반짝이는 곳을 눌러 봐요.', BUBBLE = '그림을 보고 알맞은 습관 방울을 잡아요.';
+/** 지금 할 일. 틀려서 잠긴 동안에는 어느 활동이든 빛나는 근거 그림을 다시 누르는 것 하나뿐이다. */
+export const nextInstruction = (s: State, v: View): string => mustLook() ? LOOK : openInstruction(s, v);
+/** 할 일 칸이 차지할 글. 잠기고 열릴 때(벽은 방울을 잡을 때도) 글 길이가 바뀌어도 화면이 밀리지 않게, 그동안 나오는 가장 긴 글이다. */
+export function instructionRoom(s: State, v: View): string {
+  const open = openInstruction(s, v);
+  return open === '한 장 더 내요.' ? LOOK : open === '병균 벽으로 달려가 부딪혀요.' ? BUBBLE : open;
+}
+
 // Keep the instruction tied to the learner's state without identifying an answer.
-export function nextInstruction(s: State, v: View): string {
+function openInstruction(s: State, v: View): string {
   const place = checking(s, v);
-  if (place) return placeDone(place, s.checks) ? '단추를 눌러 다음으로 가요.' : mustLook() ? '반짝이는 곳을 눌러 봐요.' : v.focus ? '병균을 막을 습관을 골라요.' : '병균이 옮을 것 같은 곳을 눌러요.';
+  if (place) return placeDone(place, s.checks) ? '단추를 눌러 다음으로 가요.' : v.focus ? '병균을 막을 습관을 골라요.' : '병균이 옮을 것 같은 곳을 눌러요.';
   if (s.completed.includes(s.route) && s.route !== 'P10') return '아래 단추를 눌러요.';
   switch (s.route) {
     // 예상이 있는 화면(P01·P04·P09)은 시작하기 전에 먼저 예상을 묻는다(predict.ts canPredict와 같은 조건).
@@ -106,8 +115,7 @@ export function nextInstruction(s: State, v: View): string {
       return s.experiment.pinned ? '하나 골라요.' : '아래 줄에서 병균이 없는 그림을 눌러요.';
     }
     case 'P09': return !s.predictions.P09 && !s.strategy.placements.length && !v.action ? '내 생각을 골라요.'
-      : mustLook() ? '반짝이는 곳을 눌러 봐요.' // 벽 앞 그림을 다시 볼 때까지 달리기가 멈춰 있다
-      : v.action && v.action !== v.focus ? '병균 벽으로 달려가 부딪혀요.' : '그림을 보고 알맞은 습관 방울을 잡아요.'; // focus: 방금 이 벽에 안 맞은 방울
+      : v.action && v.action !== v.focus ? '병균 벽으로 달려가 부딪혀요.' : BUBBLE; // focus: 방금 이 벽에 안 맞은 방울
     case 'P10': return s.final.phase === 'report' ? '내가 고른 습관을 확인해요.' : '빛나는 단추를 차례로 밟아요.';
     default: return '';
   }

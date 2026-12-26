@@ -73,6 +73,8 @@ export function mountNarration(options:{enabled:()=>boolean;quiet:(value:boolean
   if(added.length&&!document.hidden&&!closing){
    if(speaking&&!villain(speaking)&&added.every(villain))after(added,true);
    else if(speaking&&villain(speaking)&&!added.every(villain))after(added,false);
+   // 되묻는 말이 나오는 동안 할 일만 바뀌면(근거 그림을 벌써 다시 눌렀을 때) 그 말을 끊지 않고 끝난 뒤에 읽는다.
+   else if(speaking&&added.every(id=>todo.includes(id))&&document.querySelector('#toast.visible.miss')?.textContent?.includes(byId.get(speaking)!.text))queue.push(...added);
    else{stop();queue=added;start();}}else if(!current&&found.size){current=[...found][0];unread=added;}paint();
  }
  function schedule(){if(!scheduled){scheduled=true;queueMicrotask(scan);}}

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
-import { fresh } from '../src/simulation/model';
+import { fresh, playKey, type Route, type State } from '../src/simulation/model';
 import type { View } from '../src/ui/render';
 import { DATA, PAGES } from '../src/data/game';
 import { missionCard, pageStep, APPLY_WHY, CARD_PROBLEMS } from '../src/ui/mission-card';
@@ -143,4 +143,41 @@ test('새 장소 점검(P09)의 할 일: 잠기면 빛나는 그림, 보고 나�
   enterGate(''); enterGate('P09'); miss(key); assert.equal(nextInstruction(s, v), '반짝이는 곳을 눌러 봐요.');
   lookAgain(); assert.equal(nextInstruction(s, v), '병균을 막을 습관을 골라요.'); clearMisses(key);
   s.checks = { book: 2, air: 1 }; v.card = 'library'; assert.equal(nextInstruction(s, v), '단추를 눌러 다음으로 가요.'); clearMisses();
+});
+
+/** 틀리면 잠기는 미션 2·3의 네 활동: [화면, 틀린 보기의 키, 하던 할 일, 그 화면으로 만들기]. */
+const LAST = DATA.p06.rounds.at(-1)!, LOCKS: [Route, string, string, (s: State, v: View) => void][] = [
+  ['P03', HINT_KEYS.relation('CL01'), '알맞은 길 그림에 놓아요.', (_, v) => { v.clue = 'CL01'; }],
+  ['P04', HINT_KEYS.impact('IM02'), '카드를 읽고 알맞은 그림을 눌러요.', s => { s.predictions.P04 = 'all'; }],
+  ['P05', HINT_KEYS.pair('washHands'), '병균을 막을 수 있는 길에 놓아요.', (_, v) => { v.card = 'washHands'; }],
+  ['P06', HINT_KEYS.play(DATA.p06.rounds[0].id), '병균을 막을 습관 카드를 내요.', (_, v) => { v.card = DATA.p06.rounds[0].id; }],
+  ['P06', HINT_KEYS.play(LAST.id), '이번에는 습관 카드가 두 장 필요해요.', (s, v) => { s.cards.played = DATA.p06.rounds.slice(0, -1).flatMap(r => r.habits.map(h => playKey(r.id, h))); v.card = LAST.id; }],
+  ['P06', HINT_KEYS.play(LAST.id), '한 장 더 내요.', (s, v) => { s.cards.played = [...DATA.p06.rounds.slice(0, -1).flatMap(r => r.habits.map(h => playKey(r.id, h))), playKey(LAST.id, LAST.habits[0])]; v.card = LAST.id; }],
+];
+
+// 2026-12-26: 미션 2·3의 네 활동도 잠겨서 보기가 안 눌리는 동안 할 일이 그대로였다.
+test('미션 2·3의 할 일: 몇 번째 틀려도 잠기면 빛나는 그림, 보고 나면 하던 일로 돌아온다', () => {
+  for (const [route, key, line, change] of LOCKS) {
+    const s = fresh(), v = viewFresh(); s.route = route; change(s, v); enterGate(''); enterGate(route);
+    assert.equal(nextInstruction(s, v), line);
+    for (const n of [1, 2, 3]) {
+      miss(key); assert.equal(nextInstruction(s, v), '반짝이는 곳을 눌러 봐요.', `${route} ${n}번째 틀림`);
+      lookAgain(); assert.equal(nextInstruction(s, v), line, `${route} ${n}번째 다시 본 뒤`);
+    }
+    clearMisses();
+  }
+});
+
+test('할 일 글이 잠기고 열리며 바뀌어도, 할 일 칸은 그동안 나오는 가장 긴 글만큼 자리를 잡아 화면이 밀리지 않는다', () => {
+  /** 칸이 차지하는 글: 자리 글이 따로 없으면 보이는 글이다. */
+  const room = (s: State, v: View) => missionCard(s, v).match(/class="mission-todo"[^>]*data-room="([^"]+)"/)?.[1] ?? nextInstruction(s, v);
+  for (const [route, key, line, change] of LOCKS) {
+    const s = fresh(), v = viewFresh(); s.route = route; change(s, v); enterGate(''); enterGate(route);
+    const before = room(s, v); assert.ok(before.length >= Math.max(line.length, '반짝이는 곳을 눌러 봐요.'.length), `${route}: ${before}`);
+    miss(key); assert.equal(room(s, v), before, `${route} 잠긴 동안`); lookAgain(); assert.equal(room(s, v), before); clearMisses();
+  }
+  // 병균 벽은 방울을 잡을 때도 글이 바뀐다. 달리는 내내 같은 자리다.
+  const s = fresh(), v = viewFresh(), longest = '그림을 보고 알맞은 습관 방울을 잡아요.'; s.route = 'P09'; s.predictions.P09 = 'each'; enterGate(''); enterGate('P09');
+  assert.equal(room(s, v), longest); v.action = 'washHands'; assert.equal(room(s, v), longest);
+  miss(HINT_KEYS.site('washHands')); v.focus = 'washHands'; assert.equal(room(s, v), longest); lookAgain(); assert.equal(room(s, v), longest); clearMisses();
 });

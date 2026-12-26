@@ -1,6 +1,6 @@
 // 미션 4·5 달리기 놀이를 키보드로 끝까지 해 보는 봇. check-runner.mjs(세부 점검)와 check-flow.mjs(전체 완주)가 함께 쓴다.
 // 위치는 캔버스의 data-x(주인공 x), data-held(들고 있는 방울), data-air(공중)로 읽는다.
-import { openGate } from './gate-helper.mjs';
+import { openGate, todoCard } from './gate-helper.mjs';
 const METRIC = { washHands: 'hand-object-contact', coughEtiquette: 'uncovered-cough-range', ventilation: 'air-flow-warning', personalItems: 'shared-cup-contact', portionFood: 'shared-food-utensil-contact' };
 
 export function runnerBot(page, save) {
@@ -121,7 +121,9 @@ export async function playFieldPlan(page, save, note = async () => {}) {
   // 2026-12-26: 안 맞는 방울이면 벽 앞 그림을 다시 눌러 볼 때까지 달리기가 멈춘다.
   const stopped = await bot.x(); await page.keyboard.down('ArrowLeft'); await page.waitForTimeout(500); await page.keyboard.up('ArrowLeft');
   if (await bot.x() !== stopped) throw new Error('P09: 벽 앞 그림을 다시 보지 않았는데 달림');
-  const todo = async want => { const line = await page.textContent('.mission-todo .next-instruction'); if (line !== want) throw new Error(`P09: 할 일이 「${want}」가 아니라 「${line}」`); };
+  // 할 일 글이 바뀌어도 위 카드 높이는 그대로다(달리기 화면이 안 밀린다).
+  let height = 0;
+  const todo = async want => { const [line, h] = await todoCard(page); height ||= h; if (line !== want || h !== height) throw new Error(`P09: 할 일이 「${want}」가 아니라 「${line}」이거나 카드 높이가 ${height}에서 ${h}로 바뀜`); };
   await todo('반짝이는 곳을 눌러 봐요.');
   // 터치 화면은 손가락으로, 그 밖에는 키보드로 연다. 초점은 이미 그 그림에 있고, 점프 글쇠(Space)로 눌러도 뛰지 않고 열린다.
   if (!await page.locator('.wall-proof .look-btn').evaluate(b => b === document.activeElement)) throw new Error('P09: 다시 볼 벽 앞 그림에 초점이 없음');
