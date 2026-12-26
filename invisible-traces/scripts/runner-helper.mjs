@@ -74,12 +74,12 @@ export async function touchCheck(page) {
   return touch;
 }
 
-/** 태블릿처럼 엄지로 ▶를 누른 채 다른 손가락으로 누르고 그 손가락만 뗀다(손가락 둘이 닿아 있으면 브라우저가 click을 내지 않는다). 눌리면 엄지를 떼기 전에 그 단추가 화면에서 없어진다. touchEnd에 적은 손가락만 떨어지고, 빈 목록이면 모두 떨어진다. */
+/** 태블릿처럼 엄지로 ▶를 누른 채 다른 손가락으로 천천히(0.9초), 단추 안에서 20px 밀리며 누르고 그 손가락만 뗀다(손가락 둘이 닿아 있으면 브라우저가 click을 내지 않는다). 눌리면 엄지를 떼기 전에 그 단추가 화면에서 없어진다. touchEnd에 적은 손가락만 떨어지고, 빈 목록이면 모두 떨어진다. */
 async function tapHolding(page, sel) {
   const cdp = await page.context().newCDPSession(page), send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
   const at = async (s, id) => { const b = await page.locator(s).first().boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, id }; };
   const thumb = await at('[data-run="right"]', 0), finger = await at(sel, 1);
-  await send('touchStart', [thumb]); await send('touchStart', [thumb, finger]); await page.waitForTimeout(80); await send('touchEnd', [finger]);
+  await send('touchStart', [thumb]); await send('touchStart', [thumb, finger]); for (let i = 1; i <= 5; i++) { finger.x += 4; await send('touchMove', [thumb, finger]); await page.waitForTimeout(180); } await send('touchEnd', [finger]);
   const ok = await page.waitForSelector(sel, { state: 'detached', timeout: 3000 }).then(() => true, () => false); await send('touchEnd', []); await cdp.detach();
   if (!ok) throw new Error(`▶를 누른 채 다른 손가락으로 누르면 안 눌림: ${sel}`);
 }
@@ -148,7 +148,7 @@ async function placeTextFits(page) {
   for (const [width, height] of [[1280, 800], [1280, 672], [1180, 820], [1024, 768], [1024, 690], [1024, 640], [800, 1280], [768, 1024], [915, 412], [390, 664]]) for (const big of [false, true]) {
     await page.setViewportSize({ width, height });
     const over = await page.evaluate(async b => {
-      await new Promise(r => setTimeout(r, 90)); // 화면 크기가 바뀐 뒤 자리를 잡을 때까지
+      const rest = ms => new Promise(r => setTimeout(r, ms)); for (let i = 0; i < 50 && Math.abs(parseFloat(document.documentElement.style.getPropertyValue('--app-height')) - innerHeight) > 1; i++) await rest(20); await rest(90); // 앱이 바뀐 화면 높이를 받아 자리를 잡을 때까지
       const on = document.body.classList, had = on.contains('large-text'), box = s => document.querySelector(s).getBoundingClientRect(); on.toggle('large-text', b);
       // 카드 이름을 손 표시(::after)가 덮은 만큼. 가로·세로가 다 겹쳐야 덮은 것이다.
       const hand = card => { const c = card.getBoundingClientRect(), a = getComputedStyle(card, '::after'), px = k => parseFloat(a[k]), name = document.createRange(); name.selectNodeContents(card.querySelector('.card-name')); const t = name.getBoundingClientRect();

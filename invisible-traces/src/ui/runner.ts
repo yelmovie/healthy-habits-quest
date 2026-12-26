@@ -44,18 +44,17 @@ export function mountRunner(host:HTMLElement,level:Level,opts:RunnerOptions):Run
  // 위쪽 단추를 마우스로 누른 뒤에는 초점을 놓는다. 남아 있으면 스페이스가 점프 대신 그 단추를 또 누른다(키보드로 옮긴 초점은 그대로 둔다).
  addEventListener('click',e=>{if(e.detail&&live())(document.activeElement as HTMLElement|null)?.blur();},{signal,capture:true});
  addEventListener('keyup',e=>{const k=KEYS[e.code||e.key];if(k)input[k]=false;},{signal});
- addEventListener('blur',()=>{input.left=input.right=input.jump=input.fire=false;},{signal});
+ addEventListener('blur',()=>{input.left=input.right=input.jump=input.fire=false;held.clear();},{signal});
+ // 손가락마다 지금 누르고 있는 것. 두 엄지가 섞여도 떼면 멈춘다.
+ const held=new Map<number,keyof Input>(),hold=(id:number,k?:keyof Input)=>{const was=held.get(id);if(k)held.set(id,k);else held.delete(id);if(was)input[was]=[...held.values()].includes(was);if(k)input[k]=true;};
  for(const b of host.querySelectorAll<HTMLElement>('[data-run]')){
   const k=b.dataset.run as keyof Input;
-  b.addEventListener('pointerdown',e=>{e.preventDefault();if(live()){input[k]=true;tapped.add(k);}try{b.setPointerCapture(e.pointerId);}catch{/* 이미 뗀 손가락이면 붙잡지 못해도 누름은 그대로 받는다 */}},{signal});
-  for(const t of ['pointerup','pointercancel','lostpointercapture'] as const)b.addEventListener(t,()=>{input[k]=false;},{signal});
+  b.addEventListener('pointerdown',e=>{e.preventDefault();if(live()){hold(e.pointerId,k);tapped.add(k);}try{b.setPointerCapture(e.pointerId);}catch{/* 이미 뗀 손가락이면 붙잡지 못해도 누름은 그대로 받는다 */}},{signal});
+  // 엄지를 떼지 않고 ◀와 ▶ 사이를 옮기면 그쪽으로 간다.
+  b.addEventListener('pointermove',e=>{const was=held.get(e.pointerId);if(was!=='left'&&was!=='right'||!input[was])return;const to=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('[data-run]')?.dataset.run;if(to!==was&&(to==='left'||to==='right'))hold(e.pointerId,to);},{signal});
+  for(const t of ['pointerup','pointercancel','lostpointercapture'] as const)b.addEventListener(t,e=>hold(e.pointerId),{signal});
   b.addEventListener('contextmenu',e=>e.preventDefault(),{signal});
  }
-
- // 손가락 둘이 닿아 있으면 브라우저가 click을 내지 않는다(엄지로 ▶를 누른 채 다른 손가락으로 누를 때). 벽 앞 그림과 예상 보기는 그 손가락을 뗄 때 대신 눌러 준다.
- let two=false;
- host.addEventListener('pointerdown',e=>{two=!e.isPrimary;},{signal});
- host.addEventListener('pointerup',e=>{const b=two?document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>('button:not([data-run])'):null;if(b?.contains(e.target as Node))b.click();},{signal});
 
  canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!live())return;e.preventDefault();input.jump=true;setTimeout(()=>{input.jump=false;},220);},{signal});
  // 픽셀 효과(pixelfx)는 이 놀이에서만 쓰므로 따로 불러온다. 다 불러오기 전이나 움직임 줄이기에서는 네모 입자만 나온다.

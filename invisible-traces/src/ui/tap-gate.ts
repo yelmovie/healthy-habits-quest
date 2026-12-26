@@ -230,12 +230,12 @@ function install() {
     else if (sweep(v)) { blip(true); reshowHint(); }
     paint();
   }, true);
-  // 그림을 직접 문지르기(손가락·마우스·펜). 한 획에서 움직인 거리를 재어 wipe에 넘긴다.
-  let stroke: { x: number; y: number; moved: number; early: number[] } | null = null;
+  // 그림을 직접 문지르기(손가락·마우스·펜). 한 획에서 움직인 거리를 재어 wipe에 넘긴다. 손바닥이 닿았다 떨어져도 끊기지 않게 손가락마다 따로 잰다.
+  const strokes = new Map<number, { x: number; y: number; moved: number; early: number[] }>();
   const inFog = (e: PointerEvent) => { const r = fog?.isConnected ? fog.getBoundingClientRect() : null; return r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom ? r : null; };
-  document.addEventListener('pointerdown', e => { stroke = shut && inFog(e) ? { x: e.clientX, y: e.clientY, moved: 0, early: [] } : null; }, true);
+  document.addEventListener('pointerdown', e => { if (shut && inFog(e)) strokes.set(e.pointerId, { x: e.clientX, y: e.clientY, moved: 0, early: [] }); else strokes.delete(e.pointerId); }, true);
   document.addEventListener('pointermove', e => {
-    const r = stroke && shut ? inFog(e) : null;
+    const stroke = strokes.get(e.pointerId), r = stroke && shut ? inFog(e) : null;
     if (!stroke || !r) return;
     stroke.moved += Math.hypot(e.clientX - stroke.x, e.clientY - stroke.y); stroke.x = e.clientX; stroke.y = e.clientY;
     fog!.style.setProperty('--lx', `${e.clientX - r.left}px`); fog!.style.setProperty('--ly', `${e.clientY - r.top}px`);
@@ -246,7 +246,7 @@ function install() {
     if (stroke.moved >= 24) touched = true;
     if (open) { openedAt = Date.now(); blip(true); paint(); reshowHint(); } else if (marks.size !== before) { blip(false); paint(); } else if (touched && hand?.isConnected) paint();
   }, true);
-  for (const type of ['pointerup', 'pointercancel'] as const) document.addEventListener(type, () => { stroke = null; fog?.classList.remove('wiping'); }, true);
+  for (const type of ['pointerup', 'pointercancel'] as const) document.addEventListener(type, e => { strokes.delete(e.pointerId); if (!strokes.size) fog?.classList.remove('wiping'); }, true);
   addEventListener('scroll', () => { if (shut) paint(); }, true);
   // 문지르는 동안 그림이 끌려 나오지 않게 한다.
   document.addEventListener('dragstart', e => { if (shut && fog?.isConnected) e.preventDefault(); }, true);

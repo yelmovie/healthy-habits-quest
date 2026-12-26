@@ -23,7 +23,7 @@ import {createMapMount} from './map-mount';
 import {RELATION_SEEN,HABIT_WHY,P02_DONE,SEALED_NOTE,WALLS_DONE,GEL_NOTE} from './data/feedback-lines';
 import {actionName} from './ui/render-parts';
 import {gateDrop,mustLook} from './ui/tap-gate';
-import {nudgeHit,clickSuppressed,addRub,clearRub,installRub,installDragDrop,installSwipe} from './ui/pointer-input';
+import {nudgeHit,clickSuppressed,addRub,clearRub,installRub,installDragDrop,installSwipe,installFirmTap} from './ui/pointer-input';
 import {readSave,writeSave,resetSave,saveError} from './state/storage';
 import {icon} from './ui/icons';
 import {header,home,map,shell,pageContent,records,viewFresh,soundOn,type View} from './ui/render';
@@ -298,11 +298,13 @@ function cardPlay(habit:string){const round=cardRound(state);if(!round)return;if
  if(!round.habits.includes(habit)){const step=miss(HINT_KEYS.play(round.id));wrong(playHint(step,round.id,habit));if(step===3)render();return;}
  sound('place');nudge('ok');update(s=>{s.cards.played.push(key);});cleaned('.table-card');if(cardRound(state)?.id!==round.id){clearMisses(HINT_KEYS.play(round.id));notify(round.seen,'success');}}
 function discover(id:string){if(state.found.includes(id))return;hideToast();clearMisses(HINT_KEYS.scan(id));sound('reveal');update(s=>{if(!s.found.includes(id))s.found.push(id);});root.querySelector(`[data-scan="${id}"] .signal-spot`)?.classList.add('just-found');narration.announce(signalCaptions[id]);}
-let scanPressed=false,scanGrace={id:'',until:0};
-root.addEventListener('pointerdown',e=>{if((e.target as HTMLElement).closest('.obs-site-visual'))scanPressed=true;});
-window.addEventListener('pointerup',()=>{scanPressed=false;});
-window.addEventListener('pointercancel',()=>{scanPressed=false;});
-root.addEventListener('pointermove',e=>{if(state.route!=='P01'||sealed())return;const vis=(e.target as HTMLElement).closest<HTMLElement>('.obs-site-visual[data-scan]');if(!vis||(e.pointerType!=='mouse'&&!scanPressed))return;const id=vis.dataset.scan!;if(state.found.includes(id))return;if(scanAt(vis,id,e.clientX,e.clientY)){scanPressed=false;scanGrace={id,until:Date.now()+700};discover(id);}});
+// 누르고 있는 손가락과 처음 댄 자리. 거의 안 움직이는 손바닥은 돋보기를 옮기지 않고, 손바닥이 떨어져도 끌던 손가락은 이어서 찾는다.
+const scanning=new Map<number,PointerEvent>();let scanGrace={id:'',until:0};
+root.addEventListener('pointerdown',e=>{if((e.target as HTMLElement).closest('.obs-site-visual'))scanning.set(e.pointerId,e);});
+window.addEventListener('pointerup',e=>{scanning.delete(e.pointerId);});
+window.addEventListener('pointercancel',e=>{scanning.delete(e.pointerId);});
+window.addEventListener('click',()=>scanning.clear(),true); // 다른 손가락이 그림을 누르면, 얹혀 있던 손바닥은 떨려도 돋보기를 옮기지 않는다
+root.addEventListener('pointermove',e=>{if(state.route!=='P01'||sealed())return;const vis=(e.target as HTMLElement).closest<HTMLElement>('.obs-site-visual[data-scan]');const from=scanning.get(e.pointerId);if(!vis||(e.pointerType!=='mouse'&&(!from||scanning.size>1&&Math.hypot(e.clientX-from.clientX,e.clientY-from.clientY)<6)))return;const id=vis.dataset.scan!;if(state.found.includes(id))return;if(scanAt(vis,id,e.clientX,e.clientY)){scanning.delete(e.pointerId);scanGrace={id,until:Date.now()+700};discover(id);}});
 function inspectSite(id:string){view.site=id;view.clue='';view.replacement='';view.focus='clues';render();}
 function pickClue(id:string){
  view.clue=id;
@@ -390,7 +392,8 @@ function dropOn(d:{kind:string;id:string},el:HTMLElement){
  act(el.dataset.action??'',el.dataset.id??'');sound();if(d.kind==='relation')linkRelation(d.id,el.dataset.id!);if(d.kind==='impact'){view.effect=d.id;linkImpact(el.dataset.id!);}if(d.kind==='final-serve')applyWithReveal(d.id);}
 installDragDrop(root,{sealed,drop:dropOn});
 const swipe=installSwipe(root,{epoch:()=>epoch,sealed,swipe:(kind,key)=>{if(kind==='final-window')applyWithReveal(key);}});
-function viewport(){document.documentElement.style.setProperty('--app-height',`${visualViewport?.height??innerHeight}px`);swipe.cancel();if(state.route==='P01')placeSignals(root);}
+installFirmTap();
+function viewport(){document.documentElement.style.setProperty('--app-height',`${visualViewport?.height??innerHeight}px`);document.body.classList.toggle('zoomed',(visualViewport?.scale??1)>1.01);swipe.cancel();if(state.route==='P01')placeSignals(root);}
 window.addEventListener('resize',viewport);visualViewport?.addEventListener('resize',viewport);document.addEventListener('visibilitychange',()=>{if(document.hidden){const was=playback.running();stop();persist();if(was)render();}});
 if(import.meta.env.PROD&&'serviceWorker' in navigator)addEventListener('load',()=>void navigator.serviceWorker.register('./sw.js').catch(()=>{/* 오프라인 캐시 없이도 앱은 동작한다. */}));
 const hist=installHistory({route:()=>state.route,lastRoute:()=>state.lastRoute,canEnter:r=>canEnter(state,r),navigate,closeModal:()=>{if(modalRoot.innerHTML)closeModal();}});

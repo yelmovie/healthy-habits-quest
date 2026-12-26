@@ -4,6 +4,7 @@ import { mountMapEncounters,type MapReaction,type MapEncounterSound } from '../m
 import { encounterLook,encounterStage } from '../map-encounter-theme.js';
 import {schoolBuildingPatch,schoolFogSpots,SCHOOL_PARTY,SCHOOL_PROPS} from './school-restoration';
 import { asset } from '../data/game';
+import { isTap } from '../ui/pointer-input';
 import { MAP_SIZE, MONUMENT, NODES, PLACES, START_NODE, TRACE_SPOTS, type Point, nearestOnRoad, placeAt, placeHit, pointAlong, routeBetween, routeLength, step } from './school-map';
 
 export interface MapOptions {
@@ -75,8 +76,8 @@ export async function createMap(parent:HTMLElement,options:MapOptions):Promise<M
   mode:'follow'|'free'|'overview'=options.overview?'overview':'follow';lastPlace=placeAt(this.pos);
   center:Point={...this.pos};freeZoom=1;
   prior:{mode:'follow'|'free';center:Point;zoom:number}|null=null;
-  grab:{id:number;x:number;y:number;center:Point;moved:boolean}|null=null;
-  fingers=new Map<number,Point>();pinch:{gap:number;ratio:number;point:Point}|null=null;
+  grab:{id:number;x:number;y:number;at:number;center:Point;moved:boolean}|null=null;
+  fingers=new Map<number,Point>();pinch:{x:number;y:number;gap:number;ratio:number;point:Point;still:boolean}|null=null;
   constructor(){super('SchoolMap');}
   preload(){
    this.load.image('school',asset('school-map'));this.load.spritesheet('team',asset('map-team'),{frameWidth:FRAME.width,frameHeight:FRAME.height});
@@ -131,6 +132,7 @@ export async function createMap(parent:HTMLElement,options:MapOptions):Promise<M
     if(!options.reduced)this.tweens.add({targets:arrow,y:'-=8',duration:520,yoyo:true,repeat:-1,ease:'Sine.InOut'});
    }
    this.input.on('pointerdown',this.pointerDown,this);this.input.on('pointermove',this.pointerMove,this);this.input.on('pointerup',this.pointerUp,this);this.input.on('pointerupoutside',this.pointerCancel,this);
+   this.input.on('pointerdownoutside',(p:Phaser.Input.Pointer)=>{if(this.grab&&!this.grab.moved&&p.downTime-this.grab.at>700)this.grab=null;}); // 지도에 얹어 둔 손바닥은 단추를 누르는 동안 밀려도 지도를 끌지 않는다
    this.input.on('wheel',this.wheel,this);
    this.scale.on(Phaser.Scale.Events.RESIZE,this.applyView,this);
    this.game.events.on(Phaser.Core.Events.POST_RENDER,this.syncLabels,this);
@@ -372,21 +374,32 @@ export async function createMap(parent:HTMLElement,options:MapOptions):Promise<M
   enter(){const here=placeAt(this.pos);if(here>=0&&options.open[here])options.onSelect(here+1);}
   travel(stage:number){this.stopWalking();const stop=NODES[PLACES[stage-1].node];if(placeAt(this.pos)===stage-1)return Promise.resolve(true);return new Promise<boolean>(resolve=>{this.arrived=resolve;this.walkTo(stop);});}
   gesture(){const [a,b]=this.fingers.values();return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,gap:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};}
+  // 손가락 둘이 닿기만 하면(still) 아무 일도 없다. 벌리거나 밀기 시작할 때 그 자리부터 확대한다.
+  startPinch(still:boolean){const at=this.gesture(),cam=this.cameras.main;this.pinch={...at,ratio:cam.zoom/this.followZoom(),point:cam.getWorldPoint(at.x,at.y),still};}
   pointerDown(pointer:Phaser.Input.Pointer){
    if(pointer.button!==0||parent.closest('[inert]'))return;
    this.fingers.set(pointer.id,{x:pointer.x,y:pointer.y});
-   if(this.fingers.size===1)this.grab={id:pointer.id,x:pointer.x,y:pointer.y,center:{...this.center},moved:false};
-   if(this.fingers.size===2){const at=this.gesture(),cam=this.cameras.main;this.pinch={gap:at.gap,ratio:cam.zoom/this.followZoom(),point:cam.getWorldPoint(at.x,at.y)};this.grab=null;this.stopWalking();this.setMode('free');parent.classList.add('grabbing');}
+   if(this.fingers.size===1)this.grab={id:pointer.id,x:pointer.x,y:pointer.y,at:pointer.downTime,center:{...this.center},moved:false};
+   if(this.fingers.size===2){this.startPinch(true);this.grab=null;}
   }
   pointerMove(pointer:Phaser.Input.Pointer){
    if(!pointer.isDown||!this.fingers.has(pointer.id)||parent.closest('[inert]'))return;
    this.fingers.set(pointer.id,{x:pointer.x,y:pointer.y});
-   if(this.pinch&&this.fingers.size>=2){const at=this.gesture();this.zoomAt(this.pinch.ratio*at.gap/this.pinch.gap,this.pinch.point,at);return;}
+   // 「손」이 꺼져 있을 때 손가락은 60px(1cm쯤)부터 끌기다. 얹은 손바닥이 40px쯤 밀려도 「손」이 켜지지 않는다.
+   const start=!pointer.wasTouch?DRAG_START:this.mode==='free'?15:60;
+   if(this.pinch&&this.fingers.size>=2){
+    const at=this.gesture();
+    if(this.pinch.still){if(Math.max(Math.hypot(at.x-this.pinch.x,at.y-this.pinch.y),Math.abs(at.gap-this.pinch.gap))<start)return;this.startPinch(false);this.stopWalking();this.setMode('free');parent.classList.add('grabbing');}
+    this.zoomAt(this.pinch.ratio*at.gap/this.pinch.gap,this.pinch.point,at);return;
+   }
    const grab=this.grab;if(!grab||grab.id!==pointer.id||this.mode==='overview')return;
-   const dx=pointer.x-grab.x,dy=pointer.y-grab.y;if(!grab.moved&&Math.hypot(dx,dy)<DRAG_START)return;
+   if(!grab.moved){
+    if(Math.hypot(pointer.x-grab.x,pointer.y-grab.y)<start)return;
+    if(pointer.wasTouch)Object.assign(grab,{x:pointer.x,y:pointer.y,center:{...this.center}}); // 밀린 만큼 한꺼번에 튀지 않고 여기서부터 따라간다
+    grab.moved=true;this.stopWalking();this.setMode('free');parent.classList.add('grabbing');
+   }
    const cam=this.cameras.main;
-   if(!grab.moved){grab.moved=true;this.stopWalking();this.setMode('free');parent.classList.add('grabbing');}
-   this.paintCamera({x:grab.center.x-dx/cam.zoom,y:grab.center.y-dy/cam.zoom},cam.zoom);
+   this.paintCamera({x:grab.center.x-(pointer.x-grab.x)/cam.zoom,y:grab.center.y-(pointer.y-grab.y)/cam.zoom},cam.zoom);
   }
   wheel(pointer:Phaser.Input.Pointer,_objects:unknown[],_dx:number,dy:number,_dz:number){
    if(parent.closest('[inert]'))return;
@@ -395,13 +408,13 @@ export async function createMap(parent:HTMLElement,options:MapOptions):Promise<M
   }
   pointerCancel(pointer?:Phaser.Input.Pointer){
    if(pointer)this.fingers.delete(pointer.id);else this.fingers.clear();
-   if(this.fingers.size<2)this.pinch=null;
+   if(this.fingers.size<2)this.pinch=null;else if(this.pinch)this.startPinch(this.pinch.still);
    if(!pointer||this.grab?.id===pointer.id)this.grab=null;
    if(!this.fingers.size)parent.classList.remove('grabbing');
   }
   pointerUp(pointer:Phaser.Input.Pointer){
-   const grab=this.grab;this.pointerCancel(pointer);if(!grab||grab.id!==pointer.id||grab.moved||this.mode==='free')return;
-   const world=this.cameras.main.getWorldPoint(pointer.x,pointer.y),road=nearestOnRoad(world);
+   const tap=this.fingers.has(pointer.id)&&(!pointer.wasTouch||isTap(pointer.identifier));this.pointerCancel(pointer);if(!tap||this.mode==='free')return;
+   const world=this.cameras.main.getWorldPoint(pointer.downX,pointer.downY),road=nearestOnRoad(world); // 조금 밀려도 처음 누른 곳
    // 보라색 고리(손전등 자리)를 누르면 그 앞까지 가서 비춘다.
    const trace=TRACE_SPOTS.findIndex((p,i)=>this.traces[i]&&Math.hypot(p.x-world.x,p.y-world.y)<26);
    if(trace>=0){void this.light(trace);return;}

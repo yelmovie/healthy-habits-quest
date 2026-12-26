@@ -1,5 +1,7 @@
 /* Activities own one viewport: compact heading, large work area, fixed navigation. */
 body.on-activity { height: var(--app-h); min-height: 0; overflow: hidden; }
+/* 활동과 지도는 화면째 밀지 않는다. 얹은 손바닥이 조금 밀리면 브라우저가 화면 밀기로 받아 다른 손가락까지 끊기 때문이다. 안에서 밀리는 칸은 그대로 밀리고, 확대한 동안에는 한 손가락으로 화면을 옮길 수 있다. */
+body:is(.on-activity, .on-map):not(.zoomed) { touch-action: pinch-zoom; }
 .on-activity #app { display: grid; grid-template-rows: auto minmax(0,1fr); height: var(--app-h); min-height: 0; }
 .on-activity #app:has(.storage-warning) { grid-template-rows: auto auto minmax(0,1fr); }
 .activity-topbar { position: static; grid-template-columns: auto minmax(0,1fr) auto; gap: 12px; height: 64px; padding-inline: 20px; }
