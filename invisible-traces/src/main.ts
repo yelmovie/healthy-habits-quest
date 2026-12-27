@@ -50,7 +50,7 @@ const music=createMusic(()=>state.settings.music,import.meta.env.BASE_URL,()=>st
 // 정답·기록 효과음이 막 났으면 이어지는 대사는 그 소리가 끝날 즈음 시작한다(voiceWait).
 // 목소리(인물 대사·안내·악당 말풍선 음성)는 자기 스위치를 따른다. 꺼도 글·말풍선은 그대로 보인다.
 const narration=mountNarration({enabled:()=>state.settings.voice,quiet:v=>{researchAudio.quiet(v);music.quiet(v);},context:()=>state.route,delay:()=>researchAudio.voiceWait()});
-const mapView=createMapMount({root,modalRoot,researchAudio,state:()=>state,view:()=>view,archive:()=>archive,epoch:()=>epoch,speaking:()=>narration.isSpeaking(),persist,notify:text=>notify(text),render:()=>render(),startStage:n=>void startStage(n)});
+const mapView=createMapMount({root,modalRoot,researchAudio,state:()=>state,view:()=>view,archive:()=>archive,epoch:()=>epoch,speaking:text=>narration.isSpeaking(text),persist,notify:text=>notify(text),render:()=>render(),startStage:n=>void startStage(n)});
 function syncSound(){researchAudio.sync();music.sync();narration.sync();const on=soundOn(state),button=root.querySelector('[data-action="sound"]');if(button&&button.getAttribute('aria-pressed')!==String(on)){button.setAttribute('aria-label',on?'소리 끄기':'소리 켜기');button.setAttribute('aria-pressed',String(on));button.innerHTML=icon(on?'sound':'mute');}}
 function sound(kind:Cue='tap'){void researchAudio.play(kind);}
 // 틀렸을 때: 부드러운 아쉬움 소리와 단계에 맞는 안내. 벌점이나 실패 화면은 없다.

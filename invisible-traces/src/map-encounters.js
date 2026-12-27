@@ -45,6 +45,7 @@ const REPEAT=380;
 const STRIKE=90,EXIT_SOUND=230;
 // Hit and exit lines start this long after the hit sound (the strike), so the swing, the hit and the exit cue lead.
 const VOICE_AFTER_SFX=300;
+const EXIT_TAIL=200,EXIT_LIMIT=8000,LEAVE_TIME=600;
 const CUES={
   cap:'M9 10h14v12H9zm3-4h8v4h-8z', pane:'M6 7h20v18H6zm4 4v10h12V11z',
   file:'M7 5h12l6 6v16H7zm12 2v6h5M11 17h10m-10 4h8', label:'M5 10h15l7 6-7 6H5zm5 4h5m-5 4h7',
@@ -64,7 +65,7 @@ const CUES={
  * only position the drawing and its accessible control. The caller owns save/reset.
  */
 export function mountMapEncounters({
-  host,controls=host,stages,progress={},onSave=()=>{},blocked=()=>false,reduced=()=>false,
+  host,controls=host,stages,progress={},onSave=()=>{},speaking=()=>false,blocked=()=>false,reduced=()=>false,
   clearStage=()=>null,requiredFoes=0,art,tone=()=>{},palette='#a855f7',reach=90,contact=22,effect='ring',
 }) {
   const handles=new AbortController(),{signal}=handles;
@@ -139,7 +140,8 @@ export function mountMapEncounters({
     foe.poseUntil=time+duration;foe.hitAt=time;foe.hurtAt=undefined;
     const strike=calm?0:STRIKE;foe.strikeAt=time+strike;
     pose.hero={kind:'attack',direction:-foe.facing,start:time,end:time+(calm?140:320)};
-    saved={...saved,[foe.s.id]:n};onSave({...saved});
+    // Save the hit immediately. A pending card waits for the last visible frame.
+    saved={...saved,[foe.s.id]:n};onSave({...saved},()=>!closed&&n===HITS&&!foe.left);
     tone('swing',n);later(()=>tone(n===HITS?'finish':'hit',n),strike);
     if(n===HITS)later(()=>tone('exit',n),strike+EXIT_SOUND);
     speak(foe, n===HITS?foe.s.finish??'앗, 물러날게!':foe.s.hit?.[n-1]??(n===1?'앗, 들켰네!':'이번 건 제법인데!'),time+(n===HITS?2750:1800),strike+VOICE_AFTER_SFX);
@@ -184,11 +186,22 @@ export function mountMapEncounters({
   function update(input){
     last=input;
     const {hero,ally,project,scale=1,now=view?.performance.now()??performance.now()}=input;
-    const calm=still(),stop=paused(),size=Math.max(29,Math.min(90,57*scale));
+    const calm=still(),stop=paused()||foes.some(f=>f.hits===HITS&&!f.left),size=Math.max(29,Math.min(90,57*scale));
     let nearest=null,best=Infinity;
     const width=host.clientWidth,height=host.clientHeight;
     for(const foe of foes){
-      if(foe.hits>=HITS&&now>=Math.max(foe.poseUntil,foe.saidUntil)){foe.el.hidden=true;continue;}
+      if(foe.hits===HITS){
+        const limit=foe.hitAt+EXIT_LIMIT;
+        if(foe.exitAt==null){
+          const active=now<limit&&speaking(foe.bubble.textContent);
+          if(foe.wasSpeaking&&!active)foe.saidUntil=Math.max(foe.saidUntil,Math.min(now+EXIT_TAIL,limit));
+          foe.wasSpeaking=active;
+          if(!active&&now>=foe.saidUntil)foe.exitAt=now;
+        }
+        if(foe.exitAt!=null&&now>=foe.exitAt+(calm?0:LEAVE_TIME)){
+          foe.left=true;foe.el.hidden=true;continue;
+        }
+      }
       const dHome=distance(hero,foe.s),patrol=villainPatrol(now,foe.i);
       const animate=!stop&&!calm&&foe.hits<HITS&&now>=foe.poseUntil;
       const radius=Math.min(34,reach*.40);
@@ -214,7 +227,7 @@ export function mountMapEncounters({
       if(now>=foe.poseUntil){
         if(animate&&d>reach)foe.facing=patrol.direction;
         else if(hero&&Math.abs(hero.x-foe.point.x)>4)foe.facing=hero.x<foe.point.x?-1:1;
-        foe.hitAt=undefined;foe.hurtAt=undefined;
+        if(foe.hits<HITS)foe.hitAt=undefined;foe.hurtAt=undefined;
       }
       if(!stop&&foe.hits<HITS&&now>=foe.poseUntil){
         const touched=[['hero',hero],['ally',ally]].filter(([key,p])=>p&&distance(p,foe.point)<=contact&&(!pose[key]||now>=pose[key].end)&&now>=(foe[key+'Contact']??0));
@@ -245,12 +258,13 @@ export function mountMapEncounters({
       actor.style.rotate=`${tilt.toFixed(1)}deg`;
       el.dataset.pose=frame===5?'exit':frame>=3?'hit':frame===2?'contact':frame===1?'mischief':'idle';
       el.dataset.hit=String(foe.hits);
-      if(foe.hits===HITS)el.dataset.exited=String(now>=foe.poseUntil);
+      if(foe.hits===HITS)el.dataset.exited=String(foe.exitAt!=null);
       el.dataset.facing=foe.facing<0?'left':'right';
       const shown=foe.hits-(now<(foe.strikeAt??0)?1:0);
       const marks='●'.repeat(HITS-shown)+'○'.repeat(shown);
       if(foe.meter.textContent!==marks)foe.meter.textContent=marks;
-      foe.bubble.hidden=now>=foe.saidUntil||stop;
+      // A waiting reward pauses other encounters, but the farewell is still on screen.
+      foe.bubble.hidden=foe.hits===HITS?foe.exitAt!=null:now>=foe.saidUntil||stop;
     }
     if(stop){
       clearReady=null;
@@ -306,7 +320,6 @@ const STYLES=`
 .map-encounter-foe{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
 .map-encounter-body{position:absolute;bottom:0;width:var(--encounter-size);height:var(--encounter-size);left:calc(-.5 * var(--encounter-size));background-repeat:no-repeat;background-position:center;background-size:contain;transform:scaleX(var(--encounter-face,1));transform-origin:50% 90%;filter:drop-shadow(0 2px 2px #17132985)}
 .map-encounter-meter{position:absolute;left:0;bottom:calc(var(--encounter-size) - 1px);transform:translateX(-50%);color:#fff;background:#251833ec;border:1px solid #ffffffa8;border-radius:9px;padding:1px 6px;font:inherit;font-size:18px;font-weight:700;line-height:1.3;letter-spacing:1px;white-space:nowrap}
-.map-encounter-foe[data-pose="exit"][data-exited="true"] > :not(.map-encounter-say){visibility:hidden}
 .map-encounter-clear{position:absolute;top:12px;left:50%;width:max-content;max-width:min(400px,calc(100% - 24px));transform:translateX(-50%);z-index:3;margin:0;padding:10px 16px;border:2px solid var(--encounter-color);border-radius:12px;background:#282138;color:white;box-shadow:0 2px 8px #16102477;text-align:center;pointer-events:none;font:700 18px/1.45 NanumSquareNeo,system-ui;word-break:keep-all}
 .map-encounter-say{position:absolute;left:0;bottom:calc(var(--encounter-size) + 18px);transform:translateX(-50%);width:max-content;max-width:min(360px,70vw);word-break:keep-all;background:#fff;color:#292137;border:1px solid #514364;border-radius:10px;padding:6px 12px;text-align:center;font:inherit;font-size:18px;font-weight:700;line-height:1.35;box-shadow:0 2px 5px #15111950}
 .map-encounter-prop{position:absolute;width:calc(.36 * var(--encounter-size));height:calc(.36 * var(--encounter-size));bottom:4px;left:calc(.28 * var(--encounter-size));color:var(--encounter-color);fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 1px #161024) drop-shadow(0 0 2px #161024)}
@@ -315,7 +328,7 @@ const STYLES=`
 .map-encounter-foe[data-pose="hit"] .map-encounter-body,.map-encounter-foe[data-pose="contact"] .map-encounter-body{animation:map-encounter-flinch .32s ease-out}
 .map-encounter-foe[data-pose="hit"] .map-encounter-fx,.map-encounter-foe[data-pose="contact"] .map-encounter-fx,.map-encounter-foe[data-pose="exit"] .map-encounter-fx{animation:map-encounter-ring .38s ease-out both}
 .map-encounter-foe[data-hit="2"] .map-encounter-fx{box-shadow:0 0 0 5px color-mix(in srgb,var(--encounter-color),transparent 50%)}
-.map-encounter-foe[data-pose="exit"] .map-encounter-body,.map-encounter-foe[data-pose="exit"] .map-encounter-prop{animation:map-encounter-exit .6s ease-in both}
+.map-encounter-foe[data-exited="true"] .map-encounter-body,.map-encounter-foe[data-exited="true"] .map-encounter-prop{animation:map-encounter-exit ${LEAVE_TIME}ms ease-in both}
 .map-encounter-foe[data-pose="exit"] .map-encounter-meter{display:none}
 .map-encounter-attack{pointer-events:auto;min-width:132px;min-height:48px;padding:8px 16px;border:2px solid #fff;border-radius:14px;background:#352347;color:white;box-shadow:0 3px 0 #241a30;font:inherit;font-size:18px;font-weight:800;line-height:1.2;cursor:pointer;touch-action:manipulation;white-space:nowrap}
 .map-encounter-layer .map-encounter-attack{position:absolute;z-index:2;transform:translate(-50%,-50%)}

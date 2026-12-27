@@ -9,7 +9,7 @@ import {wonRewardCards,ownedRewardCards,winRewardCard,rewardCardDue} from './rew
 
 export interface MapMountContext {
  root:HTMLElement;modalRoot:HTMLElement;researchAudio:ReturnType<typeof createResearchAudio>;
- state:()=>State;view:()=>View;archive:()=>State|null;epoch:()=>number;speaking:()=>boolean;
+ state:()=>State;view:()=>View;archive:()=>State|null;epoch:()=>number;speaking:(text?:string)=>boolean;
  persist:()=>void;notify:(text:string)=>void;render:()=>void;startStage:(n:number)=>void;
 }
 export function createMapMount(ctx:MapMountContext){
@@ -22,7 +22,7 @@ async function mount(){const state=ctx.state(),view=ctx.view(),archive=ctx.archi
  const deadline=new Promise<never>((_,reject)=>{timer=setTimeout(()=>{reject(Error('map timeout'));request.abort();},10000);});
  researchAudio.preload(['swing','hit1','hit2','finish','exit','appear','bump','cardWhoosh','cardReveal','cardEpic','cardSlot','cardComplete','unlock'],true);
  const load=async()=>{const {createMap}=await import('./game/pixel-map');if(signal.aborted||ctx.epoch()!==currentEpoch)return null;loadingCode=false;const parent=document.getElementById('pixel-map');if(!parent)return null;
- return createMap(parent,{signal,start:view.mapSpot??(last?NODES[last.node]:null),overview:view.mapOverview,mapHits:state.mapHits,encountersEnabled:!archive,encounterHold:()=>rewardCardDue()||researchAudio.ringing('cardComplete'),onStep:mapStep,onEncounterSave:patch=>{const s=ctx.state(),won=wonRewardCards(s.mapHits,patch);s.mapHits={...s.mapHits,...patch};ctx.persist();won.forEach(awardCard);},onEncounterSound:(kind,hits)=>void researchAudio.play(kind==='hit'?(hits===2?'hit2':'hit1'):kind==='contact'?'bump':kind,kind==='hit'||kind==='finish'||kind==='exit'),newEncounter,reduced:state.settings.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches,open,next,done,newly,celebration:state.completed.includes('P10'),decorated:ownedRewardCards(state.mapHits).every(Boolean),onTrace:(tool,first,place)=>{void researchAudio.play(first?'unlock':'scan',true);const status=root.querySelector('.map-status');if(status)status.textContent=tool==='light'?'병균 모형: 손이 닿은 자리에 병균이 남았어요.':'병균 모형: 발자국을 따라 병균이 옮겨 간 길이 보여요.';
+ return createMap(parent,{signal,start:view.mapSpot??(last?NODES[last.node]:null),overview:view.mapOverview,mapHits:state.mapHits,encountersEnabled:!archive,encounterHold:()=>rewardCardDue()||researchAudio.ringing('cardComplete'),onStep:mapStep,encounterSpeaking:ctx.speaking,onEncounterSave:(patch,leaving)=>{const s=ctx.state(),won=wonRewardCards(s.mapHits,patch);s.mapHits={...s.mapHits,...patch};ctx.persist();won.forEach(index=>awardCard(index,leaving));},onEncounterSound:(kind,hits)=>void researchAudio.play(kind==='hit'?(hits===2?'hit2':'hit1'):kind==='contact'?'bump':kind,kind==='hit'||kind==='finish'||kind==='exit'),newEncounter,reduced:state.settings.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches,open,next,done,newly,celebration:state.completed.includes('P10'),decorated:ownedRewardCards(state.mapHits).every(Boolean),onTrace:(tool,first,place)=>{void researchAudio.play(first?'unlock':'scan',true);const status=root.querySelector('.map-status');if(status)status.textContent=tool==='light'?'병균 모형: 손이 닿은 자리에 병균이 남았어요.':'병균 모형: 발자국을 따라 병균이 옮겨 간 길이 보여요.';
   // 좁은 화면에서는 .map-status가 숨으므로, 방마다 다른 이유와 모형 안내는 알림으로 보여 준다.
   ctx.notify(traceReason(tool,place));},onSelect:n=>void ctx.startStage(n),onMove:p=>{ctx.view().mapSpot=p;},onStop:mapHint,onView:mode=>{ctx.view().mapOverview=mode==='overview';const button=root.querySelector('[data-action=map-view]');if(button){const label=mapViewLabel(mode);button.setAttribute('aria-label',label);button.setAttribute('title',label);}}});
  };
@@ -46,11 +46,12 @@ function mapStep(){if(root.inert||modalRoot.firstChild||document.querySelector('
 // 악당의 세 번째 타격이 저장되면 퇴장 연출 뒤 성취 카드를 연다. 카드가 열려 있는 동안 #app이 inert라서
 // 걷기·악당·전체 격퇴 파이널이 카드를 닫을 때까지 기다린다. 그 사이 지도를 떠났으면 칸만 채운다.
 // 퇴장 대사가 나오는 동안에는 카드 소리가 나지 않으므로 대사가 끝난 뒤 카드를 연다. 대사가 끝나지 않아도 9초 뒤에는 연다.
-function awardCard(index:number){
+function awardCard(index:number,leaving:()=>boolean){
+ const lastSpot=document.querySelector(`#pixel-map [data-encounter="${index}"]`)?.getClientRects()[0];
  const voiceLimit=performance.now()+9000;
  void winRewardCard(index,{delay:ctx.state().settings.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches?520:760,hits:()=>(ctx.archive()??ctx.state()).mapHits,
-  state:()=>ctx.state().route!=='C01'||ctx.archive()?'gone':document.hidden||modalRoot.firstChild||document.querySelector('dialog[open]')||(ctx.speaking()&&performance.now()<voiceLimit)?'wait':'open',
-  origin:()=>{const spot=document.querySelector(`#pixel-map [data-encounter="${index}"]`)?.getClientRects()[0];return spot?{x:spot.left,y:spot.top-30}:undefined;}})
+  state:()=>ctx.state().route!=='C01'||ctx.archive()?'gone':document.hidden||modalRoot.firstChild||document.querySelector('dialog[open]')||((leaving()||ctx.speaking())&&performance.now()<voiceLimit)?'wait':'open',
+  origin:()=>{const spot=document.querySelector(`#pixel-map [data-encounter="${index}"]`)?.getClientRects()[0]??lastSpot;return spot?{x:spot.left,y:spot.top-30}:undefined;}})
   // 다섯 장을 다 모으면 수첩 완성 축하 뒤 지도에 탐정단 기념탑이 선다.
   .then(()=>{const s=ctx.state();if(!ctx.archive()&&s.route==='C01'&&ownedRewardCards(s.mapHits).every(Boolean))mapHandle?.decorate();});
 }

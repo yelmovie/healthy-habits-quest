@@ -65,3 +65,46 @@ test('a hit or exit line is held from the narration until 300 ms after the hit s
  }
  map.destroy();
 });
+
+for(const [width,height] of [[1280,800],[1024,768]])for(const reduced of [false,true]){
+ for(const duration of [0,4728,Infinity]){
+  test(`퇴장 대사와 그림이 끝난 뒤 카드가 열린다 · ${width} · 동작 줄이기 ${reduced} · 음성 ${duration}ms`,()=>{
+   let clock=1000,start=Infinity;
+   const timers:{at:number;fn:()=>void}[]=[];
+   const view={performance:{now:()=>clock},setTimeout:(fn:()=>void,ms:number)=>{timers.push({at:clock+ms,fn});return timers.length;},clearTimeout(){},addEventListener(){},HTMLElement:El,matchMedia:()=>({matches:reduced})};
+   const doc:any={defaultView:view,hidden:false,activeElement:null,createElement:()=>new El(doc),createElementNS:()=>new El(doc),querySelector:()=>null,querySelectorAll:()=>[]};
+   doc.head=new El(doc);
+   const host=new El(doc);host.clientWidth=width;host.clientHeight=height;
+   const hits:number[]=[],voiceAt=reduced?300:390,delay=reduced?520:760;
+   let leaving:()=>boolean=()=>false;
+   const map=mountMapEncounters({host:host as unknown as HTMLElement,stages:[{id:'0',name:'세면대',x:100,y:100,lines:['도발!'],finish:'퇴장!'}],art:{left:'a.png'},
+    onSave:(patch,wait)=>{hits.push(patch['0']);if(patch['0']===3){start=clock;leaving=wait??(()=>true);}},
+    speaking:()=>clock-start>=voiceAt&&clock-start<voiceAt+duration,blocked:()=>clock-start>=delay});
+   const all=(el:El):El[]=>[el,...el.children.flatMap(all)];
+   const find=(name:string)=>all(host).find(el=>el.className==='map-encounter-'+name)!;
+   const actor=find('foe'),bubble=find('say'),attack=find('attack');
+   const frame=(at:number)=>{
+    clock=at;
+    for(const t of timers.splice(0).sort((a,b)=>a.at-b.at)){if(t.at<=clock)t.fn();else timers.push(t);}
+    map.update({hero:{x:110,y:100},project:(p:{x:number;y:number})=>p,scale:1,now:clock});
+   };
+   for(let i=0;i<3;i++){frame(1000+i*1000);attack.listeners.click();}
+   assert.deepEqual(hits,[1,2,3]);
+   const speechEnd=duration===0?2750:Math.min(8000,Math.ceil((voiceAt+duration)/10)*10+200);
+   for(let elapsed=0;elapsed<speechEnd;elapsed+=10){
+    frame(start+elapsed);
+    assert.equal(actor.hidden||bubble.hidden||actor.dataset.exited==='true',false,`대사 도중 사라짐 ${elapsed}ms`);
+    assert.equal(leaving(),true,'성취 카드가 퇴장보다 앞서지 않는다');
+   }
+   frame(start+speechEnd);
+   assert.ok(actor.hidden||bubble.hidden);
+   if(!reduced){
+    assert.equal(actor.dataset.exited,'true');assert.equal(actor.hidden,false);
+    frame(start+speechEnd+599);assert.ok(leaving());
+    frame(start+speechEnd+600);
+   }
+   assert.equal(actor.hidden,true);assert.equal(leaving(),false);
+   map.destroy();
+  });
+ }
+}
