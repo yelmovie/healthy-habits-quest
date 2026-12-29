@@ -37,7 +37,10 @@ export function windowIllustration(open: boolean): string {
   return `<img class="window-illustration" src="${art.src}" width="${art.width}" height="${art.height}" alt="${open ? '왼쪽 창짝을 오른쪽으로 밀어 연 창문' : '닫힌 창문'}" draggable="false"><span class="air-streams" aria-hidden="true"><img src="${labAssets.wind.src}" alt="" draggable="false"></span>`;
 }
 
+export let observationButtons = false;
+export function toggleObservations(){ observationButtons = !observationButtons; }
 export function playbackControls(v: View, kind: string): string {
+  if(!observationButtons)return '';
   const active = v.playing && v.autoMode === kind;
   // 관찰용 재생만 남긴다(과학34 공통 표기: 자동재생 ↔ 직접 해보기). 속도 선택은 버튼을 늘리기만 해서 뺐다.
   return `<div class="playback-controls" aria-label="과정 재생"><button class="btn ${active ? 'selected' : 'secondary'} playback-toggle" data-action="auto-play" data-kind="${kind}" aria-pressed="${active}">${icon(active ? 'pause' : 'play', 20)}<span>${active ? '직접 해보기' : '자동재생'}</span></button><span class="playback-state" role="status">${active ? '과정을 함께 관찰해요' : '직접 조작할 수도 있어요'}</span></div>`;

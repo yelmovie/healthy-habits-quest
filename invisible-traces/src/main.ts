@@ -21,7 +21,7 @@ import {setStageBackdrop,bindImageRetry} from './ui/page-chrome';
 import {installHistory} from './history-nav';
 import {createMapMount} from './map-mount';
 import {RELATION_SEEN,HABIT_WHY,P02_DONE,SEALED_NOTE,WALLS_DONE,GEL_NOTE} from './data/feedback-lines';
-import {actionName} from './ui/render-parts';
+import {actionName,observationButtons,toggleObservations} from './ui/render-parts';
 import {gateDrop,mustLook} from './ui/tap-gate';
 import {nudgeHit,clickSuppressed,addRub,clearRub,installRub,installDragDrop,installSwipe,installFirmTap} from './ui/pointer-input';
 import {readSave,writeSave,resetSave,saveError} from './state/storage';
@@ -77,11 +77,41 @@ setMissListener((page,step)=>{if(page!==state.route)return;noteMiss(state,page,s
 let pendingOutro:ReturnType<typeof setTimeout>|null=null;
 function cancelPendingOutro(){if(pendingOutro)clearTimeout(pendingOutro);pendingOutro=null;}
 function showCertificate(){cancelPendingOutro();hideToast();update(s=>s.final.phase='certificate');sound('success');}
-function queueMapEncounter(previous:Set<string>){if(!archive)for(const [i,stage] of STAGES.entries())if(state.completed.includes(stage.pages[1])&&!previous.has(stage.pages[1]))mapView.queueEncounter(i);}
+function queueMapEncounter(previous:Set<string>){
+ if(archive)return;
+ for(const [i,stage] of STAGES.entries()){
+  const page=stage.pages[1];
+  if(!state.completed.includes(page)||previous.has(page))continue;
+  mapView.queueEncounter(i);
+  const current=state;
+  queueMicrotask(()=>{if(current===state&&state.route===page&&!archive)missionReview(i);});
+ }
+}
+const reviewCaptions=[
+ ['학교에서 모은 단서를 살펴봐요.','어떤 행동과 관련된 흔적일까요?','단서 하나로 감염 여부를 알 수는 없어요.'],
+ ['몸이 아프면 쉬어야 할 때가 있어요.','학교에서 하던 활동도 달라질 수 있어요.','가족과 친구들의 생활에도 영향을 줄 수 있어요.'],
+ ['기침할 때 침방울이 어떻게 퍼질까요?','옷소매로 입과 코를 가려요.','가리면 침방울이 멀리 퍼지는 것을 줄일 수 있어요.'],
+ ['무엇을 바꾸었을 때 차이가 생겼을까요?','나머지 조건은 같게 두어요.','창문을 열기 전과 후를 비교해요.'],
+ ['두 손바닥을 마주 대고 문질러요.','손등도 꼼꼼하게 닦아요.','손가락 사이까지 씻어요.']
+];
+function missionReview(i:number){
+ const name=i===2?'cough-etiquette-film':`mission-review-${i+1}`;
+ const captions=reviewCaptions[i];
+ modal(`<header><h2>${STAGES[i].name}</h2><button class="btn primary" data-modal="close">건너뛰기</button></header>
+  <video playsinline muted controls preload="auto" aria-label="미션 ${i+1} 개념 영상"></video><p aria-live="polite">${captions[0]}</p>`,false,'mission-review');
+ const video=modalRoot.querySelector('video')!,caption=modalRoot.querySelector('p')!;
+ let last=0;
+ video.ontimeupdate=()=>{const step=Math.min(2,Math.floor((video.currentTime/(video.duration||12))*3));if(last!==step){caption.textContent=captions[step];last=step;}};
+ video.onerror=()=>{if(video.isConnected){video.hidden=true;caption.textContent=captions.join(' ');}};
+ video.onended=()=>{if(video.isConnected)closeModal();};
+ if(i===4)afterBrief=()=>{cancelPendingOutro();pendingOutro=setTimeout(()=>{pendingOutro=null;if(!archive&&state.route==='P10'&&['restored','ending'].includes(state.final.phase))playFilm('outro');},250);};
+ video.src=`${import.meta.env.BASE_URL}assets/${name}.mp4`;
+ void video.play().catch(()=>{if(video.isConnected)video.controls=true;});
+}
 const playback=createPlayback({root,state:()=>state,view:()=>view,sealed,persist,render,queueMapEncounter});
 const {stop,play,paintComparison,paintPlaybackControls,showPlay}=playback;
 function update(fn:(s:State)=>void,redraw=true){const before=new Set(state.evidence),pages=new Set(state.completed);fn(state);derive(state);persist();const newEvidence=state.evidence.filter(e=>!before.has(e)),evidence=newEvidence.length>0;
- if(!archive){mapView.queueRestore(...newEvidence.map(e=>Number(e.slice(1))-1));if(state.completed.includes('P10')&&!pages.has('P10')){mapView.queueRestore(5);cancelPendingOutro();pendingOutro=setTimeout(()=>{pendingOutro=null;if(!archive&&state.route==='P10'&&['restored','ending'].includes(state.final.phase))playFilm('outro');},1600);}}
+ if(!archive){mapView.queueRestore(...newEvidence.map(e=>Number(e.slice(1))-1));if(state.completed.includes('P10')&&!pages.has('P10')){mapView.queueRestore(5);}}
  if(archive&&!view.teacher){const solo=state.completed.filter(p=>!pages.has(p)&&(state.achievement.log[p]?.hints??9)<=2&&!archive!.achievement.again.includes(p));if(solo.length){archive.achievement.again.push(...solo);writeSave(archive);}}
  queueMapEncounter(pages);// 활동을 마친 순간에도 기록 완성과 같은 성공 소리를 한 번만 낸다.
  if(evidence||state.completed.some(p=>!pages.has(p))){hideToast();sound('success');}if(redraw)render();
@@ -206,7 +236,7 @@ async function startStage(n:number,confirmed=false){
 // 다시 실험에 들어갈 때 영향 받는 기록 범위를 한 번 더 알린다.
 const practiceNote=(n:number)=>`연습이에요! 원래 기록은 그대로 있고, 미션 ${n} 연습 기록만 새로 써요.`;
 function exitReplay(){if(!archive)return;state=archive;archive=null;view.teacher=false;navigate('C01');}
-function closeModal(){narration.stop();modalRoot.innerHTML='';root.inert=false;focusBefore?.focus();focusBefore=null;const next=afterBrief;afterBrief=null;next?.();}
+function closeModal(){const review=modalRoot.querySelector('video');if(review){review.pause();review.removeAttribute('src');review.load();}narration.stop();modalRoot.innerHTML='';root.inert=false;focusBefore?.focus();focusBefore=null;const next=afterBrief;afterBrief=null;next?.();}
 function modal(content:string,closeX=true,layout=''){if(state.route==='C01')cancelMapTravel();narration.stop();stop();persist();paintPlaybackControls();if(!root.inert)focusBefore=document.activeElement as HTMLElement;root.inert=true;modalRoot.innerHTML=`<div class="modal-backdrop ${layout}"><section class="modal" role="dialog" aria-modal="true" aria-label="조사 안내">${closeX?`<button class="icon-btn modal-close" data-modal="close" aria-label="닫기">${icon('close')}</button>`:''}${content}</section></div>`;modalRoot.querySelector<HTMLButtonElement>('button')?.focus({preventScroll:true});}
 function confirmReset(fromTitle=false){modal(confirmResetHtml(fromTitle));modalRoot.querySelector<HTMLButtonElement>('.modal-actions [data-modal="close"]')?.focus();}
 function teacher(fromSettings=false){modal(teacherHtml(archive??state,fromSettings));}
@@ -214,7 +244,12 @@ function teacher(fromSettings=false){modal(teacherHtml(archive??state,fromSettin
 let transferPick:TransferPick={...TRANSFER_EMPTY},transferId='playground';
 function settings(){modal(settingsHtml(state,!!archive&&state.route==='C01'),false);
  // 낮은 화면에서는 첫 버튼에 초점이 가면서 목록이 밀려 올라가 맨 위 스위치가 잘린다. 처음에는 맨 위부터 보인다.
+ syncPlaybackOption();
  modalRoot.querySelector('.science-settings-body')?.scrollTo(0,0);}
+function syncPlaybackOption(){
+ const toggle=modalRoot.querySelector<HTMLButtonElement>('[data-modal="toggle-playback"]');
+ if(toggle){toggle.setAttribute('aria-checked',String(observationButtons));toggle.textContent='자동재생 버튼 표시 · '+(observationButtons?'켜짐':'꺼짐');}
+}
 
 function sealed():boolean{const route=state.route;if(route==='P10')return false;const i=PAGES.findIndex(p=>p.id===route);return i>=0&&state.evidence.includes(`E${Math.floor(i/2)+1}`);}
 root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.target as HTMLElement).closest<HTMLElement>('[data-action]');if(!target||target.hasAttribute('disabled'))return;const a=target.dataset.action!,id=target.dataset.id??'';act(a,id);if(a!=='spot-miss')sound(['observe','scan'].includes(a)?'scan':['select-clue','select-effect','clue','questions','zone-predict','card-flip','deck-flip','spot'].includes(a)?'pick':'tap');
@@ -232,7 +267,7 @@ root.addEventListener('click',e=>{if(clickSuppressed())return;const target=(e.ta
  case 'cert-close':hideToast();update(s=>s.final.phase='ending');return;
  case 'certificate':showCertificate();return;}
  }
- if(a==='auto-play'){play(target.dataset.kind as PlaybackKind);return;}
+ if(a==='auto-play'){if(!observationButtons)return;play(target.dataset.kind as PlaybackKind);return;}
  if(a==='questions'){questions();return;}
  if(a==='model-info'){modal(learningGuide(state,view),true,'activity-guide');return;}
  // 같은 활동 안에서 보는 화면(탭·장소·실험·카드)을 바꾸면 앞 화면의 오답 안내는 지운다.
@@ -370,7 +405,9 @@ function questions(){
 }
 root.addEventListener('input',e=>{const el=e.target as HTMLInputElement;if(el.dataset.range==='comparison'){if(playback.running()){stop();showPlay('comparison-play','비교 재생');paintPlaybackControls();}state.experiment.tick=Number(el.value);paintComparison();}});
 root.addEventListener('change',e=>{const el=e.target as HTMLInputElement|HTMLSelectElement;if(el.dataset.select==='observation-site'){hideToast();inspectSite(el.value);return;}if(el.dataset.select==='playback-speed'){view.speed=playbackSpeed(Number(el.value));playback.reschedule();return;}if(el.dataset.range==='comparison'){persist();render();}if(el.dataset.select==='explanation'&&sealed()){notify(SEALED_NOTE);render();return;}if(el.dataset.select==='explanation'){const a=DATA.p07.actionPool.find(x=>x.id===state.experiment.action);if(a&&el.value!==a.metric){notify('이 행동과 직접 관련된 변화인지 두 장면을 다시 살펴봐요.');}update(s=>s.experiment.explanation=el.value);}});
-modalRoot.addEventListener('click',e=>{const b=(e.target as HTMLElement).closest<HTMLElement>('[data-modal]');if(!b||b.hasAttribute('disabled'))return;sound();switch(b.dataset.modal){case 'print-achievement':document.body.classList.add('print-achievement');addEventListener('afterprint',()=>document.body.classList.remove('print-achievement'),{once:true});window.print();return;case 'exit-replay':closeModal();exitReplay();return;case 'teacher':teacher(true);return;case 'settings':settings();modalRoot.querySelector<HTMLButtonElement>('[data-modal="teacher"]')?.focus();return;case 'records':modal(records(state,archive??state));return;
+modalRoot.addEventListener('click',e=>{const b=(e.target as HTMLElement).closest<HTMLElement>('[data-modal]');if(!b||b.hasAttribute('disabled'))return;sound();switch(b.dataset.modal){
+case 'toggle-playback':stop();toggleObservations();syncPlaybackOption();render();return;
+case 'print-achievement':document.body.classList.add('print-achievement');addEventListener('afterprint',()=>document.body.classList.remove('print-achievement'),{once:true});window.print();return;case 'exit-replay':closeModal();exitReplay();return;case 'teacher':teacher(true);return;case 'settings':settings();modalRoot.querySelector<HTMLButtonElement>('[data-modal="teacher"]')?.focus();return;case 'records':modal(records(state,archive??state));return;
 case 'replay':closeModal();void startStage(Number(b.dataset.id),true);return;
 case 'confirm-re-experiment':closeModal();archive??=structuredClone(state);state=fixtureFor(4,state.settings);navigate('P07');notify(practiceNote(4));return;
 case 'transfer-open':transferPick={...TRANSFER_EMPTY};transferId=b.dataset.id||'playground';modal(transferScene(transferPick,false,transferId));return;
