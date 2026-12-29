@@ -14,7 +14,7 @@ s.strategy = { asked: [], placements: [{ site: 'classroom', actionId: 'ventilati
 s.final.applied = s.strategy.placements.map(placementKey); s.final.hands = ['palm', 'back', 'fingers']; derive(s); s.final.phase = 'certificate'; s.route = 'P10'; s.lastRoute = 'P10';
 const browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--mute-audio', '--disable-breakpad'] });
 const report = [];
-for (const [w, h] of [[1280, 800], [1024, 768], [1920, 1080], [800, 1280], [844, 390]]) {
+for (const [w, h] of [[1280, 800], [1024, 768], [1892, 823], [1920, 1080], [800, 1280], [844, 390]]) {
   const tag = `${w}x${h}`; console.error('size', tag);
   const context = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', acceptDownloads: true });
   const page = await context.newPage(); const errors = [];
@@ -30,7 +30,12 @@ for (const [w, h] of [[1280, 800], [1024, 768], [1920, 1080], [800, 1280], [844,
       const paperL = lum('rgb(255, 249, 232)'); return Object.fromEntries(['.cert-award', '.cert-kicker', '.cert-slot small', '.cert-foot small', '.cert-credit'].map(sel => { const e = document.querySelector(sel); const cs = getComputedStyle(e); const bg = cs.backgroundColor === 'rgba(0, 0, 0, 0)' ? paperL : lum(cs.backgroundColor); const L = lum(cs.color); return [sel, +((Math.max(L, bg) + .05) / (Math.min(L, bg) + .05)).toFixed(2)]; })); })();
     return { paperW: Math.round(p.width), paperH: Math.round(p.height), widthShare: +(p.width / innerWidth).toFixed(2), inView: p.top >= 0 && p.left >= 0 && p.bottom <= innerHeight && p.right <= innerWidth, overflow: over, contrast, scrollY: document.scrollingElement.scrollHeight > innerHeight };
   });
-  const r = { tag, empty: await geom() };
+  // 약속과 인증서에서 학교 그림이 머리글 뒤까지 이어져야 한다.
+  const coversScreen = () => page.locator('.ending-background').evaluate(img => {
+    const r = img.getBoundingClientRect();
+    return img.naturalWidth > 0 && r.left <= 0 && r.top <= 0 && r.right >= innerWidth && r.bottom >= innerHeight;
+  });
+  const r = { tag, empty: await geom(), certificateBackground: await coversScreen() };
   // 제작 표기 자리의 테두리 그림에서 종이색과 뚜렷이 다른 점 수. 0보다 크면 비눗방울과 겹친 것이다.
   r.creditOnArt = await page.evaluate(() => { const f = document.querySelector('.cert-frame'), F = f.getBoundingClientRect(), C = document.querySelector('.cert-credit').getBoundingClientRect(), k = f.naturalWidth / F.width;
     const g = Object.assign(document.createElement('canvas'), { width: f.naturalWidth, height: f.naturalHeight }).getContext('2d'); g.drawImage(f, 0, 0);
@@ -53,11 +58,11 @@ for (const [w, h] of [[1280, 800], [1024, 768], [1920, 1080], [800, 1280], [844,
   r.buttons = await page.evaluate(() => [...document.querySelectorAll('.cert-panel .btn')].map(b => { const q = b.getBoundingClientRect(), hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
     return { text: b.textContent.trim(), w: Math.round(q.width), h: Math.round(q.height), ok: q.height >= 44 && q.top >= 0 && q.left >= 0 && q.bottom <= innerHeight && q.right <= innerWidth && b.contains(hit) }; }));
   const card = '.ending-card [data-action="certificate"]', saved = () => page.evaluate(k => { const v = JSON.parse(localStorage.getItem(k)); return `${v.final.phase} ${v.completed.includes('P10') ? 'P10' : '-'}`; }, KEY);
-  await page.click('[data-action="cert-close"]'); await page.waitForSelector(card); r.closed = await saved(); await page.screenshot({ path: `${out}/cert-closed-${tag}.png` });
+  await page.click('[data-action="cert-close"]'); await page.waitForSelector(card); r.closed = await saved(); r.endingBackground = await coversScreen(); await page.screenshot({ path: `${out}/cert-closed-${tag}.png` });
   await page.reload({ waitUntil: 'load' }); await page.waitForSelector(card); r.reloaded = await saved();
   await page.click(card); await page.waitForSelector('[data-cert-paper]'); r.reopened = await saved();
   const at = await page.locator('[data-action="cert-close"]').boundingBox(); await page.mouse.dblclick(at.x + at.width / 2, at.y + at.height / 2); await page.waitForTimeout(300); r.twice = await saved();
-  r.ok = !errors.length && r.creditOnArt === 0 && r.printPanelHidden && r.printOffsetMm.every(v => v === 0) && r.buttons.length === 4 && r.buttons.every(b => b.ok) && r.closed === 'ending P10' && r.reloaded === 'ending P10' && r.reopened === 'certificate P10' && r.twice === 'ending P10';
+  r.ok = !errors.length && r.certificateBackground && r.endingBackground && r.creditOnArt === 0 && r.printPanelHidden && r.printOffsetMm.every(v => v === 0) && r.buttons.length === 4 && r.buttons.every(b => b.ok) && r.closed === 'ending P10' && r.reloaded === 'ending P10' && r.reopened === 'certificate P10' && r.twice === 'ending P10';
   r.errors = errors; report.push(r); await context.close();
 }
 await browser.close();

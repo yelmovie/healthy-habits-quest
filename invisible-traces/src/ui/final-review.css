@@ -206,8 +206,15 @@
  }
  .strategy-apply .apply-heading { width: fit-content; }
  .activity-layout:has(.strategy-ending) .page-content { padding: 0; }
- .ending.strategy-ending { border-radius: 0; }
- .ending.strategy-ending > .ending-background { opacity: 1; pointer-events: none; }
+ /* 약속과 인증서에서는 상단 메뉴 뒤까지 한 장의 학교 그림을 보여 준다. */
+ body.on-activity.has-stage-bg:has(.strategy-ending) { background-image: none; }
+ .ending.strategy-ending { border-radius: 0; background: transparent; }
+ .ending.strategy-ending > .ending-background {
+  position: fixed;
+  object-position: center top;
+  opacity: 1;
+  pointer-events: none;
+ }
  .ending.strategy-ending:not(.cert-stage) .ending-card { animation-duration: 200ms; }
 }
 @media screen and (max-width:700px), screen and (max-height:560px) {
